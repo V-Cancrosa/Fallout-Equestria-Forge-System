@@ -3507,6 +3507,12 @@ export default {
   "All rolls in Fallout: Equestria colors": "Wszystkie rzuty w kolorach Fallout: Equestria",
   "Tests in my own dice, special rolls in FoE colors": "Testy moimi kośćmi, rzuty specjalne w kolorach FoE",
   "Always my own dice (the Dice So Nice set)": "Zawsze moje kości (zestaw z Dice So Nice)",
+  "Tokenizer: PipBuck token frames": "Tokenizer: ramki tokenów PipBucka",
+  "With the Tokenizer module: the PipBuck frames (player — green, neutral — amber, hostile — red) become its default frames. Frames you picked yourself in Tokenizer stay.": "Z modułem Tokenizer: ramki PipBucka (gracz — zielona, neutralny — bursztynowa, wróg — czerwona) stają się jego domyślnymi ramkami. Ramki wybrane samodzielnie w Tokenizerze zostają.",
+  "Tokenizer: framed token after a new portrait": "Tokenizer: token z ramką po nowym portrecie",
+  "With the Tokenizer module: when a character gets a new portrait, the GM's Foundry makes its token with the default frame by itself (saved in Tokenizer's upload folder).": "Z modułem Tokenizer: gdy postać dostaje nowy portret, Foundry MG samo robi z niego token z domyślną ramką (zapisany w folderze wgrywania Tokenizera).",
+  "Tokenizer: PipBuck token frames set as the default frames.": "Tokenizer: ramki PipBucka ustawione jako domyślne ramki tokenów.",
+  "{name}: token with a frame made from the portrait (Tokenizer).": "{name}: z portretu powstał token z ramką (Tokenizer).",
   "Flight altitude moves the token": "Wysokość lotu przesuwa token",
   "When a pegasus or a flying vehicle changes its flight altitude (sheet, flight, landing, fall), its token goes up or down by the same number of feet. With the Levels module it shows at the right height; handing over items and terminals count the vertical distance too.": "Gdy pegaz albo pojazd latający zmienia wysokość lotu (karta, lot, lądowanie, upadek), jego token idzie w górę albo w dół o tyle samo stóp. Z modułem Levels pokazuje się na właściwej wysokości; wymiana przedmiotów i terminale też liczą odległość w pionie.",
   // ---- module/integrations.mjs

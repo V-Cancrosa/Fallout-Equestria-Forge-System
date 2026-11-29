@@ -650,6 +650,10 @@ Inne moduły (działa samo, gdy moduł jest włączony):
   Piętro, na którym stał, zostaje, więc Levels pokazuje lecącego kucyka na właściwej wysokości; wymiana i terminale
   liczą odległość w pionie.
 - PopOut! — karty systemu działają w osobnym oknie w kolorze PipBucka (zmiana koloru odświeży się po ponownym otwarciu).
+- Tokenizer (vtta-tokenizer) — ramki tokenów w stylu PipBucka (`assets/frames/`): gracz — zielona, neutralny — bursztynowa,
+  wróg — czerwona. MG przy starcie świata ustawia je jako domyślne ramki Tokenizera (tylko tam, gdzie zostały ustawienia
+  fabryczne modułu). Gdy postać dostaje nowy portret, Foundry MG samo robi z niego token z ramką. Oba przełączniki:
+  ustawienia systemu → Świat („Tokenizer: …”).
 - Monk's Active Tile Triggers — w konfiguracji kafelka (zakładka akcji) jest grupa „Fallout: Equestria”:
   - „FoE: promieniowanie” — postacie na kafelku dostają rady (liczba albo kości, np. 2d10) pomniejszone o odporność na
     promieniowanie, jak przy broni; wpis na czacie z nowym stanem i stopniem choroby popromiennej po przekroczeniu progu,
