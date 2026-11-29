@@ -1,8 +1,9 @@
 /**
  * Obudowa PipBucka zamiast zwykłego okna karty (tylko z założonym PipBuckiem): ekran z grubą ramką, tabliczka
  * „PIPBUCK-… SERIES · STABLE-TEC” i czerwony przycisk POWER (zamyka kartę) u góry, panel boczny (tarcza RAD z podziałką,
- * tabliczka z modelem, pokrętło radia), z drugiej strony dwa pokrętła i szczelina na holotaśmy, pod ekranem okrągłe
- * przyciski zakładek; pastelowe paski Stable-Tec, nity, rdza i rysy. Rysunek własny według szkicu PipBucka 3000 (inspiracja: jeffk38uk). Lewe albo prawe kopyto —
+ * tabliczka z modelem), z drugiej strony małe pokrętła BARWA (kolor ekranu) i EFEKT (linie CRT) oraz szczelina na
+ * holotaśmy, pod ekranem okrągłe przyciski zakładek; pastelowe paski Stable-Tec, nity, rdza i rysy. Sylwetka urządzenia
+ * z wypukłym panelem bocznym i skórzanymi paskami, które wychodzą nad i pod okno; włączanie i wyłączanie ekranu (powerAnim). Rysunek własny według szkicu PipBucka 3000 (inspiracja: jeffk38uk). Lewe albo prawe kopyto —
  * ustawienie gracza („pipbuckHand”). Wskaźniki na tarczy (RAD, skażenie…) — kolejny etap.
  */
 import { t } from "./i18n.mjs";
@@ -47,15 +48,55 @@ export function casingParts({ model = "3000" } = {}) {
       <div class="pb-dial">${GAUGE}</div>
       <div class="pb-plate"><b>Pip-Buck</b><small>• ${esc(t("Model {m}", { m: model }))} •</small></div>
       <div class="pb-grille"></div>
-      <div class="pb-radio" title="${esc(t("Radio"))}">${KNOB}</div>
     </div>`,
     right: `<div class="pb-right">
-      <div class="pb-knob-side">${KNOB}</div>
+      <button type="button" class="pb-knob-side" data-pb-knob="color">${KNOB}<small>${esc(t("pb|COLOR"))}</small></button>
       <div class="pb-slot" title="${esc(t("Holotape slot"))}"><span></span></div>
-      <div class="pb-knob-side">${KNOB}</div>
+      <button type="button" class="pb-knob-side" data-pb-knob="crt">${KNOB}<small>${esc(t("pb|CRT"))}</small></button>
     </div>`,
+    shell: `<div class="pb-shell" aria-hidden="true"><i class="pb-strap"></i><i class="pb-strap"></i><div class="pb-body"></div><div class="pb-hump"></div></div>`,
+    glass: `<div class="pb-glass" aria-hidden="true"></div>`,
     foot: `<div class="pb-foot">${FOOT_TABS().map(([tab, lbl]) => `<button type="button" class="pb-btn" data-pb-tab="${tab}"><span>${esc(lbl)}</span><i></i></button>`).join("")}</div>`
   };
+}
+
+/** Barwy ekranu w kolejności pokrętła i kąt wskaźnika pokrętła dla każdej. */
+const COLORS = ["green", "amber", "blue", "white"];
+const COLOR_ANGLE = { green: -60, amber: -20, blue: 20, white: 60 };
+const COLOR_NAME = { green: "Green", amber: "Amber", blue: "Blue", white: "White" };
+const get = (k, d) => { try { return game.settings.get(F, k); } catch { return d; } };
+
+/** Ustaw wskaźniki pokręteł (barwa, CRT) i ich podpowiedzi według ustawień gracza. */
+export function syncKnobs(el) {
+  const color = get("pipColor", "green"), crt = get("crtEffect", true);
+  const c = el?.querySelector(":scope > .pb-right [data-pb-knob=color]");
+  if (c) {
+    c.querySelector("svg").style.transform = `rotate(${COLOR_ANGLE[color] ?? -60}deg)`;
+    c.title = t("Screen color: {c} (click — the next one)", { c: t(COLOR_NAME[color] ?? "Green") });
+  }
+  const k = el?.querySelector(":scope > .pb-right [data-pb-knob=crt]");
+  if (k) {
+    k.querySelector("svg").style.transform = `rotate(${crt ? 45 : -45}deg)`;
+    k.title = crt ? t("Scan lines: on (click to turn off)") : t("Scan lines: off (click to turn on)");
+  }
+}
+
+/** Czy animować (ustawienie efektów karty i systemowe „ogranicz ruch”). */
+const animated = () => get("sheetEffects", true) !== false && !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Animacja ekranu: "on" — włączenie (kreska rozwija się w obraz), "off" — wyłączenie (obraz zwija się w kropkę
+ * i obudowa znika), "fold" — zwinięcie do paska (jak "off", ale obudowa zostaje). Zwraca obietnicę końca animacji.
+ */
+export function powerAnim(app, kind) {
+  const el = app?.element;
+  if (!el?.classList.contains("pb-casing") || !animated()) return Promise.resolve();
+  const cls = `pb-anim-${kind}`;
+  el.classList.remove("pb-anim-on", "pb-anim-off", "pb-anim-fold");
+  void el.offsetWidth;
+  el.classList.add(cls);
+  const ms = kind === "on" ? 950 : 560;
+  return new Promise(res => setTimeout(() => { if (kind === "on") el.classList.remove(cls); res(); }, ms));
 }
 
 /** Czy karta ma obudowę: postać z założonym PipBuckiem. */
@@ -78,10 +119,25 @@ export function applyCasing(app, actor) {
   let hand = "left";
   try { hand = game.settings.get(F, "pipbuckHand"); } catch { /* przed init */ }
   el.classList.toggle("pb-mirror", on && hand === "right");
-  el.querySelectorAll(":scope > :is(.pb-top, .pb-power, .pb-side, .pb-right, .pb-foot)").forEach(n => n.remove());
+  el.querySelectorAll(":scope > :is(.pb-shell, .pb-glass, .pb-top, .pb-power, .pb-side, .pb-right, .pb-foot)").forEach(n => n.remove());
   if (!on) return;
   const parts = casingParts({ model: pipbuckModel(pip.name) });
-  el.insertAdjacentHTML("beforeend", parts.top + parts.side + parts.right + parts.foot);
+  el.insertAdjacentHTML("afterbegin", parts.shell);
+  el.insertAdjacentHTML("beforeend", parts.glass + parts.top + parts.side + parts.right + parts.foot);
+  syncKnobs(el);
+  el.querySelector(":scope > .pb-right [data-pb-knob=color]")?.addEventListener("click", async ev => {
+    ev.preventDefault();
+    const cur = get("pipColor", "green");
+    await game.settings.set(F, "pipColor", COLORS[(COLORS.indexOf(cur) + 1) % COLORS.length]);
+    syncKnobs(el);
+  });
+  el.querySelector(":scope > .pb-right [data-pb-knob=crt]")?.addEventListener("click", async ev => {
+    ev.preventDefault();
+    await game.settings.set(F, "crtEffect", !get("crtEffect", true));
+    syncKnobs(el);
+  });
+  // pierwsze otwarcie karty — ekran się włącza
+  if (!app._pbPowered) { app._pbPowered = true; powerAnim(app, "on"); }
   el.querySelector(":scope > .pb-power [data-pb-power]")?.addEventListener("click", ev => { ev.preventDefault(); app.close(); });
   syncCasingTabs(app);
   el.querySelectorAll(":scope > .pb-foot [data-pb-tab]").forEach(b => {
