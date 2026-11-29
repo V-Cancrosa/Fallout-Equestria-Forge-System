@@ -29,7 +29,7 @@ import { nameItem, canName } from "./named.mjs";
 import { readBook, bookStatus } from "./books.mjs";
 import { openWorkshop, repairWeapon, repairArmorItem } from "./craft.mjs";
 import { bodyMap } from "./body-map.mjs";
-import { applyCasing } from "./pipbuck-casing.mjs";
+import { applyCasing, syncCasingTabs } from "./pipbuck-casing.mjs";
 import { searchBody } from "./loot.mjs";
 import { editCutieMark } from "./cutie-mark.mjs";
 import { giveItem, giveCaps } from "./trade.mjs";
@@ -206,6 +206,12 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       initial: "main"
     }
   };
+
+  changeTab(tab, group, ...args) {
+    const result = super.changeTab(tab, group, ...args);
+    if (group === "primary") syncCasingTabs(this);
+    return result;
+  }
 
   async _prepareContext(options) {
     const ctx = await super._prepareContext(options);

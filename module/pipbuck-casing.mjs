@@ -54,6 +54,13 @@ export function casingParts({ model = "3000" } = {}) {
 /** Czy karta ma obudowę: postać z założonym PipBuckiem. */
 export const wearsPipbuck = actor => actor?.type === "character" && !!devices(actor).pipbuck;
 
+/** Dopasuj przyciski obudowy do bieżącej głównej zakładki karty. */
+export function syncCasingTabs(app) {
+  app?.element?.querySelectorAll(":scope > .pb-foot [data-pb-tab]").forEach(b => {
+    b.classList.toggle("active", app.tabGroups?.primary === b.dataset.pbTab);
+  });
+}
+
 /** Nałóż albo zdejmij obudowę na okno karty (app — aplikacja karty, wywoływane po każdym renderze). */
 export function applyCasing(app, actor) {
   const el = app?.element;
@@ -69,12 +76,12 @@ export function applyCasing(app, actor) {
   const parts = casingParts({ model: pipbuckModel(pip.name) });
   el.insertAdjacentHTML("beforeend", parts.side + parts.foot + parts.eject);
   el.querySelector(":scope > .pb-eject [data-pb-eject]")?.addEventListener("click", ev => { ev.preventDefault(); app.close(); });
+  syncCasingTabs(app);
   el.querySelectorAll(":scope > .pb-foot [data-pb-tab]").forEach(b => {
-    b.classList.toggle("active", app.tabGroups?.primary === b.dataset.pbTab);
     b.addEventListener("click", ev => {
       ev.preventDefault();
       try { app.changeTab(b.dataset.pbTab, "primary"); } catch { /* karta bez tej zakładki */ }
-      el.querySelectorAll(":scope > .pb-foot [data-pb-tab]").forEach(x => x.classList.toggle("active", x === b));
+      syncCasingTabs(app);
     });
   });
 }
