@@ -29,6 +29,7 @@ import { nameItem, canName } from "./named.mjs";
 import { readBook, bookStatus } from "./books.mjs";
 import { openWorkshop, repairWeapon, repairArmorItem } from "./craft.mjs";
 import { bodyMap } from "./body-map.mjs";
+import { applyCasing } from "./pipbuck-casing.mjs";
 import { searchBody } from "./loot.mjs";
 import { editCutieMark } from "./cutie-mark.mjs";
 import { giveItem, giveCaps } from "./trade.mjs";
@@ -808,6 +809,8 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // nakładki stanu (zakłócenia, promieniowanie, KIA…) i akcent w kolorze magii
     applyOverlays(this.element, this.document);
     applyAccent(this.element, this.document, skin);
+    // obudowa PipBucka zamiast zwykłego okna (tylko z założonym PipBuckiem)
+    applyCasing(this, this.document);
     this.element.querySelector("[data-foe-skin-editor]")?.addEventListener("click", ev => { ev.preventDefault(); openSkinEditor(); });
     this.element.querySelector("input[data-foe-sheetfx]")?.addEventListener("change", ev => {
       ev.stopPropagation();

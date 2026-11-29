@@ -3513,6 +3513,11 @@ export default {
   "With the Tokenizer module: when a character gets a new portrait, the GM's Foundry makes its token with the default frame by itself (saved in Tokenizer's upload folder).": "Z modułem Tokenizer: gdy postać dostaje nowy portret, Foundry MG samo robi z niego token z domyślną ramką (zapisany w folderze wgrywania Tokenizera).",
   "Tokenizer: PipBuck token frames set as the default frames.": "Tokenizer: ramki PipBucka ustawione jako domyślne ramki tokenów.",
   "{name}: token with a frame made from the portrait (Tokenizer).": "{name}: z portretu powstał token z ramką (Tokenizer).",
+  "Model {m}": "Model {m}",
+  "Radio": "Radio",
+  "Close (ejector)": "Zamknij (wyrzutnik)",
+  "PipBuck on the left or right foreleg": "PipBuck na lewej czy prawej nodze",
+  "With a worn PipBuck the character sheet sits in its casing: on the left foreleg the side panel (gauge, radio) is on the left, on the right foreleg — on the right. Only on your screen.": "Z założonym PipBuckiem karta postaci siedzi w jego obudowie: na lewej nodze panel boczny (tarcza, radio) jest po lewej, na prawej — po prawej. Tylko na twoim ekranie.",
   "Flight altitude moves the token": "Wysokość lotu przesuwa token",
   "When a pegasus or a flying vehicle changes its flight altitude (sheet, flight, landing, fall), its token goes up or down by the same number of feet. With the Levels module it shows at the right height; handing over items and terminals count the vertical distance too.": "Gdy pegaz albo pojazd latający zmienia wysokość lotu (karta, lot, lądowanie, upadek), jego token idzie w górę albo w dół o tyle samo stóp. Z modułem Levels pokazuje się na właściwej wysokości; wymiana przedmiotów i terminale też liczą odległość w pionie.",
   // ---- module/integrations.mjs

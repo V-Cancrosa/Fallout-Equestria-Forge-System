@@ -38,7 +38,7 @@ export const CATEGORIES = [
     keys: ["weather", "weatherForging", "calendarStart", "calendarLastDay", "terminalMinigame", "terminalReach", "casinoReach", "casinoChat", "stableNumber", "stableName", "efsColors", "tokenizerFrames", "tokenizerAuto"] },
   { id: "look", icon: "fa-solid fa-palette", label: N_("Look and sound (only for you)"),
     about: N_("How the game looks and sounds on your computer: the PipBuck theme, colours, animations, dice. Doesn't change anything for other players."),
-    keys: ["uiTheme", "uiWelcome", "uiSounds", "pipColor", "crtEffect", "sheetEffects", "fxCombat", "fxEngine", "fxStatuses", "dice3dByRoll", "dice3dColors", "rulesReader", "terminalBootAnim", "language"] },
+    keys: ["uiTheme", "pipbuckHand", "uiWelcome", "uiSounds", "pipColor", "crtEffect", "sheetEffects", "fxCombat", "fxEngine", "fxStatuses", "dice3dByRoll", "dice3dColors", "rulesReader", "terminalBootAnim", "language"] },
   { id: "tools", icon: "fa-solid fa-toolbox", label: N_("GM tools"), about: N_("One-off actions and editors."), keys: [] },
   { id: "other", icon: "fa-solid fa-ellipsis", label: N_("Other"), about: N_("Settings without a category."), keys: [] }
 ];
