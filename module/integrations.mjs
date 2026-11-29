@@ -260,13 +260,13 @@ function registerTokenizer() {
     if (!("img" in (changes ?? {})) || samePortrait(changes.img, actor.img) || defaultPortrait(changes.img)) return;
     options.foeTokenize = true;
   });
-  Hooks.on("updateActor", (actor, changes, options) => {
+  Hooks.on("updateActor", (actor, changes, options, userId) => {
     if (!options?.foeTokenize) return;
-    autoFrame(actor);
+    autoFrame(actor, userId);
   });
-  Hooks.on("createActor", actor => {
+  Hooks.on("createActor", (actor, options, userId) => {
     if (defaultPortrait(actor.img) || !String(actor.prototypeToken?.texture?.src ?? "").match(/mystery-man|icons\/svg\/|^$/)) return;
-    autoFrame(actor);
+    autoFrame(actor, userId);
   });
 }
 
@@ -286,8 +286,20 @@ async function setTokenizerFrames() {
   if (n) ui.notifications.info(t("Tokenizer: PipBuck token frames set as the default frames."));
 }
 
-async function autoFrame(actor) {
+/**
+ * Czy ten, kto zmienił portret, mógłby sam użyć Tokenizera — ta sama reguła co w module: MG, prawo wgrywania plików
+ * albo brak zakazu dla graczy („disable-player”). Inaczej MG nie robi tokenu za niego (token powstaje z uprawnieniami MG).
+ */
+export function mayTokenize(user, playersBlocked) {
+  if (!user) return false;
+  return !!user.isGM || !!user.can?.("FILES_UPLOAD") || !playersBlocked;
+}
+
+async function autoFrame(actor, userId) {
   if (!game.users.activeGM?.isSelf || !tokenizerOn() || !game.settings.get(F, "tokenizerAuto")) return;
+  let blocked = false;
+  try { blocked = !!game.settings.get(TK, "disable-player"); } catch { /* starszy Tokenizer bez tego ustawienia */ }
+  if (!mayTokenize(game.users.get(userId), blocked)) return;
   const api = game.modules.get(TK)?.api ?? globalThis.Tokenizer;
   if (typeof api?.autoToken !== "function") return;
   try {
