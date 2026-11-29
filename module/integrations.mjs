@@ -279,7 +279,7 @@ async function setTokenizerFrames() {
     if (!def) continue;
     const cur = String(game.settings.get(TK, key) ?? "");
     const ours = `[data] ${FRAME_DIR}/${file}`;
-    if (cur === ours || (cur && cur !== def.default)) continue;
+    if (cur === ours || cur !== def.default) continue;
     await game.settings.set(TK, key, ours);
     n++;
   }
@@ -291,7 +291,9 @@ async function autoFrame(actor) {
   const api = game.modules.get(TK)?.api ?? globalThis.Tokenizer;
   if (typeof api?.autoToken !== "function") return;
   try {
-    await api.autoToken(actor);
+    const tokenSrc = actor.token?.texture?.src ?? actor.prototypeToken?.texture?.src;
+    if (samePortrait(tokenSrc, actor.img)) await api.autoToken(actor);
+    else await api.autoToken(actor, { tokenFilename: actor.img });
     ui.notifications.info(t("{name}: token with a frame made from the portrait (Tokenizer).", { name: actor.name }));
   } catch (err) {
     console.warn(`${F} | Tokenizer autoToken`, err);
