@@ -1495,8 +1495,10 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 /* góra: uchwyt do przeciągania (tytuł niewidoczny), tabliczka i POWER na wierzchu */
 .foe-rpg.application.pb-casing:not(.minimized) > .window-header {
   grid-column: 1 / -1; grid-row: 1; height: 40px; min-height: 0; margin: 0; padding: 0 4px; border: 0; font-size: 0;
-  background: none; text-shadow: none; cursor: grab; position: relative; z-index: 1; align-self: start;
+  background: none; text-shadow: none; cursor: grab; position: relative; z-index: 1; align-self: start; padding-right: 96px;
 }
+/* zamykanie — tylko przyciskiem POWER w prawym górnym rogu (jak krzyżyk Foundry); menu ⋮ zostaje obok */
+.foe-rpg.application.pb-casing:not(.minimized) > .window-header [data-action="close"] { display: none; }
 .foe-rpg.application.pb-casing:not(.minimized) > .window-header :is(.window-title, .window-icon) { visibility: hidden; }
 .foe-rpg.application.pb-casing:not(.minimized) > .window-header :is(button, a, .header-control) {
   font-size: 11px; width: 18px; height: 18px; min-height: 0; padding: 0; line-height: 18px; color: #e4e6dc; opacity: .8;
@@ -1509,8 +1511,7 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 }
 .foe-rpg .pb-nameplate b { display: block; font: 700 12px/1.1 var(--foe-mono, monospace); letter-spacing: .1em; }
 .foe-rpg .pb-nameplate small { display: block; font: 700 10px/1.1 var(--foe-mono, monospace); letter-spacing: .25em; }
-.foe-rpg.application.pb-casing:not(.minimized) > .pb-power { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 6px; padding-left: 18px; z-index: 2; }
-.foe-rpg.application.pb-casing.pb-mirror:not(.minimized) > .pb-power { grid-column: 3; padding-left: 0; }
+.foe-rpg.application.pb-casing:not(.minimized) > .pb-power { grid-column: 3; grid-row: 1; justify-self: end; display: flex; flex-direction: row-reverse; align-items: center; gap: 6px; padding-right: 16px; z-index: 2; }
 .foe-rpg .pb-power span { font: 700 8px/1 var(--foe-mono, monospace); color: #e7e8de; letter-spacing: .06em; text-shadow: 0 1px 0 #000; }
 .foe-rpg .pb-power-btn {
   width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; border-radius: 50%; border: 2px solid #2a1210; cursor: pointer;
