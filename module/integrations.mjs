@@ -6,6 +6,8 @@
  *   - Monk's Active Tile Triggers (monks-active-tiles): akcje kafelków „FoE: promieniowanie” i „FoE: pułapka” (obrażenia
  *     z kartą „Nanieś obrażenia”) — wbudowane „Hurt/Heal” odejmowałoby SATS (główny pasek tokena), a nie zadawało ran.
  * Wygląd PipBucka dla obu: styles/modules.css (z włączonym motywem interfejsu), wczytywany tu poza warstwami CSS.
+ *   - Tokenizer (vtta-tokenizer): ramki tokenów w stylu PipBucka (gracz — zielona, neutralny — bursztynowa, wróg —
+ *     czerwona) jako domyślne ramki modułu i — opcjonalnie — sam token z ramką po zmianie portretu postaci.
  * Do tego lot: zmiana wysokości lotu (pegazy, pojazdy latające) przesuwa token w pionie o tę samą różnicę — moduł Levels
  * pokazuje wtedy lecącego kucyka na właściwej wysokości, a wymiana i terminale liczą odległość w pionie.
  */
@@ -226,6 +228,90 @@ function registerAltitudeSync() {
   });
 }
 
+
+// ======================================================================
+// Tokenizer (vtta-tokenizer): ramki PipBucka i token z ramką po zmianie portretu
+// ======================================================================
+
+const TK = "vtta-tokenizer";
+const FRAME_DIR = `systems/${F}/assets/frames`;
+const FRAMES = { "default-frame-pc": "frame-pc.webp", "default-frame-npc": "frame-hostile.webp", "default-frame-neutral": "frame-neutral.webp" };
+const tokenizerOn = () => !!game.modules.get(TK)?.active;
+/** Portret bez obrazka (domyślna ikona Foundry albo systemu) — nie ma czego obrabiać. */
+export const defaultPortrait = img => !img || /^icons\/svg\/|mystery-man|systems\/foe-rpg\/icons\//.test(String(img));
+/** Ta sama grafika z innym dopiskiem „?…” (tak Tokenizer zapisuje portret po obróbce) — to nie nowy portret. */
+export const samePortrait = (a, b) => String(a ?? "").split("?")[0] === String(b ?? "").split("?")[0];
+
+function registerTokenizer() {
+  game.settings.register(F, "tokenizerFrames", {
+    name: "Tokenizer: PipBuck token frames",
+    hint: "With the Tokenizer module: the PipBuck frames (player — green, neutral — amber, hostile — red) become its default frames. Frames you picked yourself in Tokenizer stay.",
+    scope: "world", config: true, type: Boolean, default: true,
+    onChange: on => { if (on) setTokenizerFrames(); }
+  });
+  game.settings.register(F, "tokenizerAuto", {
+    name: "Tokenizer: framed token after a new portrait",
+    hint: "With the Tokenizer module: when a character gets a new portrait, the GM's Foundry makes its token with the default frame by itself (saved in Tokenizer's upload folder).",
+    scope: "world", config: true, type: Boolean, default: true
+  });
+  Hooks.once("ready", () => { if (game.user.isGM && tokenizerOn()) setTokenizerFrames(); });
+  // nowy portret: zaznaczone przed zapisem (wtedy znana jest stara grafika), token robi MG po zapisie
+  Hooks.on("preUpdateActor", (actor, changes, options) => {
+    if (!("img" in (changes ?? {})) || samePortrait(changes.img, actor.img) || defaultPortrait(changes.img)) return;
+    options.foeTokenize = true;
+  });
+  Hooks.on("updateActor", (actor, changes, options, userId) => {
+    if (!options?.foeTokenize) return;
+    autoFrame(actor, userId);
+  });
+  Hooks.on("createActor", (actor, options, userId) => {
+    if (defaultPortrait(actor.img) || !String(actor.prototypeToken?.texture?.src ?? "").match(/mystery-man|icons\/svg\/|^$/)) return;
+    autoFrame(actor, userId);
+  });
+}
+
+/** Ramki PipBucka jako domyślne w Tokenizerze — tylko tam, gdzie zostały ustawienia fabryczne modułu. */
+async function setTokenizerFrames() {
+  if (!game.user.isGM || !tokenizerOn() || !game.settings.get(F, "tokenizerFrames")) return;
+  let n = 0;
+  for (const [key, file] of Object.entries(FRAMES)) {
+    const def = game.settings.settings.get(`${TK}.${key}`);
+    if (!def) continue;
+    const cur = String(game.settings.get(TK, key) ?? "");
+    const ours = `[data] ${FRAME_DIR}/${file}`;
+    if (cur === ours || cur !== def.default) continue;
+    await game.settings.set(TK, key, ours);
+    n++;
+  }
+  if (n) ui.notifications.info(t("Tokenizer: PipBuck token frames set as the default frames."));
+}
+
+/**
+ * Czy ten, kto zmienił portret, mógłby sam użyć Tokenizera — ta sama reguła co w module: MG, prawo wgrywania plików
+ * albo brak zakazu dla graczy („disable-player”). Inaczej MG nie robi tokenu za niego (token powstaje z uprawnieniami MG).
+ */
+export function mayTokenize(user, playersBlocked) {
+  if (!user) return false;
+  return !!user.isGM || !!user.can?.("FILES_UPLOAD") || !playersBlocked;
+}
+
+async function autoFrame(actor, userId) {
+  if (!game.users.activeGM?.isSelf || !tokenizerOn() || !game.settings.get(F, "tokenizerAuto")) return;
+  let blocked = false;
+  try { blocked = !!game.settings.get(TK, "disable-player"); } catch { /* starszy Tokenizer bez tego ustawienia */ }
+  if (!mayTokenize(game.users.get(userId), blocked)) return;
+  const api = game.modules.get(TK)?.api ?? globalThis.Tokenizer;
+  if (typeof api?.autoToken !== "function") return;
+  try {
+    const tokenSrc = actor.token?.texture?.src ?? actor.prototypeToken?.texture?.src;
+    if (samePortrait(tokenSrc, actor.img)) await api.autoToken(actor);
+    else await api.autoToken(actor, { tokenFilename: actor.img });
+    ui.notifications.info(t("{name}: token with a frame made from the portrait (Tokenizer).", { name: actor.name }));
+  } catch (err) {
+    console.warn(`${F} | Tokenizer autoToken`, err);
+  }
+}
+
 /**
  * Style dla modułów (styles/modules.css) zwykłym <link>: Foundry v13 wkłada style z system.json do warstwy „system”,
  * a style modułów do późniejszej „modules”, więc nadpisanie z system.json zawsze przegrywa. Plik spoza warstw wygrywa.
@@ -245,4 +331,5 @@ export function registerIntegrations() {
   registerDiceTray();
   registerTileActions();
   registerAltitudeSync();
+  registerTokenizer();
 }

@@ -29,6 +29,7 @@ import { nameItem, canName } from "./named.mjs";
 import { readBook, bookStatus } from "./books.mjs";
 import { openWorkshop, repairWeapon, repairArmorItem } from "./craft.mjs";
 import { bodyMap } from "./body-map.mjs";
+import { applyCasing, syncCasingTabs, powerAnim } from "./pipbuck-casing.mjs";
 import { searchBody } from "./loot.mjs";
 import { editCutieMark } from "./cutie-mark.mjs";
 import { giveItem, giveCaps } from "./trade.mjs";
@@ -205,6 +206,31 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       initial: "main"
     }
   };
+
+  changeTab(tab, group, ...args) {
+    const result = super.changeTab(tab, group, ...args);
+    if (group === "primary") syncCasingTabs(this);
+    return result;
+  }
+
+  /** Obudowa PipBucka: ekran gaśnie przed zamknięciem i przed zwinięciem do paska, zapala się po rozwinięciu. */
+  async close(options = {}) {
+    if (!this.minimized) await powerAnim(this, "off");
+    return super.close(options);
+  }
+
+  async minimize() {
+    if (!this.minimized) await powerAnim(this, "fold");
+    const result = await super.minimize();
+    this.element?.classList.remove("pb-anim-fold");
+    return result;
+  }
+
+  async maximize() {
+    const result = await super.maximize();
+    powerAnim(this, "on");
+    return result;
+  }
 
   async _prepareContext(options) {
     const ctx = await super._prepareContext(options);
@@ -808,6 +834,8 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // nakładki stanu (zakłócenia, promieniowanie, KIA…) i akcent w kolorze magii
     applyOverlays(this.element, this.document);
     applyAccent(this.element, this.document, skin);
+    // obudowa PipBucka zamiast zwykłego okna (tylko z założonym PipBuckiem)
+    applyCasing(this, this.document);
     this.element.querySelector("[data-foe-skin-editor]")?.addEventListener("click", ev => { ev.preventDefault(); openSkinEditor(); });
     this.element.querySelector("input[data-foe-sheetfx]")?.addEventListener("change", ev => {
       ev.stopPropagation();

@@ -49,6 +49,7 @@ import { FoeCasinoSheet } from "./casino-sheet.mjs";
 import { registerCasinoSettings, registerCasinoHooks } from "./casino.mjs";
 import { registerLanguageSetting, registerI18nHelpers, localizeRegistrations } from "./i18n.mjs";
 import { registerVersionCheck } from "./version-check.mjs";
+import { registerCasingSettings } from "./pipbuck-casing.mjs";
 import { registerIntegrations } from "./integrations.mjs";
 import { registerHubSyncSettings, registerHubSyncHooks } from "./hub-sync.mjs";
 import { registerRuleLinks } from "./rules.mjs";
@@ -127,6 +128,7 @@ Hooks.once("init", () => {
   registerTimeSkipHooks();
   registerConfirmHooks();
   registerSkinSettings();
+  registerCasingSettings();
   registerSkinHooks();
   registerDice3d();
   registerDice3dSettings();
