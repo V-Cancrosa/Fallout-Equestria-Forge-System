@@ -1469,9 +1469,9 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
   --pb-shell: color-mix(in srgb, var(--pip) 5%, #6b6c5e);
   --pb-dark: #1b1e1a;
   --pb-pink: #e3a3bd; --pb-blue: #8ec0e3;
-  --pb-band: 34px;
+  --pb-band: 58px;
   display: grid; grid-template-columns: 112px minmax(0, 1fr) 66px; grid-template-rows: 40px minmax(0, 1fr) 70px;
-  padding: calc(var(--pb-band) + 10px) 18px calc(var(--pb-band) + 16px); gap: 0 10px; overflow: visible; border: 0; border-radius: 0;
+  padding: calc(var(--pb-band) + 10px) 18px calc(var(--pb-band) + 16px); gap: 0 26px; overflow: visible; border: 0; border-radius: 0;
   background: none; box-shadow: none; pointer-events: none;
 }
 .foe-rpg.application.pb-casing:not(.minimized) > * { pointer-events: auto; }
@@ -1495,7 +1495,7 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 }
 .foe-rpg .pb-shell .pb-body { inset: var(--pb-band) 0 var(--pb-band) 0; border-radius: 30px 56px 56px 30px; }
 .foe-rpg .pb-shell .pb-hump {
-  top: calc(var(--pb-band) - 12px); bottom: calc(var(--pb-band) - 12px); left: 0; width: 142px; border-radius: 26px 34px 34px 26px;
+  top: calc(var(--pb-band) - 14px); bottom: calc(var(--pb-band) - 14px); left: 0; width: 142px; border-radius: 26px 34px 34px 26px;
   box-shadow: 0 0 0 2px #0b0c0a, inset 0 2px 0 rgba(255, 255, 255, .18), inset -3px 0 0 rgba(0, 0, 0, .3), 6px 0 10px rgba(0, 0, 0, .45);
 }
 .foe-rpg.pb-mirror .pb-shell .pb-body { border-radius: 56px 30px 30px 56px; }
@@ -1507,7 +1507,7 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 .foe-rpg .pb-shell .pb-body::after { inset: 10px; border: 2.5px solid var(--pb-blue); opacity: .75; }
 /* paski: skóra z przeszyciem, klamra u góry; końce znikają, jakby owijały nogę */
 .foe-rpg .pb-shell .pb-strap {
-  position: absolute; top: 0; bottom: 0; width: 46px; left: 31%;
+  position: absolute; top: 0; bottom: 0; width: 70px; left: 29%;
   background:
     linear-gradient(90deg, transparent 5px, rgba(222, 190, 140, .65) 5px 6.5px, transparent 6.5px calc(100% - 6.5px), rgba(222, 190, 140, .65) calc(100% - 6.5px) calc(100% - 5px), transparent calc(100% - 5px)),
     linear-gradient(90deg, #2c1a0e, #6e4527 28%, #5c3a21 72%, #26160b);
@@ -1519,7 +1519,7 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 .foe-rpg.pb-mirror .pb-shell .pb-strap { left: 22%; }
 .foe-rpg.pb-mirror .pb-shell .pb-strap + .pb-strap { left: auto; right: 31%; }
 .foe-rpg .pb-shell .pb-strap::after {
-  content: ""; position: absolute; top: 3px; left: -5px; right: -5px; height: 15px; border-radius: 3px;
+  content: ""; position: absolute; top: 14px; left: -7px; right: -7px; height: 20px; border-radius: 4px;
   border: 3px solid #b9b6a4; border-top-color: #e2dfcd; border-bottom-color: #77756a;
   box-shadow: 0 1px 2px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(0, 0, 0, .35);
   background: linear-gradient(90deg, transparent calc(50% - 1.5px), #c9c6b4 calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
@@ -1530,6 +1530,8 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
   grid-column: 1 / -1; grid-row: 1; height: 40px; min-height: 0; margin: 0; padding: 0 4px; border: 0; font-size: 0;
   background: none; text-shadow: none; cursor: grab; position: relative; z-index: 1; align-self: start; padding-right: 96px;
 }
+/* zakładki karty — tylko jako okrągłe przyciski pod ekranem */
+.foe-rpg.application.pb-casing:not(.minimized) > .window-content nav.tabs[data-group="primary"] { display: none; }
 /* zamykanie — tylko przyciskiem POWER w prawym górnym rogu (jak krzyżyk Foundry); menu ⋮ zostaje obok */
 .foe-rpg.application.pb-casing:not(.minimized) > .window-header [data-action="close"] { display: none; }
 .foe-rpg.application.pb-casing:not(.minimized) > .window-header :is(.window-title, .window-icon) { visibility: hidden; }

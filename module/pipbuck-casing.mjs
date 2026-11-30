@@ -37,7 +37,7 @@ const KNOB = `<svg class="pb-knob" viewBox="0 0 100 100" aria-hidden="true">
 </svg>`;
 
 /** Przyciski zakładek pod ekranem: [zakładka karty, napis]. */
-const FOOT_TABS = () => [["main", t("pb|STAT")], ["combat", t("pb|COMBAT")], ["gear", t("pb|ITEMS")], ["magic", t("pb|MAGIC")], ["notes", t("pb|DATA")]];
+const FOOT_TABS = () => [["main", t("pb|STAT")], ["combat", t("pb|COMBAT")], ["gear", t("pb|ITEMS")], ["magic", t("pb|MAGIC")], ["notes", t("pb|DATA")], ["settings", t("pb|SETUP")]];
 
 /** Części obudowy (HTML): góra (tabliczka, POWER), panel boczny, prawa strona (pokrętła, holotaśmy), przyciski. */
 export function casingParts({ model = "3000" } = {}) {

@@ -3518,6 +3518,7 @@ export default {
   "Power off (close the sheet)": "Wyłącz (zamyka kartę)",
   "Holotape slot": "Gniazdo holotaśm",
   "pb|COLOR": "BARWA",
+  "pb|SETUP": "USTAW.",
   "pb|CRT": "EFEKT",
   "Screen color: {c} (click — the next one)": "Barwa ekranu: {c} (kliknij — następna)",
   "Scan lines: on (click to turn off)": "Linie CRT: włączone (kliknij, żeby wyłączyć)",
