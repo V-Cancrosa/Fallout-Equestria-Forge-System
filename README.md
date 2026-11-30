@@ -265,9 +265,13 @@ Siodła bojowe i pancerze wspomagane (s. 161–170, 460):
   ze szkoleniem kary AGI z pancerza znikają. Talizman naprawczy (klucz przy pancerzu): 2 DT na lokację za jednostkę złomu.
 
 Obudowa PipBucka: postać z założonym PipBuckiem ma kartę w jego obudowie (rysunek własny według szkicu PipBucka 3000,
-inspiracja: jeffk38uk) — ekran w grubej ramce, z boku tarcza miernika, tabliczka z modelem (z nazwy przedmiotu: 2000, 3000,
-Alpha, Delta, Golden…) i pokrętło radia, pod ekranem przyciski STATS / ITEMS / DATA, wyrzutnik z boku zamyka kartę, okno
-przeciąga się za górną krawędź. Lewa albo prawa noga — ustawienie gracza („PipBuck na lewej czy prawej nodze”).
+inspiracja: jeffk38uk). Sylwetka urządzenia z wypukłym panelem bocznym i skórzanymi paskami nad i pod obudową; ekran
+w grubej ramce, u góry tabliczka „PIPBUCK-… SERIES” (model z nazwy przedmiotu: 2000, 3000, Alpha, Delta, Golden…),
+w prawym górnym rogu czerwony POWER (zamyka kartę zamiast krzyżyka; menu ⋮ zostaje). Z boku tarcza RAD i tabliczka
+z modelem, z drugiej strony małe pokrętła BARWA (kolor ekranu) i EFEKT (linie CRT) oraz szczelina na holotaśmy.
+Zakładki — okrągłe przyciski pod ekranem (STAT, WALKA, EKW., MAGIA, DANE, USTAW.). Ekran włącza się przy otwarciu
+i gaśnie przy zamknięciu; zwinięta dwuklikiem karta to metalowa listwa z diodą (animacje wyłącza „efekty karty”
+albo systemowe „ogranicz ruch”). Lewa albo prawa noga — ustawienie gracza („PipBuck na lewej czy prawej nodze”).
 
 Sylwetka PipBucka / V.A.T.S. (zakładka Walka, „Rany, okaleczenia i DT”): kucyk ziemski i jednorożec — z boku, jak ekran
 STAT w Falloucie (bliższe nogi to prawe, dalsze — lewe; róg dorysowany przy czole); kucyki ze skrzydłami — z góry „na
