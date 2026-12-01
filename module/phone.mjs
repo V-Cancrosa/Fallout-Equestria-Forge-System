@@ -59,20 +59,56 @@ function openSheet() {
   return null;
 }
 
+/** MG: pauza / wznowienie gry (na telefonie nie ma spacji). */
+export function togglePause() {
+  if (!game.user?.isGM) return;
+  try { game.togglePause(!game.paused, { broadcast: true }); }
+  catch { game.togglePause(!game.paused, true); }   // starsze Foundry: (pause, push)
+}
+
+/** Pełny ekran — chowa paski przeglądarki (Android; iPhone tego nie pozwala, tam: „Do ekranu początkowego”). */
+const canFullscreen = () => !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+function toggleFullscreen() {
+  if (document.fullscreenElement) return document.exitFullscreen?.();
+  return document.documentElement.requestFullscreen?.({ navigationUI: "hide" })?.catch(err => console.warn(`${F} | fullscreen`, err));
+}
+
+/** Przyciski pauzy i pełnego ekranu pokazują aktualny stan. */
+function syncBar() {
+  if (!bar) return;
+  const p = bar.querySelector('[data-act="pause"]');
+  if (p) {
+    p.hidden = !game.user?.isGM;
+    p.classList.toggle("alert", !!game.paused);
+    p.querySelector("i").className = `fa-solid ${game.paused ? "fa-play" : "fa-pause"}`;
+    p.title = game.paused ? t("Resume the game") : t("Pause the game");
+  }
+  const f = bar.querySelector('[data-act="full"]');
+  if (f) {
+    f.hidden = !canFullscreen();
+    f.querySelector("i").className = `fa-solid ${document.fullscreenElement ? "fa-compress" : "fa-expand"}`;
+  }
+}
+
 function buildBar() {
   if (bar) return bar;
   bar = document.createElement("nav");
   bar.id = "foe-phone-bar";
   bar.setAttribute("aria-label", t("Phone mode"));
   const btn = (view, icon, label) => `<button type="button" data-view="${view}"><i class="fa-solid ${icon}"></i><span>${label}</span></button>`;
-  bar.innerHTML = btn("map", "fa-map", t("phone|MAP")) + btn("sheet", "fa-id-card", t("phone|SHEET")) + btn("chat", "fa-comments", t("phone|CHAT")) + btn("more", "fa-bars", t("phone|MORE"));
+  const act = (a, icon, title) => `<button type="button" class="small" data-act="${a}" title="${title}" aria-label="${title}"><i class="fa-solid ${icon}"></i></button>`;
+  bar.innerHTML = btn("map", "fa-map", t("phone|MAP")) + btn("sheet", "fa-id-card", t("phone|SHEET")) + btn("chat", "fa-comments", t("phone|CHAT")) + btn("more", "fa-bars", t("phone|MORE"))
+    + act("pause", "fa-pause", t("Pause the game")) + act("full", "fa-expand", t("Full screen"));
   bar.addEventListener("click", ev => {
-    const b = ev.target.closest("[data-view]");
+    const b = ev.target.closest("[data-view], [data-act]");
     if (!b) return;
     ev.preventDefault();
+    if (b.dataset.act === "pause") return togglePause();
+    if (b.dataset.act === "full") return toggleFullscreen();
     if (b.dataset.view === "sheet") openSheet(); else setView(b.dataset.view);
   });
   document.body.append(bar);
+  syncBar();
   return bar;
 }
 
@@ -97,6 +133,7 @@ export function applyPhoneMode() {
   const on = phoneOn(get("phoneMode", "auto"), env());
   const was = isPhone();
   document.body.classList.toggle("foe-phone", on);
+  document.body.classList.toggle("foe-gm", !!game.user?.isGM);
   document.body.dataset.foeOrient = window.innerWidth > window.innerHeight ? "landscape" : "portrait";
   if (on) {
     buildBar();
@@ -116,6 +153,12 @@ export function registerPhoneMode() {
     scope: "client", config: true, type: String, default: "auto",
     choices: { auto: "Automatic", always: "Always", never: "Never" },
     onChange: () => applyPhoneMode()
+  });
+  Hooks.on("pauseGame", () => syncBar());
+  document.addEventListener("fullscreenchange", () => { syncBar(); applyPhoneMode(); });
+  // MG: stuknięcie w znak pauzy na mapie wznawia grę
+  document.addEventListener("click", ev => {
+    if (isPhone() && game.user?.isGM && game.paused && ev.target.closest?.("#pause")) { ev.preventDefault(); togglePause(); }
   });
   Hooks.once("ready", () => {
     applyPhoneMode();

@@ -13,7 +13,7 @@ body.foe-phone {
 #foe-phone-bar { display: none; }
 body.foe-phone #foe-phone-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10000; height: var(--foe-phone-bar);
-  display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 4px env(safe-area-inset-bottom, 0px);
+  display: grid; grid-template-columns: repeat(4, 1fr) auto auto; padding: 0 4px env(safe-area-inset-bottom, 0px);
   background: linear-gradient(180deg, #1d211c, #0b0d0a); border-top: 2px solid var(--pip, #4dff8a);
   box-shadow: 0 -4px 16px rgba(0, 0, 0, .7);
 }
@@ -23,13 +23,24 @@ body.foe-phone #foe-phone-bar button {
   font: 1rem/1 var(--foe-crt, monospace); letter-spacing: .1em; text-transform: uppercase;
 }
 body.foe-phone #foe-phone-bar button i { font-size: 1.25rem; }
+body.foe-phone #foe-phone-bar button.small { width: 46px; opacity: .8; }
+body.foe-phone #foe-phone-bar button[hidden] { display: none; }
+body.foe-phone #foe-phone-bar button.alert { opacity: 1; color: var(--pip-alert, #ffd24a); text-shadow: 0 0 8px currentColor; animation: foe-phone-blink 1.6s steps(2) infinite; }
+@keyframes foe-phone-blink { 50% { opacity: .55; } }
 body.foe-phone #foe-phone-bar button.active { opacity: 1; text-shadow: 0 0 6px var(--pip, #4dff8a); background: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--pip, #4dff8a) 25%, transparent), transparent 70%); }
 
 /* ---------- to, czego na telefonie nie trzeba ---------- */
 body.foe-phone :is(#hotbar, #players, #scene-navigation, #chat-notifications) { display: none !important; }
 
 /* ---------- MAPA: scena i większe narzędzia ---------- */
-body.foe-phone #scene-controls :is(button, .control, li) { min-width: 44px; min-height: 44px; }
+/* narzędzia sceny: większe pod palec (rozmiar Foundry), a gdy się nie mieszczą — przewijane, nie ucięte */
+body.foe-phone #ui-left { --control-size: 44px; }
+body.foe-phone :is(#ui-left, #ui-left-column-1, #scene-controls) { overflow: visible; }
+body.foe-phone #scene-controls :is(#scene-controls-layers, #scene-controls-tools, menu) {
+  max-height: calc(100dvh - var(--foe-phone-bar) - var(--foe-phone-top) - 16px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+}
+/* MG: znak pauzy to przycisk */
+body.foe-phone.foe-gm #pause { pointer-events: auto; cursor: pointer; }
 body.foe-phone #interface { padding-bottom: var(--foe-phone-bar); }
 body.foe-phone:not([data-foe-phone-view="chat"]):not([data-foe-phone-view="more"]) #sidebar { display: none !important; }
 body.foe-phone:not([data-foe-phone-view="map"]) :is(#scene-controls, #ui-left) { visibility: hidden; }
@@ -75,6 +86,40 @@ body.foe-phone .foe-rpg nav.tabs > * { flex: none; padding: 10px 12px; }
 body.foe-phone .foe-rpg .window-content { overflow-x: hidden; }
 body.foe-phone .foe-rpg .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-/* w poziomie: niższy pasek */
-body.foe-phone[data-foe-orient="landscape"] { --foe-phone-bar: calc(46px + env(safe-area-inset-bottom, 0px)); }
-body.foe-phone[data-foe-orient="landscape"] #foe-phone-bar button { height: 46px; flex-direction: row; gap: 8px; }
+/* w poziomie: pasek pionowo po prawej — wysokość ekranu jest wtedy najcenniejsza */
+body.foe-phone[data-foe-orient="landscape"] {
+  --foe-phone-bar: 0px; --foe-phone-side: calc(62px + env(safe-area-inset-right, 0px));
+}
+body.foe-phone[data-foe-orient="landscape"] #foe-phone-bar {
+  left: auto; top: 0; width: var(--foe-phone-side); height: 100dvh; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 0;
+  grid-template-columns: 1fr; grid-auto-rows: 1fr; grid-template-rows: none; border-top: 0; border-left: 2px solid var(--pip, #4dff8a);
+}
+body.foe-phone[data-foe-orient="landscape"] #foe-phone-bar button { height: auto; min-height: 0; font-size: .62rem; letter-spacing: .04em; }
+body.foe-phone[data-foe-orient="landscape"] #foe-phone-bar button.small { width: auto; height: auto; }
+/* bardzo niski ekran (paski przeglądarki): same ikony */
+@media (max-height: 360px) { body.foe-phone[data-foe-orient="landscape"] #foe-phone-bar button span { display: none; } }
+body.foe-phone[data-foe-orient="landscape"] #interface { padding-bottom: 0; padding-right: var(--foe-phone-side); }
+body.foe-phone[data-foe-orient="landscape"] .application:has(> .window-header):not(.dialog):not(.minimized),
+body.foe-phone[data-foe-orient="landscape"] .application.dialog:not(.minimized) { right: var(--foe-phone-side) !important; width: auto !important; max-width: none !important; }
+body.foe-phone[data-foe-orient="landscape"]:is([data-foe-phone-view="chat"], [data-foe-phone-view="more"]) #sidebar { right: var(--foe-phone-side) !important; width: auto !important; }
+
+/* ---------- etap A: mapa pod palec (phone-touch.mjs) ---------- */
+body.foe-phone #board { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#foe-touch-panel { display: none; }
+body.foe-phone[data-foe-phone-view="map"] #foe-touch-panel {
+  position: fixed; z-index: 9500; right: 8px; bottom: calc(var(--foe-phone-bar) + 8px);
+  display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px;
+  background: rgba(10, 12, 9, .82); border: 1px solid color-mix(in srgb, var(--pip, #4dff8a) 55%, transparent); box-shadow: 0 4px 14px rgba(0, 0, 0, .6);
+}
+body.foe-phone #foe-touch-panel button {
+  width: 44px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; border-radius: 8px;
+  color: var(--pip, #4dff8a); background: transparent; border: 1px solid transparent; box-shadow: none; font-size: 1.1rem;
+}
+body.foe-phone #foe-touch-panel button.active { background: color-mix(in srgb, var(--pip, #4dff8a) 22%, transparent); border-color: var(--pip, #4dff8a); text-shadow: 0 0 6px var(--pip, #4dff8a); }
+body.foe-phone #foe-touch-panel .sep { height: 1px; margin: 2px 4px; background: color-mix(in srgb, var(--pip, #4dff8a) 40%, transparent); }
+/* w poziomie: panel w dwóch kolumnach obok paska, żeby zmieścił się w niskim ekranie */
+body.foe-phone[data-foe-orient="landscape"][data-foe-phone-view="map"] #foe-touch-panel {
+  right: calc(var(--foe-phone-side) + 8px); bottom: 8px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); max-height: calc(100dvh - 16px);
+}
+body.foe-phone[data-foe-orient="landscape"] #foe-touch-panel .sep { display: none; }
+@media (max-height: 260px) { body.foe-phone[data-foe-orient="landscape"] #foe-touch-panel { grid-template-rows: repeat(3, auto); } body.foe-phone #foe-touch-panel button { width: 38px; height: 38px; } }
