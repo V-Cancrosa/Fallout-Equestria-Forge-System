@@ -54,6 +54,7 @@ import { registerCasingSettings } from "./pipbuck-casing.mjs";
 import { registerIntegrations } from "./integrations.mjs";
 import { registerHubSyncSettings, registerHubSyncHooks } from "./hub-sync.mjs";
 import { registerRuleLinks } from "./rules.mjs";
+import { registerPhoneMode } from "./phone.mjs";
 import { registerFxSettings, registerFxHooks } from "./fx.mjs";
 import { registerFxStatusSettings, registerFxStatusHooks } from "./fx-status.mjs";
 
@@ -109,6 +110,7 @@ Hooks.once("init", () => {
   registerCalendarHooks();
   registerCatalogButton();
   registerDisplaySettings();
+  registerPhoneMode();
   registerCreatorSettings();
   registerCombatSettings();
   registerSatsSettings();

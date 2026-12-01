@@ -18,6 +18,16 @@ Strzałka przywraca wartość domyślną, „Zapisz” zapisuje wszystkie zmiany
 zmieniają swoje ustawienia (wygląd, dźwięk, animacje); światowe widzą tylko do odczytu. Przyciski narzędzi MG
 (ustawienia tokenów, własne wyglądy kart, kalendarz w Simple Calendar) są w kategorii „Narzędzia MG”.
 
+## Tryb telefonu
+
+Na telefonie (wąski ekran dotykowy) system sam przełącza się w tryb telefonu: na dole pasek PipBucka z czterema
+widokami — **MAPA** (sama scena, większe narzędzia), **KARTA** (okna na cały ekran; przycisk otwiera kartę Twojej
+postaci, u MG — zaznaczonego tokenu), **CZAT** (czat na cały ekran, większe pole i przyciski na kartach rzutów) i
+**WIĘCEJ** (pasek boczny Foundry: walka, dzienniki, aktorzy, ustawienia). Okna rzutu i ataku wysuwają się od dołu,
+przyciski są większe pod palec, pola tekstowe mają 16 px (iPhone nie przybliża ekranu), ostrzeżenie Foundry o małej
+rozdzielczości znika, a obudowa PipBucka na karcie się wyłącza (za szeroka). Nowe okno przełącza na widok KARTA.
+Ustawienie gracza „Tryb telefonu” (Wygląd i dźwięk): Automatycznie / Zawsze / Nigdy. Działa w pionie i w poziomie.
+
 ## Aktualizacja systemu
 Po aktualizacji systemu (Foundry, The Forge) **uruchom świat ponownie**: zakładka Ustawienia → „Wróć do konfiguracji”
 („Return to Setup”), potem znów uruchom świat. Samo odświeżenie strony nie wystarczy — serwer trzyma opis systemu z chwili

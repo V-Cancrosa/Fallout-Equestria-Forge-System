@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Tryb telefonu (phone.mjs) — tylko gdy body.foe-phone. Widoki (body[data-foe-phone-view]):
+   map — sama scena; sheet — okna na cały ekran; chat — czat; more — pasek boczny Foundry.
+   Okna z ramką Foundry (.application z nagłówkiem) zajmują cały ekran nad paskiem; okna dialogowe — panel od dołu.
+   ========================================================================== */
+body.foe-phone {
+  --foe-phone-bar: calc(58px + env(safe-area-inset-bottom, 0px));
+  --foe-phone-top: env(safe-area-inset-top, 0px);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ---------- pasek PipBucka na dole ---------- */
+#foe-phone-bar { display: none; }
+body.foe-phone #foe-phone-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10000; height: var(--foe-phone-bar);
+  display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 4px env(safe-area-inset-bottom, 0px);
+  background: linear-gradient(180deg, #1d211c, #0b0d0a); border-top: 2px solid var(--pip, #4dff8a);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, .7);
+}
+body.foe-phone #foe-phone-bar button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 58px; margin: 0; padding: 0;
+  color: var(--pip, #4dff8a); background: none; border: 0; border-radius: 0; box-shadow: none; opacity: .65;
+  font: 1rem/1 var(--foe-crt, monospace); letter-spacing: .1em; text-transform: uppercase;
+}
+body.foe-phone #foe-phone-bar button i { font-size: 1.25rem; }
+body.foe-phone #foe-phone-bar button.active { opacity: 1; text-shadow: 0 0 6px var(--pip, #4dff8a); background: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--pip, #4dff8a) 25%, transparent), transparent 70%); }
+
+/* ---------- to, czego na telefonie nie trzeba ---------- */
+body.foe-phone :is(#hotbar, #players, #scene-navigation, #chat-notifications) { display: none !important; }
+
+/* ---------- MAPA: scena i większe narzędzia ---------- */
+body.foe-phone #scene-controls :is(button, .control, li) { min-width: 44px; min-height: 44px; }
+body.foe-phone #interface { padding-bottom: var(--foe-phone-bar); }
+body.foe-phone:not([data-foe-phone-view="chat"]):not([data-foe-phone-view="more"]) #sidebar { display: none !important; }
+body.foe-phone:not([data-foe-phone-view="map"]) :is(#scene-controls, #ui-left) { visibility: hidden; }
+
+/* ---------- KARTA: okna z ramką na cały ekran ---------- */
+body.foe-phone .application:has(> .window-header):not(.dialog):not(.minimized) {
+  position: fixed !important; left: 0 !important; top: var(--foe-phone-top) !important; right: 0 !important;
+  width: 100vw !important; max-width: 100vw !important; height: calc(100dvh - var(--foe-phone-bar) - var(--foe-phone-top)) !important; max-height: none !important;
+  transform: none !important; border-radius: 0 !important; margin: 0 !important;
+}
+body.foe-phone .application:has(> .window-header) .window-resize-handle { display: none; }
+body.foe-phone .application:has(> .window-header) > .window-header { min-height: 44px; }
+body.foe-phone .application:has(> .window-header) > .window-header :is(button, a.header-control) { min-width: 40px; min-height: 40px; }
+/* w widokach mapy, czatu i „więcej” okna się chowają (dalej są otwarte — wracają po KARCIE) */
+body.foe-phone:not([data-foe-phone-view="sheet"]) .application:has(> .window-header):not(.dialog) { display: none !important; }
+
+/* okna dialogowe (rzut, atak, potwierdzenia) — panel od dołu, zawsze widoczny */
+body.foe-phone .application.dialog:not(.minimized) {
+  position: fixed !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: var(--foe-phone-bar) !important;
+  width: 100vw !important; max-width: 100vw !important; height: auto !important; max-height: calc(88dvh - var(--foe-phone-bar)) !important;
+  transform: none !important; border-radius: 14px 14px 0 0 !important; z-index: 9999 !important;
+}
+body.foe-phone .application.dialog .window-content { overflow-y: auto; }
+body.foe-phone .application.dialog footer button, body.foe-phone .application.dialog .form-footer button { min-height: 48px; font-size: 1rem; }
+
+/* ---------- CZAT i WIĘCEJ: pasek boczny Foundry na cały ekran ---------- */
+body.foe-phone:is([data-foe-phone-view="chat"], [data-foe-phone-view="more"]) #sidebar {
+  position: fixed !important; inset: var(--foe-phone-top) 0 var(--foe-phone-bar) 0 !important; width: 100vw !important; max-width: none !important;
+  height: auto !important; z-index: 9000; display: flex !important;
+}
+body.foe-phone:is([data-foe-phone-view="chat"], [data-foe-phone-view="more"]) #sidebar #sidebar-content { flex: 1; width: auto !important; max-width: none !important; }
+body.foe-phone[data-foe-phone-view="chat"] #sidebar-tabs { display: none !important; }
+body.foe-phone[data-foe-phone-view="more"] #sidebar-tabs :is(button, a) { min-width: 44px; min-height: 44px; }
+body.foe-phone #chat-message, body.foe-phone #chat-form textarea { font-size: 16px; min-height: 56px; }
+body.foe-phone #chat-log .foe-card :is(button, a.button) { min-height: 44px; }
+
+/* ---------- dotyk: przyciski i pola w kartach systemu ---------- */
+body.foe-phone .foe-rpg :is(input, select, textarea) { font-size: 16px; }
+body.foe-phone .foe-rpg button:not(.header-control) { min-height: 40px; }
+body.foe-phone .foe-rpg :is(a.rollable, [data-action="rollAttr"], [data-action="rollSkill"], [data-action="rollWeapon"]) { display: inline-block; min-height: 32px; padding-top: 4px; padding-bottom: 4px; }
+body.foe-phone .foe-rpg nav.tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+body.foe-phone .foe-rpg nav.tabs > * { flex: none; padding: 10px 12px; }
+body.foe-phone .foe-rpg .window-content { overflow-x: hidden; }
+body.foe-phone .foe-rpg .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* w poziomie: niższy pasek */
+body.foe-phone[data-foe-orient="landscape"] { --foe-phone-bar: calc(46px + env(safe-area-inset-bottom, 0px)); }
+body.foe-phone[data-foe-orient="landscape"] #foe-phone-bar button { height: 46px; flex-direction: row; gap: 8px; }
