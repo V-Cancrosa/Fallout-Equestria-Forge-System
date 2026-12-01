@@ -163,9 +163,9 @@ Hooks.once("init", () => {
 /** Tłumaczenia Foundry wczytane: ustawienia, typy i etykiety kart w języku gracza. */
 Hooks.once("i18nInit", () => localizeRegistrations());
 
-/** Nowa postać lub NPC → kreator (tylko u osoby, która ją utworzyła). */
+/** Nowa postać lub NPC → kreator (tylko u osoby, która ją utworzyła); Stwór nie ma kreatora. */
 Hooks.on("createActor", (actor, options, userId) => {
-  if (userId !== game.user.id || ["vehicle", "terminal", "casino"].includes(actor.type) || !game.settings.get("foe-rpg", "autoCreator")) return;
+  if (userId !== game.user.id || ["creature", "vehicle", "terminal", "casino"].includes(actor.type) || !game.settings.get("foe-rpg", "autoCreator")) return;
   if (actor.getFlag("foe-rpg", "created") || actor.items.size || actor.pack) return;
   // po chwili, żeby kreator otworzył się nad kartą postaci
   setTimeout(() => openCreator(actor), 150);

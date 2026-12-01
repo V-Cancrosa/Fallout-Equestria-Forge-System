@@ -426,6 +426,7 @@ export class NpcCreator extends HandlebarsApplicationMixin(ApplicationV2) {
 
 /** Otwiera właściwy kreator dla aktora. */
 export function openCreator(actor) {
+  if (!["character", "npc"].includes(actor?.type)) return null;   // Stwór, pojazd… — bez kreatora
   const App = actor.type === "npc" ? NpcCreator : CharacterCreator;
   const fail = err => {
     console.error("foe-rpg | creator", err);
