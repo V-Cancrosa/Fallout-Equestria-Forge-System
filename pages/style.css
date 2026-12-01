@@ -90,6 +90,8 @@ html[data-lang="en"] [data-set-lang="en"], html[data-lang="pl"] [data-set-lang="
   border: 8px solid var(--brass-dk); box-shadow: 0 0 0 3px var(--brass), 0 12px 24px #000a, inset 0 0 22px #0007;
   background: radial-gradient(ellipse at 50% 35%, #4a5462, #20262e 75%); }
 .frame svg { width: 82%; height: 88%; }
+/* im niższa ranga, tym mniej kucyka: twórca cały, redaktorzy tułów i głowa, pomocnicy głowa z szyją */
+.frame svg.bust { width: 100%; height: 100%; align-self: end; }
 /* rozmiary według rangi: twórca 1, redaktorzy ¾, pomocnicy ½, narzędzie ¼ */
 .tier1 { --w: min(62vw, 260px); --pf: 1.05rem; }
 .tier2 .portrait, .tier2 { --w: min(36vw, 195px); --pf: .95rem; }
