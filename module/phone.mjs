@@ -14,7 +14,9 @@ const get = (k, d) => { try { return game.settings.get(F, k); } catch { return d
 /** Czy to telefon: ekran dotykowy i wąski (w pionie) albo niski (w poziomie). Czysta funkcja — do testów. */
 export function looksLikePhone({ width, height, coarse }) {
   if (!coarse) return false;
-  return Math.min(width, height) <= 600 || (width <= 900 && height <= 1000);
+  const short = Math.min(width, height), long = Math.max(width, height);
+  // telefon: krótki bok do 600 px; „wersja na komputer” w Chrome (np. 847×1685) — wydłużony ekran do 900 px
+  return short <= 600 || (short <= 900 && long / short >= 1.6);
 }
 
 /** Tryb telefonu włączony? mode — ustawienie gracza, env — wymiary i rodzaj wskaźnika. */
@@ -79,7 +81,8 @@ function hideLowResWarning() {
   let text = "";
   try { text = game.i18n.localize("ERROR.LowResolution"); } catch { /* brak klucza */ }
   const strip = root => root?.querySelectorAll?.(".notification").forEach(n => {
-    if ((text && text !== "ERROR.LowResolution" && n.textContent.includes(text.slice(0, 40))) || /resolution|rozdzielczo/i.test(n.textContent)) n.remove();
+    const txt = n.textContent;
+    if ((text && text !== "ERROR.LowResolution" && txt.includes(text.slice(0, 40))) || /1024\s*px|window dimensions|resolution|rozdzielczo|wymiar/i.test(txt)) n.remove();
   });
   const box = document.getElementById("notifications");
   strip(box);
