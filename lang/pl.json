@@ -3,6 +3,7 @@
     "Actor": {
       "character": "Postać",
       "npc": "NPC",
+      "creature": "Stwór",
       "vehicle": "Pojazd",
       "terminal": "Terminal",
       "casino": "Stół do gry"

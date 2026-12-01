@@ -10,6 +10,7 @@ import { SKILLS, LOCATIONS } from "./data.mjs";
 import { armorItem } from "./catalog-data.mjs";
 import { vehicleAreas } from "./vehicle-data.mjs";
 import { t, tmap } from "./i18n.mjs";
+import { bestiaryType } from "./creature-data.mjs";
 
 const F = "foe-rpg";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -103,7 +104,7 @@ function specialsOf(notes, name) {
 const norm = s => String(s ?? "").toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 /**
- * Buduje dane aktora (typ npc) i przedmioty z wpisu bestiariusza.
+ * Buduje dane aktora (typ creature albo npc — creature-data.mjs) i przedmioty z wpisu bestiariusza.
  * catalog — data/catalog.json (dla pancerzy i parametrów znanej broni), spells/maneuvers — listy z data/.
  */
 export function buildNpc(e, { catalog = {}, spells = [], maneuvers = [], spellItemData = null, maneuverItemData = null } = {}) {
@@ -121,10 +122,11 @@ export function buildNpc(e, { catalog = {}, spells = [], maneuvers = [], spellIt
 
   const system = { notes, race: e.race ?? (e.pony ? t("Earth pony / unicorn") : e.group ?? e.name) };
   const items = [];
-  const flags = { [F]: { bestiary: e.name } };
+  const flags = { [F]: { bestiary: e.name, bestiaryKind: e.kind ?? "" } };
+  const type = bestiaryType(e);
   const art = e.icon ? { img: e.icon } : {};
   const tex = e.icon ? { texture: { src: e.icon } } : {};
-  if (!has) return { actor: { name: e.name, type: "npc", ...art, system, flags, prototypeToken: { disposition: -1, actorLink: false, ...tex } }, items };
+  if (!has) return { actor: { name: e.name, type, ...art, system, flags, prototypeToken: { disposition: -1, actorLink: false, ...tex } }, items };
 
   const level = Math.max(1, firstNum(e.lvl) || 1);
   system.level = level;
@@ -211,7 +213,7 @@ export function buildNpc(e, { catalog = {}, spells = [], maneuvers = [], spellIt
   // e.fx — stałe efekty zdolności (np. słabość do ognia: fireDt ujemne, odporność na promieniowanie)
   if (e.ab) items.push({ name: t("Abilities (bestiary)"), type: "feature", system: { kind: "other", active: true, effects: (e.fx ?? []).map(x => ({ when: "", ...x })), description: `<p>${esc(e.ab)}</p>` } });
 
-  return { actor: { name: e.name, type: "npc", ...art, system, flags, prototypeToken: { disposition: -1, actorLink: false, name: e.name, ...tex } }, items };
+  return { actor: { name: e.name, type, ...art, system, flags, prototypeToken: { disposition: -1, actorLink: false, name: e.name, ...tex } }, items };
 }
 
 let cache = null;
@@ -222,7 +224,7 @@ export function loadBestiary() {
   return cache;
 }
 
-/** Tworzy NPC w świecie (folder „FoE Bestiary” / „Bestiariusz FoE”) i otwiera kartę. */
+/** Tworzy Stwora albo NPC w świecie (folder „FoE Bestiary” / „Bestiariusz FoE”) i otwiera kartę. */
 export async function importCreature(e, deps) {
   if (!game.user.can("ACTOR_CREATE")) return ui.notifications.warn(t("Only the GM (or a player allowed to create actors) can add creatures from the bestiary."));
   const { actor, items } = buildNpc(e, deps);

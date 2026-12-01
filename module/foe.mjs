@@ -1,11 +1,11 @@
-import { CharacterData, NpcData, VehicleData, WeaponData, ArmorData, GearData, FeatureData, SpellData } from "./data.mjs";
+import { CharacterData, NpcData, CreatureData, VehicleData, WeaponData, ArmorData, GearData, FeatureData, SpellData } from "./data.mjs";
 import { FoeVehicleSheet } from "./vehicle-sheet.mjs";
 import { registerVehicleHooks } from "./vehicle.mjs";
 import { registerCyberSettings, registerCyberHooks } from "./cyber.mjs";
 import { registerPermissionSettings, registerPermissionHooks } from "./permissions.mjs";
 import { registerShadowHooks } from "./shadow.mjs";
 import { registerMagicHooks } from "./magic.mjs";
-import { FoeActorSheet, FoeItemSheet } from "./sheets.mjs";
+import { FoeActorSheet, FoeCreatureSheet, FoeItemSheet } from "./sheets.mjs";
 import { registerCombatHooks } from "./attack.mjs";
 import { openCreator } from "./creator.mjs";
 import { openCatalog, registerCatalogButton, loadCatalog } from "./catalog.mjs";
@@ -61,7 +61,7 @@ Hooks.once("init", () => {
   registerLanguageSetting();
   registerI18nHelpers();
   registerRuleLinks();
-  CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData, vehicle: VehicleData, terminal: terminalDataClass(), casino: casinoDataClass() };
+  CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData, creature: CreatureData, vehicle: VehicleData, terminal: terminalDataClass(), casino: casinoDataClass() };
   CONFIG.Item.dataModels = { weapon: WeaponData, armor: ArmorData, gear: GearData, feature: FeatureData, spell: SpellData };
   // tokeny: stany FoE, celownik V.A.T.S. jako znacznik tury, paski (z „Do śmierci”), domyślne ustawienia nowych postaci
   configureTokens();
@@ -77,6 +77,7 @@ Hooks.once("init", () => {
     ? SheetConfig.registerSheet(cls, "foe-rpg", sheet, opts)
     : (cls === Actor ? foundry.documents.collections.Actors : foundry.documents.collections.Items).registerSheet("foe-rpg", sheet, opts));
   register(Actor, FoeActorSheet, { types: ["character", "npc"], makeDefault: true, label: "FoE: character sheet" });
+  register(Actor, FoeCreatureSheet, { types: ["creature"], makeDefault: true, label: "FoE: creature (survival guide)" });
   register(Actor, FoeVehicleSheet, { types: ["vehicle"], makeDefault: true, label: "FoE: vehicle sheet" });
   register(Actor, FoeTerminalSheet, { types: ["terminal"], makeDefault: true, label: "FoE: terminal" });
   register(Actor, FoeCasinoSheet, { types: ["casino"], makeDefault: true, label: "FoE: gaming table" });

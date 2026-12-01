@@ -53,7 +53,7 @@ const TABS = () => ({
     head: [t("col|Type"), t("Cost"), t("Effects"), t("Status")] }
 });
 /** Zakładki widoczne dla tego okna: „Traits & Hindrances” tylko dla MG na karcie postaci lub NPC. */
-const tabOk = (def, actor) => !def.gmActor || (isGM() && ["character", "npc"].includes(actor?.type));
+const tabOk = (def, actor) => !def.gmActor || (isGM() && ["character", "npc", "creature"].includes(actor?.type));
 const PERK_STATUS = tmap({ ok: "✓ available", unknown: "? check", fail: "✗", taken: "■ has it" });
 const KIND_LABEL = tmap({ active: "", passive: "man|passive", variable: "man|variable MFD", special: "man|special" });
 

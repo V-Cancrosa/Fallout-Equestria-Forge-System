@@ -12,7 +12,7 @@
     { "lang": "en", "name": "English", "path": "lang/en.json" }
   ],
   "documentTypes": {
-    "Actor": { "character": {}, "npc": {}, "vehicle": {}, "terminal": {}, "casino": {} },
+    "Actor": { "character": {}, "npc": {}, "creature": {}, "vehicle": {}, "terminal": {}, "casino": {} },
     "Item": { "weapon": {}, "armor": {}, "gear": {}, "feature": {}, "spell": {} }
   },
   "packs": [

@@ -106,7 +106,7 @@ export function tfields(obj, fields = ["label", "desc"]) {
 
 /** Etykiety typów dokumentów (Foundry pokazuje je w oknie tworzenia i na listach). */
 const TYPE_LABELS = {
-  Actor: { character: N_("Character"), npc: N_("NPC"), vehicle: N_("Vehicle"), terminal: N_("Terminal"), casino: N_("Gaming table") },
+  Actor: { character: N_("Character"), npc: N_("NPC"), creature: N_("Creature"), vehicle: N_("Vehicle"), terminal: N_("Terminal"), casino: N_("Gaming table") },
   Item: { weapon: N_("Weapon"), armor: N_("Armor"), gear: N_("Item"), feature: N_("Feature"), spell: N_("Spell") }
 };
 

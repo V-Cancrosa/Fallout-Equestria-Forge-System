@@ -281,7 +281,7 @@ async function dropOp({ op, actor: uuid, itemId, qty, token, user }) {
 
 /** Kto podnosi: zaznaczony własny token, potem postać gracza. */
 function pickerActor() {
-  const own = (canvas?.tokens?.controlled ?? []).map(tk => tk.actor).find(a => a?.isOwner && ["character", "npc"].includes(a.type));
+  const own = (canvas?.tokens?.controlled ?? []).map(tk => tk.actor).find(a => a?.isOwner && ["character", "npc", "creature"].includes(a.type));
   return own ?? game.user.character ?? null;
 }
 

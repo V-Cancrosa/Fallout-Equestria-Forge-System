@@ -17,7 +17,9 @@ import { levelUp, undoLevelUp, promptAwardXp, xpFor, xpProgression } from "./per
 import { useChem, endChem, cureAddiction, chemRows } from "./chems.mjs";
 import { useHealItem, rest, setLimb, HEAL_KINDS } from "./healing.mjs";
 import { rollActorInitiative } from "./tracker.mjs";
-import { areaLabels, areasOf } from "./bestiary.mjs";
+import { areaLabels, areasOf, BESTIARY_KINDS } from "./bestiary.mjs";
+import { convertActorType, bestiaryEntry, bestiaryKind } from "./creature.mjs";
+import { ditzyTip, canBecomeCreature } from "./creature-data.mjs";
 import { saddleState, builtInSaddle, hasPowerArmorTraining, accessoryOf, saddleKindOf, reserveCapacity } from "./saddle.mjs";
 import { fireVolley, fireTKVolley, repairPowerArmor } from "./attack.mjs";
 import { radLevel } from "./body.mjs";
@@ -178,7 +180,8 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       setLove: FoeActorSheet.#onSetLove,
       selfRepair: FoeActorSheet.#onSelfRepair,
       chargeReservoir: FoeActorSheet.#onChargeReservoir,
-      qty: FoeActorSheet.#onQty
+      qty: FoeActorSheet.#onQty,
+      convertType: FoeActorSheet.#onConvertType
     }
   };
 
@@ -239,7 +242,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     ctx.system = sys;
     ctx.tabs = this._prepareTabs("primary");
     for (const tab of Object.values(ctx.tabs ?? {})) if (tab?.label) tab.label = t(tab.label);
-    ctx.isNpc = this.document.type === "npc";
+    ctx.isNpc = this.document.type !== "character";
     ctx.isGM = game.user.isGM;
     // wygląd karty: drabinka warunków (skins.mjs); gracz wybiera z dostępnych, MG może wymusić dowolny
     const ladder = skinLadder(this.document);
@@ -905,6 +908,20 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     openCreator(this.document);
   }
 
+  static async #onConvertType() { await convertActorType(this.document); }
+
+  /** MG: przycisk w menu ⋮ — NPC ↔ Stwór (NPC tylko ze stworów bestiariusza i ghuli). */
+  _getHeaderControls() {
+    const controls = super._getHeaderControls();
+    const a = this.document;
+    if (!game.user.isGM) return controls;
+    const toCreature = a.type === "npc" && (a.getFlag("foe-rpg", "bestiary") || canBecomeCreature({ kind: a.getFlag("foe-rpg", "bestiaryKind") ?? "", race: a.system?.race }));
+    if (a.type === "creature" || toCreature) {
+      controls.push({ icon: a.type === "creature" ? "fa-solid fa-user" : "fa-solid fa-paw", label: a.type === "creature" ? t("Turn into an NPC") : t("Turn into a creature"), action: "convertType" });
+    }
+    return controls;
+  }
+
   static #onSearchBody() {
     return searchBody(this.document);
   }
@@ -942,6 +959,58 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       "system.resources.sats.value": sys.resources.sats.max
     });
     ui.notifications.info(t("{name}: Luck cards and SATS restored.", { name: this.document.name }));
+  }
+}
+
+/**
+ * Karta Stwora (bestiariusz): jedna strona z „The Wasteland Survival Guide” Ditzy Doo — atrybuty, strefy trafień
+ * z kratkami ran, ataki, umiejętności, ruch, zdolności, łup i rada Ditzy na tabliczce kredowej (creature-data.mjs).
+ * Bez kreatora, poziomów, przetrwania i PipBucka; akcje rzutów i ran — jak w karcie postaci.
+ */
+export class FoeCreatureSheet extends FoeActorSheet {
+  static DEFAULT_OPTIONS = {
+    classes: ["creature-sheet"],
+    position: { width: 560, height: 860 }
+  };
+
+  static PARTS = {
+    sheet: { template: `${P}/actor/creature.hbs`, scrollable: [".cr-scroll"] }
+  };
+
+  static TABS = {};
+
+  _prepareTabs() { return {}; }
+
+  async _prepareContext(options) {
+    const ctx = await super._prepareContext(options);
+    const doc = this.document;
+    const sys = doc.system;
+    const entry = await bestiaryEntry(doc);
+    const kind = doc.getFlag("foe-rpg", "bestiaryKind") || entry?.kind || await bestiaryKind(doc) || "animal";
+    const mvNames = { ground: t("mv|ground"), fly: t("fx|flight"), dig: t("mv|digging"), swim: t("mv|swimming"), sneak: t("mv|sneaking") };
+    for (const a of ctx.attrs) a.short = a.key.toUpperCase();
+    ctx.creature = {
+      kindLabel: BESTIARY_KINDS[kind] ?? "",
+      page: entry?.p ?? "", danger: entry?.lvl ?? String(sys.level ?? ""),
+      movement: entry?.mv ? Object.entries(entry.mv).map(([k, v]) => `${mvNames[k] ?? k} ${v} ft`).join(" · ") : `${t("mv|ground")} ${sys.speed} ft`,
+      loot: entry?.loot ?? "",
+      tip: t(ditzyTip(doc.name, kind)),
+      locations: ctx.locations.map(l => ({
+        ...l,
+        boxes: Array.from({ length: Math.max(1, l.limit || 1) }, (_, i) => ({ hit: i < l.wounds, cr: i + 1 === l.crippleAt, mm: i + 1 === l.limit }))
+      })),
+      abilities: ctx.features.map(f => ({ id: f.id, name: f.name, html: f.system.description ?? "" })),
+      gear: this.document.items.filter(i => i.type === "armor" || i.type === "gear").map(i => ({ id: i.id, name: i.name, img: i.img, qty: i.system.qty ?? 1, many: (Number(i.system.qty) || 1) > 1 }))
+    };
+    return ctx;
+  }
+
+  _onRender(context, options) {
+    super._onRender(context, options);
+    // własny wygląd strony z poradnika — bez skórek karty postaci
+    for (const c of [...this.element.classList]) if (c.startsWith("skin-")) this.element.classList.remove(c);
+    for (const v of (this.element.dataset.foeVars ?? "").split(" ").filter(Boolean)) this.element.style.removeProperty(v);
+    delete this.element.dataset.foeVars;
   }
 }
 

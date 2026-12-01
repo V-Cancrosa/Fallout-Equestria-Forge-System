@@ -31,7 +31,7 @@ export function regen({ value, max, carry = 0, dt, minutes = 60 }) {
   return { points, carry: full ? 0 : total - points * step };
 }
 
-const usesStrain = actor => ["character", "npc"].includes(actor?.type) && actor.system?.caster && (Number(actor.system.strainMax) || 0) > 0;
+const usesStrain = actor => ["character", "npc", "creature"].includes(actor?.type) && actor.system?.caster && (Number(actor.system.strainMax) || 0) > 0;
 
 /** Pełna pula, jeśli nigdy nie była ustawiona (0); pula już częściowo wydana zostaje, jak jest. */
 export async function ensureStrain(actor) {

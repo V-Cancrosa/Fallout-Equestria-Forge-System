@@ -347,6 +347,8 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
 
 export class CharacterData extends BaseActorData {}
 export class NpcData extends BaseActorData {}
+/** Stwór (bestiariusz): te same dane co NPC, inna karta (creature-data.mjs). */
+export class CreatureData extends NpcData {}
 
 /**
  * Pojazd (zasady w vehicle-data.mjs): strefy kadłub/kabina/napęd/uzbrojenie na lokacjach systemu,
