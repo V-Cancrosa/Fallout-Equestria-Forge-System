@@ -1,0 +1,12 @@
+name = "foe-zmiany"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+TURNSTILE_SITEKEY = "" # uzupełniane przy wdrożeniu (jawny klucz widżetu Turnstile)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "foe-zmiany"
+database_id = "" # uzupełniane po utworzeniu bazy
