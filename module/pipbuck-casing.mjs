@@ -61,9 +61,9 @@ export function casingParts({ model = "3000" } = {}) {
 }
 
 /** Barwy ekranu w kolejności pokrętła i kąt wskaźnika pokrętła dla każdej. */
-const COLORS = ["green", "amber", "blue", "white"];
-const COLOR_ANGLE = { green: -60, amber: -20, blue: 20, white: 60 };
-const COLOR_NAME = { green: "Green", amber: "Amber", blue: "Blue", white: "White" };
+const COLORS = ["green", "amber", "blue", "white", "red"];
+const COLOR_ANGLE = { green: -60, amber: -30, blue: 0, white: 30, red: 60 };
+const COLOR_NAME = { green: "Green", amber: "Amber", blue: "Blue", white: "White", red: "Red" };
 const get = (k, d) => { try { return game.settings.get(F, k); } catch { return d; } };
 
 /** Ustaw wskaźniki pokręteł (barwa, CRT) i ich podpowiedzi według ustawień gracza. */

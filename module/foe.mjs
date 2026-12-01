@@ -362,7 +362,7 @@ function registerDisplaySettings() {
     scope: "client",
     config: true,
     type: String,
-    choices: { green: "Green", amber: "Amber", blue: "Blue", white: "White" },
+    choices: { green: "Green", amber: "Amber", blue: "Blue", white: "White", red: "Red" },
     default: "green",
     onChange: apply
   });

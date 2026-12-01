@@ -27,6 +27,7 @@ body.foe-ui, .foe-welcome {
 body.foe-ui[data-foe-pip="amber"], body[data-foe-pip="amber"] .foe-welcome { --pip: #ffb547; --pip-alert: #ff5040; }
 body.foe-ui[data-foe-pip="blue"],  body[data-foe-pip="blue"] .foe-welcome  { --pip: #5fd8ff; --pip-alert: #ff6a5a; }
 body.foe-ui[data-foe-pip="white"], body[data-foe-pip="white"] .foe-welcome { --pip: #e4f2e8; --pip-alert: #ff6a5a; }
+body.foe-ui[data-foe-pip="red"],   body[data-foe-pip="red"] .foe-welcome   { --pip: #ff5a48; --pip-alert: #ffd24a; }
 body.foe-ui[data-foe-crt="on"] { --pip-scan: rgba(0, 0, 0, .2); }
 
 /* ==========================================================================
