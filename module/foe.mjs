@@ -31,6 +31,7 @@ import { registerPink } from "./pink.mjs";
 import { registerSettingsHub } from "./settings-hub.mjs";
 import { registerStrain } from "./strain.mjs";
 import { registerHazards } from "./hazards.mjs";
+import { registerWebScreen, openScreen, shareScreen, closeShared, screenPicker } from "./webscreen.mjs";
 import { registerConfirmSettings, registerConfirmHooks } from "./confirm.mjs";
 import { registerTimeSkipSettings, registerTimeSkipHooks } from "./timeskip.mjs";
 import { registerSkinHooks, registerSkinSettings } from "./skin-apply.mjs";
@@ -126,6 +127,7 @@ Hooks.once("init", () => {
   registerSettingsHub();
   registerStrain();
   registerHazards();
+  registerWebScreen();
   registerTimeSkipHooks();
   registerConfirmHooks();
   registerSkinSettings();
@@ -155,7 +157,7 @@ Hooks.once("init", () => {
   registerFxStatusSettings();
   registerFxStatusHooks();
   registerVersionCheck();
-  game.foe = { openCatalog, setWeather, applyCalendar };
+  game.foe = { openCatalog, setWeather, applyCalendar, openScreen, shareScreen, closeScreen: closeShared, screenPicker };
 });
 
 /** Tłumaczenia Foundry wczytane: ustawienia, typy i etykiety kart w języku gracza. */

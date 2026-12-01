@@ -662,6 +662,13 @@ obrazki w dziennikach) i naprawia je — po nazwie pliku albo regułą „stary 
 i cofaniem. Instalacja: Add-on Modules → Install Module → Manifest URL
 `https://github.com/V-Cancrosa/path-doctor/releases/latest/download/module.json`.
 
+Ekran PipBucka (strona internetowa) — tylko MG, przycisk z ikoną monitora w narzędziach notatek na mapie (albo makro
+`game.foe.screenPicker()`): okno w kolorach PipBucka z dowolną stroną, jak źródło „Przeglądarka” w OBS — np. własna
+tablica Stajni, licznik czy mapa świata na GitHub Pages. „Pokaż wszystkim” otwiera ją u graczy, „Zamknij u wszystkich”
+(ikona zasilania) zamyka, dyskietka zapisuje stronę na liście ekranów świata, jest też odświeżanie i otwarcie w nowej
+karcie. Strona musi być na https i pozwalać na wyświetlanie wewnątrz innej strony — duże serwisy (Google, Facebook,
+YouTube poza filmami „embed”) zwykle na to nie pozwalają; własne strony działają.
+
 Inne moduły (działa samo, gdy moduł jest włączony):
 - Carousel Combat Tracker — przy portretach SATS, karty szczęścia, rany i ruch, a pod imieniem rasa i poziom (NPC:
   „NPC”, pojazd: „Pojazd”). To wartości domyślne: jeśli MG zmienił już listę w ustawieniach Carousel („Tooltip
