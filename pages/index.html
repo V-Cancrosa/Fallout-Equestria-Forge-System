@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallout: Equestria RPG for Foundry VTT</title>
+<meta name="description" content="Unofficial fan system for Foundry VTT (v13/v14) based on the Fallout: Equestria RPG System Core Rulebook v1.22 by Alex Georges. English with a full Polish translation.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+<header class="bar">
+  <span class="bar-title">PIPBUCK 3000 // STABLE-TEC</span>
+  <nav class="tabs">
+    <a href="#about">STAT</a><a href="#install">INSTALL</a><a href="#features">DATA</a><a href="#credits">CREDITS</a>
+  </nav>
+  <span class="langs"><button type="button" data-set-lang="en">EN</button><button type="button" data-set-lang="pl">PL</button></span>
+</header>
+
+<main>
+  <section class="hero" id="about">
+    <svg class="hero-mark" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="3"/>
+      <circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <path d="M60 22l9 24h25l-20 15 8 25-22-15-22 15 8-25-20-15h25z" fill="currentColor" opacity=".9"/>
+    </svg>
+    <div>
+      <h1>Fallout: Equestria RPG</h1>
+      <p class="sub"><span data-l="en">An unofficial fan system for <b>Foundry VTT</b> (v13–v14), built on the <i>Fallout: Equestria RPG System Core Rulebook v1.22</i> by <b>Alex Georges (RoruArcher)</b>.</span><span data-l="pl">Nieoficjalny, fanowski system do <b>Foundry VTT</b> (v13–v14) na podstawie <i>Fallout: Equestria RPG System Core Rulebook v1.22</i> autorstwa <b>Alexa Georgesa (RoruArchera)</b>.</span></p>
+      <p><span data-l="en">English, with the rulebook's own terms — and a full Polish translation each player can switch on. Made for and tested on <b>The Forge</b>.</span><span data-l="pl">Po angielsku, z terminami z podręcznika — i z pełnym tłumaczeniem na polski, które każdy gracz włącza dla siebie. Robiony i testowany na <b>The Forge</b>.</span></p>
+      <p class="cta"><a class="btn" href="#install"><span data-l="en">Install</span><span data-l="pl">Instalacja</span></a> <a class="btn ghost" href="https://github.com/V-Cancrosa/Fallout-of-Equestria-Forge-System">GitHub</a></p>
+    </div>
+  </section>
+
+  <section id="install" class="panel">
+    <h2><span data-l="en">Installation</span><span data-l="pl">Instalacja</span></h2>
+    <ol>
+      <li><span data-l="en">Foundry / The Forge → <b>Game Systems</b> → <b>Install System</b>.</span><span data-l="pl">Foundry / The Forge → <b>Game Systems</b> → <b>Install System</b>.</span></li>
+      <li><span data-l="en">Paste the <b>Manifest URL</b> and click Install:</span><span data-l="pl">Wklej <b>Manifest URL</b> i kliknij Install:</span>
+        <div class="copy"><code id="manifest">https://github.com/V-Cancrosa/Fallout-of-Equestria-Forge-System/releases/latest/download/system.json</code><button type="button" data-copy="manifest"><span data-l="en">Copy</span><span data-l="pl">Kopiuj</span></button></div></li>
+      <li><span data-l="en">Create a world with the <b>Fallout: Equestria RPG</b> system. Updates arrive the usual way (Update in the systems list).</span><span data-l="pl">Utwórz świat z systemem <b>Fallout: Equestria RPG</b>. Aktualizacje przychodzą zwykłą drogą (Update na liście systemów).</span></li>
+      <li><span data-l="en">Polish: Configure Settings → System Settings → “Language (Fallout: Equestria)”.</span><span data-l="pl">Polski: Konfiguruj ustawienia → Ustawienia systemu → „Language (Fallout: Equestria)”.</span></li>
+    </ol>
+  </section>
+
+  <section id="features">
+    <h2><span data-l="en">What's inside</span><span data-l="pl">Co jest w środku</span></h2>
+    <div class="grid">
+      <article class="card"><h3>S.P.E.C.I.A.L.</h3><p><span data-l="en">d100 roll-under with MFD steps, critical successes and failures, luck cards and rerolls, a character creator, perks, traits, hindrances and levels.</span><span data-l="pl">Rzut d100 „pod” z krokami MFD, krytyki, karty szczęścia i przerzuty, kreator postaci, perki, cechy, przywary i poziomy.</span></p></article>
+      <article class="card"><h3>S.A.T.S.</h3><p><span data-l="en">Targeted attacks with called shots, wounds and armor DT per hit location, crippling, a PipBuck body view, cover, bursts, explosives and battle saddles.</span><span data-l="pl">Celowane ataki, rany i DT pancerza na każdą lokację, okaleczenia, sylwetka na PipBucku, osłona, serie, materiały wybuchowe i siodła bojowe.</span></p></article>
+      <article class="card"><h3><span data-l="en">Magic</span><span data-l="pl">Magia</span></h3><p><span data-l="en">Unicorn spells with strain and overglow, telekinesis, zebra alchemy and talismans, flight maneuvers, bat ponies, changelings and alicorns.</span><span data-l="pl">Zaklęcia jednorożców ze strainem i przeładowaniem, telekineza, alchemia i talizmany zebr, manewry lotu, nietoperze kucyki, podmieńce i alikorny.</span></p></article>
+      <article class="card"><h3><span data-l="en">Survival</span><span data-l="pl">Przetrwanie</span></h3><p><span data-l="en">Food, water and canteens, sleep, radiation, taint, the pink cloud, diseases, weather and travel across the wasteland with random encounters.</span><span data-l="pl">Jedzenie, woda i manierki, sen, promieniowanie, skażenie, różowa chmura, choroby, pogoda i podróże przez pustkowia z losowymi spotkaniami.</span></p></article>
+      <article class="card"><h3><span data-l="en">Catalog &amp; bestiary</span><span data-l="pl">Katalog i bestiariusz</span></h3><p><span data-l="en">The rulebook's weapons, armor and gear, and 95 creatures and NPCs. Monsters get a compact page from Ditzy Doo's <i>Wasteland Survival Guide</i>.</span><span data-l="pl">Broń, pancerze i ekwipunek z podręcznika oraz 95 stworzeń i NPC. Potwory mają zwartą stronę z <i>Wasteland Survival Guide</i> Ditzy Doo.</span></p></article>
+      <article class="card"><h3>PipBuck</h3><p><span data-l="en">Sheets that look like a PipBuck screen (green, amber, blue, white), a PipBuck casing for characters who wear one, CRT effects, a rules compendium and a PipBuck web screen for the GM.</span><span data-l="pl">Karty jak ekran PipBucka (zielony, bursztynowy, niebieski, biały), obudowa PipBucka dla postaci, które go noszą, efekty CRT, kompendium zasad i ekran WWW dla MG.</span></p></article>
+    </div>
+    <p class="note"><span data-l="en">Works with Dice So Nice, Carousel Combat Tracker, Dice Tray, Levels, Monk's Active Tile Triggers, Tokenizer, PopOut!, Break Time and Simple Calendar.</span><span data-l="pl">Współpracuje z Dice So Nice, Carousel Combat Tracker, Dice Tray, Levels, Monk's Active Tile Triggers, Tokenizer, PopOut!, Break Time i Simple Calendar.</span></p>
+  </section>
+
+  <section class="panel" id="ours">
+    <h2><span data-l="en">Rulebook and our additions</span><span data-l="pl">Podręcznik i nasze dodatki</span></h2>
+    <p><span data-l="en">The rules are Alex Georges' work. Everything we added on top — house rules, extra creatures such as the Timberwolf Pup, Ditzy's tips, interface features — is marked in the system as ours. A switch between the pure rulebook (<b>Legacy</b>) and our continuation is planned.</span><span data-l="pl">Zasady to praca Alexa Georgesa. Wszystko, co dodaliśmy — zasady domowe, dodatkowe stworzenia jak Timberwolf Pup, rady Ditzy, funkcje interfejsu — jest w systemie oznaczone jako nasze. Planujemy przełącznik między czystym podręcznikiem (<b>Legacy</b>) a naszą kontynuacją.</span></p>
+  </section>
+
+  <section class="panel">
+    <h2><span data-l="en">More from the same workshop</span><span data-l="pl">Więcej z tego samego warsztatu</span></h2>
+    <p><a href="https://github.com/V-Cancrosa/path-doctor"><b>Path Doctor</b></a> — <span data-l="en">a module for any system that finds and fixes broken file paths after you tidy your Forge Asset Library.</span><span data-l="pl">moduł do każdego systemu, który znajduje i naprawia zepsute ścieżki plików po porządkach w Asset Library na Forge.</span></p>
+  </section>
+
+  <section id="credits" class="panel">
+    <h2><span data-l="en">Credits</span><span data-l="pl">Podziękowania</span></h2>
+    <h3><span data-l="en">Fallout: Equestria RPG System — Core Rulebook</span><span data-l="pl">Fallout: Equestria RPG System — podręcznik</span></h3>
+    <dl>
+      <dt><span data-l="en">System construction</span><span data-l="pl">Twórca systemu</span></dt><dd>Alex Georges (RoruArcher, ArcherofHope)</dd>
+      <dt><span data-l="en">Editors and major contributors</span><span data-l="pl">Redaktorzy i główni współtwórcy</span></dt><dd>Joesh Baker, Jacob Buchowiecki, Zack Weiler, Lucy Bowen, Alton DeHaan, Justin Gronet, Jeremiah Magni</dd>
+      <dt><span data-l="en">Players and 1st gen testers</span><span data-l="pl">Gracze i pierwsi testerzy</span></dt><dd>David Avila, Chad Brantley, David Buckley, Rory Burtzlaff, George Bushnell, Evan Carr, Chris Schutter, Mitchell Cipriano, Jason Clements, Matthew Detering, Christina Duarte, Ian Fraser, Greg Frederickson, Liam Gow, Kiera Hebert, Alex Hill, Lilly Hobgood, Ken Hoojew, Sara Mason, Jake Maxson, Nathan Milgram, Derek Muir, Colton Parsons, Daniel Saavedra, Emiel Schaap, Lisa Slaughter, Michael Williams, Dana Wittlinger, Andrew Wood</dd>
+      <dt><span data-l="en">The Fallout: Equestria universe</span><span data-l="pl">Uniwersum Fallout: Equestria</span></dt><dd>Kkat, Somber, Mimezinga, No One <span data-l="en">and all the other writers</span><span data-l="pl">i wszyscy inni autorzy</span></dd>
+    </dl>
+    <h3><span data-l="en">This Foundry system</span><span data-l="pl">Ten system do Foundry</span></h3>
+    <ul>
+      <li><span data-l="en">Made by</span><span data-l="pl">Autor</span>: V-Cancrosa</li>
+      <li><span data-l="en">Pony side view: “MLP template SVG — rotation chart” by Stabzor (marked free to use); PipBuck casing drawn in-house, inspired by jeffk38uk's PipBuck-3000 concept.</span><span data-l="pl">Sylwetka kucyka z boku: „MLP template SVG — rotation chart” autorstwa Stabzor (oznaczona jako wolna do użycia); obudowa PipBucka narysowana przez nas, inspirowana szkicem PipBucka-3000 autorstwa jeffk38uk.</span></li>
+      <li><span data-l="en">Item icons: game-icons.net (CC BY 3.0 / CC0); status icons: Font Awesome Free (CC BY 4.0); fonts: VT323 and IBM Plex Mono (SIL OFL).</span><span data-l="pl">Ikony przedmiotów: game-icons.net (CC BY 3.0 / CC0); ikony stanów: Font Awesome Free (CC BY 4.0); czcionki: VT323 i IBM Plex Mono (SIL OFL).</span></li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p><span data-l="en">Unofficial fan project, free and non-commercial. Fallout © Bethesda Softworks. My Little Pony © Hasbro. Fallout: Equestria © Kkat and its writers. The Fallout: Equestria RPG System © Alex Georges, shared alike under Creative Commons — he asks that it not be edited without his permission; we are trying to reach him. Not affiliated with any of them.</span><span data-l="pl">Nieoficjalny projekt fanowski, darmowy i niekomercyjny. Fallout © Bethesda Softworks. My Little Pony © Hasbro. Fallout: Equestria © Kkat i autorzy. Fallout: Equestria RPG System © Alex Georges, na licencji Creative Commons „na tych samych warunkach” — prosi, by nie zmieniać go bez jego zgody; próbujemy się z nim skontaktować. Bez powiązań z żadnym z nich.</span></p>
+    <p class="sig">War never changes. Friendship is magic.</p>
+  </footer>
+</main>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var pick = function (l) { root.dataset.lang = l; root.lang = l; try { localStorage.setItem("foe-lang", l); } catch (e) {} };
+    var saved = null; try { saved = localStorage.getItem("foe-lang"); } catch (e) {}
+    pick(saved || ((navigator.language || "").toLowerCase().indexOf("pl") === 0 ? "pl" : "en"));
+    document.querySelectorAll("[data-set-lang]").forEach(function (b) { b.addEventListener("click", function () { pick(b.dataset.setLang); }); });
+    document.querySelectorAll("[data-copy]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var t = document.getElementById(b.dataset.copy).textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { b.classList.add("done"); setTimeout(function () { b.classList.remove("done"); }, 1500); });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
