@@ -5,7 +5,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ["pages/**", "fonts/**", ".github/workflows/pages.yml"]
+    paths: ["pages/**", "fonts/**", "assets/frames/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +30,7 @@ jobs:
           mkdir -p _site/fonts
           cp -r pages/. _site/
           cp fonts/*.ttf fonts/OFL-*.txt _site/fonts/
+          mkdir -p _site/img && cp assets/frames/frame-pc.webp _site/img/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

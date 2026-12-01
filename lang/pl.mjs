@@ -50,6 +50,7 @@ export default {
   "Green": "Zielony",
   "Amber": "Bursztynowy",
   "Blue": "Niebieski",
+  "Red": "Czerwony",
   "White": "Biały",
   "CRT effect (scan lines)": "Efekt kineskopu (linie skanowania)",
   "Turn it off if the scan lines make reading harder.": "Wyłącz, jeśli linie skanowania przeszkadzają w czytaniu.",

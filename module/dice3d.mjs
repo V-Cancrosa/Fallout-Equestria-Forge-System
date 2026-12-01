@@ -14,7 +14,7 @@ export const SFX = { success: "Krytyczny sukces", fail: "Krytyczna porażka" }; 
 const SFX_NAMES = { success: N_("Critical success"), fail: N_("Critical failure") };
 
 /** Kolory PipBucka jak w ustawieniu „Kolor ekranu PipBucka”. */
-const PIP = { green: [N_("Green"), "#4dff8a"], amber: [N_("Amber"), "#ffb547"], blue: [N_("Blue"), "#5fd8ff"], white: [N_("White"), "#e4f2e8"] };
+const PIP = { green: [N_("Green"), "#4dff8a"], amber: [N_("Amber"), "#ffb547"], blue: [N_("Blue"), "#5fd8ff"], white: [N_("White"), "#e4f2e8"], red: [N_("Red"), "#ff5a48"] };
 
 const TEXTURES = {
   "foe-zebra": { name: N_("FoE: zebra stripes"), composite: "multiply", source: `${T}/zebra.webp` },
