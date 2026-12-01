@@ -516,7 +516,7 @@ function exposedOnActive() {
   const out = new Map();
   for (const td of scene?.tokens ?? []) {
     const a = td.actor;
-    if (!["character", "npc"].includes(a?.type) || a.system?.resources?.rads === undefined || isDead(a)) continue;
+    if (!["character", "npc", "creature"].includes(a?.type) || a.system?.resources?.rads === undefined || isDead(a)) continue;
     const e = tokenExposure(td);
     if (!out.has(a) || out.get(a).total < e.total) out.set(a, e);
   }

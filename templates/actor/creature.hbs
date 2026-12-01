@@ -1,0 +1,86 @@
+<div class="cr-page">
+  <div class="cr-band">
+    <span class="cr-wsg">The Wasteland<small>Survival Guide</small></span>
+    <svg class="cr-skull" viewBox="0 0 60 60" aria-hidden="true"><path d="M10 26c0-12 10-20 22-20s20 8 20 19c0 6-3 10-7 12l2 9c1 4-2 7-6 7H23c-4 0-6-3-5-7l1-6c-6-2-9-7-9-14z" fill="#111"/><ellipse cx="25" cy="27" rx="6" ry="7" fill="#d9d9d4"/><ellipse cx="41" cy="27" rx="5" ry="6" fill="#d9d9d4"/><path d="M30 38l3-5 3 5z" fill="#d9d9d4"/><path d="M24 47v5M29 47v6M34 47v6M39 47v5" stroke="#d9d9d4" stroke-width="1.6"/></svg>
+    <span class="cr-by">by: Ditzy Doo<small>{{creature.kindLabel}}</small></span>
+  </div>
+  <div class="cr-scroll">
+    <header class="cr-head">
+      <img class="cr-art" src="{{actor.img}}" data-action="portrait" alt="{{actor.name}}">
+      <div class="cr-title">
+        <input class="cr-name" type="text" name="name" value="{{actor.name}}" placeholder="{{t "Name"}}">
+        <div class="cr-meta">{{t "Danger level"}} <span class="cr-stamp">{{creature.danger}}</span>{{#if creature.page}} · {{t "rulebook p. {p}" p=creature.page}}{{/if}}</div>
+        <div class="cr-res">
+          <span title="{{t "4×END wounds in total = unconsciousness"}}">{{t "Wounds"}} <b>{{system.totalWounds}}</b>/{{system.unconsciousAt}}</span>
+          <span>{{t "Damage per wound"}} <b>{{system.dmgPerWound}}</b></span>
+          <span title="{{t "Action Points in SATS: 40 + 5×AGI; +5 per round in combat"}}">AP <b>{{system.resources.sats.value}}/{{system.resources.sats.max}}</b></span>
+          <a class="cr-act" data-action="rollInitiative" title="{{t "Join the combat on this scene and roll initiative (d100 ± AGI ¼; lower = faster)"}}"><i class="fa-solid fa-dice-d20"></i> {{t "Initiative"}}</a>
+          {{#if system.dead}}<span class="cr-alert">{{t "DEAD"}}</span>{{/if}}
+        </div>
+      </div>
+    </header>
+
+    <div class="cr-attrs">
+      {{#each attrs}}<a class="cr-at rollable" data-action="rollAttr" data-key="{{key}}" title="{{t "Roll: {label} ×10" label=label}}"><b>{{total}}</b><small>{{short}}</small></a>{{/each}}
+    </div>
+
+    <h2>{{t "Hit areas"}}</h2>
+    <table class="cr-loc">
+      <thead><tr><th>{{t "Area"}}</th><th>DT</th><th>{{t "Wounds"}}</th></tr></thead>
+      <tbody>
+      {{#each creature.locations}}
+        <tr class="st-{{status}}">
+          <td>{{label}}{{#if mfdNote}} <small>{{mfdNote}}</small>{{/if}}{{#if statusLabel}} <em class="cr-st">{{statusLabel}}</em>{{/if}}</td>
+          <td class="n"><input type="number" name="system.locations.{{key}}.dt" value="{{dt}}" title="{{t "Natural DT"}}">{{#if armorName}}<small title="{{armorName}}">+{{armorDt}}</small>{{/if}}</td>
+          <td class="cr-wb" data-action="woundStep" data-loc="{{key}}" title="{{t "Click: +1 wound · right click: −1 wound. Orange — crippled, red — maimed."}}">{{#each boxes}}<i class="{{#if hit}}hit{{/if}}{{#if cr}} cr{{/if}}{{#if mm}} mm{{/if}}"></i>{{/each}}<small>{{wounds}}/{{limit}}</small></td>
+        </tr>
+      {{/each}}
+      </tbody>
+    </table>
+
+    <h2>{{t "Attacks"}} <a class="plus" data-action="createItem" data-type="weapon" title="{{t "Blank weapon to fill in"}}"><i class="fa-solid fa-plus"></i></a></h2>
+    {{#each weapons}}
+      <div class="cr-atk" data-item-id="{{id}}">
+        <a class="cr-dice" data-action="rollWeapon" title="{{t "Attack: window with SATS, distance and target"}}"><i class="fa-solid fa-dice-d20"></i></a>
+        <div>
+          <a class="rollable" data-action="editItem" title="{{t "Edit"}}"><b>{{name}}</b></a>
+          <a class="cr-dmg rollable" data-action="rollDamage" title="{{t "Damage only (Shift+click: critical)"}}">{{damage}}</a>{{#if burst}}<small>/{{burst}}</small>{{/if}}
+          <span class="cr-cm">{{t "crit."}} {{crit}}</span>{{#if rangeLabel}} <span class="cr-cm">{{rangeLabel}}</span>{{/if}}
+          {{#if ammo.max}}<span class="cr-cm">{{ammo.value}}/{{ammo.max}} <a data-action="reload" title="{{t "Reload ({r})" r=reloadLabel}}"><i class="fa-solid fa-rotate"></i></a></span>{{/if}}
+          {{#if tags.length}}<div class="cr-tags">{{#each tags}}<span title="{{tip}}">{{label}}</span>{{/each}}</div>{{/if}}
+        </div>
+      </div>
+    {{else}}<p class="cr-none">{{t "No attacks."}}</p>{{/each}}
+
+    <h2>{{t "Skills and movement"}}</h2>
+    <div class="cr-sks">{{#each skills}}<a class="cr-sk rollable" data-action="rollSkill" data-key="{{key}}">{{label}} <b>{{rank}}</b></a>{{/each}}</div>
+    <p class="cr-mv">{{t "Movement"}}: {{creature.movement}}</p>
+
+    {{#if creature.abilities.length}}
+    <h2>{{t "Abilities"}}</h2>
+    {{#each creature.abilities}}
+      <details class="cr-ab" data-item-id="{{id}}"><summary>{{name}} <a data-action="editItem" title="{{t "Edit"}}"><i class="fa-solid fa-pen"></i></a></summary>{{{html}}}</details>
+    {{/each}}
+    {{/if}}
+
+    {{#if creature.gear.length}}
+    <h2>{{t "Gear"}}</h2>
+    <ul class="cr-gear">{{#each creature.gear}}<li data-item-id="{{id}}"><a data-action="editItem">{{name}}</a>{{#if many}} ×{{qty}}{{/if}} <a data-action="deleteItem" title="{{t "Delete"}}"><i class="fa-solid fa-trash"></i></a></li>{{/each}}</ul>
+    {{/if}}
+
+    <div class="cr-chalk" title="{{t "Ditzy's tips are the system's flavor text, not rules from the rulebook."}}">
+      <svg class="cr-muffin" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 15c0-6 4-9 9-9s9 3 9 9z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="10" r=".9" fill="currentColor"/><circle cx="17" cy="9" r=".9" fill="currentColor"/><circle cx="19" cy="12" r=".9" fill="currentColor"/><path d="M7 15l2 11h12l2-11M11 16l1 10M15 16v10M19 16l-1 10" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+      <b>{{t "Ditzy writes in chalk:"}}</b> {{creature.tip}}
+      {{#if creature.loot}}<span class="cr-loot">{{t "What's left of it:"}} {{creature.loot}}</span>{{/if}}
+      <span class="cr-sig">— D.D.</span>
+    </div>
+
+    <h2>{{t "GM notes"}}</h2>
+    <prose-mirror name="system.notes" toggled value="{{system.notes}}">{{{notesHTML}}}</prose-mirror>
+
+    <footer class="cr-foot">
+      <span class="cr-ddd"><svg viewBox="0 0 70 30" aria-hidden="true"><circle cx="5" cy="25" r="1.6"/><circle cx="14.5" cy="22.4" r="2.15"/><circle cx="24" cy="19.8" r="2.7"/><circle cx="33.5" cy="17.2" r="3.25"/><circle cx="43" cy="14.6" r="3.8"/><circle cx="52.5" cy="12" r="4.35"/><circle cx="62" cy="9.4" r="4.9"/></svg> Ditzy Doo Deliveries</span>
+      {{#if isGM}}<a class="cr-act" data-action="convertType" title="{{t "Rare: the creature gets the full NPC sheet (e.g. a feral ghoul regains its mind)"}}"><i class="fa-solid fa-user"></i> {{t "Turn into an NPC"}}</a>{{/if}}
+    </footer>
+  </div>
+</div>

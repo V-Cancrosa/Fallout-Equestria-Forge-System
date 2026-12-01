@@ -97,7 +97,7 @@ function carriedRows(npc, catalog) {
 /** Przeszukanie ciała: karta łupu na czacie, NPC oznaczony jako przeszukany. */
 export async function searchBody(npc) {
   if (!game.user.isGM) return warn(t("The GM rolls the loot."));
-  if (!npc || npc.type !== "npc") return warn(t("Only an NPC can be searched."));
+  if (!npc || !["npc", "creature"].includes(npc.type)) return warn(t("Only an NPC or a creature can be searched."));
   if (npc.getFlag(F, "looted")) {
     const ok = await foundry.applications.api.DialogV2.confirm({
       window: { title: t("Loot: {name}", { name: npc.name }) }, content: `<p>${t("This body has already been searched. Roll the loot again?")}</p>`, rejectClose: false
@@ -143,7 +143,7 @@ function staticCard(loot) {
 
 /** Postać, która bierze: własny zaznaczony token (nie przeszukiwany NPC), potem postać gracza. */
 function userActor(exclude = null) {
-  const own = (canvas?.tokens?.controlled ?? []).map(tk => tk.actor).find(a => a?.isOwner && ["character", "npc"].includes(a.type) && a.uuid !== exclude);
+  const own = (canvas?.tokens?.controlled ?? []).map(tk => tk.actor).find(a => a?.isOwner && ["character", "npc", "creature"].includes(a.type) && a.uuid !== exclude);
   return own ?? game.user.character ?? null;
 }
 
@@ -270,7 +270,7 @@ export function registerLootHooks() {
   Hooks.on("createActiveEffect", effect => {
     if (!game.users.activeGM?.isSelf || !effect.statuses?.has?.("dead")) return;
     const actor = effect.parent;
-    if (actor?.documentName !== "Actor" || actor.type !== "npc") return;
+    if (actor?.documentName !== "Actor" || !["npc", "creature"].includes(actor.type)) return;
     try { if (!game.settings.get(F, "lootReminder")) return; } catch { return; }
     remind(actor).catch(err => console.warn(`${F} | loot reminder`, err));
   });

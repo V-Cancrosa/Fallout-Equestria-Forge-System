@@ -182,7 +182,7 @@ export function registerHazards() {
     options.foeFrom = centerOf(td);
   });
   Hooks.on("updateToken", (td, changes, options) => {
-    if (!game.users.activeGM?.isSelf || !options.foeFrom || !["character", "npc"].includes(td.actor?.type)) return;
+    if (!game.users.activeGM?.isSelf || !options.foeFrom || !["character", "npc", "creature"].includes(td.actor?.type)) return;
     const to = centerOf(td, changes);
     for (const r of td.parent?.regions ?? []) {
       const dose = Number(r.flags?.[F]?.taintPuddle) || 0;

@@ -1656,3 +1656,112 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
   .foe-rpg.application.pb-casing > .pb-glass { display: none !important; }
   .foe-rpg.application.pb-casing { animation: none !important; }
 }
+
+/* ==========================================================================
+   Karta Stwora (creature.hbs): strona z „The Wasteland Survival Guide” Ditzy Doo — szara okładka w pasy z czaszką,
+   pożółkły papier, pieczątka poziomu zagrożenia, kratki ran, rada Ditzy na tabliczce kredowej, godło Ditzy Doo Deliveries.
+   Rysunki własne (czaszka, babeczka, siedem kółek). Kolory stałe — bez skórek karty postaci.
+   ========================================================================== */
+.foe-rpg.application.creature-sheet {
+  --cr-ink: #2b2318; --cr-ink2: #5b4a32; --cr-red: #a3261a; --cr-orange: #b0661a; --cr-line: #b39d72;
+  /* zmienne ekranu PipBucka podmienione na atrament i papier (ogólne style systemu — tabele, podpowiedzi, edytor) */
+  --pip: #2b2318; --pip-mid: #4a3a22; --pip-bright: #1d160e; --pip-dim: #6b5a3c; --pip-line: #b39d72; --pip-alert: #a3261a;
+  --pip-glow: transparent; --pip-ink: #f3ead2; --pip-faint: rgba(110, 80, 30, .12); --pip-void: transparent; --pip-bg: transparent; --pip-bg-hi: rgba(255, 250, 230, .5);
+  border: 0; border-radius: 4px; box-shadow: 0 0 0 1px #8a7650, 0 14px 30px rgba(0, 0, 0, .7);
+  background: linear-gradient(170deg, #efe3c4, #e0cfa5 60%, #d3bf8f); color: var(--cr-ink);
+}
+.foe-rpg.application.creature-sheet > .window-header {
+  background: #3b3b36; color: #e8e6dc; border-bottom: 1px solid #111; text-shadow: none; font-family: var(--foe-mono, monospace);
+}
+.foe-rpg.application.creature-sheet > .window-header :is(button, a, .header-control) { color: #e8e6dc; }
+.foe-rpg.application.creature-sheet > .window-content {
+  padding: 0; background:
+    radial-gradient(ellipse at 80% 10%, rgba(120, 80, 30, .18), transparent 45%), radial-gradient(ellipse at 10% 95%, rgba(110, 70, 25, .25), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .025) 0 1px, transparent 1px 3px), linear-gradient(170deg, #efe3c4, #e0cfa5 60%, #d3bf8f);
+  box-shadow: inset 0 0 40px rgba(110, 80, 30, .35); color: var(--cr-ink); font: 13px/1.35 Georgia, "DejaVu Serif", serif;
+}
+.foe-rpg.creature-sheet .cr-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.foe-rpg.creature-sheet .cr-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 20px 14px; }
+.foe-rpg.creature-sheet .cr-band {
+  flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 18px; border-bottom: 2px solid var(--cr-ink);
+  background: repeating-linear-gradient(-45deg, #b9bab4 0 14px, #d6d7d1 14px 28px); box-shadow: inset 0 -6px 10px rgba(0, 0, 0, .15);
+}
+.foe-rpg.creature-sheet :is(.cr-wsg, .cr-by) { font: 700 14px/1.05 "Comic Sans MS", "Segoe Print", cursive; color: #111; text-transform: uppercase; letter-spacing: .04em; }
+.foe-rpg.creature-sheet :is(.cr-wsg, .cr-by) small { display: block; font-size: 11px; }
+.foe-rpg.creature-sheet .cr-by { text-transform: none; text-align: right; font-size: 13px; }
+.foe-rpg.creature-sheet .cr-by small { font: 700 9px var(--foe-mono, monospace); text-transform: uppercase; color: #3b3b36; }
+.foe-rpg.creature-sheet .cr-skull { width: 42px; height: 42px; transform: rotate(-8deg); }
+.foe-rpg.creature-sheet .cr-head { display: flex; gap: 14px; align-items: center; border-bottom: 2px solid var(--cr-ink); padding: 4px 0 10px; }
+.foe-rpg.creature-sheet .cr-art { flex: 0 0 92px; width: 92px; height: 92px; object-fit: contain; cursor: pointer; border: 1.5px solid var(--cr-ink); border-radius: 50%; padding: 6px;
+  background: rgba(255, 250, 230, .4); filter: brightness(0) saturate(100%) invert(14%) sepia(20%) saturate(800%) hue-rotate(350deg); opacity: .85; }
+.foe-rpg.creature-sheet .cr-title { flex: 1; min-width: 0; }
+.foe-rpg.creature-sheet input.cr-name {
+  width: 100%; height: auto; padding: 0; border: 0; border-bottom: 1px dashed transparent; border-radius: 0; background: none; box-shadow: none;
+  color: var(--cr-ink); font: 700 24px/1.1 Georgia, serif; font-variant: small-caps; text-shadow: none;
+}
+.foe-rpg.creature-sheet input.cr-name:focus { border-bottom-color: var(--cr-ink2); outline: none; }
+.foe-rpg.creature-sheet .cr-meta { margin: 3px 0 5px; font-style: italic; color: var(--cr-ink2); }
+.foe-rpg.creature-sheet .cr-stamp { display: inline-block; font: 700 12px var(--foe-mono, monospace); font-style: normal; color: var(--cr-red); border: 2px solid var(--cr-red); padding: 0 5px; transform: rotate(-6deg); border-radius: 3px; }
+.foe-rpg.creature-sheet .cr-res { display: flex; flex-wrap: wrap; gap: 3px 12px; font: 11px var(--foe-mono, monospace); color: var(--cr-ink); }
+.foe-rpg.creature-sheet .cr-res b { font-size: 13px; }
+.foe-rpg.creature-sheet .cr-act { color: var(--cr-red); cursor: pointer; }
+.foe-rpg.creature-sheet .cr-act:hover { text-decoration: underline; text-shadow: none; }
+.foe-rpg.creature-sheet .cr-alert { color: #fff; background: var(--cr-red); padding: 0 4px; }
+.foe-rpg.creature-sheet .cr-attrs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0 4px; }
+.foe-rpg.creature-sheet .cr-at { text-align: center; border: 1.5px solid var(--cr-ink); border-radius: 3px; padding: 2px 0; background: rgba(255, 250, 230, .35); color: var(--cr-ink); cursor: pointer; }
+.foe-rpg.creature-sheet .cr-at:hover { background: rgba(255, 250, 230, .8); text-shadow: none; }
+.foe-rpg.creature-sheet .cr-at b { display: block; font: 700 17px var(--foe-mono, monospace); }
+.foe-rpg.creature-sheet .cr-at small { display: block; font: 700 8px var(--foe-mono, monospace); letter-spacing: .02em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.foe-rpg.creature-sheet h2 { font: 700 12px var(--foe-mono, monospace); letter-spacing: .14em; text-transform: uppercase; margin: 12px 0 5px; padding: 0; border: 0; border-bottom: 1px dashed #6b5a3c; color: #4a3a22; text-shadow: none; }
+.foe-rpg.creature-sheet h2 a { color: var(--cr-ink2); float: right; font-size: 11px; }
+.foe-rpg.creature-sheet .cr-loc { width: 100%; border-collapse: collapse; font-size: 12px; margin: 0; background: none; border: 0; }
+.foe-rpg.creature-sheet .cr-loc th { font: 700 9px var(--foe-mono, monospace); text-align: left; color: var(--cr-ink2); background: none; border: 0; padding: 1px 4px; }
+.foe-rpg.creature-sheet .cr-loc td { padding: 2px 4px; border: 0; border-bottom: 1px dotted var(--cr-line); color: var(--cr-ink); background: none; }
+.foe-rpg.creature-sheet .cr-loc small { color: var(--cr-ink2); font: 10px var(--foe-mono, monospace); }
+.foe-rpg.creature-sheet .cr-loc .cr-st { color: var(--cr-red); font-size: 11px; }
+.foe-rpg.creature-sheet .cr-loc td.n { white-space: nowrap; font-family: var(--foe-mono, monospace); }
+.foe-rpg.creature-sheet .cr-loc input[type=number] { width: 3em; height: 20px; padding: 0 2px; text-align: center; border: 0; border-bottom: 1px solid var(--cr-ink2); border-radius: 0; background: none; color: var(--cr-ink); font: 12px var(--foe-mono, monospace); box-shadow: none; }
+.foe-rpg.creature-sheet .cr-wb { white-space: nowrap; cursor: pointer; }
+.foe-rpg.creature-sheet .cr-wb i { display: inline-block; width: 11px; height: 11px; border: 1.5px solid var(--cr-ink); margin-right: 2px; border-radius: 2px; vertical-align: middle; }
+.foe-rpg.creature-sheet .cr-wb i.cr { border-color: var(--cr-orange); box-shadow: inset 0 0 0 1px var(--cr-orange); }
+.foe-rpg.creature-sheet .cr-wb i.mm { border-color: var(--cr-red); box-shadow: inset 0 0 0 1px var(--cr-red); }
+.foe-rpg.creature-sheet .cr-wb i.hit { background: #7a2a1a; }
+.foe-rpg.creature-sheet .cr-wb small { margin-left: 4px; }
+.foe-rpg.creature-sheet .cr-atk { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; }
+.foe-rpg.creature-sheet .cr-atk a { color: var(--cr-ink); }
+.foe-rpg.creature-sheet .cr-atk a:hover { text-shadow: none; text-decoration: underline; }
+.foe-rpg.creature-sheet .cr-dice { flex: 0 0 26px; height: 26px; display: grid; place-items: center; border: 1.5px solid var(--cr-ink); border-radius: 50%; background: #e9dbb5; cursor: pointer; }
+.foe-rpg.creature-sheet .cr-dmg { font: 700 13px var(--foe-mono, monospace); }
+.foe-rpg.creature-sheet .cr-cm { font: 11px var(--foe-mono, monospace); color: var(--cr-ink2); }
+.foe-rpg.creature-sheet .cr-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+.foe-rpg.creature-sheet .cr-tags span { font: 10px var(--foe-mono, monospace); border: 1px solid var(--cr-ink2); border-radius: 2px; padding: 0 3px; }
+.foe-rpg.creature-sheet .cr-none { font-style: italic; color: var(--cr-ink2); margin: 2px 0; }
+.foe-rpg.creature-sheet .cr-sks { display: flex; flex-wrap: wrap; gap: 4px; }
+.foe-rpg.creature-sheet .cr-sk { border: 1px solid #6b5a3c; border-radius: 10px; padding: 0 7px; font-size: 12px; background: rgba(255, 250, 230, .35); color: var(--cr-ink); }
+.foe-rpg.creature-sheet .cr-sk:hover { background: rgba(255, 250, 230, .85); text-shadow: none; }
+.foe-rpg.creature-sheet .cr-sk b { font-family: var(--foe-mono, monospace); }
+.foe-rpg.creature-sheet .cr-mv { margin: 5px 0 0; font-size: 12px; }
+.foe-rpg.creature-sheet .cr-ab { margin: 3px 0; font-size: 12px; }
+.foe-rpg.creature-sheet .cr-ab summary { cursor: pointer; font-weight: 700; color: #4a3a22; }
+.foe-rpg.creature-sheet .cr-ab summary a { color: var(--cr-ink2); font-size: 10px; }
+.foe-rpg.creature-sheet .cr-ab p { margin: 3px 0; }
+.foe-rpg.creature-sheet .cr-gear { margin: 0; padding-left: 18px; font-size: 12px; }
+.foe-rpg.creature-sheet .cr-gear a { color: var(--cr-ink); }
+.foe-rpg.creature-sheet .cr-chalk {
+  position: relative; margin: 14px 2px 4px; padding: 9px 12px 8px 46px; font: 15px/1.3 "Comic Sans MS", "Segoe Print", cursive; color: #f1efe6;
+  transform: rotate(-.8deg); border: 6px solid #7a5a36; border-radius: 4px; text-shadow: 0 0 1px rgba(255, 255, 255, .6);
+  background: radial-gradient(ellipse at 30% 40%, rgba(255, 255, 255, .08), transparent 60%), #2f3a33; box-shadow: inset 0 0 12px rgba(0, 0, 0, .6), 0 2px 4px rgba(0, 0, 0, .4);
+}
+.foe-rpg.creature-sheet .cr-chalk b { color: #f6e9a8; }
+.foe-rpg.creature-sheet .cr-muffin { position: absolute; left: 9px; top: 8px; width: 28px; height: 28px; color: #f1efe6; opacity: .85; }
+.foe-rpg.creature-sheet .cr-loot { display: block; margin-top: 4px; font-size: 13px; opacity: .9; }
+.foe-rpg.creature-sheet .cr-sig { display: block; text-align: right; font-weight: 700; }
+.foe-rpg.creature-sheet prose-mirror { color: var(--cr-ink); background: rgba(255, 250, 230, .35); border: 1px dashed var(--cr-line); min-height: 60px; }
+.foe-rpg.creature-sheet .cr-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font: 11px var(--foe-mono, monospace); color: var(--cr-ink2); }
+.foe-rpg.creature-sheet .cr-ddd { display: flex; align-items: center; gap: 6px; }
+.foe-rpg.creature-sheet .cr-ddd svg { width: 56px; height: 24px; fill: none; stroke: var(--cr-ink); stroke-width: 1.3; }
+/* bez linii CRT i znaczków „▸” z ekranu PipBucka — to papier */
+.foe-rpg.application.creature-sheet .window-content::after, .foe-rpg.application.creature-sheet .window-content::before { content: none; display: none; }
+.foe-rpg.creature-sheet .rollable::before { content: none; }
+.foe-rpg.creature-sheet .rollable { color: var(--cr-ink); text-shadow: none; }
+.foe-rpg.creature-sheet .rollable:hover { color: var(--cr-red); background: rgba(255, 250, 230, .85); }

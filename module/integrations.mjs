@@ -38,6 +38,7 @@ export function carouselDescription(actor) {
   if (!s) return null;
   if (actor.type === "character") return [s.race, `${t("Level")} ${s.level ?? 1}`].filter(Boolean).join(" · ");
   if (actor.type === "npc") return [s.race, "NPC"].filter(Boolean).join(" · ");
+  if (actor.type === "creature") return [s.race, t("Creature")].filter(Boolean).join(" · ");
   if (actor.type === "vehicle") return t("Vehicle");
   return null;
 }

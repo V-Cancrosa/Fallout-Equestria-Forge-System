@@ -126,7 +126,7 @@ async function decorate(message, html) {
   for (const r of results) {
     const h = await hintsFor(r, data);
     const btns = [];
-    if (canCreate) for (const c of h.creatures ?? []) btns.push(button("creature", t("Add NPC: {name}", { name: c }), "fa-dragon", { name: c }));
+    if (canCreate) for (const c of h.creatures ?? []) btns.push(button("creature", t("Add to the world: {name}", { name: c }), "fa-dragon", { name: c }));
     if (canCreate && h.vehicle) btns.push(button("vehicle", t("Add vehicle: {name}", { name: h.vehicle }), "fa-truck-pickup", { name: h.vehicle }));
     if (h.item) btns.push(button("item", t("Add to inventory: {name}", { name: `${h.item}${h.qty && h.qty !== "1" ? ` (${h.qty})` : ""}` }), "fa-box-open", { name: h.item, type: h.itemType ?? "weapon", qty: h.qty ?? "1" }));
     for (const it of h.items ?? []) btns.push(button("item", t("Add to inventory: {name}", { name: it.name }), "fa-box-open", { name: it.name, type: it.itemType, qty: "1" }));

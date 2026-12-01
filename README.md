@@ -247,8 +247,18 @@ wieżyczki, protektron, rabusie, najemnicy, żołnierz Enklawy, ghule z Canterlo
   truciznę i promieniowanie, składa się z powrotem, jeśli nie spalić szczątków), DT nie chroni przed ogniem, drzazgi
   w ranach blokują magiczne leczenie, strach przed ogniem, polowanie w sforze. Osobno są **Timberwolf Pup** (młody,
   poziom 2–3) i **Timberwolf Alpha** (przywódca sfory, poziom 7–9 — przy nim reszta mniej boi się ognia).
-- „Dodaj” tworzy NPC w folderze „Bestiariusz FoE”: atrybuty, rangi, obrażenia na ranę, progi okaleczenia i utraty z bloku,
+- „Dodaj” tworzy aktora w folderze „Bestiariusz FoE”: atrybuty, rangi, obrażenia na ranę, progi okaleczenia i utraty z bloku,
   broń z obrażeniami z bloku (bez ponownego doliczania premii), pancerze z katalogu, zaklęcia, manewry lotu, zdolności i łup w notatkach.
+- **Stwór i NPC.** Zwierzęta i mutanty, rośliny, stworzenia magiczne, roboty i wieżyczki oraz dzikie ghule (57 wpisów) to
+  **Stwory** — osobny typ aktora ze zwartą kartą: strona z *The Wasteland Survival Guide* Ditzy Doo (szara okładka w pasy
+  z czaszką, pieczątka poziomu zagrożenia, atrybuty, strefy trafień z DT, MFD celowania i kratkami ran — kliknięcie +1, prawy
+  przycisk −1; ataki z rzutem, umiejętności, ruch, zdolności, ekwipunek, notatki MG). Bez kreatora, poziomów, przetrwania
+  i PipBucka; walka, SATS, obrażenia, inicjatywa, łup i promieniowanie działają jak u NPC. Na dole „Ditzy pisze kredą” —
+  krótka rada na tabliczce kredowej (Ditzy jest ghulem bez języka) i łup z bloku. Rady to nasz dodatek fabularny, nie zasady.
+  Kucyki, frakcje i rasy grywalne (alikorny, piekielne psy, podmieńce — 38 wpisów) zostają **NPC** z pełną kartą.
+- MG zmienia typ w menu ⋮ karty: „Zmień w Stwora” (tylko stwory z bestiariusza i ghule — rasy grywalne zostają NPC; tak
+  przerobisz też NPC dodane z bestiariusza przed tą wersją) albo „Zmień w NPC” (rzadko, np. dziki ghul odzyskuje rozum).
+  Statystyki, przedmioty i rany zostają.
 - Strefy trafień potworów (czułki, szczypce, ogon, kadłub wieżyczki…) z własnym DT: okno ataku pokazuje je z MFD celowania
   z podręcznika, a karta i nanoszenie obrażeń — ich nazwy.
 
