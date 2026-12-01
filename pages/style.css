@@ -115,6 +115,9 @@ html[data-lang="en"] [data-set-lang="en"], html[data-lang="pl"] [data-set-lang="
   color: #f4ecd8; background: linear-gradient(90deg, #0003, transparent 30%, #fff1 50%, transparent 70%, #0003), var(--b); border-radius: 2px 2px 0 0; }
 .book.more { min-height: 120px; font-size: .95rem; }
 .overseer { margin-top: 3rem; }
+.claude { display: flex; margin: 1.2rem auto 0; }
+.claude .frame svg { width: 72%; height: 72%; }
+.claude .plate { max-width: 16rem; }
 .token { background: #20262e; border: 0; box-shadow: none; border-radius: 50%; aspect-ratio: 1 !important; }
 .token img:first-child { width: 72%; border-radius: 50%; }
 .token .ring { position: absolute; inset: 0; width: 100%; height: 100%; }

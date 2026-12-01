@@ -3,6 +3,7 @@ Nieoficjalny, fanowski. Zasady: Fallout: Equestria RPG System Core Rulebook v1.2
 
 **English:** an unofficial fan system for Foundry VTT (v13/v14) based on the Fallout: Equestria RPG System Core Rulebook v1.22.
 The whole system is in English, with the rulebook's terms; a Polish translation can be switched on per player.
+Made by V-Cancrosa; the code was written by Claude (Anthropic's AI assistant) under V-Cancrosa's direction and review.
 Language: *Configure Settings → System Settings → “Language (Fallout: Equestria)”* — Same as Foundry / English / Polski
 (the page reloads after the change). Chat messages and created documents (items, actors, roll tables) stay in the language
 of whoever created them. The rest of this README is in Polish.
@@ -996,6 +997,12 @@ Pliki w folderze systemu są nadpisywane przy aktualizacji — własne zmiany tr
 
 Nowe wydanie: zmień `"version"` w system.json (np. na `0.2.0`) i scal to do `main` —
 workflow `.github/workflows/release.yml` sam utworzy wydanie `v0.2.0` z plikami `foe-rpg.zip` i `system.json`.
+
+Autorzy systemu do Foundry: projekt, kierunek, decyzje i testy na żywej grze — V-Cancrosa (Vincent „Vince” Cancrosa);
+kod napisał Claude (asystent AI firmy Anthropic) pod jego kierunkiem i czujnym okiem — każdą zmianę V-Cancrosa
+zlecał, oglądał i zatwierdzał przed wydaniem. Zasady: Fallout: Equestria RPG System autorstwa Alexa Georgesa
+(RoruArcher) i zespołu ze s. 4 podręcznika; strona systemu z pełnymi podziękowaniami:
+https://v-cancrosa.github.io/Fallout-of-Equestria-Forge-System/
 
 Sylwetka kucyka z boku: „MLP template SVG — rotation chart” autorstwa Stabzor (DeviantArt, 2012; autor oznaczył pracę jako
 FREE — wolno jej używać), kształty w `module/body-side-data.mjs`, róg dorysowany. MLP:FiM © Lauren Faust i Hasbro.
