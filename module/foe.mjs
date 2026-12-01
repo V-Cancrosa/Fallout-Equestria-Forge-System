@@ -55,6 +55,7 @@ import { registerIntegrations } from "./integrations.mjs";
 import { registerHubSyncSettings, registerHubSyncHooks } from "./hub-sync.mjs";
 import { registerRuleLinks } from "./rules.mjs";
 import { registerPhoneMode } from "./phone.mjs";
+import { registerPhoneTouch } from "./phone-touch.mjs";
 import { registerFxSettings, registerFxHooks } from "./fx.mjs";
 import { registerFxStatusSettings, registerFxStatusHooks } from "./fx-status.mjs";
 
@@ -111,6 +112,7 @@ Hooks.once("init", () => {
   registerCatalogButton();
   registerDisplaySettings();
   registerPhoneMode();
+  registerPhoneTouch();
   registerCreatorSettings();
   registerCombatSettings();
   registerSatsSettings();

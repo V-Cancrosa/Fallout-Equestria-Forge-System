@@ -102,3 +102,24 @@ body.foe-phone[data-foe-orient="landscape"] #interface { padding-bottom: 0; padd
 body.foe-phone[data-foe-orient="landscape"] .application:has(> .window-header):not(.dialog):not(.minimized),
 body.foe-phone[data-foe-orient="landscape"] .application.dialog:not(.minimized) { right: var(--foe-phone-side) !important; width: auto !important; max-width: none !important; }
 body.foe-phone[data-foe-orient="landscape"]:is([data-foe-phone-view="chat"], [data-foe-phone-view="more"]) #sidebar { right: var(--foe-phone-side) !important; width: auto !important; }
+
+/* ---------- etap A: mapa pod palec (phone-touch.mjs) ---------- */
+body.foe-phone #board { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#foe-touch-panel { display: none; }
+body.foe-phone[data-foe-phone-view="map"] #foe-touch-panel {
+  position: fixed; z-index: 9500; right: 8px; bottom: calc(var(--foe-phone-bar) + 8px);
+  display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px;
+  background: rgba(10, 12, 9, .82); border: 1px solid color-mix(in srgb, var(--pip, #4dff8a) 55%, transparent); box-shadow: 0 4px 14px rgba(0, 0, 0, .6);
+}
+body.foe-phone #foe-touch-panel button {
+  width: 44px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; border-radius: 8px;
+  color: var(--pip, #4dff8a); background: transparent; border: 1px solid transparent; box-shadow: none; font-size: 1.1rem;
+}
+body.foe-phone #foe-touch-panel button.active { background: color-mix(in srgb, var(--pip, #4dff8a) 22%, transparent); border-color: var(--pip, #4dff8a); text-shadow: 0 0 6px var(--pip, #4dff8a); }
+body.foe-phone #foe-touch-panel .sep { height: 1px; margin: 2px 4px; background: color-mix(in srgb, var(--pip, #4dff8a) 40%, transparent); }
+/* w poziomie: panel w dwóch kolumnach obok paska, żeby zmieścił się w niskim ekranie */
+body.foe-phone[data-foe-orient="landscape"][data-foe-phone-view="map"] #foe-touch-panel {
+  right: calc(var(--foe-phone-side) + 8px); bottom: 8px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); max-height: calc(100dvh - 16px);
+}
+body.foe-phone[data-foe-orient="landscape"] #foe-touch-panel .sep { display: none; }
+@media (max-height: 260px) { body.foe-phone[data-foe-orient="landscape"] #foe-touch-panel { grid-template-rows: repeat(3, auto); } body.foe-phone #foe-touch-panel button { width: 38px; height: 38px; } }

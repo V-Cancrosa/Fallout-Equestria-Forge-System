@@ -32,6 +32,12 @@ przyciski: **pauza / wznowienie** (tylko MG — na telefonie nie ma spacji; MG m
 i **pełny ekran** (chowa paski przeglądarki; na Androidzie — na iPhonie zamiast tego „Udostępnij → Do ekranu
 początkowego”). Narzędzia sceny, które się nie mieszczą, można przewijać palcem.
 
+**Mapa pod palec** (ustawienie gracza „Dotyk na mapie”, domyślnie włączone): dwa palce przybliżają (szczypanie)
+i przesuwają mapę; jeden palec działa jak mysz — przeciąga token, zaznacza, mierzy linijką; przytrzymanie palca na
+tokenie (pół sekundy) otwiera jego menu, jak prawy przycisk myszy. Na mapie jest panel zamiast klawiatury:
+**wybierz i przesuń**, **cel** (stuknij w token), **linijka**, **zaznacz wiele** (zamiast Shift), **wyśrodkuj na mojej
+postaci** oraz **+ / −**. Gdy działa moduł Touch VTT, gesty zostawiamy jemu (panel zostaje).
+
 ## Aktualizacja systemu
 Po aktualizacji systemu (Foundry, The Forge) **uruchom świat ponownie**: zakładka Ustawienia → „Wróć do konfiguracji”
 („Return to Setup”), potem znów uruchom świat. Samo odświeżenie strony nie wystarczy — serwer trzyma opis systemu z chwili
