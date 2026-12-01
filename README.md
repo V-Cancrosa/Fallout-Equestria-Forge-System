@@ -656,6 +656,12 @@ magia, leczenie, karta szczęścia, pułapka (Radiacja); inni widzą te same kol
 „kolor według rodzaju rzutu”, ma od razu „Zawsze moje kości”. W ustawieniach efektów specjalnych Dice So Nice są wyzwalacze
 „Fallout: Equestria — Krytyczny sukces / Krytyczna porażka” (nasze krytyki z rzutu d100, także poszerzone przerzutami).
 
+Polecany osobny moduł — **Path Doctor** (ten sam autor, działa z każdym systemem): po przenoszeniu albo zmianie nazw
+plików w Asset Library na The Forge znajduje w świecie zepsute ścieżki (portrety, tokeny, mapy, kafelki, dźwięki,
+obrazki w dziennikach) i naprawia je — po nazwie pliku albo regułą „stary folder → nowy folder”, z podglądem
+i cofaniem. Instalacja: Add-on Modules → Install Module → Manifest URL
+`https://github.com/V-Cancrosa/path-doctor/releases/latest/download/module.json`.
+
 Inne moduły (działa samo, gdy moduł jest włączony):
 - Carousel Combat Tracker — przy portretach SATS, karty szczęścia, rany i ruch, a pod imieniem rasa i poziom (NPC:
   „NPC”, pojazd: „Pojazd”). To wartości domyślne: jeśli MG zmienił już listę w ustawieniach Carousel („Tooltip
