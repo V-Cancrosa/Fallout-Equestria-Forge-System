@@ -6,7 +6,7 @@
   "authors": [{ "name": "V_Cancrosa" }],
   "compatibility": { "minimum": "13", "verified": "14" },
   "esmodules": ["module/foe.mjs"],
-  "styles": ["styles/foe.css", "styles/sats.css", "styles/ui.css", "styles/casino.css", "styles/skins.css"],
+  "styles": ["styles/foe.css", "styles/sats.css", "styles/ui.css", "styles/casino.css", "styles/skins.css", "styles/phone.css"],
   "languages": [
     { "lang": "pl", "name": "Polski", "path": "lang/pl.json" },
     { "lang": "en", "name": "English", "path": "lang/en.json" }

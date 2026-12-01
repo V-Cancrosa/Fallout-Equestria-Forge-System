@@ -114,7 +114,8 @@ export function applyCasing(app, actor) {
   const el = app?.element;
   if (!el) return;
   const pip = actor?.type === "character" ? devices(actor).pipbuck : null;
-  const on = !!pip;
+  // na telefonie bez obudowy — za szeroka (phone.mjs)
+  const on = !!pip && !document.body.classList.contains("foe-phone");
   el.classList.toggle("pb-casing", on);
   let hand = "left";
   try { hand = game.settings.get(F, "pipbuckHand"); } catch { /* przed init */ }
