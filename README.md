@@ -703,10 +703,12 @@ Inne moduły (działa samo, gdy moduł jest włączony):
   Piętro, na którym stał, zostaje, więc Levels pokazuje lecącego kucyka na właściwej wysokości; wymiana i terminale
   liczą odległość w pionie.
 - PopOut! — karty systemu działają w osobnym oknie w kolorze PipBucka (zmiana koloru odświeży się po ponownym otwarciu).
-- Tokenizer (vtta-tokenizer) — ramki tokenów w stylu PipBucka (`assets/frames/`): gracz — zielona, neutralny — bursztynowa,
-  wróg — czerwona. MG przy starcie świata ustawia je jako domyślne ramki Tokenizera (tylko tam, gdzie zostały ustawienia
-  fabryczne modułu). Gdy postać dostaje nowy portret, Foundry MG samo robi z niego token z ramką. Oba przełączniki:
-  ustawienia systemu → Świat („Tokenizer: …”).
+- Tokenizer (vtta-tokenizer) albo Tokenizer 2 (tokenizer-2; gdy włączone oba, działa Tokenizer 2) — ramki tokenów
+  w stylu PipBucka (`assets/frames/`): gracz — zielona, neutralny — bursztynowa, wróg — czerwona. Ze starym Tokenizerem
+  MG przy starcie świata ustawia je jako domyślne ramki (tylko tam, gdzie zostały ustawienia fabryczne modułu);
+  w Tokenizerze 2 są w przeglądarce ramek, w grupie „Fallout: Equestria”. Gdy postać dostaje nowy portret, Foundry MG
+  samo robi z niego token z ramką (w Tokenizerze 2 ramkę dobiera system: postać gracza — zielona, wrogi token —
+  czerwona, reszta — bursztynowa). Oba przełączniki: ustawienia systemu → Świat („Tokenizer: …”).
 - Monk's Active Tile Triggers — w konfiguracji kafelka (zakładka akcji) jest grupa „Fallout: Equestria”:
   - „FoE: promieniowanie” — postacie na kafelku dostają rady (liczba albo kości, np. 2d10) pomniejszone o odporność na
     promieniowanie, jak przy broni; wpis na czacie z nowym stanem i stopniem choroby popromiennej po przekroczeniu progu,
@@ -716,7 +718,7 @@ Inne moduły (działa samo, gdy moduł jest włączony):
 - Break Time — w czasie przerwy ekran pauzy z drzwiami Stajni pokazuje „PRZERWA” zamiast „GRA WSTRZYMANA” (po przerwie
   wraca zwykły napis). Z motywem PipBucka okno przerwy (kto wrócił — zielony pasek, kto nie — czerwony), przycisk
   „Przerwa” i kubek przy graczach, którzy odeszli od stołu, są w kolorach PipBucka.
-- Tokenizer — kliknięcie w portret na karcie (postać, NPC, pojazd, terminal, stół do gry) otwiera Tokenizer, Shift + klik —
+- Tokenizer i Tokenizer 2 — kliknięcie w portret na karcie (postać, NPC, pojazd, terminal, stół do gry) otwiera Tokenizer, Shift + klik —
   zwykły wybór obrazka. Jeśli w ustawieniach Tokenizera wyłączono klikanie w awatar, jest odwrotnie; gracze bez prawa
   wysyłania plików dostają zwykły wybór obrazka (jak w samym Tokenizerze). Przycisk „Tokenizer” w menu okna karty też działa.
 - Custom CSS — style z tego modułu mają pierwszeństwo przed stylami systemu, więc można nimi zmienić wszystko w wyglądzie.
