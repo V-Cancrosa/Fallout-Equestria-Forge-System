@@ -6,14 +6,16 @@
  *   - Monk's Active Tile Triggers (monks-active-tiles): akcje kafelków „FoE: promieniowanie” i „FoE: pułapka” (obrażenia
  *     z kartą „Nanieś obrażenia”) — wbudowane „Hurt/Heal” odejmowałoby SATS (główny pasek tokena), a nie zadawało ran.
  * Wygląd PipBucka dla obu: styles/modules.css (z włączonym motywem interfejsu), wczytywany tu poza warstwami CSS.
- *   - Tokenizer (vtta-tokenizer): ramki tokenów w stylu PipBucka (gracz — zielona, neutralny — bursztynowa, wróg —
- *     czerwona) jako domyślne ramki modułu i — opcjonalnie — sam token z ramką po zmianie portretu postaci.
+ *   - Tokenizer (vtta-tokenizer) i Tokenizer 2 (tokenizer-2): ramki tokenów w stylu PipBucka (gracz — zielona,
+ *     neutralny — bursztynowa, wróg — czerwona) jako domyślne ramki modułu (w Tokenizerze 2 — w przeglądarce ramek)
+ *     i — opcjonalnie — sam token z ramką po zmianie portretu postaci.
  * Do tego lot: zmiana wysokości lotu (pegazy, pojazdy latające) przesuwa token w pionie o tę samą różnicę — moduł Levels
  * pokazuje wtedy lecącego kucyka na właściwej wysokości, a wymiana i terminale liczą odległość w pionie.
  */
 import { t } from "./i18n.mjs";
 import { tint } from "./dice3d.mjs";
 import { radLevel } from "./body.mjs";
+import { activeTokenizer, tkSetting, TK1, TK2 } from "./tokenizer.mjs";
 
 const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -231,13 +233,23 @@ function registerAltitudeSync() {
 
 
 // ======================================================================
-// Tokenizer (vtta-tokenizer): ramki PipBucka i token z ramką po zmianie portretu
+// Tokenizer (vtta-tokenizer) i Tokenizer 2 (tokenizer-2): ramki PipBucka i token z ramką po zmianie portretu
 // ======================================================================
 
-const TK = "vtta-tokenizer";
 const FRAME_DIR = `systems/${F}/assets/frames`;
 const FRAMES = { "default-frame-pc": "frame-pc.webp", "default-frame-npc": "frame-hostile.webp", "default-frame-neutral": "frame-neutral.webp" };
-const tokenizerOn = () => !!game.modules.get(TK)?.active;
+const tokenizerOn = () => !!activeTokenizer();
+/** Aktorzy, którym MG właśnie robi token — zmiana portretu przez sam Tokenizer to nie nowy portret. */
+const tokenizing = new Set();
+
+/**
+ * Ramka PipBucka jak domyślne ramki Tokenizera: postać gracza — zielona, wróg — czerwona, reszta — bursztynowa.
+ * disposition: -1 wrogi, 0 neutralny, 1 przyjazny.
+ */
+export function frameFor(hasPlayerOwner, disposition) {
+  if (hasPlayerOwner) return FRAMES["default-frame-pc"];
+  return Number(disposition) === -1 ? FRAMES["default-frame-npc"] : FRAMES["default-frame-neutral"];
+}
 /** Portret bez obrazka (domyślna ikona Foundry albo systemu) — nie ma czego obrabiać. */
 export const defaultPortrait = img => !img || /^icons\/svg\/|mystery-man|systems\/foe-rpg\/icons\//.test(String(img));
 /** Ta sama grafika z innym dopiskiem „?…” (tak Tokenizer zapisuje portret po obróbce) — to nie nowy portret. */
@@ -246,7 +258,7 @@ export const samePortrait = (a, b) => String(a ?? "").split("?")[0] === String(b
 function registerTokenizer() {
   game.settings.register(F, "tokenizerFrames", {
     name: "Tokenizer: PipBuck token frames",
-    hint: "With the Tokenizer module: the PipBuck frames (player — green, neutral — amber, hostile — red) become its default frames. Frames you picked yourself in Tokenizer stay.",
+    hint: "With the Tokenizer module: the PipBuck frames (player — green, neutral — amber, hostile — red) become its default frames. Frames you picked yourself in Tokenizer stay. With Tokenizer 2 they appear in its frame browser and framed tokens made after a new portrait use them.",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: on => { if (on) setTokenizerFrames(); }
   });
@@ -256,9 +268,22 @@ function registerTokenizer() {
     scope: "world", config: true, type: Boolean, default: true
   });
   Hooks.once("ready", () => { if (game.user.isGM && tokenizerOn()) setTokenizerFrames(); });
+  // Tokenizer 2 nie ma ustawień „ramka domyślna”: ramki PipBucka idą do jego przeglądarki ramek
+  Hooks.on(`${TK2}.registerFrames`, registry => {
+    if (typeof registry?.registerLoader !== "function" || !game.settings.get(F, "tokenizerFrames")) return;
+    registry.registerLoader({
+      id: F,
+      label: "Fallout: Equestria",
+      load: async () => ({ subsections: [{ label: null, frames: [
+        { src: `${FRAME_DIR}/${FRAMES["default-frame-pc"]}`, label: t("PipBuck — player") },
+        { src: `${FRAME_DIR}/${FRAMES["default-frame-neutral"]}`, label: t("PipBuck — neutral") },
+        { src: `${FRAME_DIR}/${FRAMES["default-frame-npc"]}`, label: t("PipBuck — hostile") }
+      ] }] })
+    });
+  });
   // nowy portret: zaznaczone przed zapisem (wtedy znana jest stara grafika), token robi MG po zapisie
   Hooks.on("preUpdateActor", (actor, changes, options) => {
-    if (!("img" in (changes ?? {})) || samePortrait(changes.img, actor.img) || defaultPortrait(changes.img)) return;
+    if (!("img" in (changes ?? {})) || tokenizing.has(actor.id) || samePortrait(changes.img, actor.img) || defaultPortrait(changes.img)) return;
     options.foeTokenize = true;
   });
   Hooks.on("updateActor", (actor, changes, options, userId) => {
@@ -273,15 +298,15 @@ function registerTokenizer() {
 
 /** Ramki PipBucka jako domyślne w Tokenizerze — tylko tam, gdzie zostały ustawienia fabryczne modułu. */
 async function setTokenizerFrames() {
-  if (!game.user.isGM || !tokenizerOn() || !game.settings.get(F, "tokenizerFrames")) return;
+  if (!game.user.isGM || activeTokenizer()?.id !== TK1 || !game.settings.get(F, "tokenizerFrames")) return;
   let n = 0;
   for (const [key, file] of Object.entries(FRAMES)) {
-    const def = game.settings.settings.get(`${TK}.${key}`);
+    const def = game.settings.settings.get(`${TK1}.${key}`);
     if (!def) continue;
-    const cur = String(game.settings.get(TK, key) ?? "");
+    const cur = String(game.settings.get(TK1, key) ?? "");
     const ours = `[data] ${FRAME_DIR}/${file}`;
     if (cur === ours || cur !== def.default) continue;
-    await game.settings.set(TK, key, ours);
+    await game.settings.set(TK1, key, ours);
     n++;
   }
   if (n) ui.notifications.info(t("Tokenizer: PipBuck token frames set as the default frames."));
@@ -297,19 +322,33 @@ export function mayTokenize(user, playersBlocked) {
 }
 
 async function autoFrame(actor, userId) {
-  if (!game.users.activeGM?.isSelf || !tokenizerOn() || !game.settings.get(F, "tokenizerAuto")) return;
-  let blocked = false;
-  try { blocked = !!game.settings.get(TK, "disable-player"); } catch { /* starszy Tokenizer bez tego ustawienia */ }
-  if (!mayTokenize(game.users.get(userId), blocked)) return;
-  const api = game.modules.get(TK)?.api ?? globalThis.Tokenizer;
-  if (typeof api?.autoToken !== "function") return;
+  if (!game.users.activeGM?.isSelf || !game.settings.get(F, "tokenizerAuto")) return;
+  const tk = activeTokenizer();
+  if (!tk || tokenizing.has(actor.id)) return;
+  // starszy Tokenizer i Tokenizer 2 mogą nie mieć tego ustawienia
+  if (!mayTokenize(game.users.get(userId), !!tkSetting(tk.id, "disable-player"))) return;
+  const api = tk.api;
+  if (typeof (tk.v2 ? api?.tokenize : api?.autoToken) !== "function") return;
+  tokenizing.add(actor.id);
   try {
-    const tokenSrc = actor.token?.texture?.src ?? actor.prototypeToken?.texture?.src;
-    if (samePortrait(tokenSrc, actor.img)) await api.autoToken(actor);
-    else await api.autoToken(actor, { tokenFilename: actor.img });
+    if (tk.v2) {
+      // ramka PipBucka wybrana jak domyślne ramki starego Tokenizera; zapis od razu na aktorze
+      const options = { useActorImg: true, wildcardMode: "keep", updateActor: true };
+      if (game.settings.get(F, "tokenizerFrames")) {
+        options.frameSrc = `${FRAME_DIR}/${frameFor(actor.hasPlayerOwner, actor.prototypeToken?.disposition)}`;
+        options.forceBakedRing = true;
+      }
+      await api.tokenize(actor, options);
+    } else {
+      const tokenSrc = actor.token?.texture?.src ?? actor.prototypeToken?.texture?.src;
+      if (samePortrait(tokenSrc, actor.img)) await api.autoToken(actor);
+      else await api.autoToken(actor, { tokenFilename: actor.img });
+    }
     ui.notifications.info(t("{name}: token with a frame made from the portrait (Tokenizer).", { name: actor.name }));
   } catch (err) {
-    console.warn(`${F} | Tokenizer autoToken`, err);
+    console.warn(`${F} | Tokenizer ${tk.v2 ? "tokenize" : "autoToken"}`, err);
+  } finally {
+    tokenizing.delete(actor.id);
   }
 }
 

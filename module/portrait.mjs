@@ -1,19 +1,23 @@
+import { activeTokenizer, tkSetting } from "./tokenizer.mjs";
+
 /**
- * Portret na kartach aktorów (akcja „portrait”). Z modułem Tokenizer (vtta-tokenizer): kliknięcie otwiera Tokenizer,
+ * Portret na kartach aktorów (akcja „portrait”). Z modułem Tokenizer (vtta-tokenizer albo Tokenizer 2): kliknięcie otwiera Tokenizer,
  * Shift + klik — zwykły wybór pliku (albo odwrotnie, gdy w Tokenizerze wyłączono klikanie w awatar). Bez Tokenizera —
  * wybór pliku. Portret celowo nie ma data-edit: Tokenizer podpina się pod takie obrazki sam, a przy kartach
  * ApplicationV2 Shift + klik otwierało wtedy dwa okna wyboru pliku naraz.
  */
-const TK = "vtta-tokenizer";
-const tkSetting = key => { try { return game.settings.get(TK, key); } catch { return undefined; } };
 
-/** API Tokenizera, jeśli moduł działa i ten użytkownik może go używać (jak w samym Tokenizerze). */
+/**
+ * Tokenizer, jeśli moduł działa i ten użytkownik może go używać (jak w samym Tokenizerze): { id, open(doc) } albo null.
+ * Tokenizer 2 sam wstrzymuje zapis gracza do akceptacji MG, więc tu nie ma dodatkowej blokady.
+ */
 export function tokenizerApi() {
-  const mod = game.modules.get(TK);
-  const api = mod?.active ? mod.api : null;
-  if (!api?.tokenizeDoc) return null;
-  if (!game.user.can("FILES_UPLOAD") && tkSetting("disable-player")) return null;
-  return api;
+  const tk = activeTokenizer();
+  const api = tk?.api;
+  if (!api) return null;
+  if (!game.user.can("FILES_UPLOAD") && tkSetting(tk.id, "disable-player")) return null;
+  if (tk.v2) return typeof api.openEditor === "function" ? { id: tk.id, open: doc => api.openEditor(doc.actor ?? doc) } : null;
+  return typeof api.tokenizeDoc === "function" ? { id: tk.id, open: doc => api.tokenizeDoc(doc) } : null;
 }
 
 /**
@@ -29,10 +33,10 @@ export function wantsTokenizer(shift, globalDisabled, userChoice) {
 export async function onPortrait(event, target) {
   const actor = this.document;
   if (!this.isEditable) return;
-  const api = tokenizerApi();
-  if (api && wantsTokenizer(event?.shiftKey, tkSetting("disable-avatar-click"), tkSetting("disable-avatar-click-user"))) {
-    // token niepołączony z aktorem: Tokenizer edytuje obrazek tego tokena
-    return api.tokenizeDoc(actor.isToken && actor.token ? { actor, token: actor.token } : actor);
+  const tk = tokenizerApi();
+  if (tk && wantsTokenizer(event?.shiftKey, tkSetting(tk.id, "disable-avatar-click"), tkSetting(tk.id, "disable-avatar-click-user"))) {
+    // token niepołączony z aktorem: Tokenizer edytuje obrazek tego tokena (Tokenizer 2 dostaje aktora tokena)
+    return tk.open(actor.isToken && actor.token ? { actor, token: actor.token } : actor);
   }
   const FP = foundry.applications.apps.FilePicker.implementation;
   return new FP({
