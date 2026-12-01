@@ -656,6 +656,19 @@ magia, leczenie, karta szczęścia, pułapka (Radiacja); inni widzą te same kol
 „kolor według rodzaju rzutu”, ma od razu „Zawsze moje kości”. W ustawieniach efektów specjalnych Dice So Nice są wyzwalacze
 „Fallout: Equestria — Krytyczny sukces / Krytyczna porażka” (nasze krytyki z rzutu d100, także poszerzone przerzutami).
 
+Polecany osobny moduł — **Path Doctor** (ten sam autor, działa z każdym systemem): po przenoszeniu albo zmianie nazw
+plików w Asset Library na The Forge znajduje w świecie zepsute ścieżki (portrety, tokeny, mapy, kafelki, dźwięki,
+obrazki w dziennikach) i naprawia je — po nazwie pliku albo regułą „stary folder → nowy folder”, z podglądem
+i cofaniem. Instalacja: Add-on Modules → Install Module → Manifest URL
+`https://github.com/V-Cancrosa/path-doctor/releases/latest/download/module.json`.
+
+Ekran PipBucka (strona internetowa) — tylko MG, przycisk z ikoną monitora w narzędziach notatek na mapie (albo makro
+`game.foe.screenPicker()`): okno w kolorach PipBucka z dowolną stroną, jak źródło „Przeglądarka” w OBS — np. własna
+tablica Stajni, licznik czy mapa świata na GitHub Pages. „Pokaż wszystkim” otwiera ją u graczy, „Zamknij u wszystkich”
+(ikona zasilania) zamyka, dyskietka zapisuje stronę na liście ekranów świata, jest też odświeżanie i otwarcie w nowej
+karcie. Strona musi być na https i pozwalać na wyświetlanie wewnątrz innej strony — duże serwisy (Google, Facebook,
+YouTube poza filmami „embed”) zwykle na to nie pozwalają; własne strony działają.
+
 Inne moduły (działa samo, gdy moduł jest włączony):
 - Carousel Combat Tracker — przy portretach SATS, karty szczęścia, rany i ruch, a pod imieniem rasa i poziom (NPC:
   „NPC”, pojazd: „Pojazd”). To wartości domyślne: jeśli MG zmienił już listę w ustawieniach Carousel („Tooltip
