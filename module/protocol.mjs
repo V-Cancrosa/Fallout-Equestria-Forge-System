@@ -102,6 +102,12 @@ export function registerProtocol() {
     type: Menu,
     restricted: true
   });
+  // bez Wanderer's Almanac: pojazdów nie ma w podręczniku 1.22 — nowych się nie tworzy (istniejące zostają)
+  Hooks.on("preCreateActor", (doc, data, options) => {
+    if (doc.type !== "vehicle" || almanacOn() || options?.foeAllowVehicle) return;
+    ui.notifications.warn(t("Vehicles come with the Wanderer's Almanac add-on (the 1.22 rulebook has no vehicle rules). The GM turns it on in the rules protocol."));
+    return false;
+  });
   Hooks.once("ready", async () => {
     game.socket?.on?.(`system.${F}`, p => { if (p?.kind === "protocol-reload") window.location.reload(); });
     if (!game.user.isGM || game.settings.get(F, "protocolSet")) return;
