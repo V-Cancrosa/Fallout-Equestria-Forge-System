@@ -1,6 +1,6 @@
 name: Pages
 
-# Strona systemu (folder pages/) na GitHub Pages: https://v-cancrosa.github.io/Fallout-of-Equestria-Forge-System/
+# Strona systemu (folder pages/) na GitHub Pages: https://v-cancrosa.github.io/Fallout-Equestria-Forge-System/
 # Publikuje się sama po każdej zmianie w pages/ na main. Jednorazowo: Settings → Pages → Source: „GitHub Actions”.
 on:
   push:
