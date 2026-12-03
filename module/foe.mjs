@@ -49,14 +49,11 @@ import { configureTokens, registerTokenSettings, registerTokenHooks } from "./to
 import { registerThrowSettings, registerThrowHooks } from "./throw.mjs";
 import { registerSaleHooks } from "./sale.mjs";
 import { registerUiSettings, registerUiHooks } from "./ui-theme.mjs";
-import { casinoDataClass } from "./casino-data.mjs";
-import { FoeCasinoSheet } from "./casino-sheet.mjs";
-import { registerCasinoSettings, registerCasinoHooks } from "./casino.mjs";
 import { registerLanguageSetting, registerI18nHelpers, localizeRegistrations } from "./i18n.mjs";
 import { registerVersionCheck } from "./version-check.mjs";
 import { registerCasingSettings } from "./pipbuck-casing.mjs";
 import { registerIntegrations } from "./integrations.mjs";
-import { registerHubSyncSettings, registerHubSyncHooks } from "./hub-sync.mjs";
+import { registerMovedOut } from "./moved-out.mjs";
 import { registerRuleLinks } from "./rules.mjs";
 import { registerPhoneMode } from "./phone.mjs";
 import { registerPhoneTouch } from "./phone-touch.mjs";
@@ -73,7 +70,7 @@ Hooks.once("init", () => {
   registerBreakScreen();
   installAlmanacGate(game.settings);
   registerRuleLinks();
-  CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData, creature: CreatureData, vehicle: VehicleData, terminal: terminalDataClass(), casino: casinoDataClass() };
+  CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData, creature: CreatureData, vehicle: VehicleData, terminal: terminalDataClass() };
   CONFIG.Item.dataModels = { weapon: WeaponData, armor: ArmorData, gear: GearData, feature: FeatureData, spell: SpellData };
   // tokeny: stany FoE, celownik V.A.T.S. jako znacznik tury, paski (z „Do śmierci”), domyślne ustawienia nowych postaci
   configureTokens();
@@ -92,7 +89,6 @@ Hooks.once("init", () => {
   register(Actor, FoeCreatureSheet, { types: ["creature"], makeDefault: true, label: "FoE: creature (survival guide)" });
   register(Actor, FoeVehicleSheet, { types: ["vehicle"], makeDefault: true, label: "FoE: vehicle sheet" });
   register(Actor, FoeTerminalSheet, { types: ["terminal"], makeDefault: true, label: "FoE: terminal" });
-  register(Actor, FoeCasinoSheet, { types: ["casino"], makeDefault: true, label: "FoE: gaming table" });
   register(Item, FoeItemSheet, { makeDefault: true, label: "FoE: item sheet" });
 
   registerCombatHooks();
@@ -150,8 +146,7 @@ Hooks.once("init", () => {
   registerDice3dSettings();
   // Carousel Combat Tracker, Dice Tray (przed ich init/i18nInit) i wysokość lotu → token
   registerIntegrations();
-  registerHubSyncSettings();
-  registerHubSyncHooks();
+  registerMovedOut();
   registerRollTableClass();
   registerTableHooks();
   registerLootSettings();
@@ -163,8 +158,6 @@ Hooks.once("init", () => {
   registerSaleHooks();
   registerUiSettings();
   registerUiHooks();
-  registerCasinoSettings();
-  registerCasinoHooks();
   registerFxSettings();
   registerFxHooks();
   registerFxStatusSettings();
@@ -178,7 +171,7 @@ Hooks.once("i18nInit", () => localizeRegistrations());
 
 /** Nowa postać lub NPC → kreator (tylko u osoby, która ją utworzyła); Stwór nie ma kreatora. */
 Hooks.on("createActor", (actor, options, userId) => {
-  if (userId !== game.user.id || ["creature", "vehicle", "terminal", "casino"].includes(actor.type) || !game.settings.get("foe-rpg", "autoCreator")) return;
+  if (userId !== game.user.id || ["creature", "vehicle", "terminal", "casino", "games-galore.table"].includes(actor.type) || !game.settings.get("foe-rpg", "autoCreator")) return;
   if (actor.getFlag("foe-rpg", "created") || actor.items.size || actor.pack) return;
   // po chwili, żeby kreator otworzył się nad kartą postaci
   setTimeout(() => openCreator(actor), 150);
