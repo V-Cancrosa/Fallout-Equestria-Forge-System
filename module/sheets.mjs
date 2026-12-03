@@ -1,3 +1,4 @@
+import { almanacOn } from "./almanac.mjs";
 import { clearFlag } from "./flags.mjs";
 import { attachFormulaHelp } from "./formula-ui.mjs";
 import { ATTRS, SKILLS, LOCATIONS, ARMOR_CATEGORIES, GEAR_CATEGORIES } from "./data.mjs";
@@ -974,13 +975,12 @@ export class FoeCreatureSheet extends FoeActorSheet {
     position: { width: 560, height: 860 }
   };
 
-  static PARTS = {
-    sheet: { template: `${P}/actor/creature.hbs`, scrollable: [".cr-scroll"] }
-  };
+  // strona z poradnika Ditzy Doo to nasz wygląd (Wanderer's Almanac); bez niego — zwykła karta NPC z podręcznika
+  static #PAGE = { sheet: { template: `${P}/actor/creature.hbs`, scrollable: [".cr-scroll"] } };
+  static get PARTS() { return almanacOn() ? FoeCreatureSheet.#PAGE : FoeActorSheet.PARTS; }
+  static get TABS() { return almanacOn() ? {} : FoeActorSheet.TABS; }
 
-  static TABS = {};
-
-  _prepareTabs() { return {}; }
+  _prepareTabs(group) { return almanacOn() ? {} : super._prepareTabs(group); }
 
   async _prepareContext(options) {
     const ctx = await super._prepareContext(options);
@@ -1008,6 +1008,8 @@ export class FoeCreatureSheet extends FoeActorSheet {
 
   _onRender(context, options) {
     super._onRender(context, options);
+    this.element.classList.toggle("creature-sheet", almanacOn());
+    if (!almanacOn()) return;
     // własny wygląd strony z poradnika — bez skórek karty postaci
     for (const c of [...this.element.classList]) if (c.startsWith("skin-")) this.element.classList.remove(c);
     for (const v of (this.element.dataset.foeVars ?? "").split(" ").filter(Boolean)) this.element.style.removeProperty(v);

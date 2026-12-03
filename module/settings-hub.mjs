@@ -8,7 +8,7 @@
  * Wszystkie ustawienia systemu z config: true trafiają tu same (hak setup) — nowe ustawienie bez kategorii ląduje w „Inne”.
  */
 import { t, N_ } from "./i18n.mjs";
-import { ALMANAC, almanacOn } from "./almanac.mjs";
+import { ALMANAC, almanacKeyOn } from "./almanac.mjs";
 
 const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -16,6 +16,9 @@ const { ApplicationV2 } = foundry.applications.api;
 const KEEP_IN_CORE = new Set(["language"]);
 
 export const CATEGORIES = [
+  { id: "almanac", icon: "fa-solid fa-book-open", label: N_("Wanderer's Almanac"),
+    about: N_("Our additions beyond the 1.22 rulebook, off by default: our looks and our rules, each switched on separately. Settings that belong to them are marked “Wanderer's Almanac” and work only when their part is on."),
+    keys: ["waLooks", "waRules"] },
   { id: "survival", icon: "fa-solid fa-utensils", label: N_("Survival and time"),
     about: N_("Food, water, sleep and how the passage of time is settled. Affects characters' penalties, cards in the chat and the time skip window."),
     keys: ["survivalHunger", "survivalDehydration", "dehydrationOptional", "survivalDiet", "sleepRules", "timeSkipHours", "gmConfirm"] },
@@ -50,7 +53,7 @@ export function badgesOf(s) {
   const out = [];
   if (/project horizons/i.test(text)) out.push({ cls: "ph", label: "Project Horizons" });
   if (/house rule|zasada domowa/i.test(text)) out.push({ cls: "house", label: N_("house rule") });
-  if (s.key in ALMANAC) out.push({ cls: "wa", label: almanacOn() ? "Wanderer's Almanac" : N_("Wanderer's Almanac — off") });
+  if (s.key in ALMANAC) out.push({ cls: "wa", label: almanacKeyOn(s.key) ? "Wanderer's Almanac" : N_("Wanderer's Almanac — off") });
   return out;
 }
 
@@ -100,7 +103,7 @@ export class FoeSettingsHub extends ApplicationV2 {
     visible.sort((a, b) => { const [x1, y1] = order(a), [x2, y2] = order(b); return x1 - x2 || y1 - y2; });
     const cur = CATEGORIES.find(c => c.id === this.cat);
     const rows = visible.map(s => {
-      const editable = (s.scope !== "world" || gm) && (almanacOn() || !(s.key in ALMANAC));
+      const editable = (s.scope !== "world" || gm) && (!(s.key in ALMANAC) || almanacKeyOn(s.key));
       const v = this.#value(s);
       const changed = s.key in this.draft;
       const isDefault = JSON.stringify(v) === JSON.stringify(s.default);

@@ -6,7 +6,7 @@
  *   - Kałuża skażenia: token postaci albo NPC wchodzący do regionu z flagą taintPuddle dostaje dawkę skażenia (aktywny MG).
  *   - Konfiguracja sceny, regionu i kafelka: wszystkie pola FoE w jednej sekcji „Fallout: Equestria” z presetem.
  */
-import { almanacOn } from "./almanac.mjs";
+import { rulesOn } from "./almanac.mjs";
 import { t } from "./i18n.mjs";
 import { HAZARDS, hazardById, hazardDoc, TAINT_ENTRY, entered } from "./hazards-data.mjs";
 import { PINK_LEVELS, PINK_BOOK_LEVELS } from "./pink-data.mjs";
@@ -33,7 +33,7 @@ export function paramsHtml(h) {
     rows.push(row(t("Radius (ft)"), `<input type="number" name="radius" min="5" step="5" value="${h.radius}">`));
     if (h.rads) rows.push(row(t("Radiation"), `<select name="rads">${radOptions(h.rads)}</select>`));
     if (h.pink) {
-      rows.push(row(t("Density"), `<select name="pink">${PINK_LEVELS.filter(l => l.d && (almanacOn() || PINK_BOOK_LEVELS.includes(l.d))).map(l => `<option value="${l.d}" ${l.d === Number(h.pink) ? "selected" : ""}>${esc(t(l.label))}</option>`).join("")}</select>`));
+      rows.push(row(t("Density"), `<select name="pink">${PINK_LEVELS.filter(l => l.d && (rulesOn() || PINK_BOOK_LEVELS.includes(l.d))).map(l => `<option value="${l.d}" ${l.d === Number(h.pink) ? "selected" : ""}>${esc(t(l.label))}</option>`).join("")}</select>`));
       rows.push(`<label class="atk-row atk-check"><input type="checkbox" name="persistent" ${h.persistent ? "checked" : ""}> <span>${esc(t("persistent (doesn't thin)"))}</span></label>`);
     }
     if (h.taint) rows.push(row(t("Taint on entering"), `<select name="taint">${TAINT_ENTRY.filter(o => o.v).map(o => `<option value="${o.v}" ${o.v === Number(h.taint) ? "selected" : ""}>${esc(t(o.label))}</option>`).join("")}</select>`));
