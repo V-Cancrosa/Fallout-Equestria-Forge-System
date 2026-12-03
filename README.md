@@ -35,7 +35,7 @@ częściach (Ustawienia Fallout: Equestria → kategoria „Wanderer's Almanac�
   zasady podręcznika (przeciążenie −5 ft na 10 lb, rzut telekinezą: Magic, potem Explosives, tylko duszący poziom chmury).
 
 Ustawienia należące do Almanachu mają w oknie ustawień znacznik „Wanderer's Almanac” i działają tylko przy włączonej
-części. Narzędzia (stoły do gry, terminale, tryb telefonu, ekran PipBucka) działają zawsze.
+części. Narzędzia (terminale, tryb telefonu, ekran PipBucka) działają zawsze.
 Przy pierwszym wejściu po aktualizacji każdy dostaje okno „co nowego”; MG może w nim od razu włączyć Almanach.
 Grafiki protokołu (`assets/protocol/`) są zastępcze, wygenerowane przez AI (Gemini).
 
@@ -62,7 +62,7 @@ postaci** oraz **+ / −**. Gdy działa moduł Touch VTT, gesty zostawiamy jemu 
 ## Aktualizacja systemu
 Po aktualizacji systemu (Foundry, The Forge) **uruchom świat ponownie**: zakładka Ustawienia → „Wróć do konfiguracji”
 („Return to Setup”), potem znów uruchom świat. Samo odświeżenie strony nie wystarczy — serwer trzyma opis systemu z chwili
-startu świata, więc nowe typy aktorów (np. „Stół do gry”) i nowe style nie działają, a przy tworzeniu takiego aktora pojawia
+startu świata, więc nowe typy aktorów i nowe style nie działają, a przy tworzeniu takiego aktora pojawia
 się błąd „… is not a valid type”. Od wersji 0.35.2 MG dostaje wtedy przy wejściu do gry komunikat z tą instrukcją.
 
 ## Język / Language
@@ -700,6 +700,17 @@ magia, leczenie, karta szczęścia, pułapka (Radiacja); inni widzą te same kol
 „kolor według rodzaju rzutu”, ma od razu „Zawsze moje kości”. W ustawieniach efektów specjalnych Dice So Nice są wyzwalacze
 „Fallout: Equestria — Krytyczny sukces / Krytyczna porażka” (nasze krytyki z rzutu d100, także poszerzone przerzutami).
 
+Stół do gry i HUB graczy są od wersji 0.93.0 **osobnymi modułami** (ten sam autor):
+
+- **Games Galore** — stół do gry: blackjack z automatycznym krupierem i Texas Hold'em, w kapslach (w innych systemach
+  pieniądze systemu albo żetony kasyna). Manifest:
+  `https://github.com/V-Cancrosa/Games-Galore/releases/latest/download/module.json`. Stoły z wcześniejszych wersji
+  systemu przechodzą do modułu same — razem z tokenami na scenach i ustawieniami.
+- **FoE-Hub** — wysyłanie kart postaci i listy obecnych do własnego HUB-a graczy (strony drużyny poza Foundry). Manifest:
+  `https://github.com/V-Cancrosa/FoE-Hub/releases/latest/download/module.json`. Adres HUB-a i klucz przechodzą same.
+
+Gdy świat ma stare stoły albo adres HUB-a, a modułu brak, MG dostaje przy wejściu wskazówkę z adresem manifestu.
+
 Polecany osobny moduł — **Path Doctor** (ten sam autor, działa z każdym systemem): po przenoszeniu albo zmianie nazw
 plików w Asset Library na The Forge znajduje w świecie zepsute ścieżki (portrety, tokeny, mapy, kafelki, dźwięki,
 obrazki w dziennikach) i naprawia je — po nazwie pliku albo regułą „stary folder → nowy folder”, z podglądem
@@ -745,7 +756,7 @@ Inne moduły (działa samo, gdy moduł jest włączony):
 - Break Time — w czasie przerwy ekran pauzy z drzwiami Stajni pokazuje „PRZERWA” zamiast „GRA WSTRZYMANA” (po przerwie
   wraca zwykły napis). Z motywem PipBucka okno przerwy (kto wrócił — zielony pasek, kto nie — czerwony), przycisk
   „Przerwa” i kubek przy graczach, którzy odeszli od stołu, są w kolorach PipBucka.
-- Tokenizer i Tokenizer 2 — kliknięcie w portret na karcie (postać, NPC, pojazd, terminal, stół do gry) otwiera Tokenizer, Shift + klik —
+- Tokenizer i Tokenizer 2 — kliknięcie w portret na karcie (postać, NPC, pojazd, terminal) otwiera Tokenizer, Shift + klik —
   zwykły wybór obrazka. Jeśli w ustawieniach Tokenizera wyłączono klikanie w awatar, jest odwrotnie; gracze bez prawa
   wysyłania plików dostają zwykły wybór obrazka (jak w samym Tokenizerze). Przycisk „Tokenizer” w menu okna karty też działa.
 - Custom CSS — style z tego modułu mają pierwszeństwo przed stylami systemu, więc można nimi zmienić wszystko w wyglądzie.

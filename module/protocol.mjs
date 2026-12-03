@@ -45,7 +45,7 @@ export class FoeProtocol extends ApplicationV2 {
         <span class="pc-body"><span class="pc-ver">${esc(t("ADD-ON · OUR RULES AND LOOKS"))}</span><span class="pc-name">Wanderer's Almanac</span>
           <span class="pc-desc">${esc(t("The Wanderer's notes: everything we added beyond the rulebook — the PipBuck casing and theme, sheet looks, animations, effects and sounds, and our rules: house rules, Project Horizons options, the hacking minigame, changelings. Off — pure 1.22 rulebook and its character sheet."))}</span></span>
         <span class="pc-toggle"></span></a>
-      <footer class="pc-foot"><span>${esc(t("Tools (gaming tables, terminals, phone mode, the PipBuck screen) work either way."))}</span>
+      <footer class="pc-foot"><span>${esc(t("Tools (terminals, phone mode, the PipBuck screen) work either way."))}</span>
         <button type="button" data-action="save"><i class="fa-solid fa-floppy-disk"></i> ${esc(t("Save the protocol"))}</button></footer>`;
   }
 
