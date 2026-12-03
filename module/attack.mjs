@@ -1,3 +1,4 @@
+import { almanacOn } from "./almanac.mjs";
 import { SKILLS } from "./data.mjs";
 import { heldByTK, tkOf, knowsTK } from "./tk.mjs";
 import { tkVolley, tkSpells, throwActions } from "./tk-data.mjs";
@@ -924,7 +925,7 @@ async function applySpecials(actor, res, special, d, endT) {
     notes.push(t("shock: {dice} to every location at the end of the round", { dice: special.robot ? "6d12" : "3d12" }));
   }
   // broń Shock (zasada domowa): znak „Porażony prądem” do końca następnej rundy, bez dodatkowych obrażeń
-  if (special.shock && hurt && !actor.system.isVehicle) {
+  if (special.shock && hurt && !actor.system.isVehicle && almanacOn()) {
     await setCondition(actor, "jolted", { rounds: JOLT_ROUNDS });
     notes.push(t("jolted until the end of the next round"));
   }

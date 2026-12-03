@@ -27,8 +27,13 @@ MG wybiera zasady świata w oknie **Protokół zasad** (pokazuje się raz w nowy
   bo podręcznik 1.23 nie jest jeszcze wydany.
 - **Wanderer's Almanac** — dodatek z tym, co nasze ponad podręcznik. Na razie obejmuje cały wygląd: obudowę i motyw
   PipBucka, drabinkę wyglądów kart, efekty na kartach, animacje walki i stanów, dźwięki, kości 3D w kolorach,
-  celownik S.A.T.S., ramki Tokenizera, animację terminali. Zasady domowe dołączą po przeglądzie inwentarza.
-  Wyłączony — karty wyglądają jak karta postaci z podręcznika (biały formularz), a ustawienia Almanachu są nieaktywne.
+  celownik S.A.T.S., ramki Tokenizera, animację terminali — oraz nasze zasady: SATS i Geiger tylko z PipBuckiem,
+  przeciążenie stopniami, rzut telekinezą jednym rzutem, dodatkową karę AGI w pancerzu wspomaganym bez szkolenia,
+  minigrę hakowania terminali, opcje różowej chmury z Project Horizons, rasę podmieńców w kreatorze i oznaczenie
+  „Porażony” broni Shock. Wyłączony — **czysty podręcznik 1.22**: te ustawienia działają według podręcznika
+  (przeciążenie −5 ft na 10 lb, rzut telekinezą: Magic, potem Explosives), karty wyglądają jak karta postaci
+  z podręcznika (biały formularz), a ustawienia Almanachu są nieaktywne. Jeszcze nie rozdzielone: statystyki
+  stworzeń spoza podręcznika (np. Timberwolf), pojazdy i poziomy 1, 2, 3 i 5 różowej chmury.
 - Narzędzia (stoły do gry, terminale, tryb telefonu, ekran PipBucka) działają zawsze.
 - Istniejące światy dostają bez pytania Legacy 1.22 z Almanachem — grają dalej jak dotąd. Zmiana protokołu przeładowuje
   grę u wszystkich.
