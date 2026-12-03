@@ -3529,6 +3529,7 @@ export default {
   "Resume the game": "Wznów grę",
   "Pause the game": "Wstrzymaj grę",
   "Full screen": "Pełny ekran",
+  "Vehicles come with the Wanderer's Almanac add-on (the 1.22 rulebook has no vehicle rules). The GM turns it on in the rules protocol.": "Pojazdy daje dodatek Wanderer's Almanac (podręcznik 1.22 nie ma zasad pojazdów). MG włącza go w protokole zasad.",
   "Rules protocol": "Protokół zasad",
   "SOON": "WKRÓTCE",
   "Waiting for the author's consent: the 1.23 rulebook isn't published yet.": "Czeka na zgodę autora: podręcznik 1.23 nie jest jeszcze wydany.",

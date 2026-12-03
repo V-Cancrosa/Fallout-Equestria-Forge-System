@@ -1,3 +1,4 @@
+import { almanacOn } from "./almanac.mjs";
 import { WEAPON_KINDS, ARMOR_KINDS, GEAR_KINDS, catalogItem, priceOf } from "./catalog-data.mjs";
 import { SKILLS, LOCATIONS } from "./data.mjs";
 import { shortFx } from "./effects.mjs";
@@ -21,7 +22,8 @@ export function loadCatalog() {
   cache ??= Promise.all([get("catalog.json"), get("spells.json").catch(() => []), get("recipes.json").catch(() => []), get("maneuvers.json").catch(() => []), get("perks.json").catch(() => []), get("bestiary.json").catch(() => []), get("vehicles.json").catch(() => []), get("cyber.json").catch(() => [])])
     .then(([cat, spells, recipes, maneuvers, perks, bestiary, vehicles, cyber]) => ({ ...cat, spells, recipes, maneuvers, perks, bestiary, vehicles, cyber, ammo: Object.values(SPECIAL_AMMO), traits: featureEntries() }))
     .catch(err => { cache = null; throw err; });
-  return cache;
+  // bez Wanderer's Almanac: tylko podręcznik 1.22 — bez stworzeń ze statystykami domowymi (Timberwolf) i bez pojazdów
+  return cache.then(d => (almanacOn() ? d : { ...d, bestiary: d.bestiary.filter(e => !e.hr), vehicles: [] }));
 }
 
 /** Zakładki katalogu (tworzone przy otwarciu — etykiety w języku gracza). */
@@ -45,7 +47,7 @@ const TABS = () => ({
   ammo: { label: t("Special ammo"), icon: "fa-solid fa-bullseye", kinds: AMMO_GROUPS, head: [t("col|Type"), t("Effect"), t("Drawback"), t("Price")] },
   cyber: { label: t("Cybernetics"), icon: "fa-solid fa-microchip", kinds: { limb: t("Cyberlimbs"), implant: t("Implants (table IX)") },
     head: [t("col|Type"), t("Effects"), t("col|Power"), t("Talisman")] },
-  vehicles: { label: t("Vehicles"), icon: "fa-solid fa-truck-pickup", kinds: { ...VEHICLE_KINDS, pulled: t("Pulled by ponies"), motor: t("Self-propelled") },
+  vehicles: { wa: true, label: t("Vehicles"), icon: "fa-solid fa-truck-pickup", kinds: { ...VEHICLE_KINDS, pulled: t("Pulled by ponies"), motor: t("Self-propelled") },
     head: [t("col|Type"), t("Size (L/W)"), t("Speed"), t("Crew"), t("Hull DT"), t("col|Weapon")] },
   // cechy i wady z kreatora — nadaje tylko MG, z karty postaci (bez punktów tworzenia)
   traits: { label: t("Traits & Hindrances"), icon: "fa-solid fa-user-shield", gmActor: true,
@@ -53,7 +55,7 @@ const TABS = () => ({
     head: [t("col|Type"), t("Cost"), t("Effects"), t("Status")] }
 });
 /** Zakładki widoczne dla tego okna: „Traits & Hindrances” tylko dla MG na karcie postaci lub NPC. */
-const tabOk = (def, actor) => !def.gmActor || (isGM() && ["character", "npc", "creature"].includes(actor?.type));
+const tabOk = (def, actor) => (!def.wa || almanacOn()) && !def.gmActor || (isGM() && ["character", "npc", "creature"].includes(actor?.type));
 const PERK_STATUS = tmap({ ok: "✓ available", unknown: "? check", fail: "✗", taken: "■ has it" });
 const KIND_LABEL = tmap({ active: "", passive: "man|passive", variable: "man|variable MFD", special: "man|special" });
 

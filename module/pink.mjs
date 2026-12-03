@@ -8,6 +8,7 @@
  *   - Opcje z Project Horizons (osobne ustawienia świata, domyślnie wyłączone): korozja pancerza, zrastanie się
  *     z otoczeniem, rzut END o tempo umierania, nabyta odporność po przeżyciu, wycie PipBucka, alikorny tylko odporniejsze.
  */
+import { almanacOn } from "./almanac.mjs";
 import { t } from "./i18n.mjs";
 import { attrTest, passed } from "./attr-test.mjs";
 import { deadly, registerConfirmAction } from "./confirm.mjs";
@@ -16,7 +17,7 @@ import { isGhoul } from "./body.mjs";
 import { devices } from "./skins.mjs";
 import { LOCATIONS } from "./data.mjs";
 import { slowFeral } from "./mind.mjs";
-import { PINK_LEVELS, PINK_STEP, ROUND, effectiveDensity, pinkWounds, scaleWounds, corrosionPerRound, densityFor, sumWounds } from "./pink-data.mjs";
+import { PINK_LEVELS, PINK_BOOK_LEVELS, PINK_STEP, ROUND, effectiveDensity, pinkWounds, scaleWounds, corrosionPerRound, densityFor, sumWounds } from "./pink-data.mjs";
 
 const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -112,7 +113,7 @@ export async function pinkTick(actor, w = now(), dt = 0) {
     }
     lines.push(t("The cloud corrodes armour: −{n} DT on covered locations.", { n: cor }));
   }
-  let wounds = pinkWounds(d, n, { exposed: exposedOf(actor), breathe: breathes(actor), roundStart: Number(st.round) || 0, rng });
+  let wounds = pinkWounds(d, n, { exposed: exposedOf(actor), breathe: breathes(actor), roundStart: Number(st.round) || 0, rng, bookOnly: !almanacOn() });
   next.round = (Number(st.round) || 0) + n;
   // różne tempo umierania (PH): END według gęstości
   if (setting("pinkVariable") && sumWounds(wounds)) {
@@ -216,7 +217,7 @@ function zoneField(app, html, kind) {
   const g = document.createElement("div");
   g.className = "form-group foe-pink-zone";
   g.innerHTML = `<label>${esc(t("Pink cloud (Fallout: Equestria)"))}</label>
-    <div class="form-fields"><select name="flags.${F}.pink.density" data-dtype="Number">${PINK_LEVELS.map(l => `<option value="${l.d}" ${l.d === cur ? "selected" : ""}>${esc(t(l.label))}</option>`).join("")}</select>
+    <div class="form-fields"><select name="flags.${F}.pink.density" data-dtype="Number">${PINK_LEVELS.filter(l => almanacOn() || PINK_BOOK_LEVELS.includes(l.d) || l.d === cur).map(l => `<option value="${l.d}" ${l.d === cur ? "selected" : ""}>${esc(t(l.label))}</option>`).join("")}</select>
     <label class="checkbox"><input type="checkbox" name="flags.${F}.pink.persistent" ${z.persistent ? "checked" : ""}> ${esc(t("persistent"))}</label></div>
     <p class="hint">${esc(kind === "scene" ? t("Characters on this scene (when it is the active one) take wounds every round. The cloud thins by one level an hour from when you set it, unless persistent (e.g. Canterlot). Levels 1, 2, 3 and 5 are a house rule.")
       : t("Characters inside this region take wounds every round, on top of the scene's cloud. Thins by one level an hour unless persistent."))}</p>`;

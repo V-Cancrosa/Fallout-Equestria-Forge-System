@@ -32,8 +32,10 @@ MG wybiera zasady świata w oknie **Protokół zasad** (pokazuje się raz w nowy
   minigrę hakowania terminali, opcje różowej chmury z Project Horizons, rasę podmieńców w kreatorze i oznaczenie
   „Porażony” broni Shock. Wyłączony — **czysty podręcznik 1.22**: te ustawienia działają według podręcznika
   (przeciążenie −5 ft na 10 lb, rzut telekinezą: Magic, potem Explosives), karty wyglądają jak karta postaci
-  z podręcznika (biały formularz), a ustawienia Almanachu są nieaktywne. Jeszcze nie rozdzielone: statystyki
-  stworzeń spoza podręcznika (np. Timberwolf), pojazdy i poziomy 1, 2, 3 i 5 różowej chmury.
+  z podręcznika (biały formularz), a ustawienia Almanachu są nieaktywne. Bez Almanachu znikają też: stworzenia ze
+  statystykami domowymi z bestiariusza (Timberwolf, szczenię, alfa), zakładka i tworzenie pojazdów (istniejące
+  pojazdy zostają) oraz poziomy różowej chmury spoza podręcznika — do wyboru jest tylko poziom 4 (duszący), a słabsza
+  chmura (gdy rzednie) nie rani.
 - Narzędzia (stoły do gry, terminale, tryb telefonu, ekran PipBucka) działają zawsze.
 - Istniejące światy dostają bez pytania Legacy 1.22 z Almanachem — grają dalej jak dotąd. Zmiana protokołu przeładowuje
   grę u wszystkich.

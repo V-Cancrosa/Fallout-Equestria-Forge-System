@@ -11,6 +11,8 @@
 import { N_ } from "./i18n.mjs";
 
 export const ROUND = 6;   // sekund na rundę
+/** Poziomy z podręcznika (bez Wanderer's Almanac): brak i duszący. */
+export const PINK_BOOK_LEVELS = Object.freeze([0, 4]);
 export const PINK_LEVELS = Object.freeze([
   { d: 0, label: N_("none") },
   { d: 1, label: N_("1 — haze (1 wound a minute to an exposed location)") },
@@ -36,7 +38,9 @@ export function effectiveDensity(z, now) {
  * wdychaniem), roundStart — numer pierwszej rundy (poziom 1: rana co 10. rundę), rng(sides) → 1..sides.
  * Zwraca { loc: rany }.
  */
-export function pinkWounds(d, n, { exposed = [], breathe = false, roundStart = 0, rng } = {}) {
+export function pinkWounds(d, n, { exposed = [], breathe = false, roundStart = 0, rng, bookOnly = false } = {}) {
+  // podręcznik opisuje tylko poziom 4 (duszący) — pozostałe poziomy to zasada domowa (Wanderer's Almanac)
+  if (bookOnly) { if (d < 4) return {}; d = 4; }
   const out = {};
   const add = (loc, w) => { if (w > 0) out[loc] = (out[loc] ?? 0) + w; };
   const pick = () => exposed[rng(exposed.length) - 1];
