@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 250" preserveAspectRatio="xMidYMid slice">
+   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8f0"/><stop offset="1" stop-color="#fde7a6"/></linearGradient>
+   <radialGradient id="sun"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffcc4d"/></radialGradient></defs>
+   <rect width="520" height="250" fill="url(#sky)"/>
+   
+   <circle cx="260" cy="150" r="70" fill="url(#sun)"/>
+   <g stroke="#ffd966" stroke-width="6" opacity=".7">
+    <line x1="260" y1="40" x2="260" y2="10"/><line x1="170" y1="70" x2="150" y2="48"/><line x1="350" y1="70" x2="370" y2="48"/><line x1="130" y1="140" x2="100" y2="140"/><line x1="390" y1="140" x2="420" y2="140"/></g>
+   <rect y="175" width="520" height="75" fill="#3d7a4a"/><path d="M0 185 Q130 160 260 185 T520 180 V250 H0z" fill="#4f9a5c"/>
+   <g transform="translate(260,200)"><circle r="62" fill="#c8ccd2" stroke="#3a4a6a" stroke-width="6"/><circle r="42" fill="#e8ebef" stroke="#3a4a6a" stroke-width="4"/>
+   <text y="14" text-anchor="middle" font-family="VT323, monospace" font-size="40" fill="#2d4a8a">⚙</text></g>
+   <rect x="20" y="18" width="190" height="44" rx="6" fill="#2d4a8a"/><text x="115" y="48" text-anchor="middle" font-family="Inter" font-weight="800" font-size="20" fill="#ffd24a">STABLE-TEC</text>
+   <text x="470" y="40" text-anchor="end" font-family="Inter" font-style="italic" font-weight="700" font-size="18" fill="#2d4a8a">A Brighter Future,</text>
+   <text x="470" y="62" text-anchor="end" font-family="Inter" font-style="italic" font-weight="700" font-size="18" fill="#2d4a8a">Underground!</text>
+  </svg>

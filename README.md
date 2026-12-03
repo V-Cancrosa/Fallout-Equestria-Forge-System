@@ -18,6 +18,22 @@ Strzałka przywraca wartość domyślną, „Zapisz” zapisuje wszystkie zmiany
 zmieniają swoje ustawienia (wygląd, dźwięk, animacje); światowe widzą tylko do odczytu. Przyciski narzędzi MG
 (ustawienia tokenów, własne wyglądy kart, kalendarz w Simple Calendar) są w kategorii „Narzędzia MG”.
 
+## Protokół zasad i Wanderer's Almanac
+
+MG wybiera zasady świata w oknie **Protokół zasad** (pokazuje się raz w nowym świecie; potem Ustawienia Fallout: Equestria
+→ Narzędzia MG → Protokół zasad):
+- **Edycja podręcznika** — dwie karty obok siebie: *Stable-Tec: A Brighter Future* (Legacy 1.22) i *Equestrian
+  Wasteland: 200 Years After* (1.23). Edycja 1.23 jest na razie zablokowana („WKRÓTCE”) — czeka na zgodę autora,
+  bo podręcznik 1.23 nie jest jeszcze wydany.
+- **Wanderer's Almanac** — dodatek z tym, co nasze ponad podręcznik. Na razie obejmuje cały wygląd: obudowę i motyw
+  PipBucka, drabinkę wyglądów kart, efekty na kartach, animacje walki i stanów, dźwięki, kości 3D w kolorach,
+  celownik S.A.T.S., ramki Tokenizera, animację terminali. Zasady domowe dołączą po przeglądzie inwentarza.
+  Wyłączony — karty wyglądają jak karta postaci z podręcznika (biały formularz), a ustawienia Almanachu są nieaktywne.
+- Narzędzia (stoły do gry, terminale, tryb telefonu, ekran PipBucka) działają zawsze.
+- Istniejące światy dostają bez pytania Legacy 1.22 z Almanachem — grają dalej jak dotąd. Zmiana protokołu przeładowuje
+  grę u wszystkich.
+- Grafiki kart: `assets/protocol/legacy.webp`, `core.webp`, `almanac.webp` — na razie zastępcze, wygenerowane przez AI (Gemini), do podmiany na docelowe; gdyby plików zabrakło, okno pokaże proste rysunki `.svg`.
+
 ## Tryb telefonu
 
 Na telefonie (wąski ekran dotykowy) system sam przełącza się w tryb telefonu: na dole pasek PipBucka z czterema

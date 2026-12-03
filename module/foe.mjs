@@ -1,3 +1,5 @@
+import { installAlmanacGate } from "./almanac.mjs";
+import { registerProtocol } from "./protocol.mjs";
 import { CharacterData, NpcData, CreatureData, VehicleData, WeaponData, ArmorData, GearData, FeatureData, SpellData } from "./data.mjs";
 import { FoeVehicleSheet } from "./vehicle-sheet.mjs";
 import { registerVehicleHooks } from "./vehicle.mjs";
@@ -63,6 +65,9 @@ Hooks.once("init", () => {
   // język systemu (opcja gracza) — najpierw, bo z niego korzystają wszystkie napisy
   registerLanguageSetting();
   registerI18nHelpers();
+  // protokół zasad (edycja, Wanderer's Almanac) — przed innymi ustawieniami, bo Almanach wyłącza część wyglądu
+  registerProtocol();
+  installAlmanacGate(game.settings);
   registerRuleLinks();
   CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData, creature: CreatureData, vehicle: VehicleData, terminal: terminalDataClass(), casino: casinoDataClass() };
   CONFIG.Item.dataModels = { weapon: WeaponData, armor: ArmorData, gear: GearData, feature: FeatureData, spell: SpellData };
