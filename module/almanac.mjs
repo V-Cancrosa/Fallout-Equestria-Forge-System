@@ -39,8 +39,10 @@ const read = (key, fallback) => {
   try { return (rawGet ?? globalThis.game?.settings?.get?.bind(globalThis.game.settings))(F, key); } catch { return fallback; }
 };
 
-/** Czy Almanach jest włączony w tym świecie (domyślnie tak — istniejące kampanie grają jak dotąd). */
-export const almanacOn = () => read("almanac", true) !== false;
+/** Nasz wygląd (Wanderer's Almanac) — ustawienie świata, domyślnie wyłączone. */
+export const almanacOn = () => read("waLooks", false) === true;
+/** Nasze zasady (Wanderer's Almanac) — ustawienie świata, domyślnie wyłączone. */
+export const rulesOn = () => read("waRules", false) === true;
 /** Edycja zasad świata. */
 export const edition = () => (EDITIONS_OPEN.includes(read("rulesEdition", "1.22")) ? read("rulesEdition", "1.22") : "1.22");
 
@@ -50,6 +52,9 @@ export function gatedValue(key, value, on) {
   return ALMANAC[key];
 }
 
+/** Czy ustawienie z Almanachu działa: wygląd — gdy włączony nasz wygląd, zasada — gdy nasze zasady. */
+export const almanacKeyOn = key => (key in ALMANAC_RULES ? rulesOn() : almanacOn());
+
 /** Nakładka na game.settings.get: wizualne ustawienia Almanachu czytają się jako wyłączone, gdy Almanach jest wyłączony. */
 export function installAlmanacGate(settings) {
   if (!settings || settings._foeAlmanacGate) return;
@@ -57,7 +62,7 @@ export function installAlmanacGate(settings) {
   settings.get = function (ns, key, ...rest) {
     const v = rawGet(ns, key, ...rest);
     if (ns !== F || !(key in ALMANAC)) return v;
-    return gatedValue(key, v, almanacOn());
+    return gatedValue(key, v, almanacKeyOn(key));
   };
   settings._foeAlmanacGate = true;
 }

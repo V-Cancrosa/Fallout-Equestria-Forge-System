@@ -5,7 +5,7 @@
  * Grafiki: assets/protocol/{legacy,core,almanac}.webp (Vince), a do tego czasu zastępcze .svg.
  */
 import { t } from "./i18n.mjs";
-import { EDITIONS_OPEN, almanacOn, edition } from "./almanac.mjs";
+import { EDITIONS_OPEN, almanacOn, rulesOn, edition } from "./almanac.mjs";
 
 const F = "foe-rpg";
 const { ApplicationV2 } = foundry.applications.api;
@@ -24,7 +24,7 @@ export class FoeProtocol extends ApplicationV2 {
   get title() { return t("Rules protocol"); }
 
   pick = edition();
-  wa = almanacOn();
+  wa = almanacOn() || rulesOn();
 
   async _renderHTML() {
     const card = (id, img, ver, name, desc) => {
@@ -67,9 +67,10 @@ export class FoeProtocol extends ApplicationV2 {
 
   static async #onSave() {
     if (!game.user.isGM) return;
-    const changed = this.pick !== edition() || this.wa !== almanacOn();
+    const changed = this.pick !== edition() || this.wa !== almanacOn() || this.wa !== rulesOn();
     await game.settings.set(F, "rulesEdition", this.pick);
-    await game.settings.set(F, "almanac", this.wa);
+    await game.settings.set(F, "waLooks", this.wa);
+    await game.settings.set(F, "waRules", this.wa);
     await game.settings.set(F, "protocolSet", true);
     await this.close();
     if (changed) {
@@ -91,7 +92,18 @@ export const isFreshWorld = ({ actors = 0, scenes = 0, journal = 0 } = {}) => !a
 
 export function registerProtocol() {
   game.settings.register(F, "rulesEdition", { scope: "world", config: false, type: String, default: "1.22" });
-  game.settings.register(F, "almanac", { scope: "world", config: false, type: Boolean, default: true });
+  // Wanderer's Almanac: nasz wygląd i nasze zasady — osobno, domyślnie wyłączone (bez nich czysty podręcznik)
+  const reload = () => foundry.utils.debouncedReload?.();
+  game.settings.register(F, "waLooks", {
+    name: "Wanderer's Almanac: our looks",
+    hint: "Everything visual we added beyond the rulebook: the PipBuck casing and theme, the ladder of sheet looks (PipBuck screen, Stable, terminal, sheriff…), Ditzy Doo's survival-guide page for creatures, sheet effects, combat and status animations, sounds, 3D dice colours, the S.A.T.S. targeting screen, Tokenizer frames. Off — sheets look like the rulebook's character sheet.",
+    scope: "world", config: true, type: Boolean, default: false, onChange: reload
+  });
+  game.settings.register(F, "waRules", {
+    name: "Wanderer's Almanac: our rules",
+    hint: "Our rules beyond the 1.22 rulebook: house rules (SATS and Geiger only with a PipBuck, overloading levels, one-roll telekinetic throws, extra power armor AGI penalty), Project Horizons options for the pink cloud and its levels 1, 2, 3 and 5, the hacking minigame, changelings, vehicles, Timberwolf statistics, the Shock weapon's Jolted mark. Off — the rulebook's rules.",
+    scope: "world", config: true, type: Boolean, default: false, onChange: reload
+  });
   game.settings.register(F, "protocolSet", { scope: "world", config: false, type: Boolean, default: false });
   class Menu extends ApplicationV2 { async render() { openProtocol(); return this; } }
   game.settings.registerMenu(F, "protocolMenu", {
@@ -104,16 +116,11 @@ export function registerProtocol() {
   });
   // bez Wanderer's Almanac: pojazdów nie ma w podręczniku 1.22 — nowych się nie tworzy (istniejące zostają)
   Hooks.on("preCreateActor", (doc, data, options) => {
-    if (doc.type !== "vehicle" || almanacOn() || options?.foeAllowVehicle) return;
+    if (doc.type !== "vehicle" || rulesOn() || options?.foeAllowVehicle) return;
     ui.notifications.warn(t("Vehicles come with the Wanderer's Almanac add-on (the 1.22 rulebook has no vehicle rules). The GM turns it on in the rules protocol."));
     return false;
   });
   Hooks.once("ready", async () => {
     game.socket?.on?.(`system.${F}`, p => { if (p?.kind === "protocol-reload") window.location.reload(); });
-    if (!game.user.isGM || game.settings.get(F, "protocolSet")) return;
-    if (game.users.activeGM && !game.users.activeGM.isSelf) return;
-    const fresh = isFreshWorld({ actors: game.actors?.size, scenes: game.scenes?.size, journal: game.journal?.size });
-    if (!fresh) return game.settings.set(F, "protocolSet", true);   // istniejąca kampania: zostaje jak jest
-    openProtocol();
   });
 }

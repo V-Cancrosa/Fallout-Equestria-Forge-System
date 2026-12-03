@@ -18,28 +18,26 @@ Strzałka przywraca wartość domyślną, „Zapisz” zapisuje wszystkie zmiany
 zmieniają swoje ustawienia (wygląd, dźwięk, animacje); światowe widzą tylko do odczytu. Przyciski narzędzi MG
 (ustawienia tokenów, własne wyglądy kart, kalendarz w Simple Calendar) są w kategorii „Narzędzia MG”.
 
-## Protokół zasad i Wanderer's Almanac
+## Podręcznik 1.22 i Wanderer's Almanac
 
-MG wybiera zasady świata w oknie **Protokół zasad** (pokazuje się raz w nowym świecie; potem Ustawienia Fallout: Equestria
-→ Narzędzia MG → Protokół zasad):
-- **Edycja podręcznika** — dwie karty obok siebie: *Stable-Tec: A Brighter Future* (Legacy 1.22) i *Equestrian
-  Wasteland: 200 Years After* (1.23). Edycja 1.23 jest na razie zablokowana („WKRÓTCE”) — czeka na zgodę autora,
-  bo podręcznik 1.23 nie jest jeszcze wydany.
-- **Wanderer's Almanac** — dodatek z tym, co nasze ponad podręcznik. Na razie obejmuje cały wygląd: obudowę i motyw
-  PipBucka, drabinkę wyglądów kart, efekty na kartach, animacje walki i stanów, dźwięki, kości 3D w kolorach,
-  celownik S.A.T.S., ramki Tokenizera, animację terminali — oraz nasze zasady: SATS i Geiger tylko z PipBuckiem,
-  przeciążenie stopniami, rzut telekinezą jednym rzutem, dodatkową karę AGI w pancerzu wspomaganym bez szkolenia,
-  minigrę hakowania terminali, opcje różowej chmury z Project Horizons, rasę podmieńców w kreatorze i oznaczenie
-  „Porażony” broni Shock. Wyłączony — **czysty podręcznik 1.22**: te ustawienia działają według podręcznika
-  (przeciążenie −5 ft na 10 lb, rzut telekinezą: Magic, potem Explosives), karty wyglądają jak karta postaci
-  z podręcznika (biały formularz), a ustawienia Almanachu są nieaktywne. Bez Almanachu znikają też: stworzenia ze
-  statystykami domowymi z bestiariusza (Timberwolf, szczenię, alfa), zakładka i tworzenie pojazdów (istniejące
-  pojazdy zostają) oraz poziomy różowej chmury spoza podręcznika — do wyboru jest tylko poziom 4 (duszący), a słabsza
-  chmura (gdy rzednie) nie rani.
-- Narzędzia (stoły do gry, terminale, tryb telefonu, ekran PipBucka) działają zawsze.
-- Istniejące światy dostają bez pytania Legacy 1.22 z Almanachem — grają dalej jak dotąd. Zmiana protokołu przeładowuje
-  grę u wszystkich.
-- Grafiki kart: `assets/protocol/legacy.webp`, `core.webp`, `almanac.webp` — na razie zastępcze, wygenerowane przez AI (Gemini), do podmiany na docelowe; gdyby plików zabrakło, okno pokaże proste rysunki `.svg`.
+System działa według podręcznika **1.22 (Legacy)**. Wdrażamy wersję 1.23 — pojawi się, gdy zgodzi się autor podręcznika
+(w oknie **Protokół zasad**, Ustawienia → Narzędzia MG, karta 1.23 ma na razie napis „WKRÓTCE”).
+
+Wszystko, co dodaliśmy ponad podręcznik, jest w dodatku **Wanderer's Almanac** — **domyślnie wyłączonym**, w dwóch
+częściach (Ustawienia Fallout: Equestria → kategoria „Wanderer's Almanac”; zmiana przeładowuje grę u wszystkich):
+- **Nasz wygląd** — obudowa i motyw PipBucka, drabinka wyglądów kart (ekran PipBucka, Stajnia, terminal, szeryf…),
+  strona z poradnika Ditzy Doo dla stworów, efekty na kartach, animacje walki i stanów, dźwięki, kolory kości 3D,
+  celownik S.A.T.S., ramki Tokenizera, animacja terminali. Wyłączony — karty wyglądają jak karta postaci z podręcznika,
+  a stwory mają zwykłą kartę NPC.
+- **Nasze zasady** — SATS i Geiger tylko z PipBuckiem, stopnie przeciążenia, rzut telekinezą jednym rzutem, dodatkowa
+  kara AGI pancerza wspomaganego bez szkolenia, minigra hakowania, opcje różowej chmury z Project Horizons i jej poziomy
+  1, 2, 3 i 5, podmieńcy w kreatorze, pojazdy, statystyki Timberwolfa, oznaczenie „Porażony” broni Shock. Wyłączone —
+  zasady podręcznika (przeciążenie −5 ft na 10 lb, rzut telekinezą: Magic, potem Explosives, tylko duszący poziom chmury).
+
+Ustawienia należące do Almanachu mają w oknie ustawień znacznik „Wanderer's Almanac” i działają tylko przy włączonej
+części. Narzędzia (stoły do gry, terminale, tryb telefonu, ekran PipBucka) działają zawsze.
+Przy pierwszym wejściu po aktualizacji każdy dostaje okno „co nowego”; MG może w nim od razu włączyć Almanach.
+Grafiki protokołu (`assets/protocol/`) są zastępcze, wygenerowane przez AI (Gemini).
 
 ## Tryb telefonu
 
@@ -740,6 +738,10 @@ Inne moduły (działa samo, gdy moduł jest włączony):
   - „FoE: pułapka (obrażenia)” — rzut obrażeń (np. 3d12) i karta z „Nanieś obrażenia” dla postaci na kafelku: jedno
     trafienie (lokację wybiera się w oknie obrażeń) albo wybuch (każda odsłonięta lokacja), z DT pancerza jak przy ataku.
   Uwaga: wbudowanej akcji „Hurt/Heal” nie używaj na postaciach FoE — odejmuje wartość z głównego paska tokena, czyli SATS.
+- Break Time — z naszym wyglądem (Wanderer's Almanac) przerwa zasłania ekran jak ekran ładowania w grach Fallout:
+  obraz z podpisem (zmienia się co 12 s), porady z podręcznika 1.22 ze stronami i pasek „ładowania”; okno Break Time
+  (kto wrócił) zostaje na wierzchu w prawym górnym rogu, a × chowa ekran tylko u ciebie. Obrazy: `assets/breaktime/1–5.webp`
+  (na razie zastępcze rysunki w stylu PipBucka).
 - Break Time — w czasie przerwy ekran pauzy z drzwiami Stajni pokazuje „PRZERWA” zamiast „GRA WSTRZYMANA” (po przerwie
   wraca zwykły napis). Z motywem PipBucka okno przerwy (kto wrócił — zielony pasek, kto nie — czerwony), przycisk
   „Przerwa” i kubek przy graczach, którzy odeszli od stołu, są w kolorach PipBucka.

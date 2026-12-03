@@ -1,4 +1,4 @@
-import { almanacOn } from "./almanac.mjs";
+import { rulesOn } from "./almanac.mjs";
 import { WEAPON_KINDS, ARMOR_KINDS, GEAR_KINDS, catalogItem, priceOf } from "./catalog-data.mjs";
 import { SKILLS, LOCATIONS } from "./data.mjs";
 import { shortFx } from "./effects.mjs";
@@ -23,7 +23,7 @@ export function loadCatalog() {
     .then(([cat, spells, recipes, maneuvers, perks, bestiary, vehicles, cyber]) => ({ ...cat, spells, recipes, maneuvers, perks, bestiary, vehicles, cyber, ammo: Object.values(SPECIAL_AMMO), traits: featureEntries() }))
     .catch(err => { cache = null; throw err; });
   // bez Wanderer's Almanac: tylko podręcznik 1.22 — bez stworzeń ze statystykami domowymi (Timberwolf) i bez pojazdów
-  return cache.then(d => (almanacOn() ? d : { ...d, bestiary: d.bestiary.filter(e => !e.hr), vehicles: [] }));
+  return cache.then(d => (rulesOn() ? d : { ...d, bestiary: d.bestiary.filter(e => !e.hr), vehicles: [] }));
 }
 
 /** Zakładki katalogu (tworzone przy otwarciu — etykiety w języku gracza). */
@@ -55,7 +55,7 @@ const TABS = () => ({
     head: [t("col|Type"), t("Cost"), t("Effects"), t("Status")] }
 });
 /** Zakładki widoczne dla tego okna: „Traits & Hindrances” tylko dla MG na karcie postaci lub NPC. */
-const tabOk = (def, actor) => (!def.wa || almanacOn()) && !def.gmActor || (isGM() && ["character", "npc", "creature"].includes(actor?.type));
+const tabOk = (def, actor) => (!def.wa || rulesOn()) && !def.gmActor || (isGM() && ["character", "npc", "creature"].includes(actor?.type));
 const PERK_STATUS = tmap({ ok: "✓ available", unknown: "? check", fail: "✗", taken: "■ has it" });
 const KIND_LABEL = tmap({ active: "", passive: "man|passive", variable: "man|variable MFD", special: "man|special" });
 
