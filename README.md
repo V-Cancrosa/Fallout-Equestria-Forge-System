@@ -738,6 +738,10 @@ Inne moduły (działa samo, gdy moduł jest włączony):
   - „FoE: pułapka (obrażenia)” — rzut obrażeń (np. 3d12) i karta z „Nanieś obrażenia” dla postaci na kafelku: jedno
     trafienie (lokację wybiera się w oknie obrażeń) albo wybuch (każda odsłonięta lokacja), z DT pancerza jak przy ataku.
   Uwaga: wbudowanej akcji „Hurt/Heal” nie używaj na postaciach FoE — odejmuje wartość z głównego paska tokena, czyli SATS.
+- Break Time — z naszym wyglądem (Wanderer's Almanac) przerwa zasłania ekran jak ekran ładowania w grach Fallout:
+  obraz z podpisem (zmienia się co 12 s), porady z podręcznika 1.22 ze stronami i pasek „ładowania”; okno Break Time
+  (kto wrócił) zostaje na wierzchu w prawym górnym rogu, a × chowa ekran tylko u ciebie. Obrazy: `assets/breaktime/1–5.webp`
+  (na razie zastępcze rysunki w stylu PipBucka).
 - Break Time — w czasie przerwy ekran pauzy z drzwiami Stajni pokazuje „PRZERWA” zamiast „GRA WSTRZYMANA” (po przerwie
   wraca zwykły napis). Z motywem PipBucka okno przerwy (kto wrócił — zielony pasek, kto nie — czerwony), przycisk
   „Przerwa” i kubek przy graczach, którzy odeszli od stołu, są w kolorach PipBucka.

@@ -1,6 +1,7 @@
 import { installAlmanacGate } from "./almanac.mjs";
 import { registerProtocol } from "./protocol.mjs";
 import { registerWelcome } from "./welcome.mjs";
+import { registerBreakScreen } from "./breaktime-screen.mjs";
 import { CharacterData, NpcData, CreatureData, VehicleData, WeaponData, ArmorData, GearData, FeatureData, SpellData } from "./data.mjs";
 import { FoeVehicleSheet } from "./vehicle-sheet.mjs";
 import { registerVehicleHooks } from "./vehicle.mjs";
@@ -69,6 +70,7 @@ Hooks.once("init", () => {
   // protokół zasad (edycja, Wanderer's Almanac) — przed innymi ustawieniami, bo Almanach wyłącza część wyglądu
   registerProtocol();
   registerWelcome();
+  registerBreakScreen();
   installAlmanacGate(game.settings);
   registerRuleLinks();
   CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData, creature: CreatureData, vehicle: VehicleData, terminal: terminalDataClass(), casino: casinoDataClass() };
