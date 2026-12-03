@@ -48,7 +48,7 @@ body :is(.foe-rpg, .foe-card, .foe-msg).skin-griffin .window-content, body .foe-
 }
 
 /* ---------- Jasne karty: papier ze Stajni i notatki zebry ---------- */
-body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) {
+body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) {
   --pip-glow: transparent;
   --pip-line: color-mix(in srgb, var(--pip) 30%, transparent);
   --pip-faint: color-mix(in srgb, var(--pip) 8%, transparent);
@@ -67,7 +67,7 @@ body :is(.foe-rpg, .foe-card, .foe-msg).skin-zebra {
   --pip-bg: #e6cf9c; --pip-bg-hi: #f0dfb4; --pip-void: #d4b97e; --pip-ink: #f0dfb4;
   border: 2px solid #7a4a1c;
 }
-body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .window-content, body .foe-card:is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) {
+body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .window-content, body .foe-card:is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) {
   text-shadow: none;
   background: radial-gradient(ellipse 120% 90% at 50% 35%, var(--pip-bg-hi) 0%, var(--pip-bg) 70%, var(--pip-void) 125%);
 }
@@ -91,12 +91,12 @@ body :is(.foe-rpg, .foe-card, .foe-msg).skin-paper .window-content::after, body 
 body :is(.foe-rpg, .foe-card, .foe-msg).skin-zebra .window-content::after, body .foe-card.skin-zebra::after {
   background: repeating-linear-gradient(115deg, rgba(59, 36, 18, .07) 0 6px, transparent 6px 22px) left / 14px 100% no-repeat;
 }
-body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .window-header {
+body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .window-header {
   background: var(--pip); color: var(--pip-ink); text-shadow: none; border-bottom: 0;
 }
-body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .window-header :is(button, a) { color: var(--pip-ink); }
-body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) :is(input, select, textarea) { background: rgba(255, 255, 255, .35); }
-body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .meter > span { box-shadow: none; }
+body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .window-header :is(button, a) { color: var(--pip-ink); }
+body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) :is(input, select, textarea) { background: rgba(255, 255, 255, .35); }
+body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .meter > span { box-shadow: none; }
 
 /* ---------- Wędrowiec z pustkowi: spłowiały dziennik (rung 1 dla urodzonych poza Stajnią) ---------- */
 body :is(.foe-rpg, .foe-card, .foe-msg).skin-wasteland {
@@ -327,7 +327,7 @@ body.foe-ui :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .messag
 :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message.foe-msg .message-sender { color: var(--pip-bright); text-shadow: none; }
 :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message.foe-msg .foe-card { border-color: var(--pip-line); }
 /* jasne wyglądy: kości i dymek rzutu na jasnym tle */
-body :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message.foe-msg:is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) :is(.dice-roll .dice-total, .dice-formula, .dice-tooltip, .dice-roll .part-header) {
+body :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message.foe-msg:is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) :is(.dice-roll .dice-total, .dice-formula, .dice-tooltip, .dice-roll .part-header) {
   background: rgba(255, 255, 255, .45); color: var(--pip); border-color: var(--pip-line);
 }
 
@@ -340,7 +340,7 @@ body .foe-rpg .foe-header > img.cm-watermark {
   position: absolute; right: .4rem; top: 1.7rem; width: 118px; height: 118px; object-fit: contain;
   pointer-events: none; border: 0; opacity: .16; filter: grayscale(1) brightness(1.15); mix-blend-mode: screen;
 }
-body .foe-rpg:is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .foe-header > img.cm-watermark {
+body .foe-rpg:is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .foe-header > img.cm-watermark {
   opacity: .14; filter: grayscale(1) invert(1); mix-blend-mode: multiply;
 }
 
@@ -353,10 +353,22 @@ body .foe-rpg img.icon[src*="/icons/items/"] { background: color-mix(in srgb, va
 /* ---------- Ikony typów (icons/*.svg: ciemny kafelek z zielonym rysunkiem) na jasnych wyglądach ----------
    Ikony przedmiotów (icons/items) przemalowuje filtr powyżej; podstawowe ikony cech, perków itp. mają wtopiony
    ciemny kafelek PipBucka, więc na papierze odwracamy je w jasny kafelek z ciemnym tuszem. */
-body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) img[src*="foe-rpg/icons/"]:not([src*="/icons/items/"]) {
+body :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) img[src*="foe-rpg/icons/"]:not([src*="/icons/items/"]) {
   filter: invert(1) grayscale(1) sepia(.55) contrast(1.15) !important; mix-blend-mode: multiply; opacity: 1 !important;
 }
 
 /* Sylwetka ran na jasnych wyglądach: jaśniejsza ramka opisu i czytelny tekst pomocniczy */
-body .foe-rpg:is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .pip-body .callout .box { fill: rgba(255, 255, 255, .42); }
-body .foe-rpg:is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .pip-body .callout .dim { fill: color-mix(in srgb, var(--pip) 72%, transparent); }
+body .foe-rpg:is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .pip-body .callout .box { fill: rgba(255, 255, 255, .42); }
+body .foe-rpg:is(.skin-paper, .skin-rulebook, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff) .pip-body .callout .dim { fill: color-mix(in srgb, var(--pip) 72%, transparent); }
+
+/* ---------- Bazowy wygląd (bez Wanderer's Almanac): karta postaci jak w podręczniku — biały formularz, czarny druk ---------- */
+body :is(.foe-rpg, .foe-card, .foe-msg).skin-rulebook {
+  --pip: #1b1b1b; --pip-alert: #a3201a;
+  --pip-bg: #fbfaf7; --pip-bg-hi: #ffffff; --pip-void: #ecebe6; --pip-ink: #ffffff;
+  --pip-line: rgba(0, 0, 0, .28); --pip-faint: rgba(0, 0, 0, .05); --pip-mid: #3a3a3a; --pip-dim: #6b6b6b; --pip-bright: #000;
+  --foe-crt: "Calibri", "Carlito", "Segoe UI", Arial, sans-serif; --foe-mono: "Calibri", "Carlito", "Segoe UI", Arial, sans-serif;
+  border: 1px solid #8a8a8a; box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
+}
+body :is(.foe-rpg, .foe-card, .foe-msg).skin-rulebook .window-content { background: #fbfaf7; }
+body :is(.foe-rpg, .foe-card, .foe-msg).skin-rulebook :is(.pip-bar, .fc-tag) { background: #1b1b1b; color: #fff; --pip-ink: #fff; letter-spacing: .08em; font-weight: 700; }
+body :is(.foe-rpg, .foe-card, .foe-msg).skin-rulebook :is(h2, h3, .sec-title) { letter-spacing: .04em; font-weight: 700; }

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 250" preserveAspectRatio="xMidYMid slice">
+   <defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e3a2a"/><stop offset="1" stop-color="#6b7a4a"/></linearGradient>
+   <radialGradient id="glow"><stop offset="0" stop-color="#9cff6a" stop-opacity=".55"/><stop offset="1" stop-color="#9cff6a" stop-opacity="0"/></radialGradient></defs>
+   <rect width="520" height="250" fill="url(#sky2)"/><ellipse cx="400" cy="120" rx="150" ry="90" fill="url(#glow)"/>
+   <g fill="#1c2219"><path d="M0 160 h40 v-60 h30 v40 h20 v-80 h35 v100 h25 v-50 h30 v60 L180 250 H0z"/><path d="M330 170 h30 v-70 l20 -15 v85 h30 v-40 h25 v50 h40 v-30 h45 V250 H330z"/></g>
+   <rect y="190" width="520" height="60" fill="#3a3324"/>
+   <g transform="translate(250,205)"><circle r="62" fill="#5a4a38" stroke="#2a2018" stroke-width="6"/><circle r="42" fill="#6e5a44" stroke="#2a2018" stroke-width="4"/>
+   <path d="M-30 -20 L10 40 M20 -40 L-5 10" stroke="#2a2018" stroke-width="3"/><text y="14" text-anchor="middle" font-family="VT323, monospace" font-size="40" fill="#3a2a18">⚙</text></g>
+   <g transform="translate(110,175)" fill="#0f130d"><ellipse cx="0" cy="0" rx="24" ry="13"/><rect x="-18" y="6" width="6" height="22"/><rect x="12" y="6" width="6" height="22"/><circle cx="24" cy="-12" r="10"/><path d="M-22 -6 q-14 4 -18 18" stroke="#0f130d" stroke-width="5" fill="none"/></g>
+   <text x="470" y="40" text-anchor="end" font-family="VT323, monospace" font-size="26" fill="#cfe8a8">200 LAT PÓŹNIEJ</text>
+  </svg>

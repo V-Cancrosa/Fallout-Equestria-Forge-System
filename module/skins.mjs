@@ -16,6 +16,7 @@
  * Reguła, która pasuje, dodaje wygląd "c-<id>" na swoim szczeblu; przy remisie wygrywa nad wbudowanym.
  */
 import { N_ } from "./i18n.mjs";
+import { almanacOn } from "./almanac.mjs";
 const F = "foe-rpg";
 
 /** Wygląd: { id, rung, label (klucz tłumaczenia), dark (ciemny ekran) }. */
@@ -40,6 +41,7 @@ export const SKINS = Object.freeze([
   { id: "changeling", rung: 2, label: N_("Changeling — chitin and green flame"), dark: true },
   { id: "sheriff", rung: 2, label: N_("Wasteland sheriff — wanted poster and brass star"), dark: false },
   { id: "ledger", rung: 2, label: N_("Book of Debt — raised by griffins"), dark: true },
+  { id: "rulebook", rung: 0, label: N_("Rulebook character sheet"), dark: false },
   { id: "paper", rung: 1, label: N_("Stable character sheet (paper)"), dark: false },
   { id: "wasteland", rung: 1, label: N_("Wastelander — weathered field journal"), dark: false }
 ]);
@@ -214,6 +216,7 @@ export function skinLadder(actor) {
 
 /** Wygląd karty: wymuszony przez MG, wybór gracza (o ile dostępny), inaczej z drabinki. */
 export function skinOf(actor) {
+  if (!almanacOn()) return "rulebook";   // bez Wanderer's Almanac: karta jak w podręczniku
   const f = actor?.flags?.[F]?.skin ?? {};
   if (f.forced && skinById(f.forced)) return f.forced;
   const l = skinLadder(actor);

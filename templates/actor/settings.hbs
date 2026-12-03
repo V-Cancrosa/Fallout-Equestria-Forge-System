@@ -1,5 +1,8 @@
 <section class="tab {{tab.cssClass}}" data-group="primary" data-tab="settings">
   <h3>{{t "Sheet appearance"}}</h3>
+  {{#if skin.base}}
+  <div class="skin-box"><p>{{t "The sheet looks like the rulebook's character sheet. The other looks (PipBuck screen, Stable, terminal…) come with the Wanderer's Almanac add-on — the GM turns it on in the rules protocol."}}</p></div>
+  {{else}}
   <div class="skin-box">
     <p>{{t "Ladder rung"}}: <b>{{skin.rung}}</b> — {{skin.why}}. {{t "Look from the ladder"}}: <b>{{skin.auto}}</b>.</p>
     <label class="skin-row"><span>{{t "Look"}}</span>
@@ -24,4 +27,5 @@
     {{/if}}
     <p class="hint">{{t "The ladder, from the top: power armor worn (helmet HUD) → a PipBuck worn (Inventory → PipBuck, the “wear” switch; the model sets the shade) → another device with a screen worn (PRA, EqueMapper, portable terminal) → organization (Steel Rangers, raiders, EVC — from the creator's Organization trait) or origin (Enclave, zebra, griffin, ghoul, changeling) → the paper Stable character sheet. You can pick any look your character qualifies for; a PipBuck look only with a PipBuck worn."}}</p>
   </div>
-</section>
+{{/if}}
+  </section>

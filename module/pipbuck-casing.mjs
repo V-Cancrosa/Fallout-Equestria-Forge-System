@@ -7,6 +7,7 @@
  * ustawienie gracza („pipbuckHand”). Zasoby postaci są na obudowie, a nie na ekranie: igła tarczy RAD pokazuje rady,
  * pod tabliczką trzy słupki — SATS, Szczęście, Strain. Kliknięcie w tarczę albo słupek otwiera okienko do zmiany wartości.
  */
+import { almanacOn } from "./almanac.mjs";
 import { t } from "./i18n.mjs";
 import { devices } from "./skins.mjs";
 
@@ -149,7 +150,7 @@ export function applyCasing(app, actor) {
   if (!el) return;
   const pip = actor?.type === "character" ? devices(actor).pipbuck : null;
   // na telefonie bez obudowy — za szeroka (phone.mjs)
-  const on = !!pip && !document.body.classList.contains("foe-phone");
+  const on = !!pip && !document.body.classList.contains("foe-phone") && almanacOn();
   el.classList.toggle("pb-casing", on);
   let hand = "left";
   try { hand = game.settings.get(F, "pipbuckHand"); } catch { /* przed init */ }

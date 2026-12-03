@@ -275,6 +275,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         sheriff: t("LAW OF THE WASTES · SHERIFF'S RECORD"), ledger: t("BOOK OF DEBT · TALON LEDGER"), wasteland: t("FIELD JOURNAL · WASTELANDER"),
         rangers: t("STEEL RANGERS · FIELD CODEX"), raider: t("SCRAPS · DON'T TOUCH"), ghoul: t("OLD PAPERS · BEFORE THE WAR"), changeling: t("HIVE · DISGUISE RECORD") }[sk] ?? "PIPBUCK 3000 · STABLE-TEC";
     if (custom) ctx.skin.bar = (custom.bar || custom.name).toUpperCase();
+    if (sk === "rulebook") { ctx.skin.bar = t("FALLOUT: EQUESTRIA · CHARACTER SHEET"); ctx.skin.base = true; }
     ctx.looted = !!this.document.getFlag?.("foe-rpg", "looted");
     ctx.digSpeed = sys.skills.dig?.known !== false;
     const prog = xpProgression();

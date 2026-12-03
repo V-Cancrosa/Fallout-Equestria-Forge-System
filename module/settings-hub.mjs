@@ -8,6 +8,7 @@
  * Wszystkie ustawienia systemu z config: true trafiają tu same (hak setup) — nowe ustawienie bez kategorii ląduje w „Inne”.
  */
 import { t, N_ } from "./i18n.mjs";
+import { ALMANAC_VISUALS, almanacOn } from "./almanac.mjs";
 
 const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -49,6 +50,7 @@ export function badgesOf(s) {
   const out = [];
   if (/project horizons/i.test(text)) out.push({ cls: "ph", label: "Project Horizons" });
   if (/house rule|zasada domowa/i.test(text)) out.push({ cls: "house", label: N_("house rule") });
+  if (s.key in ALMANAC_VISUALS) out.push({ cls: "wa", label: almanacOn() ? "Wanderer's Almanac" : N_("Wanderer's Almanac — off") });
   return out;
 }
 
@@ -98,7 +100,7 @@ export class FoeSettingsHub extends ApplicationV2 {
     visible.sort((a, b) => { const [x1, y1] = order(a), [x2, y2] = order(b); return x1 - x2 || y1 - y2; });
     const cur = CATEGORIES.find(c => c.id === this.cat);
     const rows = visible.map(s => {
-      const editable = s.scope !== "world" || gm;
+      const editable = (s.scope !== "world" || gm) && (almanacOn() || !(s.key in ALMANAC_VISUALS));
       const v = this.#value(s);
       const changed = s.key in this.draft;
       const isDefault = JSON.stringify(v) === JSON.stringify(s.default);
