@@ -17,7 +17,7 @@ export class FoeProtocol extends ApplicationV2 {
     id: "foe-protocol",
     classes: ["foe-rpg", "foe-protocol"],
     window: { title: "Rules protocol", icon: "fa-solid fa-book-atlas" },
-    position: { width: 1000, height: "auto" },
+    position: { width: 960, height: "auto" },
     actions: { pick: FoeProtocol.#onPick, almanac: FoeProtocol.#onAlmanac, save: FoeProtocol.#onSave }
   };
 
