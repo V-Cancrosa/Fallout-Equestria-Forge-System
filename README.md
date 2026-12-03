@@ -613,7 +613,7 @@ Pogoda na mapie (moduł **Weather Forging**, wymaga Foundry v14):
   W zakładce walki dopisek „· Weather Forging” w podpowiedzi pogody mówi, że pogoda pochodzi ze sceny.
 
 Instalacja: w Foundry VTT → Game Systems → Install System wklej manifest URL:
-`https://github.com/V-Cancrosa/Fallout-of-Equestria-Forge-System/releases/latest/download/system.json`
+`https://github.com/V-Cancrosa/Fallout-Equestria-Forge-System/releases/latest/download/system.json`
 Ręcznie: wrzuć zawartość repo jako folder `foe-rpg` do `Data/systems/`.
 
 Wymiana: przy broni, pancerzu, ekwipunku i kapslach jest ikona dłoni — okno wymiany. Lista bierze tylko tokeny
@@ -1026,7 +1026,7 @@ Autorzy systemu do Foundry: projekt, kierunek, decyzje i testy na żywej grze �
 kod napisał Claude (asystent AI firmy Anthropic) pod jego kierunkiem i czujnym okiem — każdą zmianę V-Cancrosa
 zlecał, oglądał i zatwierdzał przed wydaniem. Zasady: Fallout: Equestria RPG System autorstwa Alexa Georgesa
 (RoruArcher) i zespołu ze s. 4 podręcznika; strona systemu z pełnymi podziękowaniami:
-https://v-cancrosa.github.io/Fallout-of-Equestria-Forge-System/
+https://v-cancrosa.github.io/Fallout-Equestria-Forge-System/
 
 Sylwetka kucyka z boku: „MLP template SVG — rotation chart” autorstwa Stabzor (DeviantArt, 2012; autor oznaczył pracę jako
 FREE — wolno jej używać), kształty w `module/body-side-data.mjs`, róg dorysowany. MLP:FiM © Lauren Faust i Hasbro.
