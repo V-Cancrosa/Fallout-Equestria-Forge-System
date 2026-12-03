@@ -197,9 +197,23 @@ export function resourceFields(key, sys) {
 const RES_TITLE = () => ({ sats: "SATS", luck: t("Luck cards"), strain: "Strain", rads: t("Rads") });
 
 /** Okienko zmiany zasobu (kliknięcie w tarczę albo słupek na obudowie). */
+/* Okno zmiany zasobu: jedno naraz. Enter w polu zapisuje i zamyka okno, a przytrzymany Enter trafiał potem
+   w przycisk zegara na obudowie (fokus wraca na niego) i otwierał drugie okno — ukryte, które blokowało kartę
+   aż do Esc. Teraz drugie okno nie powstaje (także chwilę po zamknięciu), a okno nie jest modalne. */
+let editing = false, editedAt = 0;
 async function editResource(app, actor, key) {
   const title = RES_TITLE()[key];
   if (!app?.isEditable || !title) return;
+  if (editing || Date.now() - editedAt < 400) return;
+  editing = true;
+  try { await editResourceDialog(app, actor, key, title); }
+  finally {
+    editing = false; editedAt = Date.now();
+    document.activeElement?.blur?.();
+  }
+}
+
+async function editResourceDialog(app, actor, key, title) {
   const R = casingResources(actor.system)[key];
   const fields = resourceFields(key, actor.system);
   const get = path => foundry.utils.getProperty(actor, path);
@@ -210,6 +224,7 @@ async function editResource(app, actor, key) {
     window: { title: `${title} — ${actor.name}` },
     content,
     ok: { label: t("Save"), callback: (event, button) => Object.fromEntries(fields.map(([path]) => [path, Number(button.form.elements[path]?.value) || 0])) },
+    modal: false,
     rejectClose: false
   }).catch(() => null);
   if (data) await actor.update(data);
