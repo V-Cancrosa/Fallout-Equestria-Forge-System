@@ -1,5 +1,8 @@
+import { almanacOn } from "./almanac.mjs";
 import { ATTRS, SKILLS, LOCATIONS } from "./data.mjs";
 import { CREATION, RACES, HINDRANCES, TRAITS, EARTH_PERKS, NPC_ARCHETYPES } from "./creation-data.mjs";
+/** Rasy spoza podręcznika 1.22 (zasada domowa) — tylko z Wanderer's Almanac. */
+const HOUSE_RACES = new Set(["changeling"]);
 import { defaultPcState, computePc, buildPcUpdate, computeNpc, buildNpcUpdate, archetypeFits } from "./creator-logic.mjs";
 import { FX_TYPES, describeFx } from "./effects.mjs";
 import { grantStartingSpells } from "./magic.mjs";
@@ -111,7 +114,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     };
 
     // --- krok 1: rasa ---
-    ctx.races = Object.entries(RACES).map(([k, v]) => ({ k, label: v.label, sel: k === st.race }));
+    ctx.races = Object.entries(RACES).filter(([k]) => almanacOn() || !HOUSE_RACES.has(k) || k === st.race).map(([k, v]) => ({ k, label: v.label, sel: k === st.race }));
     ctx.raceAttrChips = race.attrs.from.map(k => ({ k, label: ATTRS[k], on: r.raceAttrs.includes(k) }));
     ctx.raceGroups = r.groups.map(g => ({
       n: g.n, value: g.value, chosenCount: g.chosen.length,
@@ -387,7 +390,7 @@ export class NpcCreator extends HandlebarsApplicationMixin(ApplicationV2) {
     const r = computeNpc(st);
     return {
       st, r,
-      races: Object.entries(RACES).map(([k, v]) => ({ k, label: v.label, sel: k === st.race })),
+      races: Object.entries(RACES).filter(([k]) => almanacOn() || !HOUSE_RACES.has(k) || k === st.race).map(([k, v]) => ({ k, label: v.label, sel: k === st.race })),
       archetypes: Object.entries(NPC_ARCHETYPES).filter(([k]) => archetypeFits(st.race, k)).map(([k, v]) => ({ k, label: v.label, sel: k === st.archetype })),
       attrs: Object.entries(r.attrs).map(([k, v]) => ({ k, label: ATTRS[k], short: k.toUpperCase(), v, racial: r.raceAttrs.includes(k), mfd: v * 10 })),
       skills: Object.values(r.skills).filter(s => s.known).sort((a, b) => b.rank - a.rank),

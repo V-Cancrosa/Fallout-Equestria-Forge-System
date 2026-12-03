@@ -1,7 +1,8 @@
 /**
  * Protokół zasad świata: edycja podręcznika (Legacy 1.22, 1.23 — na razie zablokowana) i dodatek
  * „Wanderer's Almanac” — wszystko, co nasze ponad podręcznik. Na razie Almanach obejmuje wygląd (obudowa PipBucka,
- * motyw, drabinka wyglądów kart, animacje, efekty, dźwięki, kości); zasady domowe dołączą po przeglądzie inwentarza.
+ * motyw, drabinka wyglądów kart, animacje, efekty, dźwięki, kości) i nasze zasady (zasady domowe, Project Horizons,
+ * minigra hakowania, rasa podmieńców, oznaczenie „Porażony” broni Shock). Bez Almanachu działają zasady podręcznika.
  *
  * Bez Almanachu karty mają bazowy wygląd „rulebook” (jak karta z podręcznika), a wizualne ustawienia Almanachu
  * czytają się jako wyłączone — przez jedną nakładkę na game.settings.get, żeby nie zmieniać każdego modułu z osobna.
@@ -20,6 +21,19 @@ export const ALMANAC_VISUALS = {
   terminalBootAnim: false, dice3dColors: "none"
 };
 
+/** Nasze zasady (zasady domowe i z innych źródeł) i ich wartość według podręcznika 1.22 (gdy Almanach jest wyłączony). */
+export const ALMANAC_RULES = {
+  pipbuckGadgets: false,             // SATS i licznik Geigera tylko z PipBuckiem — zasada domowa
+  overloadRule: "book",              // przeciążenie stopniami — zasada domowa; podręcznik: −5 ft na każde 10 lb (s. 438)
+  tkThrowRule: "book",               // rzut telekinezą jednym rzutem — zasada domowa; podręcznik: Magic, potem Explosives (s. 252)
+  powerArmorUntrainedAgi: 0,         // dodatkowa kara AGI bez szkolenia — zasada domowa
+  terminalMinigame: false,           // minigra hakowania jak w grach Fallout
+  pinkCorrode: false, pinkFuse: false, pinkVariable: false, pinkResist: false, pinkScream: false, pinkAlicorns: false   // Project Horizons
+};
+
+/** Wszystko, co wyłącza Almanach: wygląd i zasady. */
+export const ALMANAC = { ...ALMANAC_VISUALS, ...ALMANAC_RULES };
+
 let rawGet = null;
 const read = (key, fallback) => {
   try { return (rawGet ?? globalThis.game?.settings?.get?.bind(globalThis.game.settings))(F, key); } catch { return fallback; }
@@ -32,8 +46,8 @@ export const edition = () => (EDITIONS_OPEN.includes(read("rulesEdition", "1.22"
 
 /** Wartość ustawienia po uwzględnieniu Almanachu (czysta funkcja — do testów). */
 export function gatedValue(key, value, on) {
-  if (on || !(key in ALMANAC_VISUALS)) return value;
-  return ALMANAC_VISUALS[key];
+  if (on || !(key in ALMANAC)) return value;
+  return ALMANAC[key];
 }
 
 /** Nakładka na game.settings.get: wizualne ustawienia Almanachu czytają się jako wyłączone, gdy Almanach jest wyłączony. */
@@ -42,7 +56,7 @@ export function installAlmanacGate(settings) {
   rawGet = settings.get.bind(settings);
   settings.get = function (ns, key, ...rest) {
     const v = rawGet(ns, key, ...rest);
-    if (ns !== F || !(key in ALMANAC_VISUALS)) return v;
+    if (ns !== F || !(key in ALMANAC)) return v;
     return gatedValue(key, v, almanacOn());
   };
   settings._foeAlmanacGate = true;
