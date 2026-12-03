@@ -32,7 +32,7 @@ MG wybiera zasady świata w oknie **Protokół zasad** (pokazuje się raz w nowy
 - Narzędzia (stoły do gry, terminale, tryb telefonu, ekran PipBucka) działają zawsze.
 - Istniejące światy dostają bez pytania Legacy 1.22 z Almanachem — grają dalej jak dotąd. Zmiana protokołu przeładowuje
   grę u wszystkich.
-- Grafiki kart: `assets/protocol/legacy.webp`, `core.webp`, `almanac.webp` (do czasu ich dodania — zastępcze `.svg`).
+- Grafiki kart: `assets/protocol/legacy.webp`, `core.webp`, `almanac.webp` — na razie zastępcze, wygenerowane przez AI (Gemini), do podmiany na docelowe; gdyby plików zabrakło, okno pokaże proste rysunki `.svg`.
 
 ## Tryb telefonu
 
