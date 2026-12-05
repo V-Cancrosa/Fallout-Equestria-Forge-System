@@ -14,7 +14,7 @@ export async function showWelcome() {
   const gm = game.user.isGM;
   const looks = almanacOn(), rules = rulesOn();
   const state = (on, label) => `<li>${esc(label)}: <b>${on ? esc(t("on")) : esc(t("off"))}</b></li>`;
-  const content = `<div class="foe-welcome">
+  const content = `<div class="foe-whatsnew-body">
     <p>${esc(t("Fallout: Equestria now follows the 1.22 rulebook (Legacy). We're implementing version 1.23 — it will appear once the rulebook's author agrees."))}</p>
     <p>${esc(t("Everything we added beyond the rulebook is in the Wanderer's Almanac add-on, off by default, in two parts:"))}</p>
     <ul>${state(looks, t("our looks (PipBuck casing and theme, sheet looks, Ditzy Doo's page for creatures, animations, sounds)"))}
@@ -29,7 +29,7 @@ export async function showWelcome() {
   ] : [{ action: "ok", label: t("OK"), icon: "fa-solid fa-check", default: true }];
   const pick = await foundry.applications.api.DialogV2.wait({
     window: { title: t("Fallout: Equestria — what's new"), icon: "fa-solid fa-radiation" },
-    classes: ["foe-rpg", "foe-roll-dialog", ...(looks ? [] : ["skin-rulebook"])], position: { width: 560 },
+    classes: ["foe-rpg", "foe-whatsnew", ...(looks ? [] : ["skin-rulebook"])], position: { width: 560, height: "auto" },
     content, buttons, rejectClose: false
   }).catch(() => null);
   try { await game.settings.set(F, "welcomeSeen", WELCOME_ID); } catch { /* bez znaczenia */ }
