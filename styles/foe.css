@@ -1876,3 +1876,18 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 /* okno Break Time (kto wrócił, przyciski) — na wierzchu, w prawym górnym rogu */
 body.foe-break #breaktime-app { z-index: 100 !important; left: auto !important; right: 18px !important; top: 60px !important; }
 @media (prefers-reduced-motion: reduce) { #foe-break .fb-bar i { animation: none; width: 60%; } #foe-break .fb-slide { animation: none; } }
+
+/* ==========================================================================
+   Okno „co nowego” (module/welcome.mjs) — zwykłe okno dialogowe, przyciski 2×2
+   (nie mylić z .foe-welcome — ekranem powitalnym PipBucka na cały ekran, styles/ui.css)
+   ========================================================================== */
+.foe-rpg.foe-whatsnew .window-content { padding: .8rem 1rem; }
+.foe-rpg.foe-whatsnew .foe-whatsnew-body p { margin: 0 0 .5rem; line-height: 1.4; }
+.foe-rpg.foe-whatsnew .foe-whatsnew-body ul { margin: 0 0 .5rem; padding-left: 1.2rem; line-height: 1.4; }
+.foe-rpg.foe-whatsnew .foe-whatsnew-body .hint { font-size: 12px; opacity: .85; }
+.foe-rpg.foe-whatsnew .form-footer { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.foe-rpg.foe-whatsnew .form-footer button {
+  min-height: 2.3rem; padding: .25rem .5rem; font-size: 13px; line-height: 1.2;
+  text-transform: none; white-space: normal;
+}
+.foe-rpg.foe-whatsnew .form-footer button:only-child { grid-column: 1 / -1; }
