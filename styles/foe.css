@@ -1912,3 +1912,25 @@ body.foe-break #breaktime-app { display: none !important; }
   text-transform: none; white-space: normal;
 }
 .foe-rpg.foe-whatsnew .form-footer button:only-child { grid-column: 1 / -1; }
+
+/* ==========================================================================
+   Karty bez ramki okna: zamiast belki Foundry cienki pasek w kolorze karty (do przeciągania), tytuł schowany
+   (imię jest na karcie, pasek .pip-bar robi za nagłówek), przyciski okna małe w rogu. Zwinięte okno ma zwykły tytuł.
+   PipBuck z obudową (.pb-casing) ma własną górę — ta reguła go nie dotyczy.
+   ========================================================================== */
+body .foe-rpg.application.sheet:not(.minimized):not(.pb-casing) > .window-header {
+  flex: 0 0 auto; min-height: 0; height: 22px; padding: 0 4px 0 8px; gap: 2px;
+  background: var(--pip-bg); color: var(--pip-mid); border: 0; text-shadow: none; cursor: grab;
+}
+body .foe-rpg.application.sheet:not(.minimized):not(.pb-casing) > .window-header:active { cursor: grabbing; }
+body .foe-rpg.application.sheet:not(.minimized):not(.pb-casing) > .window-header :is(.window-title, .window-icon) { visibility: hidden; }
+body .foe-rpg.application.sheet:not(.minimized):not(.pb-casing) > .window-header :is(button, a, .header-control) {
+  width: 20px; height: 20px; min-height: 0; padding: 0; font-size: 12px; line-height: 20px;
+  color: var(--pip-mid); background: none; border: 0; box-shadow: none; opacity: .55; transition: opacity .15s;
+}
+body .foe-rpg.application.sheet:not(.minimized):not(.pb-casing) > .window-header:hover :is(button, a, .header-control) { opacity: .85; }
+body .foe-rpg.application.sheet:not(.minimized):not(.pb-casing) > .window-header :is(button, a, .header-control):hover { opacity: 1; color: var(--pip-bright); }
+body .foe-rpg.application.sheet:not(.minimized):not(.pb-casing) > .window-content { padding-top: 0; }
+/* strona Ditzy Doo (stwór): pasek w kolorze kartki */
+body .foe-rpg.application.sheet.creature-sheet:not(.minimized) > .window-header { background: transparent; color: #5b4a2c; }
+body .foe-rpg.application.sheet.creature-sheet:not(.minimized) > .window-header :is(button, a, .header-control) { color: #5b4a2c; }
