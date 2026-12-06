@@ -768,7 +768,8 @@ Unics, przenośny), przy ministerialnym — które z sześciu Ministerstw (Nauk 
 Pokoju, Technologii Wojennej; od niego zależą nagłówek, logo i kolor ekranu), z Wanderer's Almanac (nasz wygląd) — stan
 ekranu: **złom** (sprzęt z Pustkowi: rozjechane kolory, szum, drgania, „[USZK. DANE]”), **sprawny** (Stable-Tec, jak
 dotąd) albo **ministerialny** (sprzęt sprzed wojny: ostra czcionka, cienkie świecące linie, narożniki ramki i herb
-Ministerstwa rysowany liniami — przy terminalu ministerialnym); tekst zostaje czytelny, a ruch wyłącza efekt CRT i
+Ministerstwa albo znak producenta rysowany liniami — RobronCo, Stable-Tec, chmurowy, Unics, przenośny; na złomie ten sam znak
+z przerwami w liniach); tekst zostaje czytelny, a ruch wyłącza efekt CRT i
 „ogranicz ruch” w systemie — zabezpieczenie (MFD hakowania), wymagane Science, hasło i hasło administratora, wpisy (publiczne / po
 zalogowaniu / administrator), komendy (drzwi ze sceny, tokeny wieżyczek i robotów, komunikat na czacie) i pułapkę
 (Rigged Terminal, s. 597). Gracze klikają token i widzą tylko ekran komputera: logowanie hasłem, hakowanie (rzut

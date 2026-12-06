@@ -1983,10 +1983,15 @@ body:not([data-foe-crt="off"]) .foe-rpg .term-screen.grade-scrap .term-roll {
   stroke: color-mix(in srgb, var(--term) 70%, white); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round;
   filter: drop-shadow(0 0 3px var(--term)) drop-shadow(0 0 10px var(--term));
 }
-body:not([data-foe-crt="off"]) .foe-rpg .term-screen .term-crest * { stroke-dasharray: 900; stroke-dashoffset: 900; animation: term-draw 1.6s ease-out forwards; }
+body:not([data-foe-crt="off"]) .foe-rpg .term-screen .term-crest:not(.damaged) * { stroke-dasharray: 900; stroke-dashoffset: 900; animation: term-draw 1.6s ease-out forwards; }
+/* złom: znak z przerwami w liniach, przygaszony, bez poświaty i bez rysowania */
+.foe-rpg .term-screen .term-crest.damaged { width: 64px; height: 64px; opacity: .7; }
+.foe-rpg .term-screen .term-crest.damaged * { stroke: var(--term); stroke-width: 6; stroke-linecap: butt; stroke-dasharray: 34 10 6 16; filter: none; }
+body:not([data-foe-crt="off"]) .foe-rpg .term-screen .term-crest.damaged { animation: term-flick 3.1s steps(1) infinite; }
+@keyframes term-flick { 0%, 100% { opacity: .7; } 47% { opacity: .25; } 48% { opacity: .7; } 73% { opacity: .45; } 74% { opacity: .7; } }
 @keyframes term-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .foe-rpg .term-screen :is(.term-head, .term-body, .term-noise, .term-roll, .term-crest *) { animation: none !important; }
-  .foe-rpg .term-screen .term-crest * { stroke-dashoffset: 0 !important; }
+  .foe-rpg .term-screen :is(.term-head, .term-body, .term-noise, .term-roll, .term-crest, .term-crest *) { animation: none !important; }
+  .foe-rpg .term-screen .term-crest:not(.damaged) * { stroke-dashoffset: 0 !important; }
   .foe-rpg .term-screen.grade-scrap :is(.term-noise, .term-roll) { display: none !important; }
 }
