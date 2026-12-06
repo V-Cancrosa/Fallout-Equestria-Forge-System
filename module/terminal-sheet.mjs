@@ -148,8 +148,8 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       s.game = { cols: [rows.slice(0, half), rows.slice(half)], tries: Array.from({ length: g.tries }), triesN: g.tries, hints: g.hints, analyzed: !!g.analyzed };
     }
     // ekran ministerialny: herb Ministerstwa liniami; złom: uszkodzone dane zamiast herbu
-    if (s.grade === "vector" && s.ministry) s.crest = crestSvg(s.ministry);
-    if (s.grade === "scrap") s.damaged = true;
+    if (s.grade === "vector") s.crest = crestSvg(ts.kind, s.ministry);
+    if (s.grade === "scrap") { s.damaged = true; s.crest = crestSvg(ts.kind, s.ministry, { damaged: true }); }
     return s;
   }
 
