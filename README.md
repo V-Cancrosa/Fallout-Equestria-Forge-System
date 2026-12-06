@@ -700,6 +700,13 @@ magia, leczenie, karta szczęścia, pułapka (Radiacja); inni widzą te same kol
 „kolor według rodzaju rzutu”, ma od razu „Zawsze moje kości”. W ustawieniach efektów specjalnych Dice So Nice są wyzwalacze
 „Fallout: Equestria — Krytyczny sukces / Krytyczna porażka” (nasze krytyki z rzutu d100, także poszerzone przerzutami).
 
+**Przerwa** — MG: kubek w narzędziach tokenów (albo na pasku trybu telefonu) → 5, 10, 15 minut albo bez licznika.
+Gra się pauzuje, a wszyscy widzą ekran przerwy jak ekran ładowania w grach Fallout: obraz z podpisem (co 12 s inny),
+porady z podręcznika 1.22 ze stronami, licznik („wracamy za…”, po czasie miga „CZAS MINĄŁ” — przerwę kończy MG) i listę
+**kto wrócił** z przyciskiem **Wracam**. MG ma „+5 min” i „Koniec przerwy” (gra rusza dalej). × chowa ekran tylko u
+ciebie. Bez Wanderer's Almanac ekran ma prostszy, ciemny wygląd bez PipBucka. Obrazy: `assets/breaktime/1–5.webp`
+(na razie rysunki zastępcze). Ekran pauzy w czasie przerwy mówi „PRZERWA”.
+
 Stół do gry i HUB graczy są od wersji 0.93.0 **osobnymi modułami** (ten sam autor):
 
 - **Games Galore** — stół do gry: blackjack z automatycznym krupierem i Texas Hold'em, w kapslach (w innych systemach
@@ -749,13 +756,8 @@ Inne moduły (działa samo, gdy moduł jest włączony):
   - „FoE: pułapka (obrażenia)” — rzut obrażeń (np. 3d12) i karta z „Nanieś obrażenia” dla postaci na kafelku: jedno
     trafienie (lokację wybiera się w oknie obrażeń) albo wybuch (każda odsłonięta lokacja), z DT pancerza jak przy ataku.
   Uwaga: wbudowanej akcji „Hurt/Heal” nie używaj na postaciach FoE — odejmuje wartość z głównego paska tokena, czyli SATS.
-- Break Time — z naszym wyglądem (Wanderer's Almanac) przerwa zasłania ekran jak ekran ładowania w grach Fallout:
-  obraz z podpisem (zmienia się co 12 s), porady z podręcznika 1.22 ze stronami i pasek „ładowania”; okno Break Time
-  (kto wrócił) zostaje na wierzchu w prawym górnym rogu, a × chowa ekran tylko u ciebie. Obrazy: `assets/breaktime/1–5.webp`
-  (na razie zastępcze rysunki w stylu PipBucka).
-- Break Time — w czasie przerwy ekran pauzy z drzwiami Stajni pokazuje „PRZERWA” zamiast „GRA WSTRZYMANA” (po przerwie
-  wraca zwykły napis). Z motywem PipBucka okno przerwy (kto wrócił — zielony pasek, kto nie — czerwony), przycisk
-  „Przerwa” i kubek przy graczach, którzy odeszli od stołu, są w kolorach PipBucka.
+- Break Time — moduł nie jest potrzebny: system ma własną **Przerwę** (niżej). Gdy moduł jest włączony, jego przerwa też
+  włącza nasz ekran, nasze przyciski wołają jego funkcje (kto wrócił, licznik, koniec), a jego okienko się chowa.
 - Tokenizer i Tokenizer 2 — kliknięcie w portret na karcie (postać, NPC, pojazd, terminal) otwiera Tokenizer, Shift + klik —
   zwykły wybór obrazka. Jeśli w ustawieniach Tokenizera wyłączono klikanie w awatar, jest odwrotnie; gracze bez prawa
   wysyłania plików dostają zwykły wybór obrazka (jak w samym Tokenizerze). Przycisk „Tokenizer” w menu okna karty też działa.

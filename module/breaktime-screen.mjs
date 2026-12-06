@@ -1,12 +1,21 @@
 /**
- * Ekran przerwy jak ekran ładowania w grach Fallout (Wanderer's Almanac — nasz wygląd): gdy moduł Break Time
- * ogłasza przerwę, cały ekran zasłania obraz z podpisem, a na dole idą porady z podręcznika 1.22 (ze stronami)
- * i pasek „ładowania”. Okno Break Time (kto wrócił, przyciski) zostaje na wierzchu, w prawym górnym rogu.
+ * Przerwa — własna przerwa systemu, z modułem Break Time albo bez niego.
+ *
+ * MG ogłasza przerwę przyciskiem w narzędziach sceny (albo na pasku trybu telefonu): gra się pauzuje, a wszystkim
+ * pokazuje się ekran jak ekran ładowania w grach Fallout — obraz z podpisem, porady z podręcznika 1.22 (ze stronami),
+ * lista „kto wrócił” z przyciskiem „Wracam” i licznik czasu (opcjonalny; po czasie tylko napis „czas minął”, przerwę
+ * kończy MG). Bez Wanderer's Almanac ekran ma prostszy, ciemny wygląd (bez PipBucka).
+ *
+ * Gdy moduł Break Time jest włączony, stan przerwy jest JEGO (ustawienia breaktime.paused / break / start /
+ * remaining): jego przerwa też włącza nasz ekran, nasze przyciski wołają jego funkcje, a jego okienko się chowa.
+ * Bez modułu stan trzyma ustawienie świata foe-rpg.foeBreak; gracze zgłaszają powrót kanałem systemu do MG.
+ *
  * Obrazy: assets/breaktime/1.webp … 5.webp (docelowo grafiki u/ViThePegasi, gdy będzie zgoda) — do tego czasu
- * zastępcze rysunki w stylu PipBucka. Gracz może ekran schować (×) i wrócić do mapy.
+ * zastępcze rysunki. Gracz może ekran schować (×) i wrócić do mapy.
  */
 import { t, N_ } from "./i18n.mjs";
 import { almanacOn } from "./almanac.mjs";
+import { breakView, fmtClock } from "./break-data.mjs";
 
 const F = "foe-rpg";
 const ROTATE_MS = 12000;
@@ -58,9 +67,80 @@ function placeholderArt(motif) {
     <rect width="1000" height="700" fill="url(#fbg)"/>${g}</svg>`;
 }
 
-const onBreak = () => { try { return !!game.modules.get("breaktime")?.active && !!game.settings.get("breaktime", "paused"); } catch { return false; } };
+const SOCKET = `system.${F}`;
+const BT = "breaktime";
+const btActive = () => !!game.modules?.get(BT)?.active && !!globalThis.game?.BreakTime;
+const btGet = key => { try { return game.settings.get(BT, key); } catch { return undefined; } };
+const own = () => { try { return game.settings.get(F, "foeBreak") ?? {}; } catch { return {}; } };
 
-let el = null, timer = null, i = 0, hidden = false;
+/** Stan przerwy: { on, start, until, back: Set(userId) } — z modułu Break Time albo nasz. */
+export function breakState() {
+  if (btActive()) {
+    const back = new Set(Object.entries(btGet("break") ?? {}).filter(([, v]) => v === "back").map(([k]) => k));
+    const rem = btGet("remaining");
+    return { on: !!btGet("paused"), start: Number(btGet("start")) || null, until: rem ? new Date(rem).getTime() : null, back, module: true };
+  }
+  const b = own();
+  return { on: !!b.on, start: b.start ?? null, until: b.until ?? null, back: new Set(b.back ?? []), module: false };
+}
+export const isOnBreak = () => breakState().on;
+
+async function saveOwn(patch) { await game.settings.set(F, "foeBreak", { ...own(), ...patch }); }
+const pauseGame = on => { try { game.togglePause(on, { broadcast: true }); } catch { game.togglePause(on, true); } };
+
+/** MG: początek przerwy (minuty — null bez licznika). */
+export async function startBreak(minutes = null) {
+  if (!game.user.isGM) return;
+  const until = minutes ? Date.now() + minutes * 60000 : null;
+  if (btActive()) {
+    await game.BreakTime.startBreak();
+    await game.settings.set(BT, "remaining", until ? new Date(until) : null);
+  } else await saveOwn({ on: true, start: Date.now(), until, back: [] });
+  pauseGame(true);
+}
+/** MG: koniec przerwy (gra rusza dalej). */
+export async function endBreak() {
+  if (!game.user.isGM) return;
+  if (btActive()) await game.BreakTime.endBreak();
+  else await saveOwn({ on: false, until: null, back: [] });
+  pauseGame(false);
+}
+/** MG: przedłużenie o minuty (od teraz, gdy czas już minął albo licznika nie było). */
+export async function extendBreak(minutes = 5) {
+  if (!game.user.isGM) return;
+  const st = breakState();
+  const until = Math.max(st.until ?? 0, Date.now()) + minutes * 60000;
+  if (btActive()) await game.settings.set(BT, "remaining", new Date(until));
+  else await saveOwn({ until });
+}
+/** Gracz: „Wracam” (MG zapisuje). */
+export function markBack() {
+  if (btActive()) return game.BreakTime.emit("changeReturned", { state: "back" });
+  if (game.user.isGM) return gmMarkBack(game.user.id);
+  game.socket.emit(SOCKET, { kind: "break-back", user: game.user.id });
+}
+async function gmMarkBack(userId) {
+  if (!game.users.activeGM?.isSelf) return;
+  const b = own();
+  if (!b.on || (b.back ?? []).includes(userId)) return;
+  await saveOwn({ back: [...(b.back ?? []), userId] });
+}
+
+/** MG: okno początku przerwy — ile minut. */
+export async function breakDialog() {
+  if (!game.user.isGM) return null;
+  if (isOnBreak()) return endBreak();
+  const pick = await foundry.applications.api.DialogV2.wait({
+    window: { title: t("Break"), icon: "fa-solid fa-mug-hot" }, position: { width: 420 }, rejectClose: false,
+    content: `<p>${esc(t("Start a break? The game pauses and everyone sees the break screen with an “I'm back” button."))}</p>`,
+    buttons: [5, 10, 15].map((m, i) => ({ action: String(m), label: t("{n} min", { n: m }), default: i === 1 }))
+      .concat([{ action: "none", label: t("No timer") }])
+  });
+  if (!pick) return null;
+  return startBreak(pick === "none" ? null : Number(pick));
+}
+
+let el = null, timer = null, clock = null, i = 0, hidden = false, warnedUp = false;
 
 export function slideHtml(k) {
   const s = BREAK_SLIDES[k % BREAK_SLIDES.length];
@@ -72,37 +152,87 @@ export function slideHtml(k) {
     <div class="fb-bottom"><p class="fb-tip"><b>${esc(t("TIP:"))}</b> ${esc(t(tip))}</p><div class="fb-bar"><i></i></div></div>`;
 }
 
+/** Panel: licznik, kto wrócił, przyciski. */
+function panelHtml() {
+  const st = breakState();
+  const players = game.users.filter(u => u.active && !u.isGM).map(u => ({ id: u.id, name: u.name }));
+  const v = breakView({ ...st, now: Date.now(), players, me: game.user.id, gm: game.user.isGM });
+  const rows = v.players.map(p => `<li class="${p.back ? "back" : "away"}"><i class="fa-solid ${p.back ? "fa-check" : "fa-mug-hot"}"></i> ${esc(p.name)}</li>`).join("")
+    || `<li class="none">${esc(t("No players logged in."))}</li>`;
+  const clockTxt = v.left === null ? t("break: {t}", { t: fmtClock(v.elapsed) }) : v.over ? t("TIME'S UP") : t("back in {t}", { t: fmtClock(v.left) });
+  const gm = game.user.isGM ? `<div class="fb-gm">
+      <button type="button" data-fb="extend" title="${esc(t("Five more minutes"))}">+5 min</button>
+      <button type="button" data-fb="end" class="fb-end"><i class="fa-solid fa-play"></i> ${esc(t("End the break"))}</button></div>` : "";
+  const me = !game.user.isGM && !v.meBack ? `<button type="button" data-fb="back" class="fb-back"><i class="fa-solid fa-check"></i> ${esc(t("I'm back"))}</button>` : "";
+  return `<div class="fb-clock ${v.over ? "over" : ""}">${esc(clockTxt)}</div>
+    <div class="fb-who"><div class="fb-who-h">${esc(t("WHO'S BACK"))} <span>${v.backCount}/${v.players.length}</span></div><ul>${rows}</ul></div>
+    ${me}${gm}`;
+}
+
+function refreshPanel() {
+  const p = el?.querySelector(".fb-panel");
+  if (p) p.innerHTML = panelHtml();
+  const st = breakState();
+  if (game.user.isGM && st.until && Date.now() >= st.until && !warnedUp) { warnedUp = true; ui.notifications.info(t("Break: time's up — end the break when everyone is back.")); }
+  if (st.until && Date.now() < st.until) warnedUp = false;
+}
+
 function show() {
   if (hidden) return;
   if (!el) {
     el = document.createElement("div");
     el.id = "foe-break";
     el.innerHTML = `<div class="fb-top"><span>${esc(t("BREAK"))}</span><a class="fb-hide" title="${esc(t("Hide the break screen (only for you)"))}"><i class="fa-solid fa-xmark"></i></a></div>
-      <div class="fb-slide"></div><div class="fb-crt"></div>`;
+      <div class="fb-slide"></div><div class="fb-panel"></div><div class="fb-crt"></div>`;
     el.querySelector(".fb-hide").addEventListener("click", ev => { ev.preventDefault(); hidden = true; hide(); });
+    el.addEventListener("click", ev => {
+      const b = ev.target.closest("[data-fb]");
+      if (!b) return;
+      ev.preventDefault();
+      if (b.dataset.fb === "back") markBack();
+      else if (b.dataset.fb === "end") endBreak();
+      else if (b.dataset.fb === "extend") extendBreak(5);
+    });
     document.body.append(el);
+    const next = () => { el.querySelector(".fb-slide").innerHTML = slideHtml(i++); };
+    next();
+    timer = setInterval(next, ROTATE_MS);
+    clock = setInterval(refreshPanel, 1000);
   }
-  const next = () => { el.querySelector(".fb-slide").innerHTML = slideHtml(i++); };
-  next();
-  clearInterval(timer);
-  timer = setInterval(next, ROTATE_MS);
+  el.classList.toggle("plain", !almanacOn());
+  refreshPanel();
   document.body.classList.add("foe-break");
 }
 
 function hide() {
-  clearInterval(timer); timer = null;
+  clearInterval(timer); clearInterval(clock); timer = clock = null;
   el?.remove(); el = null;
   document.body.classList.remove("foe-break");
 }
 
 function sync() {
-  if (almanacOn() && onBreak()) show();
-  else { hidden = false; hide(); }
+  if (isOnBreak()) show();
+  else { hidden = false; warnedUp = false; hide(); }
+  try { ui.pause?.render?.(); } catch { /* bez ekranu pauzy */ }
 }
 
 export function registerBreakScreen() {
-  const changed = s => { if (s?.key === "breaktime.paused") setTimeout(sync, 50); };
+  game.settings.register(F, "foeBreak", { scope: "world", config: false, type: Object, default: { on: false, start: null, until: null, back: [] }, onChange: () => setTimeout(sync, 50) });
+  const changed = s => { if (String(s?.key ?? "").startsWith(`${BT}.`)) setTimeout(sync, 50); };
   Hooks.on("createSetting", changed);
   Hooks.on("updateSetting", changed);
-  Hooks.once("ready", () => setTimeout(sync, 800));
+  Hooks.on("userConnected", () => { if (el) refreshPanel(); });
+  Hooks.on("getSceneControlButtons", controls => {
+    if (!game.user?.isGM) return;
+    const legacy = Array.isArray(controls);
+    const tool = { name: "foeBreak", title: t("Break (pauses the game)"), icon: "fa-solid fa-mug-hot", button: true, visible: true, order: 99,
+      ...(legacy ? { onClick: () => breakDialog() } : { onChange: () => breakDialog() }) };
+    const tokens = legacy ? controls.find(c => c.name === "token") : controls.tokens;
+    if (!tokens) return;
+    if (Array.isArray(tokens.tools)) tokens.tools.push(tool); else tokens.tools.foeBreak = tool;
+  });
+  Hooks.once("ready", () => {
+    game.socket?.on?.(SOCKET, p => { if (p?.kind === "break-back" && game.user.isGM) gmMarkBack(p.user); });
+    setTimeout(sync, 800);
+  });
 }
