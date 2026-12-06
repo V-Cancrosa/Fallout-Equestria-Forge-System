@@ -35,6 +35,13 @@ export const MINISTRIES = tfields({
   mop: { label: N_("Peace (Fluttershy)"), name: N_("MINISTRY OF PEACE"), brand: "MINISTRY OF PEACE — MEDICAL TERMLINK", line: N_("> MEDICAL DATABASE ....... OK") },
   mwt: { label: N_("Wartime Technology (Applejack)"), name: N_("MINISTRY OF WARTIME TECHNOLOGY"), brand: "MINISTRY OF WARTIME TECHNOLOGY — SECURE TERMLINK", line: N_("> ENCRYPTION ............. ACTIVE") }
 }, ["label", "name", "line"]);
+/** Stan ekranu terminala: urządzenie z Pustkowi, sprawny sprzęt, ministerialny sprzęt sprzed wojny. */
+export const SCREEN_GRADES = tfields({
+  scrap: { label: N_("Scrap — interference and noise (wasteland junk)") },
+  standard: { label: N_("Working — Stable-Tec standard") },
+  vector: { label: N_("Ministry-grade — sharp vector screen (pre-war)") }
+}, ["label"]);
+export const gradeOf = ts => (Object.hasOwn(SCREEN_GRADES, ts?.grade ?? "") ? ts.grade : "standard");
 /** Ministerstwo terminala (zła albo pusta wartość — Technologia Wojenna). */
 export const ministryOf = ts => (Object.hasOwn(MINISTRIES, ts?.ministry ?? "") ? ts.ministry : "mwt");
 /** Nagłówek ekranu: własny z konfiguracji albo domyślny dla typu (ministerialny — dla Ministerstwa). */
@@ -321,6 +328,8 @@ export function terminalDataClass() {
       return {
         kind: str("office"),
         ministry: str("mwt"),
+        // stan ekranu (Wanderer's Almanac — nasz wygląd): złom, sprawny Stable-Tec, ministerialny wektorowy
+        grade: str("standard"),
         brand: str(""),
         security: str("3/4"),
         scienceReq: new F.NumberField({ initial: 0, min: 0, integer: true }),

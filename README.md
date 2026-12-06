@@ -765,7 +765,11 @@ Inne moduły (działa samo, gdy moduł jest włączony):
 
 Terminale (osobny typ aktora „Terminal”): MG ustawia typ (biurowy RobronCo, Stable-Tec, ministerialny, chmurowy,
 Unics, przenośny), przy ministerialnym — które z sześciu Ministerstw (Nauk Magicznych, Czadu, Wizerunku, Morale,
-Pokoju, Technologii Wojennej; od niego zależą nagłówek, logo i kolor ekranu), zabezpieczenie (MFD hakowania), wymagane Science, hasło i hasło administratora, wpisy (publiczne / po
+Pokoju, Technologii Wojennej; od niego zależą nagłówek, logo i kolor ekranu), z Wanderer's Almanac (nasz wygląd) — stan
+ekranu: **złom** (sprzęt z Pustkowi: rozjechane kolory, szum, drgania, „[USZK. DANE]”), **sprawny** (Stable-Tec, jak
+dotąd) albo **ministerialny** (sprzęt sprzed wojny: ostra czcionka, cienkie świecące linie, narożniki ramki i herb
+Ministerstwa rysowany liniami — przy terminalu ministerialnym); tekst zostaje czytelny, a ruch wyłącza efekt CRT i
+„ogranicz ruch” w systemie — zabezpieczenie (MFD hakowania), wymagane Science, hasło i hasło administratora, wpisy (publiczne / po
 zalogowaniu / administrator), komendy (drzwi ze sceny, tokeny wieżyczek i robotów, komunikat na czacie) i pułapkę
 (Rigged Terminal, s. 597). Gracze klikają token i widzą tylko ekran komputera: logowanie hasłem, hakowanie (rzut
 Science; krytyk — administrator, krytyczna porażka — blokada, Computer Whiz — druga próba, druga blokada na stałe),
