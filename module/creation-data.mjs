@@ -171,8 +171,10 @@ export const RACES = tfields({
     desc: "A race outside the v1.22 rulebook (its rules were announced for book II) — only with GM approval. Chitin armor, insect wings, a horn, transformation and feeding on love.",
     attrs: { pick: 1, from: ["cha", "agi", "int"] },
     skills: { fixed: LP, picks: [{ n: 2, value: 5, from: ["speech", "sneak", "energy", "lockpick", "mercantile"] }] },
-    racial: { magic: { bonus: 5, attrs: ["int", "cha"] }, flight: { bonus: 5, attrs: ["agi"] } },
+    racial: { magic: { bonus: 5, attrs: ["cha"] }, flight: { bonus: 5, attrs: ["agi"] } },
     notes: ["Chitin: +2 DT on all locations; magically hardened against radiation (+10%).",
+      "Changeling magic grows from charm and deception, so it is based on CHA, not INT (house rule).",
+      "A stronger race than the rest: the GM may ask for one extra hindrance that gives no point (house rule).",
       "Transformation into any seen pony of similar size (1 love); naturally changes the voice (like Voice Alteration).",
       "Love: a pool of CHA + END, 1 per day; feeding with a Speechcraft roll. With an empty pool: −1 step on END and CHA rolls.",
       "Flight on insect wings (no cloud walking)."]

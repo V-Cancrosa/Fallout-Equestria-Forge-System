@@ -4616,5 +4616,8 @@ export default {
   "Ministry-grade — sharp vector screen (pre-war)": "Ministerialny — ostry ekran wektorowy (sprzed wojny)",
   "What the screen looks like: junk from the wasteland, working Stable-Tec equipment or pre-war ministry hardware (Wanderer's Almanac — our looks)": "Jak wygląda ekran: złom z Pustkowi, sprawny sprzęt Stable-Tec albo ministerialny sprzęt sprzed wojny (Wanderer's Almanac — nasz wygląd)",
   "Screen": "Ekran",
-  "DAMAGED DATA": "USZK. DANE"
+  "DAMAGED DATA": "USZK. DANE",
+  // ---- podmieńcy — poprawki zasady domowej
+  "Changeling magic grows from charm and deception, so it is based on CHA, not INT (house rule).": "Magia podmieńców wyrasta z uroku i podstępu, więc opiera się na CHA, nie na INT (zasada domowa).",
+  "A stronger race than the rest: the GM may ask for one extra hindrance that gives no point (house rule).": "Rasa silniejsza od pozostałych: MG może poprosić o jedną dodatkową przeszkodę, która nie daje punktu (zasada domowa)."
 };
