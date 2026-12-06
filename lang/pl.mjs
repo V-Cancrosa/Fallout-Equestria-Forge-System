@@ -4594,5 +4594,20 @@ export default {
   // ---- module/creator.mjs (archetyp NPC a rasa)
   "{old} needs a race that knows its racial skill — switched to {now}.": "{old} wymaga rasy, która zna jego umiejętność rasową — zmieniono na {now}.",
   "The gaming tables moved to the Games Galore module. Install it (manifest: {url}) and turn it on — your tables move over by themselves, with their tokens.": "Stoły do gry przeszły do modułu Games Galore. Zainstaluj go (manifest: {url}) i włącz — Twoje stoły przejdą same, razem z tokenami.",
-  "The player hub sync moved to the FoE-Hub module. Install it (manifest: {url}) and turn it on — the hub address and key move over by themselves.": "Synchronizacja z HUB-em graczy przeszła do modułu FoE-Hub. Zainstaluj go (manifest: {url}) i włącz — adres HUB-a i klucz przejdą same."
+  "The player hub sync moved to the FoE-Hub module. Install it (manifest: {url}) and turn it on — the hub address and key move over by themselves.": "Synchronizacja z HUB-em graczy przeszła do modułu FoE-Hub. Zainstaluj go (manifest: {url}) i włącz — adres HUB-a i klucz przejdą same.",
+  // ---- module/breaktime-screen.mjs (własna przerwa)
+  "Break": "Przerwa",
+  "Start a break? The game pauses and everyone sees the break screen with an “I'm back” button.": "Zacząć przerwę? Gra się zapauzuje, a wszyscy zobaczą ekran przerwy z przyciskiem „Wracam”.",
+  "{n} min": "{n} min",
+  "No timer": "Bez licznika",
+  "No players logged in.": "Żaden gracz nie jest zalogowany.",
+  "break: {t}": "przerwa: {t}",
+  "TIME'S UP": "CZAS MINĄŁ",
+  "back in {t}": "wracamy za {t}",
+  "Five more minutes": "Jeszcze pięć minut",
+  "End the break": "Koniec przerwy",
+  "I'm back": "Wracam",
+  "WHO'S BACK": "KTO WRÓCIŁ",
+  "Break: time's up — end the break when everyone is back.": "Przerwa: czas minął — zakończ przerwę, gdy wszyscy wrócą.",
+  "Break (pauses the game)": "Przerwa (pauzuje grę)"
 };

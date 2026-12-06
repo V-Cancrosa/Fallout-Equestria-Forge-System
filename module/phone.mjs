@@ -5,6 +5,7 @@
  * (iPhone nie przybliża), bez ostrzeżenia Foundry o „za małej rozdzielczości”, bez obudowy PipBucka (za szeroka).
  * Ustawienie gracza „Tryb telefonu”: automatycznie / zawsze / nigdy. Style: styles/phone.css.
  */
+import { breakDialog } from "./breaktime-screen.mjs";
 import { t } from "./i18n.mjs";
 
 const F = "foe-rpg";
@@ -98,12 +99,13 @@ function buildBar() {
   const btn = (view, icon, label) => `<button type="button" data-view="${view}"><i class="fa-solid ${icon}"></i><span>${label}</span></button>`;
   const act = (a, icon, title) => `<button type="button" class="small" data-act="${a}" title="${title}" aria-label="${title}"><i class="fa-solid ${icon}"></i></button>`;
   bar.innerHTML = btn("map", "fa-map", t("phone|MAP")) + btn("sheet", "fa-id-card", t("phone|SHEET")) + btn("chat", "fa-comments", t("phone|CHAT")) + btn("more", "fa-bars", t("phone|MORE"))
-    + act("pause", "fa-pause", t("Pause the game")) + act("full", "fa-expand", t("Full screen"));
+    + act("pause", "fa-pause", t("Pause the game")) + (game.user?.isGM ? act("break", "fa-mug-hot", t("Break (pauses the game)")) : "") + act("full", "fa-expand", t("Full screen"));
   bar.addEventListener("click", ev => {
     const b = ev.target.closest("[data-view], [data-act]");
     if (!b) return;
     ev.preventDefault();
     if (b.dataset.act === "pause") return togglePause();
+    if (b.dataset.act === "break") return breakDialog();
     if (b.dataset.act === "full") return toggleFullscreen();
     if (b.dataset.view === "sheet") openSheet(); else setView(b.dataset.view);
   });
