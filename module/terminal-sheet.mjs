@@ -4,9 +4,12 @@
  */
 import {
   TERMINAL_KINDS, TERMINAL_SECURITY, ACCESS_LABELS, TRAP_EXPLOSIVES, TRAP_SCREWS, COMMAND_KINDS, COMMAND_ACTIONS, MINISTRIES,
-  terminalAccess, canSee, effectiveState, memoryDump, bootLines, bootBar, bootSteps, splitStatus, trapScrew, ministryOf, terminalBrand
+  terminalAccess, canSee, effectiveState, memoryDump, bootLines, bootBar, bootSteps, splitStatus, trapScrew, ministryOf, terminalBrand,
+  SCREEN_GRADES, gradeOf
 } from "./terminal-data.mjs";
 import { bootLogo } from "./terminal-logos.mjs";
+import { crestSvg } from "./terminal-crests.mjs";
+import { almanacOn } from "./almanac.mjs";
 import {
   request, bootTerminal, inspectTrap, login, hackTerminal, guess, analyzeDump, downloadEntry, userActor, minigameOn,
   terminalReach, reachOn, bootAnimOn
@@ -77,6 +80,8 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ctx.kinds = opt(TERMINAL_KINDS, ts.kind);
       ctx.isMinistry = ts.kind === "military";
       ctx.ministries = opt(MINISTRIES, ministryOf(ts));
+      ctx.grades = Object.entries(SCREEN_GRADES).map(([value, g]) => ({ value, label: g.label, sel: value === gradeOf(ts) }));
+      ctx.gradesOn = almanacOn();
       ctx.security = opt(TERMINAL_SECURITY, ts.security);
       ctx.explosives = opt(TRAP_EXPLOSIVES, ts.trap.explosive);
       ctx.screws = opt(TRAP_SCREWS, trapScrew(ts));
@@ -108,6 +113,7 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const acc = terminalAccess(actor, ts);
     const s = {
       brand: terminalBrand(ts), kind: ts.kind, ministry: ts.kind === "military" ? ministryOf(ts) : null, name: this.document.name, welcome: ts.welcome,
+      grade: almanacOn() ? gradeOf(ts) : "standard",
       log: st.log ?? [], who: actor?.name ?? (game.user.isGM ? t("GM (select a character token to act as that character)") : t("no character — select your token")),
       why: acc.why, canHack: acc.hack, minigame: minigameOn(), trapFound: st.trapFound && ts.trap.armed, admin: st.access === "admin"
     };
@@ -141,6 +147,9 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const half = Math.ceil(rows.length / 2);
       s.game = { cols: [rows.slice(0, half), rows.slice(half)], tries: Array.from({ length: g.tries }), triesN: g.tries, hints: g.hints, analyzed: !!g.analyzed };
     }
+    // ekran ministerialny: herb Ministerstwa liniami; złom: uszkodzone dane zamiast herbu
+    if (s.grade === "vector" && s.ministry) s.crest = crestSvg(s.ministry);
+    if (s.grade === "scrap") s.damaged = true;
     return s;
   }
 

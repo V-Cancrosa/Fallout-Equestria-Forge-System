@@ -1,0 +1,16 @@
+/**
+ * Herby sześciu Ministerstw do ekranu ministerialnego (wektorowego) — same linie, bez wypełnień, rysowane według
+ * kanonu Fallout: Equestria (nie kopie fanartów). viewBox 0 0 200 200; kolor i poświata z CSS (--term).
+ * Klucze jak w MINISTRIES (terminal-data.mjs).
+ */
+export const CRESTS = {
+  mas: `<path d="M100 18 L111 89 L182 100 L111 111 L100 182 L89 111 L18 100 L89 89 Z"/><path d="M100 55 L105 95 L145 100 L105 105 L100 145 L95 105 L55 100 L95 95 Z"/><path d="M80 82 L40 50 M78 88 L28 70 M78 94 L22 92 M120 82 L160 50 M122 88 L172 70 M122 94 L178 92"/>`,
+  mwt: `<circle cx="100" cy="100" r="58"/><circle cx="100" cy="100" r="44"/><path d="M100 30 V42 M100 158 V170 M30 100 H42 M158 100 H170 M51 51 L59 59 M149 51 L141 59 M51 149 L59 141 M149 149 L141 141"/><path d="M86 82 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 M100 68 q4 -10 12 -10"/><path d="M70 118 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M106 118 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0"/>`,
+  mop: `<path d="M80 20 H120 V80 H180 V120 H120 V180 H80 V120 H20 V80 H80 Z"/><path d="M100 100 C80 70 60 78 68 96 C72 104 86 104 100 100 C86 104 76 120 88 128 C96 132 100 116 100 100"/><path d="M100 100 C120 70 140 78 132 96 C128 104 114 104 100 100 C114 104 124 120 112 128 C104 132 100 116 100 100"/>`,
+  moi: `<path d="M100 30 L122 64 L100 98 L78 64 Z"/><path d="M66 96 L88 130 L66 164 L44 130 Z"/><path d="M134 96 L156 130 L134 164 L112 130 Z"/><path d="M20 100 H40 M160 100 H180 M100 110 V178"/>`,
+  moa: `<path d="M108 30 L80 104 H102 L88 170 L128 88 H104 L122 30 Z"/><path d="M78 80 L30 50 L44 72 L20 70 L40 90 L22 98 L70 100"/><path d="M134 80 L170 50 L158 72 L180 70 L162 90 L178 98 L132 100"/>`,
+  mom: `<ellipse cx="78" cy="70" rx="24" ry="30"/><ellipse cx="122" cy="70" rx="24" ry="30"/><ellipse cx="100" cy="102" rx="24" ry="30"/><path d="M78 100 Q72 140 96 178 M122 100 Q128 140 104 178 M100 132 Q96 156 100 178"/><path d="M40 160 H70 M130 160 H160"/>`
+};
+
+/** Herb jako <svg> (pusty napis, gdy Ministerstwa nie ma). */
+export const crestSvg = key => (CRESTS[key] ? `<svg class="term-crest" viewBox="0 0 200 200" aria-hidden="true">${CRESTS[key]}</svg>` : "");

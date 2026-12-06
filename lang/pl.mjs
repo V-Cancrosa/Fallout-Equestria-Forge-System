@@ -4609,5 +4609,12 @@ export default {
   "I'm back": "Wracam",
   "WHO'S BACK": "KTO WRÓCIŁ",
   "Break: time's up — end the break when everyone is back.": "Przerwa: czas minął — zakończ przerwę, gdy wszyscy wrócą.",
-  "Break (pauses the game)": "Przerwa (pauzuje grę)"
+  "Break (pauses the game)": "Przerwa (pauzuje grę)",
+  // ---- stan ekranu terminala (terminal-data.mjs, terminal.hbs)
+  "Scrap — interference and noise (wasteland junk)": "Złom — zakłócenia i szum (sprzęt z Pustkowi)",
+  "Working — Stable-Tec standard": "Sprawny — standard Stable-Tec",
+  "Ministry-grade — sharp vector screen (pre-war)": "Ministerialny — ostry ekran wektorowy (sprzed wojny)",
+  "What the screen looks like: junk from the wasteland, working Stable-Tec equipment or pre-war ministry hardware (Wanderer's Almanac — our looks)": "Jak wygląda ekran: złom z Pustkowi, sprawny sprzęt Stable-Tec albo ministerialny sprzęt sprzed wojny (Wanderer's Almanac — nasz wygląd)",
+  "Screen": "Ekran",
+  "DAMAGED DATA": "USZK. DANE"
 };

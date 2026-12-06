@@ -9,6 +9,7 @@
         <div class="row veh-row">
           <label>{{t "Type"}} <select name="system.kind">{{#each kinds}}<option value="{{value}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
           {{#if isMinistry}}<label title="{{t "Which of the six ministries the terminal belongs to: header, logo and screen color"}}">{{t "Ministry"}} <select name="system.ministry">{{#each ministries}}<option value="{{value}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+          {{#if gradesOn}}<label title="{{t "What the screen looks like: junk from the wasteland, working Stable-Tec equipment or pre-war ministry hardware (Wanderer's Almanac — our looks)"}}">{{t "Screen"}} <select name="system.grade">{{#each grades}}<option value="{{value}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
           <label title="{{t "Hacking difficulty (MFD of the Science roll; in the minigame — word length and fewer hints)"}}">{{t "Security"}} <select name="system.security">{{#each security}}<option value="{{value}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         </div>
         <div class="row veh-row">
@@ -102,11 +103,14 @@
     </fieldset>
   </div>
 {{else}}
-  <div class="term-screen kind-{{screen.kind}}{{#if screen.ministry}} min-{{screen.ministry}}{{/if}}">
+  <div class="term-screen kind-{{screen.kind}}{{#if screen.ministry}} min-{{screen.ministry}}{{/if}} grade-{{screen.grade}}">
+    {{#if screen.damaged}}<div class="term-noise" aria-hidden="true"></div><div class="term-roll" aria-hidden="true"></div>{{/if}}
+    {{#if (eq screen.grade "vector")}}<div class="term-frame" aria-hidden="true"></div>{{/if}}
     <div class="term-head">
+      {{#if screen.crest}}{{{screen.crest}}}{{/if}}
       <span class="screw tl" aria-hidden="true"{{#if screen.screws.tl}} data-action="{{screen.screws.tl}}"{{/if}}>◦</span><span class="screw tr" aria-hidden="true"{{#if screen.screws.tr}} data-action="{{screen.screws.tr}}"{{/if}}>◦</span>
       <div>{{screen.brand}}</div>
-      <div class="term-sub">{{screen.name}}{{#if screen.admin}} · ADMIN{{/if}}</div>
+      <div class="term-sub">{{screen.name}}{{#if screen.admin}} · ADMIN{{/if}}{{#if screen.damaged}} · [{{t "DAMAGED DATA"}}]{{/if}}</div>
     </div>
     <div class="term-body">
       {{#if (eq screen.mode "far")}}
