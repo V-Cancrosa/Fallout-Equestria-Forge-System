@@ -125,6 +125,8 @@ export function registerLanguageSetting() {
  * Po wczytaniu tłumaczeń Foundry (i18nInit): nazwy i opisy ustawień systemu, etykiety kart i typy dokumentów w języku
  * gracza. Ustawienia rejestrujemy z angielskim tekstem — tu zamieniamy go na tłumaczenie.
  */
+const LEGACY_CHAT = { RollPublic: N_("Public Roll"), RollPrivate: N_("Private GM Roll"), RollBlind: N_("Blind GM Roll"), RollSelf: N_("Self Roll") };
+
 export function localizeRegistrations() {
   localized = true;
   cached = null;
@@ -140,6 +142,10 @@ export function localizeRegistrations() {
   }
   const tr = game.i18n?.translations;
   if (tr) {
+    // Foundry v14 nie ma już starych kluczy trybów rzutu, a moduły (np. Chat Portrait) wciąż ich używają —
+    // bez tego na czacie wisi surowe „CHAT.RollPrivate”. Uzupełniamy tylko brakujące.
+    tr.CHAT ??= {};
+    for (const [k, v] of Object.entries(LEGACY_CHAT)) if (typeof tr.CHAT[k] !== "string") tr.CHAT[k] = t(v);
     tr.TYPES ??= {};
     for (const [doc, types] of Object.entries(TYPE_LABELS)) {
       tr.TYPES[doc] ??= {};

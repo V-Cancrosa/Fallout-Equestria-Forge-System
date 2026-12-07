@@ -4641,5 +4641,17 @@ export default {
   "the screen flickers and dies. The casing is dented — maybe it needs a firm hoof.": "ekran mruga i gaśnie. Obudowa jest wgnieciona — może trzeba jej porządnego kopytka.",
   "Kick the casing": "Kopnij obudowę",
   "Try to turn it on again": "Spróbuj włączyć jeszcze raz",
-  "Leave her be. She's only working… until she calls her friends.": "Zostaw ją. Ona tylko pracuje… dopóki nie zawoła koleżanek."
+  "Leave her be. She's only working… until she calls her friends.": "Zostaw ją. Ona tylko pracuje… dopóki nie zawoła koleżanek.",
+  "(unknown — old entry)": "(nieznana — stary wpis)",
+  "Characters whose magical signature the terminal remembers: they get the short start-up. Scrap holds 1, a working terminal 8, ministry hardware has no limit — the oldest is overwritten": "Postacie, których sygnaturę magiczną terminal pamięta: dostają krótkie uruchamianie. Złom mieści 1, sprawny terminal 8, sprzęt ministerialny nie ma limitu — najstarsza zostaje nadpisana",
+  "Signature memory": "Pamięć sygnatur",
+  "Forget this signature": "Zapomnij tę sygnaturę",
+  "The terminal does not remember anyone yet.": "Terminal jeszcze nikogo nie pamięta.",
+  "Remember this character's signature (on scrap it replaces the previous one)": "Zapamiętaj sygnaturę tej postaci (na złomie zastępuje poprzednią)",
+  "Forget all signatures (independent of Reset state)": "Zapomnij wszystkie sygnatury (niezależnie od „Reset stanu”)",
+  "Clear memory": "Wyczyść pamięć",
+  "Public Roll": "Rzut publiczny",
+  "Private GM Roll": "Prywatny rzut MG",
+  "Blind GM Roll": "Rzut na ślepo dla MG",
+  "Self Roll": "Rzut dla siebie"
 };

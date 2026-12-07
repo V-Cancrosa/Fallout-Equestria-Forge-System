@@ -126,6 +126,8 @@ export function registerTerminalHooks() {
   Hooks.on("preCreateActor", (actor, data) => {
     if (actor.type !== "terminal") return;
     const L = CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED;
+    // kopia albo terminal z szablonu nie przejmuje pamięci sygnatur
+    if (data.system?.state?.signatures?.length) actor.updateSource({ "system.state.signatures": [] });
     actor.updateSource({
       img: data.img && !/mystery-man/.test(data.img) ? data.img : `systems/${F}/icons/terminal.svg`,
       ownership: { default: Math.max(L, data.ownership?.default ?? 0) },
@@ -173,8 +175,12 @@ async function applyOp({ op, uuid, data, user }) {
       break;
     }
     case "signature": {
-      if (!user || game.users.get(user)?.isGM) return;
-      const next = addSignature(st.signatures ?? [], user, almanacOn() ? gradeOf(ts) : "standard");
+      // sygnatura postaci (aktora), nie użytkownika — gracz z dwiema postaciami ma dwie
+      const actor = game.actors.get(data.actor);
+      if (!actor || !["character", "npc"].includes(actor.type)) return;
+      const u = game.users.get(user);
+      if (u && !u.isGM && !actor.testUserPermission(u, "OWNER")) return;
+      const next = addSignature(st.signatures ?? [], actor.id, almanacOn() ? gradeOf(ts) : "standard");
       if (next === st.signatures) return;
       upd["system.state.signatures"] = next;
       break;
@@ -278,7 +284,7 @@ async function applyOp({ op, uuid, data, user }) {
     }
     // MG
     case "reset": {
-      Object.assign(upd, { "system.state.access": "none", "system.state.lockouts": 0, "system.state.game": null, "system.state.booted": false, "system.state.trapFound": false, "system.state.stalled": false, "system.state.signatures": [] });
+      Object.assign(upd, { "system.state.access": "none", "system.state.lockouts": 0, "system.state.game": null, "system.state.booted": false, "system.state.trapFound": false, "system.state.stalled": false });
       log = [];
       break;
     }
@@ -364,7 +370,7 @@ async function skillRoll(actor, skill, mfd, label) {
 /** Złom, który nie odpalił: kopnięcie obudowy (szansa KICK_CHANCE). */
 export const kickTerminal = terminal => request(terminal, "kick", { who: userActor()?.name });
 /** Po pierwszym pełnym uruchomieniu: terminal zapamiętuje sygnaturę gracza (zapisuje MG). */
-export const rememberSignature = terminal => request(terminal, "signature", {});
+export const rememberSignature = (terminal, actorId) => request(terminal, "signature", { actor: actorId });
 
 export async function bootTerminal(terminal) {
   const actor = userActor();

@@ -771,9 +771,12 @@ dotąd) albo **ministerialny** (sprzęt sprzed wojny: ostra czcionka, cienkie ś
 Ministerstwa albo znak producenta rysowany liniami — RobronCo, Stable-Tec, chmurowy, Unics, przenośny; na złomie ten sam znak
 z przerwami w liniach). Uruchamianie też zależy od stanu ekranu: złom ładuje się wolniej, część testów się wywala,
 pasek się zacina i cofa, logo jest zniekształcone (ten sam terminal zawsze tak samo); ministerialny ładuje się szybciej,
-z gładkim paskiem, a na powitanie rysuje herb wiązką. Terminal pamięta sygnatury graczy: pierwszy kontakt to pełna
-sekwencja bez pomijania, potem krótka („SYGNATURA ROZPOZNANA”, ministerialny wita po imieniu); złom pamięta jedną,
-sprawny 8, ministerialny wszystkie („Reset state” czyści pamięć). Opcja MG przy złomie: „może nie odpalić” — mniej
+z gładkim paskiem, a na powitanie rysuje herb wiązką. Terminal pamięta sygnatury postaci (nie graczy — gracz z dwiema
+postaciami ma dwie): pierwszy kontakt to pełna sekwencja bez pomijania, potem krótka („SYGNATURA ROZPOZNANA”,
+ministerialny wita po imieniu); złom pamięta jedną, sprawny 8, ministerialny wszystkie. MG z zaznaczonym tokenem postaci
+przechodzi to jak ta postać; bez postaci widzi pełną sekwencję (do pominięcia), nic się nie zapisuje. W konfiguracji
+terminala MG ma „Pamięć sygnatur”: lista z ×, „Dodaj” z listy postaci, „Wyczyść pamięć” i licznik slotów (1 / 8 / ∞);
+„Reset stanu” pamięci już nie czyści, a kopia terminala zaczyna z pustą. Opcja MG przy złomie: „może nie odpalić” — mniej
 więcej raz na trzy uruchomienia ekran gaśnie i trzeba kopnąć obudowę (pomaga w połowie przypadków); tekst zostaje czytelny, a ruch wyłącza efekt CRT i
 „ogranicz ruch” w systemie — zabezpieczenie (MFD hakowania), wymagane Science, hasło i hasło administratora, wpisy (publiczne / po
 zalogowaniu / administrator), komendy (drzwi ze sceny, tokeny wieżyczek i robotów, komunikat na czacie) i pułapkę

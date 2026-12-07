@@ -2015,3 +2015,22 @@ body:not([data-foe-crt="off"]) .foe-rpg .term-boot .crest-wrap .term-crest * { s
 @media (prefers-reduced-motion: reduce) {
   .foe-rpg .term-boot pre, .foe-rpg .term-boot .crest-wrap .term-crest * { animation: none !important; stroke-dashoffset: 0 !important; }
 }
+
+/* pamięć sygnatur terminala (konfiguracja MG) */
+.foe-rpg .term-sigs { border: 1px solid var(--foe-dim, #2a6e2a); padding: 4px 8px; margin: 6px 0; }
+.foe-rpg .term-sigs legend { padding: 0 4px; }
+.foe-rpg .term-sigs .sig-limit { opacity: .7; margin-left: 6px; }
+.foe-rpg .term-sigs .sig-list { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.foe-rpg .term-sigs .sig-owner { opacity: .7; }
+.foe-rpg .term-sigs .row { display: flex; gap: 8px; align-items: center; }
+.foe-rpg .term-sigs select { flex: 1; }
+
+/* Chat Portrait: „[gracz]” i znacznik trybu rzutu — drobno, w kolorach wiadomości, a nie wielkim nagłówkiem */
+:is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message [class*="chat-portrait-playerName-"] {
+  display: block; font-family: var(--foe-crt, monospace); font-size: .72rem; font-weight: 400; letter-spacing: .03em;
+  line-height: 1.1; opacity: .7; text-shadow: none;
+}
+:is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message [class*="chat-portrait-indicator-"] {
+  display: inline-block; font-size: .65rem; line-height: 1.1; padding: 0 4px; margin: 1px 4px 1px 0;
+  background: transparent; border: 1px solid currentColor; border-radius: 2px; opacity: .75; text-transform: uppercase;
+}
