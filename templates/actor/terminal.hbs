@@ -27,6 +27,17 @@
   </div>
   <p class="hint">{{t "Players open the terminal by clicking its token (the “limited” permission is set automatically on creation). They only see the computer screen. State changes are made by the GM's browser — you have to be logged in."}}{{#if reach}} {{t "A player acts only while their token stands next to the terminal's token (with a cable, a remote-control implant or a spark wire — from further away)."}}{{/if}}{{#if minigame}} {{t "Hacking:"}} <b>{{t "minigame"}}</b> {{t "(world settings)."}}{{else}} {{t "Hacking:"}} <b>{{t "Science roll"}}</b> {{t "(you can turn the minigame on in the world settings)."}}{{/if}}</p>
 
+  <fieldset class="term-sigs">
+    <legend title="{{t "Characters whose magical signature the terminal remembers: they get the short start-up. Scrap holds 1, a working terminal 8, ministry hardware has no limit — the oldest is overwritten"}}">{{t "Signature memory"}} <span class="sig-limit">{{sigLimit}}</span></legend>
+    {{#if sigs.length}}<ul class="sig-list">{{#each sigs}}<li><span class="sig-name">{{name}}</span>{{#if owner}} <span class="sig-owner">({{owner}})</span>{{/if}} <a data-action="sigRemove" data-id="{{id}}" title="{{t "Forget this signature"}}"><i class="fa-solid fa-xmark"></i></a></li>{{/each}}</ul>
+    {{else}}<p class="hint">{{t "The terminal does not remember anyone yet."}}</p>{{/if}}
+    <div class="row">
+      <select name="sig-add">{{#each sigCandidates}}<option value="{{id}}">{{name}}{{#unless pc}} ({{t "NPC"}}){{/unless}}</option>{{/each}}</select>
+      <a data-action="sigAdd" title="{{t "Remember this character's signature (on scrap it replaces the previous one)"}}"><i class="fa-solid fa-plus"></i> {{t "Add"}}</a>
+      <a data-action="sigClear" title="{{t "Forget all signatures (independent of Reset state)"}}"><i class="fa-solid fa-eraser"></i> {{t "Clear memory"}}</a>
+    </div>
+  </fieldset>
+
   <div class="term-config">
     <fieldset>
       <legend>{{t "Screen and passwords"}}</legend>

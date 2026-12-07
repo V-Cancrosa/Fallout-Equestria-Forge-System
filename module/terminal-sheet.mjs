@@ -9,7 +9,7 @@ import {
 } from "./terminal-data.mjs";
 import { bootLogo } from "./terminal-logos.mjs";
 import { crestSvg } from "./terminal-crests.mjs";
-import { bootScript, scrapBarSteps, scrapLogo, BOOT_SPEED } from "./terminal-boot.mjs";
+import { bootScript, scrapBarSteps, scrapLogo, BOOT_SPEED, SIGNATURE_SLOTS, addSignature } from "./terminal-boot.mjs";
 import { almanacOn } from "./almanac.mjs";
 import {
   request, bootTerminal, kickTerminal, rememberSignature, inspectTrap, login, hackTerminal, guess, analyzeDump, downloadEntry, userActor, minigameOn,
@@ -43,6 +43,9 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       resetTerminal: FoeTerminalSheet.#onReset,
       boot: FoeTerminalSheet.#onBoot,
       kick: FoeTerminalSheet.#onKick,
+      sigRemove: FoeTerminalSheet.#onSigRemove,
+      sigAdd: FoeTerminalSheet.#onSigAdd,
+      sigClear: FoeTerminalSheet.#onSigClear,
       inspect: FoeTerminalSheet.#onInspect,
       disarm: FoeTerminalSheet.#onDisarm,
       login: FoeTerminalSheet.#onLogin,
@@ -87,6 +90,15 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ctx.grades = Object.entries(SCREEN_GRADES).map(([value, g]) => ({ value, label: g.label, sel: value === gradeOf(ts) }));
       ctx.gradesOn = almanacOn();
       ctx.isScrap = gradeOf(ts) === "scrap";
+      // pamięć sygnatur (MG): kto jest zapamiętany, limit slotów, kogo można dodać
+      const sigIds = ts.state.signatures ?? [];
+      const owners = a => game.users.filter(u => !u.isGM && a.testUserPermission(u, "OWNER")).map(u => u.name).join(", ");
+      ctx.sigs = sigIds.map(id => { const a = game.actors.get(id); return { id, name: a?.name ?? t("(unknown — old entry)"), owner: a ? owners(a) : "" }; });
+      const slots = SIGNATURE_SLOTS[almanacOn() ? gradeOf(ts) : "standard"] ?? 8;
+      ctx.sigLimit = `${sigIds.length} / ${Number.isFinite(slots) ? slots : "∞"}`;
+      ctx.sigCandidates = game.actors.filter(a => ["character", "npc"].includes(a.type) && !sigIds.includes(a.id))
+        .sort((a, b) => Number(b.hasPlayerOwner) - Number(a.hasPlayerOwner) || a.name.localeCompare(b.name))
+        .map(a => ({ id: a.id, name: a.name, pc: a.hasPlayerOwner }));
       ctx.security = opt(TERMINAL_SECURITY, ts.security);
       ctx.explosives = opt(TRAP_EXPLOSIVES, ts.trap.explosive);
       ctx.screws = opt(TRAP_SCREWS, trapScrew(ts));
@@ -175,16 +187,20 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const kind = ts.kind;
     const grade = almanacOn() ? gradeOf(ts) : "standard";
     const sigs = ts.state.signatures ?? [];
-    const known = game.user.isGM || sigs.includes(game.user.id);
+    // sygnatura należy do POSTACI (gracz z dwiema postaciami ma dwie); MG bez zaznaczonej postaci — pełna sekwencja,
+    // ale do pominięcia i bez zapisu
+    const actor = userActor();
+    const sigKey = actor?.id ?? null;
+    const known = !!sigKey && sigs.includes(sigKey);
     const first = !known;
+    const locked = first && !!sigKey;
     const seed = this.document.id;
     const sp = BOOT_SPEED[grade] ?? 1;
     const still = document.body.dataset.foeCrt === "off" || !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const actor = userActor();
     const box = document.createElement("div");
-    box.className = `term-boot kind-${kind}${kind === "military" ? ` min-${ministryOf(ts)}` : ""} grade-${grade}${first ? " first" : ""}`;
+    box.className = `term-boot kind-${kind}${kind === "military" ? ` min-${ministryOf(ts)}` : ""} grade-${grade}${locked ? " first" : ""}`;
     box.innerHTML = `<pre></pre>`;
-    if (first) box.title = t("First contact: the terminal is reading your signature…");
+    if (locked) box.title = t("First contact: the terminal is reading your signature…");
     host.append(box);
     const pre = box.querySelector("pre");
     let over = false, spin = null;
@@ -199,7 +215,7 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       box.classList.add("out");
       setTimeout(() => box.remove(), 250);
     };
-    box.addEventListener("click", () => { if (!first) done(); });
+    box.addEventListener("click", () => { if (!locked) done(); });
     const run = async () => {
       // 1. tekst: po kilka liter (bez ruchu — od razu cała linia), status testu po chwili; wywalone testy w kolorze alarmu
       const script = bootScript(grade, bootLines(kind, ts.brand, ts.ministry), seed, {
@@ -274,7 +290,7 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       cur.textContent = "_";
       tag.append(cur);
       await sleep(1600);
-      if (first && live()) rememberSignature(this.document);
+      if (locked && live()) rememberSignature(this.document, sigKey);
       done();
     };
     run().catch(err => { console.error("foe-rpg | terminal boot animation", err); done(); });
@@ -313,7 +329,7 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const near = !["far", "off"].includes(context.screen.mode);
       if (on && this.#lastOn === false && near && bootAnimOn()) this.#playBoot();
       // pierwszy kontakt z już włączonym terminalem: gracz bez zapamiętanej sygnatury dostaje pełną sekwencję raz
-      else if (on && near && !this.#firstSeen && bootAnimOn() && !game.user.isGM && !(ts.state.signatures ?? []).includes(game.user.id)) this.#playBoot();
+      else if (on && near && !this.#firstSeen && bootAnimOn() && userActor() && !(ts.state.signatures ?? []).includes(userActor().id)) this.#playBoot();
       if (on && near) this.#firstSeen = true;
       this.#lastOn = on;
     }
@@ -332,7 +348,7 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!this.#config) return {};
     const ts = this.document.system;
     const te = data.te, tc = data.tc;
-    delete data.te; delete data.tc;
+    delete data.te; delete data.tc; delete data["sig-add"];
     data.system ??= {};
     if (te) data.system.entries = ts.entries.map((e, i) => ({ ...e, ...(te[i] ?? {}) }));
     if (tc) data.system.commands = ts.commands.map((c, i) => {
@@ -383,6 +399,18 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   // ---------- ekran ----------
   static #onBoot() { return bootTerminal(this.document); }
   static #onKick() { return kickTerminal(this.document); }
+  // pamięć sygnatur — MG zmienia ją ręcznie (dodanie przy złomie wypiera poprzednią, jak w grze)
+  static #onSigRemove(ev, el) {
+    const sigs = (this.document.system.state.signatures ?? []).filter(id => id !== el.dataset.id);
+    return this.document.update({ "system.state.signatures": sigs });
+  }
+  static #onSigAdd() {
+    const id = this.element.querySelector("select[name=sig-add]")?.value;
+    if (!id) return null;
+    const ts = this.document.system;
+    return this.document.update({ "system.state.signatures": addSignature(ts.state.signatures ?? [], id, almanacOn() ? gradeOf(ts) : "standard") });
+  }
+  static #onSigClear() { return this.document.update({ "system.state.signatures": [] }); }
   static #onInspect() { return inspectTrap(this.document, "inspect"); }
   static #onDisarm() { return inspectTrap(this.document, "disarm"); }
   static #onLogin() { return login(this.document, this.element.querySelector(".term-screen input[name=password]")?.value ?? ""); }
