@@ -330,6 +330,8 @@ export function terminalDataClass() {
         ministry: str("mwt"),
         // stan ekranu (Wanderer's Almanac — nasz wygląd): złom, sprawny Stable-Tec, ministerialny wektorowy
         grade: str("standard"),
+        // złom może nie odpalić — wtedy „kopnij obudowę” (opcja MG, tylko przy złomie)
+        kickable: new F.BooleanField({ initial: false }),
         brand: str(""),
         security: str("3/4"),
         scienceReq: new F.NumberField({ initial: 0, min: 0, integer: true }),
@@ -355,6 +357,9 @@ export function terminalDataClass() {
           access: str("none"),
           lockouts: new F.NumberField({ initial: 0, min: 0, integer: true }),
           booted: new F.BooleanField({ initial: false }),
+          stalled: new F.BooleanField({ initial: false }),
+          // pamięć sygnatur: użytkownicy, których terminal rozpoznaje (krótkie uruchamianie)
+          signatures: new F.ArrayField(new F.StringField()),
           trapFound: new F.BooleanField({ initial: false }),
           game: new F.ObjectField({ initial: {}, nullable: true }),
           log: new F.ArrayField(new F.StringField())

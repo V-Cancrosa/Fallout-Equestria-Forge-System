@@ -769,7 +769,12 @@ Pokoju, Technologii Wojennej; od niego zależą nagłówek, logo i kolor ekranu)
 ekranu: **złom** (sprzęt z Pustkowi: rozjechane kolory, szum, drgania, „[USZK. DANE]”), **sprawny** (Stable-Tec, jak
 dotąd) albo **ministerialny** (sprzęt sprzed wojny: ostra czcionka, cienkie świecące linie, narożniki ramki i herb
 Ministerstwa albo znak producenta rysowany liniami — RobronCo, Stable-Tec, chmurowy, Unics, przenośny; na złomie ten sam znak
-z przerwami w liniach); tekst zostaje czytelny, a ruch wyłącza efekt CRT i
+z przerwami w liniach). Uruchamianie też zależy od stanu ekranu: złom ładuje się wolniej, część testów się wywala,
+pasek się zacina i cofa, logo jest zniekształcone (ten sam terminal zawsze tak samo); ministerialny ładuje się szybciej,
+z gładkim paskiem, a na powitanie rysuje herb wiązką. Terminal pamięta sygnatury graczy: pierwszy kontakt to pełna
+sekwencja bez pomijania, potem krótka („SYGNATURA ROZPOZNANA”, ministerialny wita po imieniu); złom pamięta jedną,
+sprawny 8, ministerialny wszystkie („Reset state” czyści pamięć). Opcja MG przy złomie: „może nie odpalić” — mniej
+więcej raz na trzy uruchomienia ekran gaśnie i trzeba kopnąć obudowę (pomaga w połowie przypadków); tekst zostaje czytelny, a ruch wyłącza efekt CRT i
 „ogranicz ruch” w systemie — zabezpieczenie (MFD hakowania), wymagane Science, hasło i hasło administratora, wpisy (publiczne / po
 zalogowaniu / administrator), komendy (drzwi ze sceny, tokeny wieżyczek i robotów, komunikat na czacie) i pułapkę
 (Rigged Terminal, s. 597). Gracze klikają token i widzą tylko ekran komputera: logowanie hasłem, hakowanie (rzut

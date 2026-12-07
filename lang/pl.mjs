@@ -4619,5 +4619,27 @@ export default {
   "DAMAGED DATA": "USZK. DANE",
   // ---- podmieńcy — poprawki zasady domowej
   "Changeling magic grows from charm and deception, so it is based on CHA, not INT (house rule).": "Magia podmieńców wyrasta z uroku i podstępu, więc opiera się na CHA, nie na INT (zasada domowa).",
-  "A stronger race than the rest: the GM may ask for one extra hindrance that gives no point (house rule).": "Rasa silniejsza od pozostałych: MG może poprosić o jedną dodatkową przeszkodę, która nie daje punktu (zasada domowa)."
+  "A stronger race than the rest: the GM may ask for one extra hindrance that gives no point (house rule).": "Rasa silniejsza od pozostałych: MG może poprosić o jedną dodatkową przeszkodę, która nie daje punktu (zasada domowa).",
+  // ---- uruchamianie terminala według stanu ekranu (terminal-boot.mjs)
+  "[IMAGE UNAVAILABLE]": "[OBRAZ NIEDOSTĘPNY]",
+  "> SIGNATURE ........... RECOGNIZED": "> SYGNATURA ............ ROZPOZNANA",
+  "> SELF-TESTS ........... SKIPPED": "> TESTY ................ POMINIĘTE",
+  "> WELCOME BACK, {name} · ACCESS: {access}": "> WITAJ PONOWNIE, {name} · DOSTĘP: {access}",
+  "> SIGNATURE ............ UNKNOWN (slot overwritten)": "> SYGNATURA ............ NIEZNANA (slot nadpisany)",
+  "37K/64K ! DAMAGED": "37K/64K ! USZK.",
+  "> RETRY ................ OK?": "> PONÓW ................ OK?",
+  "CRACKED {n}/5": "PĘKNIĘTE {n}/5",
+  "> MINISTRY AUTHORIZATION ... OK": "> AUTORYZACJA MINISTERIALNA ... OK",
+  "> ENCRYPTED CHANNEL ........ ACTIVE": "> KANAŁ SZYFROWANY ......... AKTYWNY",
+  "First contact: the terminal is reading your signature…": "Pierwszy kontakt: terminal odczytuje twoją sygnaturę…",
+  "> SYSTEM HALTED — ERR 0x{code}": "> SYSTEM ZATRZYMANY — BŁĄD 0x{code}",
+  "> {who} kicks the casing — the screen flickers to life": "> {who} kopie obudowę — ekran mruga i ożywa",
+  "> {who} kicks the casing… nothing": "> {who} kopie obudowę… nic",
+  "Scrap sometimes fails to start (about 1 in 3) — then a player can kick the casing (half the time it helps) or try again": "Złom czasem nie odpala (mniej więcej raz na trzy) — wtedy gracz może kopnąć obudowę (pomaga w połowie przypadków) albo spróbować znowu",
+  "may fail to start (kick the casing)": "może nie odpalić (kopnij obudowę)",
+  "SYSTEM HALTED": "SYSTEM ZATRZYMANY",
+  "the screen flickers and dies. The casing is dented — maybe it needs a firm hoof.": "ekran mruga i gaśnie. Obudowa jest wgnieciona — może trzeba jej porządnego kopytka.",
+  "Kick the casing": "Kopnij obudowę",
+  "Try to turn it on again": "Spróbuj włączyć jeszcze raz",
+  "Leave her be. She's only working… until she calls her friends.": "Zostaw ją. Ona tylko pracuje… dopóki nie zawoła koleżanek."
 };
