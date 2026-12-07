@@ -9,9 +9,10 @@ import {
 } from "./terminal-data.mjs";
 import { bootLogo } from "./terminal-logos.mjs";
 import { crestSvg } from "./terminal-crests.mjs";
+import { bootScript, scrapBarSteps, scrapLogo, BOOT_SPEED } from "./terminal-boot.mjs";
 import { almanacOn } from "./almanac.mjs";
 import {
-  request, bootTerminal, inspectTrap, login, hackTerminal, guess, analyzeDump, downloadEntry, userActor, minigameOn,
+  request, bootTerminal, kickTerminal, rememberSignature, inspectTrap, login, hackTerminal, guess, analyzeDump, downloadEntry, userActor, minigameOn,
   terminalReach, reachOn, bootAnimOn
 } from "./terminal.mjs";
 import { MFD_STEPS } from "./data.mjs";
@@ -41,6 +42,7 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       clearTargets: FoeTerminalSheet.#onClearTargets,
       resetTerminal: FoeTerminalSheet.#onReset,
       boot: FoeTerminalSheet.#onBoot,
+      kick: FoeTerminalSheet.#onKick,
       inspect: FoeTerminalSheet.#onInspect,
       disarm: FoeTerminalSheet.#onDisarm,
       login: FoeTerminalSheet.#onLogin,
@@ -61,6 +63,8 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** Podgląd ekranu u MG i otwarty wpis — tylko w tym oknie. */
   #screen = false;
+  /** Ekran włączonego terminala był już pokazany w tym oknie (pierwszy kontakt odegrany albo niepotrzebny). */
+  #firstSeen = false;
   #entry = null;
   /** Ostatnio widziany stan „włączony” ekranu (animacja tylko przy przejściu z wyłączonego). */
   #lastOn = null;
@@ -82,6 +86,7 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ctx.ministries = opt(MINISTRIES, ministryOf(ts));
       ctx.grades = Object.entries(SCREEN_GRADES).map(([value, g]) => ({ value, label: g.label, sel: value === gradeOf(ts) }));
       ctx.gradesOn = almanacOn();
+      ctx.isScrap = gradeOf(ts) === "scrap";
       ctx.security = opt(TERMINAL_SECURITY, ts.security);
       ctx.explosives = opt(TRAP_EXPLOSIVES, ts.trap.explosive);
       ctx.screws = opt(TRAP_SCREWS, trapScrew(ts));
@@ -120,6 +125,7 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!ts.powered) s.mode = "off";
     else if ((st.lockouts ?? 0) >= 2) s.mode = "locked";
     else if (!acc.use) s.mode = "denied";
+    else if (!st.booted && st.stalled) s.mode = "stalled";
     else if (!st.booted) s.mode = "boot";
     else if (st.game?.words?.length) s.mode = "game";
     else if (st.access === "none" || !st.access) s.mode = "login";
@@ -154,24 +160,38 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /**
-   * Animacja ASCII przy uruchamianiu: tekst startowy wypisywany po literze (status testu po chwili), pasek ładowania
-   * skokami o losowe wartości, a na koniec logo producenta z hasłem (terminal-logos.mjs).
-   * Nakładka siedzi w treści okna (poza częścią szablonu), więc przeżywa odświeżenie ekranu; kliknięcie ją pomija.
+   * Animacja uruchamiania zależna od stanu ekranu (terminal-boot.mjs): tekst startowy (złom — wywalone testy, wolniej;
+   * ministerialny — autoryzacja, szybciej), pasek (złom się zacina i cofa, ministerialny gładki), na koniec powitanie:
+   * logo ASCII (złom — zniekształcone), a na ekranie ministerialnym herb rysowany wiązką i motto.
+   * Pierwszy kontakt gracza z terminalem — pełna sekwencja bez pomijania, potem MG zapisuje jego sygnaturę;
+   * rozpoznany gracz dostaje krótką sekwencję (kliknięcie pomija). Bez efektu CRT / przy „ogranicz ruch” — bez
+   * pisania po literze i rysowania wiązką, ale ta sama długość.
+   * Nakładka siedzi w treści okna (poza częścią szablonu), więc przeżywa odświeżenie ekranu.
    */
   #playBoot() {
     const host = this.element.querySelector(".window-content") ?? this.element;
     host.querySelector(".term-boot")?.remove();
     const ts = this.document.system;
     const kind = ts.kind;
+    const grade = almanacOn() ? gradeOf(ts) : "standard";
+    const sigs = ts.state.signatures ?? [];
+    const known = game.user.isGM || sigs.includes(game.user.id);
+    const first = !known;
+    const seed = this.document.id;
+    const sp = BOOT_SPEED[grade] ?? 1;
+    const still = document.body.dataset.foeCrt === "off" || !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const actor = userActor();
     const box = document.createElement("div");
-    box.className = `term-boot kind-${kind}${kind === "military" ? ` min-${ministryOf(ts)}` : ""}`;
+    box.className = `term-boot kind-${kind}${kind === "military" ? ` min-${ministryOf(ts)}` : ""} grade-${grade}${first ? " first" : ""}`;
     box.innerHTML = `<pre></pre>`;
+    if (first) box.title = t("First contact: the terminal is reading your signature…");
     host.append(box);
     const pre = box.querySelector("pre");
     let over = false, spin = null;
     const live = () => !over && box.isConnected;
-    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const sleep = ms => new Promise(r => setTimeout(r, Math.round(ms * sp)));
     const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const e = x => foundry.utils.escapeHTML(String(x ?? ""));
     const done = () => {
       if (over) return;
       over = true;
@@ -179,55 +199,71 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       box.classList.add("out");
       setTimeout(() => box.remove(), 250);
     };
-    box.addEventListener("click", done);
+    box.addEventListener("click", () => { if (!first) done(); });
     const run = async () => {
-      // 1. tekst: po kilka liter, status testu po chwili, krótka przerwa po każdej linii
-      let text = "";
-      for (const line of bootLines(kind, ts.brand, ts.ministry)) {
-        const [head, status] = splitStatus(line);
-        for (let i = 3; i < head.length + 3; i += 3) {
+      // 1. tekst: po kilka liter (bez ruchu — od razu cała linia), status testu po chwili; wywalone testy w kolorze alarmu
+      const script = bootScript(grade, bootLines(kind, ts.brand, ts.ministry), seed, {
+        known, overwritten: grade === "scrap" && sigs.length > 0 && first,
+        name: actor?.name ?? game.user.name, access: ({ admin: "ADMIN", user: "USER" })[ts.state.access] ?? "GUEST"
+      });
+      let html = "";
+      const line = l => `${e(l.text)}${l.status ? (l.fail ? `<span class="fail">${e(l.status)}</span>` : e(l.status)) : ""}\n`;
+      for (const l of script) {
+        if (!still) for (let i = 3; i < l.text.length + 3; i += 3) {
           if (!live()) return;
-          pre.textContent = `${text}${head.slice(0, i)}█`;
+          pre.innerHTML = `${html}${e(l.text.slice(0, i))}█`;
           await sleep(between(24, 40));
         }
-        if (status) await sleep(between(150, 380));
-        text += `${line}\n`;
-        pre.textContent = `${text}█`;
+        if (l.status) await sleep(l.fail ? between(500, 900) : between(150, 380));
+        html += line(l);
+        pre.innerHTML = `${html}█`;
         await sleep(between(70, 160));
       }
-      // 2. pasek: skoki o losowe wartości z losowymi przerwami, wskaźnik kręci się cały czas
+      // 2. pasek: ministerialny gładki, złom z zacięciami i cofnięciem, rozpoznany gracz — krótko
+      const steps = grade === "scrap" ? scrapBarSteps(bootSteps(), seed) : bootSteps(Math.random, known ? 900 : 3200);
       let pct = 0, tick = 0;
-      const bar = () => { pre.textContent = `${text}${bootBar(pct, 24, tick)}`; };
-      spin = setInterval(() => {
-        if (!live()) return clearInterval(spin);   // okno zamknięte albo animacja zaczęta od nowa
-        tick++;
-        bar();
-      }, 110);
-      for (const step of bootSteps()) {
-        await sleep(step.wait);
-        if (!live()) return;
-        pct = step.pct;
-        bar();
+      if (grade === "vector") {
+        pre.innerHTML = `${html}<span class="vbar"><i style="width:0%"></i></span>`;
+        const fill = () => { const i = pre.querySelector(".vbar i"); if (i) i.style.width = `${pct}%`; };
+        for (const step of steps) { await sleep(step.wait); if (!live()) return; pct = step.pct; fill(); }
+        await sleep(200);
+        pre.innerHTML = `${html}<span class="vbar"><i style="width:100%"></i></span>\n${e(t("> READY"))}█`;
+      } else {
+        const bar = () => { pre.innerHTML = `${html}${e(bootBar(pct, 24, tick))}`; };
+        spin = setInterval(() => {
+          if (!live()) return clearInterval(spin);   // okno zamknięte albo animacja zaczęta od nowa
+          if (!still) tick++;
+          bar();
+        }, 110);
+        for (const step of steps) { await sleep(step.wait); if (!live()) return; pct = step.pct; bar(); }
+        clearInterval(spin);
+        pre.innerHTML = `${html}${e(bootBar(100, 24, 0))}\n${e(t("> READY"))}█`;
       }
-      clearInterval(spin);
-      pre.textContent = `${text}${bootBar(100, 24, 0)}\n${t("> READY")}█`;
       await sleep(550);
       if (!live()) return;
-      // 3. logo producenta: wiersz po wierszu, potem hasło po literze i migający kursor
-      const logo = bootLogo(kind, ministryOf(ts));
+      // 3. powitanie: herb wiązką (ministerialny) albo logo ASCII (złom — zniekształcone), hasło po literze
+      const logo0 = bootLogo(kind, ministryOf(ts));
       box.classList.add("logo");
-      box.innerHTML = `<pre class="art"></pre><pre class="tag"></pre>`;
-      const art = box.querySelector(".art"), tag = box.querySelector(".tag");
-      art.style.setProperty("--w", logo.width);
-      art.style.setProperty("--h", logo.art.length + logo.tagline.length + 3);
-      const blank = " ".repeat(logo.width);
-      for (let n = 1; n <= logo.art.length; n++) {
-        if (!live()) return;
-        art.textContent = logo.art.map((l, i) => (i < n ? l : blank)).join("\n");
-        await sleep(55);
+      const words = (grade === "scrap" ? scrapLogo(logo0, seed).tagline : logo0.tagline).join("\n");
+      if (grade === "vector") {
+        box.innerHTML = `<div class="crest-wrap">${crestSvg(kind, kind === "military" ? ministryOf(ts) : null)}</div><pre class="tag"></pre>`;
+        await sleep(still ? 200 : 1700);
+      } else {
+        const logo = grade === "scrap" ? { ...logo0, ...scrapLogo(logo0, seed) } : logo0;
+        box.innerHTML = `<pre class="art"></pre><pre class="tag"></pre>`;
+        const art = box.querySelector(".art");
+        art.style.setProperty("--w", logo0.width);
+        art.style.setProperty("--h", logo.art.length + logo.tagline.length + 3);
+        const blank = " ".repeat(logo0.width);
+        for (let n = 1; n <= logo.art.length; n++) {
+          if (!live()) return;
+          art.textContent = logo.art.map((l, i) => (i < n || still ? l : blank)).join("\n");
+          if (!still) await sleep(55);
+        }
       }
-      const words = logo.tagline.join("\n");
-      for (let i = 1; i <= words.length; i++) {
+      const tag = box.querySelector(".tag");
+      if (still) tag.textContent = words;
+      else for (let i = 1; i <= words.length; i++) {
         if (!live()) return;
         tag.textContent = `${words.slice(0, i)}█`;
         await sleep(28);
@@ -238,6 +274,7 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       cur.textContent = "_";
       tag.append(cur);
       await sleep(1600);
+      if (first && live()) rememberSignature(this.document);
       done();
     };
     run().catch(err => { console.error("foe-rpg | terminal boot animation", err); done(); });
@@ -273,7 +310,11 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const on = !!(ts.state.booted && ts.powered);
     if (this.#config || !context.screen) this.#lastOn = null;
     else {
-      if (on && this.#lastOn === false && context.screen.mode !== "far" && bootAnimOn()) this.#playBoot();
+      const near = !["far", "off"].includes(context.screen.mode);
+      if (on && this.#lastOn === false && near && bootAnimOn()) this.#playBoot();
+      // pierwszy kontakt z już włączonym terminalem: gracz bez zapamiętanej sygnatury dostaje pełną sekwencję raz
+      else if (on && near && !this.#firstSeen && bootAnimOn() && !game.user.isGM && !(ts.state.signatures ?? []).includes(game.user.id)) this.#playBoot();
+      if (on && near) this.#firstSeen = true;
       this.#lastOn = on;
     }
     const pw = this.element.querySelector(".term-screen input[name=password]");
@@ -341,6 +382,7 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   // ---------- ekran ----------
   static #onBoot() { return bootTerminal(this.document); }
+  static #onKick() { return kickTerminal(this.document); }
   static #onInspect() { return inspectTrap(this.document, "inspect"); }
   static #onDisarm() { return inspectTrap(this.document, "disarm"); }
   static #onLogin() { return login(this.document, this.element.querySelector(".term-screen input[name=password]")?.value ?? ""); }

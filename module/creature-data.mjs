@@ -33,6 +33,7 @@ const TIPS = [
   [/scorposprite/i, N_("Bad idea. BAD. Don't keep one as a pet.")],
   [/bloatsprite/i, N_("Don't let it close. Don't let it INSIDE.")],
   [/parasprite/i, N_("Run. A swarm leaves only bones.")],
+  [/\bant\b.*\bworker\b|\bworker\b.*\bant\b/i, N_("Leave her be. She's only working… until she calls her friends.")],
   [/\bant\b/i, N_("Never fight ants in a tunnel. Never.")],
   [/manticore/i, N_("Three ends. All of them bite. Count them.")],
   [/mirelurk/i, N_("The shell is hard. The face isn't.")],

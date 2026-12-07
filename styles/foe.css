@@ -1995,3 +1995,23 @@ body:not([data-foe-crt="off"]) .foe-rpg .term-screen .term-crest.damaged { anima
   .foe-rpg .term-screen .term-crest:not(.damaged) * { stroke-dashoffset: 0 !important; }
   .foe-rpg .term-screen.grade-scrap :is(.term-noise, .term-roll) { display: none !important; }
 }
+
+/* ---------- uruchamianie terminala według stanu ekranu (terminal-boot.mjs) ---------- */
+.foe-rpg .term-boot .fail { color: var(--pip-alert); text-shadow: 0 0 4px var(--pip-alert); }
+.foe-rpg .term-boot.first { cursor: progress; }
+/* złom: rozjechane kolory i drgania tekstu */
+.foe-rpg .term-boot.grade-scrap pre { text-shadow: -1.5px 0 rgba(255, 45, 85, .6), 1.5px 0 rgba(45, 225, 255, .6), 0 0 5px var(--term); }
+body:not([data-foe-crt="off"]) .foe-rpg .term-boot.grade-scrap pre { animation: term-jit 2.3s steps(1) infinite; }
+/* ministerialny: wyraźna czcionka, gładki pasek, herb rysowany wiązką */
+.foe-rpg .term-boot.grade-vector { font-family: "FoE Share Tech Mono", "Share Tech Mono", var(--foe-mono), monospace; letter-spacing: .05em; }
+.foe-rpg .term-boot .vbar { display: inline-block; width: min(60%, 320px); height: 10px; border: 1px solid color-mix(in srgb, var(--term) 60%, transparent); vertical-align: middle; }
+.foe-rpg .term-boot .vbar i { display: block; height: 100%; background: var(--term); box-shadow: 0 0 8px var(--term); transition: width .25s ease-out; }
+.foe-rpg .term-boot .crest-wrap .term-crest { width: min(180px, 40cqh); height: min(180px, 40cqh); }
+.foe-rpg .term-boot .crest-wrap .term-crest * {
+  stroke: color-mix(in srgb, var(--term) 70%, white); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px var(--term)) drop-shadow(0 0 10px var(--term));
+}
+body:not([data-foe-crt="off"]) .foe-rpg .term-boot .crest-wrap .term-crest * { stroke-dasharray: 900; stroke-dashoffset: 900; animation: term-draw 1.6s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .foe-rpg .term-boot pre, .foe-rpg .term-boot .crest-wrap .term-crest * { animation: none !important; stroke-dashoffset: 0 !important; }
+}

@@ -5,13 +5,15 @@
  * Gracze mają do terminala dostęp „ograniczony” — nie mogą go zmieniać, więc każda zmiana stanu (odblokowanie, blokada,
  * komendy) idzie przez kanał systemu do przeglądarki aktywnego MG, który ją zapisuje. Rzuty robi gracz u siebie.
  */
+import { addSignature } from "./terminal-boot.mjs";
+import { almanacOn } from "./almanac.mjs";
 import { tint } from "./dice3d.mjs";
 import { SKILLS } from "./data.mjs";
 import { rollContext } from "./effects.mjs";
 import { promptMfd, rollTest } from "./rolls.mjs";
 import {
   TERMINAL_SECURITY, TRAP_EXPLOSIVES, terminalAccess, hackOutcome, loginOutcome, newGame, guessWord, pickDud,
-  hasPipbuckTech, canSee, effectiveState, pushLog, analyzeOutcome, remoteReach
+  hasPipbuckTech, canSee, effectiveState, pushLog, analyzeOutcome, remoteReach, gradeOf
 } from "./terminal-data.mjs";
 import { gridOf, rectOf, tokenOf as tokenDocOf } from "./give.mjs";
 import { isAdjacent, tokenDistance } from "./trade-data.mjs";
@@ -33,6 +35,8 @@ async function words() {
 
 export const minigameOn = () => { try { return !!game.settings.get(F, "terminalMinigame"); } catch { return false; } };
 export const reachOn = () => { try { return game.settings.get(F, "terminalReach") !== false; } catch { return true; } };
+/** Szansa, że złom nie odpali (przy włączonym „kopnij obudowę”), i że kopnięcie pomoże. */
+export const STALL_CHANCE = 0.35, KICK_CHANCE = 0.5;
 export const bootAnimOn = () => { try { return game.settings.get(F, "terminalBootAnim") !== false; } catch { return true; } };
 
 export function registerTerminalSettings() {
@@ -149,10 +153,30 @@ async function applyOp({ op, uuid, data, user }) {
         upd["system.powered"] = false;
         say(t("> {who}: booting…", { who }), t("> !!! POWER FAULT — CHARGE !!!"));
         await explode(terminal, data.token);
+      } else if (gradeOf(ts) === "scrap" && ts.kickable && almanacOn() && Math.random() < STALL_CHANCE) {
+        upd["system.state.stalled"] = true;
+        say(t("> {who}: booting…", { who }), t("> SYSTEM HALTED — ERR 0x{code}", { code: (0x40 + Math.floor(Math.random() * 0xbf)).toString(16).toUpperCase() }));
       } else {
         upd["system.state.booted"] = true;
+        upd["system.state.stalled"] = false;
         say(t("> {who}: terminal started", { who }));
       }
+      break;
+    }
+    case "kick": {
+      if (!st.stalled || st.booted) return;
+      if (Math.random() < KICK_CHANCE) {
+        upd["system.state.booted"] = true;
+        upd["system.state.stalled"] = false;
+        say(t("> {who} kicks the casing — the screen flickers to life", { who }));
+      } else say(t("> {who} kicks the casing… nothing", { who }));
+      break;
+    }
+    case "signature": {
+      if (!user || game.users.get(user)?.isGM) return;
+      const next = addSignature(st.signatures ?? [], user, almanacOn() ? gradeOf(ts) : "standard");
+      if (next === st.signatures) return;
+      upd["system.state.signatures"] = next;
       break;
     }
     case "trap": {
@@ -254,7 +278,7 @@ async function applyOp({ op, uuid, data, user }) {
     }
     // MG
     case "reset": {
-      Object.assign(upd, { "system.state.access": "none", "system.state.lockouts": 0, "system.state.game": null, "system.state.booted": false, "system.state.trapFound": false });
+      Object.assign(upd, { "system.state.access": "none", "system.state.lockouts": 0, "system.state.game": null, "system.state.booted": false, "system.state.trapFound": false, "system.state.stalled": false, "system.state.signatures": [] });
       log = [];
       break;
     }
@@ -336,6 +360,11 @@ async function skillRoll(actor, skill, mfd, label) {
   const { extra, ...roll } = r;
   return resultOf(await rollTest(actor, { label: `${label} (${SKILLS[skill].label})`, baseTn: sk.tn, ...roll }));
 }
+
+/** Złom, który nie odpalił: kopnięcie obudowy (szansa KICK_CHANCE). */
+export const kickTerminal = terminal => request(terminal, "kick", { who: userActor()?.name });
+/** Po pierwszym pełnym uruchomieniu: terminal zapamiętuje sygnaturę gracza (zapisuje MG). */
+export const rememberSignature = terminal => request(terminal, "signature", {});
 
 export async function bootTerminal(terminal) {
   const actor = userActor();

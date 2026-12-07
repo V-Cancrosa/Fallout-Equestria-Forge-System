@@ -9,7 +9,8 @@
         <div class="row veh-row">
           <label>{{t "Type"}} <select name="system.kind">{{#each kinds}}<option value="{{value}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
           {{#if isMinistry}}<label title="{{t "Which of the six ministries the terminal belongs to: header, logo and screen color"}}">{{t "Ministry"}} <select name="system.ministry">{{#each ministries}}<option value="{{value}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
-          {{#if gradesOn}}<label title="{{t "What the screen looks like: junk from the wasteland, working Stable-Tec equipment or pre-war ministry hardware (Wanderer's Almanac — our looks)"}}">{{t "Screen"}} <select name="system.grade">{{#each grades}}<option value="{{value}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+          {{#if gradesOn}}<label title="{{t "What the screen looks like: junk from the wasteland, working Stable-Tec equipment or pre-war ministry hardware (Wanderer's Almanac — our looks)"}}">{{t "Screen"}} <select name="system.grade">{{#each grades}}<option value="{{value}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          {{#if isScrap}}<label class="cbx" title="{{t "Scrap sometimes fails to start (about 1 in 3) — then a player can kick the casing (half the time it helps) or try again"}}"><input type="checkbox" name="system.kickable" {{#if t.kickable}}checked{{/if}}> {{t "may fail to start (kick the casing)"}}</label>{{/if}}{{/if}}
           <label title="{{t "Hacking difficulty (MFD of the Science roll; in the minigame — word length and fewer hints)"}}">{{t "Security"}} <select name="system.security">{{#each security}}<option value="{{value}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         </div>
         <div class="row veh-row">
@@ -125,6 +126,11 @@
       {{else if (eq screen.mode "denied")}}
         <div class="term-big alert">{{t "ACCESS DENIED"}}</div>
         {{#each screen.why}}<p>&gt; {{this}}</p>{{/each}}
+      {{else if (eq screen.mode "stalled")}}
+        <div class="term-big alert">{{t "SYSTEM HALTED"}}</div>
+        <p>&gt; {{t "the screen flickers and dies. The casing is dented — maybe it needs a firm hoof."}}</p>
+        <div class="term-menu"><button type="button" data-action="kick">[ {{t "Kick the casing"}} ]</button>
+          <button type="button" data-action="boot">[ {{t "Try to turn it on again"}} ]</button></div>
       {{else if (eq screen.mode "boot")}}
         <p>&gt; {{t "the screen is dark. The power switch is under the casing."}}</p>
         {{#if screen.trapFound}}<p class="alert">&gt; {{t "UNDER THE CASING: AN EXPLOSIVE CHARGE WIRED TO THE POWER SUPPLY"}}</p>{{/if}}
