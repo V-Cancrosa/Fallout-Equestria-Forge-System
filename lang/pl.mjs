@@ -4650,4 +4650,8 @@ export default {
   "Remember this character's signature (on scrap it replaces the previous one)": "Zapamiętaj sygnaturę tej postaci (na złomie zastępuje poprzednią)",
   "Forget all signatures (independent of Reset state)": "Zapomnij wszystkie sygnatury (niezależnie od „Reset stanu”)",
   "Clear memory": "Wyczyść pamięć",
+  "Public Roll": "Rzut publiczny",
+  "Private GM Roll": "Prywatny rzut MG",
+  "Blind GM Roll": "Rzut na ślepo dla MG",
+  "Self Roll": "Rzut dla siebie"
 };
