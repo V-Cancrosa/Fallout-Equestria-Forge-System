@@ -1,15 +1,19 @@
 /**
- * Obudowa PipBucka zamiast zwykłego okna karty (tylko z założonym PipBuckiem): ekran z grubą ramką, tabliczka
- * „PIPBUCK-… SERIES · STABLE-TEC” i czerwony przycisk POWER (zamyka kartę) u góry, panel boczny (tarcza RAD z podziałką,
- * tabliczka z modelem), z drugiej strony małe pokrętła BARWA (kolor ekranu) i EFEKT (linie CRT) oraz szczelina na
- * holotaśmy, pod ekranem okrągłe przyciski zakładek; pastelowe paski Stable-Tec, nity, rdza i rysy. Sylwetka urządzenia
- * z wypukłym panelem bocznym i skórzanymi paskami, które wychodzą nad i pod okno; włączanie i wyłączanie ekranu (powerAnim). Rysunek własny według szkicu PipBucka 3000 (inspiracja: jeffk38uk). Lewe albo prawe kopyto —
- * ustawienie gracza („pipbuckHand”). Zasoby postaci są na obudowie, a nie na ekranie: igła tarczy RAD pokazuje rady,
- * pod tabliczką trzy słupki — SATS, Szczęście, Strain. Kliknięcie w tarczę albo słupek otwiera okienko do zmiany wartości.
+ * Obudowa PipBucka zamiast zwykłego okna karty (tylko z założonym PipBuckiem) — wersja 2.0: kanciasta bryła z dużym
+ * ekranem, mosiężne zaokrąglone okucia z gwiazdkami na rogach, u góry holotaśma (podpis: bieżąca zakładka; wsuwa się
+ * przy włączeniu, przy zmianie zakładki wyskakuje i wraca z nowym podpisem) i skrzydlata listwa z trzema kryształami
+ * S.A.T.S. (gasną, gdy ubywa punktów SATS). Panel boczny: dwie tarcze — RADS (rady) i TAINT (skażenie, fioletowa),
+ * tabliczka Pip-Buck z modelem, rurka Strain i kompas. Druga strona: bęben szczęścia (dwa bębny jak w jednorękim
+ * bandycie — kręcą się, gdy ubywa kart szczęścia albo na czacie padnie krytyk tej postaci), pokrętła BARWA i EFEKT
+ * oraz szczelina na holotaśmy. Pod ekranem listwa z okrągłymi przyciskami zakładek (aktywny świeci bursztynowo,
+ * przy przełączeniu błyska). Czerwony POWER zamyka kartę. Lewe albo prawe kopyto — ustawienie gracza („pipbuckHand”).
+ * Rysunek własny (wektory i CSS) według dwóch szkiców PipBucka od użytkownika. Kliknięcie w tarczę RADS, kryształy
+ * albo rurkę Strain otwiera okienko do zmiany wartości; tarcza TAINT przełącza na zakładkę z suwakiem skażenia.
  */
 import { almanacOn } from "./almanac.mjs";
 import { t } from "./i18n.mjs";
 import { devices } from "./skins.mjs";
+import { taintOf, TAINT_MAX } from "./taint-data.mjs";
 
 const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -26,19 +30,49 @@ export function radNeedle(rads, max = 1000) {
   return Math.max(0, Math.min(1, (Number(rads) || 0) / m)) * 180;
 }
 
-/** Tarcza miernika (półkole z podziałką co 100 radów, opis 0 / 5 / 10 × 100); igła według radów postaci. */
-const GAUGE = (rads = 0, max = 1000) => {
-  const a = Math.PI * (1 - radNeedle(rads, max) / 180);
-  return `<svg class="pb-gauge" viewBox="0 0 100 100" aria-hidden="true">
-  <circle cx="50" cy="50" r="46" class="pb-g-rim"/><circle cx="50" cy="50" r="40" class="pb-g-face"/>
-  ${Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1 - i / 10); const x1 = 50 + Math.cos(a) * 33, y1 = 58 - Math.sin(a) * 33, x2 = 50 + Math.cos(a) * 38, y2 = 58 - Math.sin(a) * 38; return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="pb-g-tick"/>`; }).join("")}
-  <path d="M15 58 A35 35 0 0 1 85 58" class="pb-g-arc"/>
-  ${[0, 5, 10].map((v, i) => { const b = Math.PI * (1 - i / 2); return `<text x="${(50 + Math.cos(b) * 26).toFixed(1)}" y="${(61 - Math.sin(b) * 26).toFixed(1)}" class="pb-g-num">${v}</text>`; }).join("")}
-  <text x="50" y="80" class="pb-g-lbl">RAD</text><text x="50" y="88" class="pb-g-unit">×100</text>
-  <line x1="50" y1="58" x2="${(50 + Math.cos(a) * 30).toFixed(1)}" y2="${(58 - Math.sin(a) * 30).toFixed(1)}" class="pb-g-needle"/><circle cx="50" cy="58" r="3.5" class="pb-g-hub"/>
-  <circle cx="22" cy="22" r="2.2" class="pb-g-screw"/><circle cx="78" cy="22" r="2.2" class="pb-g-screw"/>
+/** Tarcze mają łuk 240° (od −120° do +120° od pionu); kąt igły dla wartości v z max. */
+export const SWEEP = 240;
+export function gaugeAngle(v, max) {
+  const m = Number(max) > 0 ? Number(max) : 1;
+  return Math.round((Math.max(0, Math.min(1, (Number(v) || 0) / m)) * SWEEP - SWEEP / 2) * 10) / 10;
+}
+
+const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [(50 + Math.cos(a) * r).toFixed(1), (50 + Math.sin(a) * r).toFixed(1)]; };
+const arc = (d0, d1, r) => { const [x0, y0] = pt(d0, r), [x1, y1] = pt(d1, r); return `M${x0} ${y0} A${r} ${r} 0 ${d1 - d0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
+
+/**
+ * Okrągła tarcza: kind "rads" (kremowa, łuk zielony → czerwony, podziałka 0 / 5 / 10 ×100) albo "taint"
+ * (ciemna, fioletowy łuk, romby i kreski jak suwak skażenia). Igła obraca się według --a (CSS).
+ */
+function gauge(kind, value, max) {
+  const n = kind === "taint" ? TAINT_MAX : 10;
+  const ticks = Array.from({ length: n + 1 }, (_, i) => {
+    const d = -SWEEP / 2 + SWEEP * i / n;
+    if (kind === "taint" && i % 2 === 0) { const [x, y] = pt(d, 31); return `<rect x="${(x - 2.2).toFixed(1)}" y="${(y - 2.2).toFixed(1)}" width="4.4" height="4.4" transform="rotate(45 ${x} ${y})" class="pb-g-dia"/>`; }
+    const [x1, y1] = pt(d, 29), [x2, y2] = pt(d, i % 5 === 0 ? 35 : 33);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="pb-g-tick"/>`;
+  }).join("");
+  const nums = kind === "rads" ? [0, 5, 10].map((v, i) => { const [x, y] = pt(-SWEEP / 2 + SWEEP * i / 2, 22); return `<text x="${x}" y="${y}" class="pb-g-num">${v}</text>`; }).join("") : "";
+  const zones = kind === "rads"
+    ? `<path d="${arc(-120, -20, 38)}" class="pb-g-z1"/><path d="${arc(-20, 60, 38)}" class="pb-g-z2"/><path d="${arc(60, 120, 38)}" class="pb-g-z3"/>`
+    : `<path d="${arc(-120, 120, 38)}" class="pb-g-zt"/>`;
+  return `<svg class="pb-gauge pb-gauge-${kind}" viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="50" cy="50" r="48" class="pb-g-rim"/><circle cx="50" cy="50" r="42" class="pb-g-face"/>${zones}${ticks}${nums}
+  <text x="50" y="82" class="pb-g-lbl">${kind === "rads" ? "RADS" : "TAINT"}</text>
+  <g class="pb-g-needle" style="--a: ${gaugeAngle(value, max)}deg"><path d="M50 52 L48.6 50 L50 15 L51.4 50 Z"/></g><circle cx="50" cy="50" r="4" class="pb-g-hub"/>
+  <path d="M14 34 A40 40 0 0 1 50 10" class="pb-g-glare"/>
 </svg>`;
-};
+}
+
+/** Kompas (ozdoba; igła lekko się kołysze). */
+const COMPASS = `<svg class="pb-compass" viewBox="0 0 100 100" aria-hidden="true">
+  ${Array.from({ length: 8 }, (_, i) => { const [x, y] = pt(i * 45, 47), [a, b] = pt(i * 45 - 9, 40), [c, d] = pt(i * 45 + 9, 40); return `<path d="M${x} ${y} L${a} ${b} L${c} ${d} Z" class="pb-c-spike"/>`; }).join("")}
+  <circle cx="50" cy="50" r="40" class="pb-c-rim"/><circle cx="50" cy="50" r="34" class="pb-c-face"/>
+  ${Array.from({ length: 16 }, (_, i) => { const [x1, y1] = pt(i * 22.5, 30), [x2, y2] = pt(i * 22.5, i % 4 ? 33 : 34); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="pb-c-tick"/>`; }).join("")}
+  ${[["N", 0], ["E", 90], ["S", 180], ["W", 270]].map(([l, d]) => { const [x, y] = pt(d, 24); return `<text x="${x}" y="${y}" class="pb-c-l">${l}</text>`; }).join("")}
+  <g class="pb-c-needle"><path d="M50 50 L45 50 L50 22 Z" class="pb-c-n1"/><path d="M50 50 L55 50 L50 22 Z" class="pb-c-n2"/><path d="M45 50 L50 78 L55 50 Z" class="pb-c-s"/></g>
+  <circle cx="50" cy="50" r="3.5" class="pb-c-hub"/>
+</svg>`;
 
 /** Pokrętło radia: karbowany obwód i znacznik. */
 const KNOB = `<svg class="pb-knob" viewBox="0 0 100 100" aria-hidden="true">
@@ -47,51 +81,77 @@ const KNOB = `<svg class="pb-knob" viewBox="0 0 100 100" aria-hidden="true">
   <circle cx="50" cy="50" r="30" class="pb-k-cap"/><rect x="47" y="22" width="6" height="22" rx="3" class="pb-k-mark"/>
 </svg>`;
 
+/** Symbole bębna szczęścia (komórki 40×40): podkowa, gwiazdka, koniczyna, siódemka. */
+const SYM = {
+  shoe: `<path d="M11 8 v14 a9 9 0 0 0 18 0 v-14" class="pb-s-shoe"/><circle cx="11" cy="12" r="1.4" class="pb-s-nail"/><circle cx="29" cy="12" r="1.4" class="pb-s-nail"/><circle cx="12" cy="22" r="1.4" class="pb-s-nail"/><circle cx="28" cy="22" r="1.4" class="pb-s-nail"/>`,
+  star: `<path d="M20 6 L23.5 15.5 L33.5 15.8 L25.6 22 L28.5 31.8 L20 26 L11.5 31.8 L14.4 22 L6.5 15.8 L16.5 15.5 Z" class="pb-s-star"/>`,
+  clover: `<g class="pb-s-clover"><circle cx="20" cy="13" r="5.5"/><circle cx="13" cy="20" r="5.5"/><circle cx="27" cy="20" r="5.5"/><circle cx="20" cy="27" r="5.5"/></g><path d="M20 20 q3 8 8 12" class="pb-s-stem"/>`,
+  seven: `<text x="20" y="31" class="pb-s-seven">7</text>`
+};
+/** Kolejność symboli na bębnie; komórka 0 widać w spoczynku. */
+const REELS = [["shoe", "clover", "seven", "star", "shoe", "clover", "seven", "star", "shoe"], ["star", "seven", "shoe", "clover", "star", "seven", "shoe", "clover", "star"]];
+const reel = (cells, i) => `<span class="pb-reel"><svg viewBox="0 0 40 ${cells.length * 40}" class="pb-strip pb-strip-${i}" aria-hidden="true">${cells.map((c, k) => `<g transform="translate(0 ${k * 40})">${SYM[c]}</g>`).join("")}</svg></span>`;
+
+/** Skrzydło listwy S.A.T.S. (lustrzane po drugiej stronie). */
+const WING = `<svg class="pb-wing" viewBox="0 0 64 26" aria-hidden="true"><path d="M62 15 C48 4 26 2 2 6 C16 9 22 11 26 13 C18 13 10 15 6 18 C20 18 28 18 34 19 C28 21 22 23 20 25 C34 24 48 22 62 19 Z" class="pb-w-body"/><path d="M58 15 C44 8 30 6 12 7 M58 17 C44 14 28 14 14 16 M58 19 C46 19 36 20 28 23" class="pb-w-line"/></svg>`;
+
 /** Przyciski zakładek pod ekranem: [zakładka karty, napis]. */
 const FOOT_TABS = () => [["main", t("pb|STAT")], ["combat", t("pb|COMBAT")], ["gear", t("pb|ITEMS")], ["magic", t("pb|MAGIC")], ["notes", t("pb|DATA")], ["settings", t("pb|SETUP")]];
 
 /** Procent wypełnienia słupka (0–100). */
 export const meterPct = (v, m) => (Number(m) > 0 ? Math.max(0, Math.min(100, Math.round(100 * (Number(v) || 0) / Number(m)))) : 0);
 
-/** Zasoby do obudowy z danych postaci: { sats, luck, strain, rads } → { value, max }. */
-export function casingResources(sys) {
+/** Ile z trzech kryształów S.A.T.S. świeci: każdy to trzecia część maksimum (zaczęty — świeci). */
+export const satsCrystals = (v, m) => (Number(m) > 0 && Number(v) > 0 ? Math.max(1, Math.min(3, Math.ceil(3 * Number(v) / Number(m)))) : 0);
+
+/** Zasoby do obudowy z danych postaci: { sats, luck, strain, rads, taint } → { value, max }. flags — flagi aktora (skażenie). */
+export function casingResources(sys, flags = null) {
   const r = sys?.resources ?? {};
   const v = k => ({ value: Number(r[k]?.value) || 0, max: Number(r[k]?.max) || 0 });
-  return { sats: v("sats"), luck: v("luck"), strain: { ...v("strain"), max: Number(sys?.strainMax ?? r.strain?.max) || 0 }, rads: v("rads") };
+  return {
+    sats: v("sats"), luck: v("luck"), strain: { ...v("strain"), max: Number(sys?.strainMax ?? r.strain?.max) || 0 }, rads: v("rads"),
+    taint: { value: Number(taintOf(flags?.[F]?.taint).pos) || 0, max: TAINT_MAX }
+  };
 }
 
-/** Słupek zasobu na panelu bocznym. */
-const meter = (key, label, { value, max }, title) => `<button type="button" class="pb-meter" data-pb-meter="${key}" title="${esc(title)}">
-  <small>${esc(label)}</small>
-  <span class="pb-tube"><i style="height: ${meterPct(value, max)}%"></i></span>
-  <b>${esc(value)}<em>/${esc(max)}</em></b>
-</button>`;
-
-/** Części obudowy (HTML): góra (tabliczka, POWER), panel boczny, prawa strona (pokrętła, holotaśmy), przyciski. */
-export function casingParts({ model = "3000", res = null } = {}) {
+/** Części obudowy (HTML): góra (holotaśma, kryształy S.A.T.S., POWER), panel boczny, prawa strona, przyciski. */
+export function casingParts({ model = "3000", res = null, tab = "main" } = {}) {
   const R = res ?? casingResources(null);
   const edit = t("click to change");
+  const lit = satsCrystals(R.sats.value, R.sats.max);
+  const tabLbl = FOOT_TABS().find(([k]) => k === tab)?.[1] ?? FOOT_TABS()[0][1];
+  const radsMax = R.rads.max || 1000;
   return {
-    top: `<div class="pb-top"><div class="pb-nameplate"><b>${esc(t("PIPBUCK-{m} SERIES", { m: model }))}</b><small>STABLE-TEC</small></div></div>
+    top: `<div class="pb-top">
+        <div class="pb-tape" title="${esc(t("Holotape slot"))}"><span class="pb-tape-label"><small>STABLE-TEC</small><b>${esc(tabLbl)}</b></span></div>
+        <button type="button" class="pb-sats" data-pb-meter="sats" title="${esc(`SATS: ${R.sats.value} / ${R.sats.max} — ${edit}`)}">
+          ${WING}<span class="pb-crystals">${[0, 1, 2].map(i => `<i class="${i < lit ? "on" : ""}"><b></b></i>`).join("")}</span>${WING.replace("pb-wing", "pb-wing pb-wing-r")}
+          <small>S.A.T.S. ${esc(R.sats.value)}/${esc(R.sats.max)}</small>
+        </button>
+      </div>
       <div class="pb-power"><button type="button" class="pb-power-btn" data-pb-power title="${esc(t("Power off (close the sheet)"))}"></button><span>POWER<br>OFF</span></div>`,
     side: `<div class="pb-side">
-      <button type="button" class="pb-dial" data-pb-meter="rads" title="${esc(`${t("Rads")}: ${R.rads.value} / ${R.rads.max} — ${edit}`)}">${GAUGE(R.rads.value, R.rads.max)}</button>
-      <div class="pb-plate"><b>Pip-Buck</b><small>• ${esc(t("Model {m}", { m: model }))} •</small></div>
-      <div class="pb-meters">
-        ${meter("sats", t("pb|SATS"), R.sats, `SATS: ${R.sats.value} / ${R.sats.max} — ${edit}`)}
-        ${meter("luck", t("pb|LUCK"), R.luck, `${t("Luck cards")}: ${R.luck.value} / ${R.luck.max} — ${edit}`)}
-        ${meter("strain", t("pb|STRAIN"), R.strain, `Strain: ${R.strain.value} / ${R.strain.max} — ${edit}`)}
+      <div class="pb-gauges">
+        <button type="button" class="pb-dial" data-pb-meter="rads" title="${esc(`${t("Rads")}: ${R.rads.value} / ${radsMax} — ${edit}`)}">${gauge("rads", R.rads.value, radsMax)}</button>
+        <button type="button" class="pb-dial" data-pb-taint title="${esc(`${t("Taint")}: ${R.taint.value} / ${R.taint.max}`)}">${gauge("taint", R.taint.value, R.taint.max)}</button>
       </div>
-      <button type="button" class="pb-luck" data-action="spendLuck" title="${esc(t("Spend a Luck card: something amazing, story improvement or a card for another player"))}"><i class="fa-solid fa-clover"></i></button>
+      <div class="pb-plate" title="${esc(t("PIPBUCK-{m} SERIES", { m: model }))}"><b>Pip-Buck</b><small>• ${esc(t("Model {m}", { m: model }))} •</small></div>
+      <button type="button" class="pb-strain" data-pb-meter="strain" title="${esc(`Strain: ${R.strain.value} / ${R.strain.max} — ${edit}`)}">
+        <small>${esc(t("pb|STRAIN"))}</small><span class="pb-htube"><i style="width: ${meterPct(R.strain.value, R.strain.max)}%"></i></span><b>${esc(R.strain.value)}<em>/${esc(R.strain.max)}</em></b>
+      </button>
+      <div class="pb-compass-box">${COMPASS}</div>
     </div>`,
     right: `<div class="pb-right">
+      <button type="button" class="pb-drum${R.luck.value > 0 ? "" : " empty"}" data-action="spendLuck" data-pb-luck title="${esc(`${t("Luck cards")}: ${R.luck.value} / ${R.luck.max} — ${t("Spend a Luck card: something amazing, story improvement or a card for another player")} (${t("right click — change")})`)}">
+        <span class="pb-reels">${REELS.map(reel).join("")}</span><small>${esc(t("pb|LUCK"))} ${esc(R.luck.value)}/${esc(R.luck.max)}</small>
+      </button>
       <button type="button" class="pb-knob-side" data-pb-knob="color">${KNOB}<small>${esc(t("pb|COLOR"))}</small></button>
-      <div class="pb-slot" title="${esc(t("Holotape slot"))}"><span></span></div>
+      <div class="pb-slot" title="${esc(t("Holotape slot"))}"><span></span><i></i><i></i></div>
       <button type="button" class="pb-knob-side" data-pb-knob="crt">${KNOB}<small>${esc(t("pb|CRT"))}</small></button>
     </div>`,
-    shell: `<div class="pb-shell" aria-hidden="true"><i class="pb-strap"></i><i class="pb-strap"></i><div class="pb-body"></div><div class="pb-hump"></div></div>`,
+    shell: `<div class="pb-shell" aria-hidden="true"><i class="pb-strap"></i><i class="pb-strap"></i><div class="pb-body"><i class="pb-corner pb-c-tl"></i><i class="pb-corner pb-c-tr"></i><i class="pb-corner pb-c-bl"></i><i class="pb-corner pb-c-br"></i></div><div class="pb-hump"></div></div>`,
     glass: `<div class="pb-glass" aria-hidden="true"></div>`,
-    foot: `<div class="pb-foot">${FOOT_TABS().map(([tab, lbl]) => `<button type="button" class="pb-btn" data-pb-tab="${tab}"><span>${esc(lbl)}</span><i></i></button>`).join("")}</div>`
+    foot: `<div class="pb-foot">${FOOT_TABS().map(([k, lbl]) => `<button type="button" class="pb-btn" data-pb-tab="${k}"><span>${esc(lbl)}</span><i></i></button>`).join("")}</div>`
   };
 }
 
@@ -119,9 +179,20 @@ export function syncKnobs(el) {
 /** Czy animować (ustawienie efektów karty i systemowe „ogranicz ruch”). */
 const animated = () => get("sheetEffects", true) !== false && !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+/** Jednorazowa animacja: klasa cls na elemencie przez ms milisekund (od nowa, gdy już trwa). */
+function pulse(node, cls, ms) {
+  if (!node) return;
+  node.classList.remove(cls);
+  void node.offsetWidth;
+  node.classList.add(cls);
+  clearTimeout(node[`_${cls}`]);
+  node[`_${cls}`] = setTimeout(() => node.classList.remove(cls), ms);
+}
+
 /**
- * Animacja ekranu: "on" — włączenie (kreska rozwija się w obraz), "off" — wyłączenie (obraz zwija się w kropkę
- * i obudowa znika), "fold" — zwinięcie do paska (jak "off", ale obudowa zostaje). Zwraca obietnicę końca animacji.
+ * Animacja ekranu: "on" — włączenie (holotaśma wsuwa się od góry, kreska rozwija się w obraz, igły tarcz wędrują
+ * od zera), "off" — wyłączenie (obraz zwija się w kropkę i obudowa znika), "fold" — zwinięcie do paska (jak "off",
+ * ale obudowa zostaje). Zwraca obietnicę końca animacji.
  */
 export function powerAnim(app, kind) {
   const el = app?.element;
@@ -130,18 +201,43 @@ export function powerAnim(app, kind) {
   el.classList.remove("pb-anim-on", "pb-anim-off", "pb-anim-fold");
   void el.offsetWidth;
   el.classList.add(cls);
-  const ms = kind === "on" ? 950 : 560;
+  const ms = kind === "on" ? 1100 : 560;
   return new Promise(res => setTimeout(() => { if (kind === "on") el.classList.remove(cls); res(); }, ms));
+}
+
+/** Zakręć bębnem szczęścia: kind "spend" (wydana karta), "crit" (krytyczny sukces) albo "fumble" (krytyczna porażka). */
+export function spinDrum(el, kind = "spend") {
+  if (!animated()) return;
+  const d = el?.querySelector(":scope > .pb-right .pb-drum");
+  if (!d) return;
+  d.classList.remove("pb-spin-spend", "pb-spin-crit", "pb-spin-fumble");
+  pulse(d, `pb-spin-${kind}`, 1700);
 }
 
 /** Czy karta ma obudowę: postać z założonym PipBuckiem. */
 export const wearsPipbuck = actor => actor?.type === "character" && !!devices(actor).pipbuck;
 
-/** Dopasuj przyciski obudowy do bieżącej głównej zakładki karty. */
+/**
+ * Dopasuj przyciski obudowy i podpis holotaśmy do bieżącej głównej zakładki karty. Przy zmianie zakładki nowy
+ * przycisk błyska, a holotaśma wyskakuje i wraca z nowym podpisem.
+ */
 export function syncCasingTabs(app) {
-  app?.element?.querySelectorAll(":scope > .pb-foot [data-pb-tab]").forEach(b => {
-    b.classList.toggle("active", app.tabGroups?.primary === b.dataset.pbTab);
+  const el = app?.element;
+  if (!el) return;
+  const tab = app.tabGroups?.primary;
+  const changed = app._pbTab !== undefined && app._pbTab !== tab;
+  app._pbTab = tab;
+  el.querySelectorAll(":scope > .pb-foot [data-pb-tab]").forEach(b => {
+    const on = tab === b.dataset.pbTab;
+    b.classList.toggle("active", on);
+    if (on && changed && animated()) pulse(b, "pb-press", 650);
   });
+  const lbl = FOOT_TABS().find(([k]) => k === tab)?.[1];
+  const label = el.querySelector(":scope > .pb-top .pb-tape-label b");
+  if (!label || !lbl || label.textContent === lbl) return;
+  if (!changed || !animated()) { label.textContent = lbl; return; }
+  pulse(el.querySelector(":scope > .pb-top .pb-tape"), "pb-tape-swap", 620);
+  setTimeout(() => { label.textContent = lbl; }, 260);
 }
 
 /** Nałóż albo zdejmij obudowę na okno karty (app — aplikacja karty, wywoływane po każdym renderze). */
@@ -157,10 +253,23 @@ export function applyCasing(app, actor) {
   el.classList.toggle("pb-mirror", on && hand === "right");
   el.querySelectorAll(":scope > :is(.pb-shell, .pb-glass, .pb-top, .pb-power, .pb-side, .pb-right, .pb-foot)").forEach(n => n.remove());
   if (!on) return;
-  const parts = casingParts({ model: pipbuckModel(pip.name), res: casingResources(actor.system) });
+  el.classList.toggle("pb-fx", animated());
+  const res = casingResources(actor.system, actor.flags);
+  const parts = casingParts({ model: pipbuckModel(pip.name), res, tab: app.tabGroups?.primary });
   el.insertAdjacentHTML("afterbegin", parts.shell);
   el.insertAdjacentHTML("beforeend", parts.glass + parts.top + parts.side + parts.right + parts.foot);
   syncKnobs(el);
+  // zmiany od poprzedniego renderu: mniej kart szczęścia — bęben się kręci; mniej SATS — kryształy gasną
+  const last = app._pbLast;
+  app._pbLast = { luck: res.luck.value, sats: satsCrystals(res.sats.value, res.sats.max) };
+  if (last && animated()) {
+    if (res.luck.value < last.luck) spinDrum(el, "spend");
+    const now = app._pbLast.sats;
+    el.querySelectorAll(":scope > .pb-top .pb-crystals i").forEach((c, i) => {
+      if (i < last.sats && i >= now) pulse(c, "pb-fading", 900);
+      if (i >= last.sats && i < now) pulse(c, "pb-lighting", 700);
+    });
+  }
   el.querySelector(":scope > .pb-right [data-pb-knob=color]")?.addEventListener("click", async ev => {
     ev.preventDefault();
     const cur = get("pipColor", "green");
@@ -176,8 +285,18 @@ export function applyCasing(app, actor) {
   if (!app._pbPowered) { app._pbPowered = true; powerAnim(app, "on"); }
   el.querySelector(":scope > .pb-power [data-pb-power]")?.addEventListener("click", ev => { ev.preventDefault(); app.close(); });
   syncCasingTabs(app);
-  el.querySelectorAll(":scope > .pb-side [data-pb-meter]").forEach(b => {
+  el.querySelectorAll(":scope > :is(.pb-top, .pb-side) [data-pb-meter]").forEach(b => {
     b.addEventListener("click", ev => { ev.preventDefault(); editResource(app, actor, b.dataset.pbMeter); });
+  });
+  // bęben: klik — wydaj kartę szczęścia (data-action karty), prawy klik — zmień liczbę kart
+  el.querySelector(":scope > .pb-right [data-pb-luck]")?.addEventListener("contextmenu", ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    editResource(app, actor, "luck");
+  });
+  // tarcza skażenia: zakładka WALKA, gdzie jest suwak skażenia
+  el.querySelector(":scope > .pb-side [data-pb-taint]")?.addEventListener("click", ev => {
+    ev.preventDefault();
+    try { app.changeTab("combat", "primary"); } catch { /* karta bez tej zakładki */ }
   });
   el.querySelectorAll(":scope > .pb-foot [data-pb-tab]").forEach(b => {
     b.addEventListener("click", ev => {
@@ -186,6 +305,17 @@ export function applyCasing(app, actor) {
       syncCasingTabs(app);
     });
   });
+}
+
+/** Krytyk na czacie (rzut postaci): bęben szczęścia na jej obudowie się kręci. */
+function onChatCrit(msg) {
+  const html = String(msg?.content ?? "");
+  const kind = /class="[^"]*\bcrit-success\b/.test(html) ? "crit" : /class="[^"]*\bcrit-fail\b/.test(html) ? "fumble" : null;
+  const id = msg?.speaker?.actor;
+  if (!kind || !id) return;
+  for (const app of foundry.applications.instances?.values?.() ?? []) {
+    if (app.document?.id === id && app.element?.classList.contains("pb-casing")) spinDrum(app.element, kind);
+  }
 }
 
 /** Pola do zmiany w okienku zasobu: [ścieżka, etykieta]. Maksimum Strain tylko u postaci bez magii (u magów liczone). */
@@ -232,6 +362,7 @@ async function editResourceDialog(app, actor, key, title) {
 }
 
 export function registerCasingSettings() {
+  Hooks.on("createChatMessage", onChatCrit);
   game.settings.register(F, "pipbuckHand", {
     name: "PipBuck on the left or right foreleg",
     hint: "With a worn PipBuck the character sheet sits in its casing: on the left foreleg the side panel (gauge, radio) is on the left, on the right foreleg — on the right. Only on your screen.",
