@@ -372,3 +372,21 @@ body :is(.foe-rpg, .foe-card, .foe-msg).skin-rulebook {
 body :is(.foe-rpg, .foe-card, .foe-msg).skin-rulebook .window-content { background: #fbfaf7; }
 body :is(.foe-rpg, .foe-card, .foe-msg).skin-rulebook :is(.pip-bar, .fc-tag) { background: #1b1b1b; color: #fff; --pip-ink: #fff; letter-spacing: .08em; font-weight: 700; }
 body :is(.foe-rpg, .foe-card, .foe-msg).skin-rulebook :is(h2, h3, .sec-title) { letter-spacing: .04em; font-weight: 700; }
+/* edytor tapet przerwy */
+.foe-break-walls .window-content { overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; }
+.foe-break-walls .bw-mode { display: flex; align-items: center; gap: .5rem; } .foe-break-walls .bw-mode select { flex: 1; }
+.foe-break-walls .bw-row { border: 1px solid var(--pip-line); padding: .45rem .55rem; margin: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .6rem; }
+.foe-break-walls .bw-view { position: relative; aspect-ratio: 16 / 9; background: #000; cursor: crosshair; overflow: hidden; align-self: start; }
+.foe-break-walls .bw-view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.foe-break-walls .bw-view.missing img { display: none; }
+.foe-break-walls .bw-view.missing::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 2rem; color: var(--pip-mid); }
+.foe-break-walls .bw-ghost { position: absolute; box-sizing: border-box; border: 2px solid var(--bw-tint); background: color-mix(in srgb, #000 65%, transparent);
+  box-shadow: 0 0 6px var(--bw-tint); pointer-events: none; font: 9px monospace; color: var(--bw-tint); padding: 2px 3px; }
+.foe-break-walls .bw-fields { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.foe-break-walls .bw-fields label { display: flex; flex-direction: column; gap: .15rem; font-size: 11px; text-transform: uppercase; color: var(--pip-mid); min-width: 0; }
+.foe-break-walls .bw-fields input { text-transform: none; }
+.foe-break-walls .bw-path { display: flex; gap: .3rem; } .foe-break-walls .bw-path input { flex: 1; min-width: 0; } .foe-break-walls .bw-path button { flex: 0 0 auto; width: auto; }
+.foe-break-walls .bw-xy { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.foe-break-walls .bw-col input[type="color"] { width: 100%; height: 1.6rem; padding: 0; border: 1px solid var(--pip-line); background: none; }
+.foe-break-walls .bw-btns { display: flex; gap: .3rem; margin-top: auto; justify-content: flex-end; } .foe-break-walls .bw-btns button { width: auto; }
+.foe-break-walls .bw-buttons { display: flex; gap: .5rem; justify-content: flex-end; margin-top: auto; padding-top: .3rem; } .foe-break-walls .bw-buttons > button { width: auto; }
