@@ -1,7 +1,7 @@
 # Fallout: Equestria RPG — system do Foundry VTT
-Nieoficjalny, fanowski. Zasady: Fallout: Equestria RPG System Core Rulebook v1.22.
+Nieoficjalny, fanowski. Zasady: Fallout: Equestria RPG System Core Rulebook v1.23 (do wyboru także v1.22 Legacy).
 
-**English:** an unofficial fan system for Foundry VTT (v13/v14) based on the Fallout: Equestria RPG System Core Rulebook v1.22.
+**English:** an unofficial fan system for Foundry VTT (v13/v14) based on the Fallout: Equestria RPG System Core Rulebook v1.23 (the Legacy v1.22 rules stay available).
 The whole system is in English, with the rulebook's terms; a Polish translation can be switched on per player.
 Made by V-Cancrosa; the code was written by Claude (Anthropic's AI assistant) under V-Cancrosa's direction and review.
 Language: *Configure Settings → System Settings → “Language (Fallout: Equestria)”* — Same as Foundry / English / Polski
@@ -18,10 +18,22 @@ Strzałka przywraca wartość domyślną, „Zapisz” zapisuje wszystkie zmiany
 zmieniają swoje ustawienia (wygląd, dźwięk, animacje); światowe widzą tylko do odczytu. Przyciski narzędzi MG
 (ustawienia tokenów, własne wyglądy kart, kalendarz w Simple Calendar) są w kategorii „Narzędzia MG”.
 
-## Podręcznik 1.22 i Wanderer's Almanac
+## Podręcznik 1.23, Legacy 1.22 i Wanderer's Almanac
 
-System działa według podręcznika **1.22 (Legacy)**. Wdrażamy wersję 1.23 — pojawi się, gdy zgodzi się autor podręcznika
-(w oknie **Protokół zasad**, Ustawienia → Narzędzia MG, karta 1.23 ma na razie napis „WKRÓTCE”).
+Podstawowy zbiór zasad systemu to podręcznik **1.23** (Core I i Core II). Edycję świata wybiera MG w oknie
+**Protokół zasad** (Ustawienia → Narzędzia MG): nowe światy startują z 1.23, istniejące zostają przy tym, co miały
+(bez zapisanego protokołu — **1.22 Legacy**), dopóki MG nie przełączy. Co 1.23 zmienia w systemie:
+- **Tymczasowe zmiany atrybutów to premie do rzutu** (chemia, jedzenie, alkohol, ubrania, pancerze, perki, wady,
+  choroby): punkt z 1.22 = +5 do rzutów atrybutu i jego umiejętności (wyjątki ×10: Dressed for Success, Rad Sight).
+  Atrybut się nie zmienia (wymagania perków, próg ×10). Premie się nie sumują — liczy się największa premia
+  i największa kara. Wartości pochodne: SATS ±5 na 5 pkt AGI, ruch ±5 ft na 10, skradanie ±5 ft na 20, lot ±5 ft na 5;
+  rany do zmasakrowania ±1 na 5 pkt END, do okaleczenia ±1 na 10; udźwig + premia STR; pula strain ±1 na 5 pkt END/INT
+  (nasze odczytanie); kary AGI obniżają wartość ¼ do inicjatywy. Opisy w katalogu i przy chemii pokazują wartości ×5.
+- **Kucyki ziemne**: END i jeden wybrany atrybut (kreator) dostają premię do rzutów równą poziomowi — zamiast
+  +1 punktu umiejętności na poziom. Postać sprzed 1.23 ma automatycznie tylko END; drugi atrybut doda kreator.
+- **Osły**: rzuty na CHA i INT (i ich umiejętności) — dwie kości, liczy się lepsza.
+- Pancerz nazwany: +3 do rzutów umiejętności zamiast +5; talizman leczący — 60 ładunków; przy ≤ 1 sprawnej nodze
+  postać czołga się 5 ft na dwie akcje.
 
 Wszystko, co dodaliśmy ponad podręcznik, jest w dodatku **Wanderer's Almanac** — **domyślnie wyłączonym**, w dwóch
 częściach (Ustawienia Fallout: Equestria → kategoria „Wanderer's Almanac”; zmiana przeładowuje grę u wszystkich):
@@ -320,16 +332,22 @@ Siodła bojowe i pancerze wspomagane (s. 161–170, 460):
 - Pancerz wspomagany bez Power Armor Training: bez premii do atrybutów i umiejętności z pancerza (kary zostają);
   ze szkoleniem kary AGI z pancerza znikają. Talizman naprawczy (klucz przy pancerzu): 2 DT na lokację za jednostkę złomu.
 
-Obudowa PipBucka: postać z założonym PipBuckiem ma kartę w jego obudowie (rysunek własny według szkicu PipBucka 3000,
-inspiracja: jeffk38uk). Sylwetka urządzenia z wypukłym panelem bocznym i skórzanymi paskami nad i pod obudową; ekran
-w grubej ramce, u góry tabliczka „PIPBUCK-… SERIES” (model z nazwy przedmiotu: 2000, 3000, Alpha, Delta, Golden…),
-w prawym górnym rogu czerwony POWER (zamyka kartę zamiast krzyżyka; menu ⋮ zostaje). Z boku tarcza RAD (igła pokazuje
-rady postaci, skala 0–1000), tabliczka z modelem i trzy słupki: SATS, Szczęście, Strain — paski zasobów nie zajmują
-wtedy ekranu. Kliknięcie w tarczę albo słupek otwiera okienko do zmiany wartości; guzik z koniczyną pod słupkami
-wydaje kartę szczęścia. Z drugiej strony małe pokrętła BARWA (kolor ekranu) i EFEKT (linie CRT) oraz szczelina na holotaśmy.
-Zakładki — okrągłe przyciski pod ekranem (STAT, WALKA, EKW., MAGIA, DANE, USTAW.). Ekran włącza się przy otwarciu
-i gaśnie przy zamknięciu; zwinięta dwuklikiem karta to metalowa listwa z diodą (animacje wyłącza „efekty karty”
-albo systemowe „ogranicz ruch”). Lewa albo prawa noga — ustawienie gracza („PipBuck na lewej czy prawej nodze”).
+Obudowa PipBucka 2.0: postać z założonym PipBuckiem ma kartę w jego obudowie (rysunek własny, wektory i CSS, według
+dwóch szkiców PipBucka od autora kampanii). Kanciasta oliwkowa bryła z dużym ekranem, mosiężne zaokrąglone okucia
+z gwiazdkami na rogach, skórzane paski nad i pod obudową. U góry holotaśma z podpisem bieżącej zakładki (wsuwa się przy
+włączeniu, przy zmianie zakładki wyskakuje i wraca z nowym podpisem) i skrzydlata listwa z trzema kryształami S.A.T.S.
+(każdy to trzecia część maksimum; gasną z migotaniem, gdy ubywa SATS). W prawym górnym rogu czerwony POWER (zamyka
+kartę zamiast krzyżyka; menu ⋮ zostaje). Panel boczny: tarcza RADS (rady postaci, skala 0–1000) i fioletowa tarcza
+TAINT (pozycja suwaka skażenia, romby i kreski), mosiężna tabliczka z modelem (2000, 3000, Alpha, Delta, Golden… —
+z nazwy przedmiotu), rurka Strain i kompas. Druga strona: bęben szczęścia (klik — wydaj kartę szczęścia, prawy klik —
+zmień liczbę kart; kręci się, gdy ubywa kart, i przy krytyku tej postaci na czacie: złoty błysk przy sukcesie, czerwony
+przy porażce), pokrętła BARWA (kolor ekranu) i EFEKT (linie CRT) oraz szczelina na holotaśmy. Kliknięcie w tarczę RADS,
+kryształy albo rurkę Strain otwiera okienko do zmiany wartości; tarcza TAINT przełącza na zakładkę WALKA z suwakiem
+skażenia. Zasoby nie zajmują wtedy ekranu. Zakładki — okrągłe mosiężne przyciski na listwie pod ekranem (STAT, WALKA,
+EKW., MAGIA, DANE, USTAW.); aktywny świeci bursztynowo i błyska przy przełączeniu. Ekran włącza się przy otwarciu
+(igły tarcz wędrują od zera) i gaśnie przy zamknięciu; zwinięta dwuklikiem karta to metalowa listwa z diodą (animacje
+wyłącza „efekty karty” albo systemowe „ogranicz ruch”). Lewa albo prawa noga — ustawienie gracza („PipBuck na lewej czy
+prawej nodze”).
 
 Sylwetka PipBucka / V.A.T.S. (zakładka Walka, „Rany, okaleczenia i DT”): kucyk ziemski i jednorożec — z boku, jak ekran
 STAT w Falloucie (bliższe nogi to prawe, dalsze — lewe; róg dorysowany przy czole); kucyki ze skrzydłami — z góry „na

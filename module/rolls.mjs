@@ -1,4 +1,5 @@
 import { markCrit, tint, afterDice } from "./dice3d.mjs";
+import { donkeyDice } from "./edition.mjs";
 import { resolveFormula, formulaVals } from "./formula-data.mjs";
 import { heldByTK, tkOf } from "./tk.mjs";
 import { MFD_STEPS, LOCATIONS } from "./data.mjs";
@@ -132,7 +133,7 @@ export async function promptMfd(title, baseTn, rc = {}, opts = {}) {
           ...(r.extra ? [t("Extra {v}", { v: signed(r.extra) })] : []),
           ...(r.luck ? [t("Luck cards ×{n} +{v}", { n: r.luck, v: 10 * r.luck })] : [])
         ];
-        const out = { step, chosen, steps: r.steps, mod: r.mod, notes, crit: rc.crit ?? { success: 0, fail: 0 } };
+        const out = { step, chosen, steps: r.steps, mod: r.mod, notes, crit: rc.crit ?? { success: 0, fail: 0 }, ...(rc.attr ? { attr: rc.attr } : {}) };
         if (r.luck) out.luckCards = r.luck;
         if (r.ex.data) out.extra = r.ex.data;
         return out;
@@ -184,8 +185,11 @@ export async function rollTest(actor, data) {
     data = { ...data, luckPaid: true };
   }
 
-  const roll = await new Roll("1d100").evaluate();
+  // osioł w 1.23 (s. 37): rzut na CHA albo INT (i ich umiejętności) — dwie kości, liczy się lepsza (niższa)
+  const dice = donkeyDice({ race: actor?.system?.race, attr: data.attr });
+  const roll = await new Roll(dice > 1 ? `${dice}d100kl` : "1d100").evaluate();
   const r = roll.total;
+  if (dice > 1) luckLines.push(t("Stubborn as a Mule: two rolls ({a}), the better one counts.", { a: (roll.dice[0]?.results ?? []).map(x => x.result).join(", ") }));
   let outcome, cls;
   if (r <= critS) { outcome = t("Critical success"); cls = "crit-success"; }
   else if (r >= critF) { outcome = t("Critical failure"); cls = "crit-fail"; }

@@ -8,7 +8,7 @@ import {
   SCREEN_GRADES, gradeOf
 } from "./terminal-data.mjs";
 import { bootLogo } from "./terminal-logos.mjs";
-import { crestSvg } from "./terminal-crests.mjs";
+import { crestSvg, drawCrest } from "./terminal-crests.mjs";
 import { bootScript, scrapBarSteps, scrapLogo, BOOT_SPEED, SIGNATURE_SLOTS, addSignature } from "./terminal-boot.mjs";
 import { almanacOn } from "./almanac.mjs";
 import {
@@ -71,6 +71,8 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   #entry = null;
   /** Ostatnio widziany stan „włączony” ekranu (animacja tylko przy przejściu z wyłączonego). */
   #lastOn = null;
+  /** Logo w nagłówku, które już się narysowało (klucz|znacznik) — żeby nie rysować go przy każdym odświeżeniu. */
+  #crestShown = null;
 
   get #config() { return game.user.isGM && !this.#screen; }
 
@@ -263,6 +265,7 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const words = (grade === "scrap" ? scrapLogo(logo0, seed).tagline : logo0.tagline).join("\n");
       if (grade === "vector") {
         box.innerHTML = `<div class="crest-wrap">${crestSvg(kind, kind === "military" ? ministryOf(ts) : null)}</div><pre class="tag"></pre>`;
+        drawCrest(box.querySelector(".crest-wrap svg"));
         await sleep(still ? 200 : 1700);
       } else {
         const logo = grade === "scrap" ? { ...logo0, ...scrapLogo(logo0, seed) } : logo0;
@@ -321,6 +324,11 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       a.addEventListener("mouseenter", () => parts().forEach(x => x.classList.add("hover")));
       a.addEventListener("mouseleave", () => parts().forEach(x => x.classList.remove("hover")));
     }
+    // logo w nagłówku rysuje się wiązką, gdy się pojawi albo zmieni (nie przy każdym odświeżeniu ekranu)
+    const crest = this.element.querySelector(".term-head .term-crest");
+    const crestId = crest ? `${crest.dataset.crest}|${crest.tagName}` : null;
+    if (crest && crestId !== this.#crestShown) drawCrest(crest);
+    this.#crestShown = crestId;
     // animacja uruchamiania: tylko gdy terminal właśnie się włączył (a postać stoi przy nim)
     const ts = this.document.system;
     const on = !!(ts.state.booted && ts.powered);

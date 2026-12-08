@@ -1,13 +1,13 @@
 /**
  * Okno powitalne (raz dla każdego gracza, przy pierwszym wejściu po tej wersji): system działa według podręcznika
- * 1.22, wdrażamy 1.23, a nasze dodatki — Wanderer's Almanac — są domyślnie wyłączone (nasz wygląd i nasze zasady
+ * 1.23 (1.22 Legacy dalej do wyboru w Protokole zasad), a nasze dodatki — Wanderer's Almanac — są domyślnie wyłączone (nasz wygląd i nasze zasady
  * osobno). MG może je od razu włączyć albo przejść do ustawień.
  */
 import { t } from "./i18n.mjs";
-import { almanacOn, rulesOn } from "./almanac.mjs";
+import { almanacOn, rulesOn, edition } from "./almanac.mjs";
 
 const F = "foe-rpg";
-export const WELCOME_ID = "1.23-plan";
+export const WELCOME_ID = "1.23-open";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
 export async function showWelcome() {
@@ -15,7 +15,8 @@ export async function showWelcome() {
   const looks = almanacOn(), rules = rulesOn();
   const state = (on, label) => `<li>${esc(label)}: <b>${on ? esc(t("on")) : esc(t("off"))}</b></li>`;
   const content = `<div class="foe-whatsnew-body">
-    <p>${esc(t("Fallout: Equestria now follows the 1.22 rulebook (Legacy). We're implementing version 1.23 — it will appear once the rulebook's author agrees."))}</p>
+    <p>${esc(t("Fallout: Equestria now follows the 1.23 rulebook — the system's main rule set. Temporary attribute changes become roll bonuses, earth ponies and donkeys get their new racial abilities. The 1.22 rulebook (Legacy) stays available."))}</p>
+    <p>${esc(t("Rules in this world: {ed}.", { ed: edition() === "1.23" ? "1.23" : t("1.22 (Legacy)") }))}${gm && edition() !== "1.23" ? ` ${esc(t("You switch to 1.23 in the Rules protocol (Settings → Fallout: Equestria)."))}` : ""}</p>
     <p>${esc(t("Everything we added beyond the rulebook is in the Wanderer's Almanac add-on, off by default, in two parts:"))}</p>
     <ul>${state(looks, t("our looks (PipBuck casing and theme, sheet looks, Ditzy Doo's page for creatures, animations, sounds)"))}
       ${state(rules, t("our rules (house rules, Project Horizons, hacking minigame, changelings, vehicles)"))}</ul>
