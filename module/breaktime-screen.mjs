@@ -16,6 +16,7 @@
 import { t, N_ } from "./i18n.mjs";
 import { almanacOn } from "./almanac.mjs";
 import { breakView, fmtClock } from "./break-data.mjs";
+import { radioSlides } from "./radio.mjs";
 
 const F = "foe-rpg";
 const ROTATE_MS = 12000;
@@ -38,7 +39,7 @@ export const BREAK_TIPS = [
   N_("Gems feed cyberlimbs and implants like food feeds ponies (pp. 105, 178).")
 ];
 
-/** Obrazy: plik od artysty albo zastępczy rysunek (motyw, podpis, cytat). */
+/** Obrazy: plik od artysty albo zastępczy rysunek (motyw, podpis, cytat). Slajd radia — z ustawień (radio.mjs). */
 export const BREAK_SLIDES = [
   { file: "1.webp", motif: "fire", name: N_("By the campfire"), quote: N_("The wasteland can wait five minutes. The fire can't.") },
   { file: "2.webp", motif: "stable", name: N_("Stable door"), quote: N_("Every Stable door opens one day. Not during the break, though.") },
@@ -46,6 +47,14 @@ export const BREAK_SLIDES = [
   { file: "4.webp", motif: "canteen", name: N_("Water break"), quote: N_("Drink while you can. The next river may glow.") },
   { file: "5.webp", motif: "map", name: N_("Planning the road"), quote: N_("Plot the route now; the raiders won't wait for the second half.") }
 ];
+
+/** Slajdy tej przerwy: w miejscu DJ Pon3 — ten, kto nadaje w tym świecie (sama DJ Pon3, własny radiowiec albo oboje). */
+export function breakSlides() {
+  let radio = [];
+  try { radio = radioSlides(); } catch { /* ustawienia jeszcze niezarejestrowane */ }
+  if (!radio.length) return BREAK_SLIDES;
+  return BREAK_SLIDES.flatMap(s => (s.motif === "radio" ? radio : [s]));
+}
 
 /** Zastępczy rysunek (SVG, w kolorze PipBucka). */
 function placeholderArt(motif) {
@@ -143,12 +152,14 @@ export async function breakDialog() {
 let el = null, timer = null, clock = null, i = 0, hidden = false, warnedUp = false;
 
 export function slideHtml(k) {
-  const s = BREAK_SLIDES[k % BREAK_SLIDES.length];
+  const slides = breakSlides();
+  const s = slides[k % slides.length];
   const tip = BREAK_TIPS[Math.floor(Math.random() * BREAK_TIPS.length)];
+  const src = s.src || `systems/${F}/assets/breaktime/${s.file}`;
   return `<div class="fb-art" data-motif="${s.motif}">
-      <img src="systems/${F}/assets/breaktime/${s.file}" alt="" onerror="this.remove()">${placeholderArt(s.motif)}</div>
-    <div class="fb-cap"><div class="fb-name">${esc(t(s.name))}</div><div class="fb-quote">${esc(t(s.quote))}</div></div>
-    <div class="fb-dots">${BREAK_SLIDES.map((_, n) => `<i class="${n === k % BREAK_SLIDES.length ? "on" : ""}"></i>`).join("")}</div>
+      <img src="${esc(src)}" alt="" onerror="this.remove()">${placeholderArt(s.motif)}</div>
+    <div class="fb-cap"><div class="fb-name">${esc(t(s.name, s.nameData))}</div><div class="fb-quote">${esc(s.raw ? s.quote : t(s.quote))}</div></div>
+    <div class="fb-dots">${slides.map((_, n) => `<i class="${n === k % slides.length ? "on" : ""}"></i>`).join("")}</div>
     <div class="fb-bottom"><p class="fb-tip"><b>${esc(t("TIP:"))}</b> ${esc(t(tip))}</p><div class="fb-bar"><i></i></div></div>`;
 }
 
