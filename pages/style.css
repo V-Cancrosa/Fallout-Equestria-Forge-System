@@ -96,17 +96,17 @@ body[data-scene="map"] .lbl-map { display: none; } body[data-scene="map"] .lbl-g
 .map-title svg { width: 1.4em; height: 1.4em; color: var(--g); }
 .map { flex: 1; min-height: 0; width: 100%; max-width: 1200px; color: var(--g); filter: drop-shadow(0 0 2px #3cff7a99); }
 .map-deco, .map-gate { color: var(--g-mid); }
-.room-pin rect, .room-off rect { fill: #010603; stroke: currentColor; stroke-width: 2.4; transition: fill .2s; }
+.room-pin .r-frame, .room-off .r-frame { fill: #010603; stroke: currentColor; stroke-width: 2.4; transition: fill .2s; }
 .room-pin { cursor: pointer; outline: none; }
-.room-pin:hover rect, .room-pin:focus-visible rect { fill: var(--g-dark); }
-.room-pin:focus-visible rect { stroke-dasharray: 8 4; }
+
+.room-pin:focus-visible .r-frame { stroke-dasharray: 8 4; }
 .pin-t { font: 22px var(--crt); fill: currentColor; text-anchor: middle; letter-spacing: 2px; }
 .pin-s { font: 12px var(--mono); fill: var(--g-mid); text-anchor: middle; }
 .pin-ico { fill: none; stroke: currentColor; stroke-width: 2; animation: pulse 2s ease-in-out infinite; }
 .room-pin:hover .pin-ico { animation: none; }
 @keyframes pulse { 50% { opacity: .35; } }
 .room-off { color: var(--g-dim); }
-.room-off rect { stroke-dasharray: 6 6; }
+
 html[data-lang="en"] tspan[data-l="pl"], html[data-lang="pl"] tspan[data-l="en"] { display: none; }
 .map-list { display: none; flex-wrap: wrap; justify-content: center; gap: .35rem; margin-top: .4rem; }
 .map-list a { font: 1.05rem var(--crt); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--g-dim); padding: .1rem .55rem; border-radius: 3px; }
@@ -282,3 +282,141 @@ html[data-lang="en"] tspan[data-l="pl"], html[data-lang="pl"] tspan[data-l="en"]
 .room-frame .pipe { stroke: var(--g-dim); stroke-width: 3; }
 .room-frame .lamp { fill: #3cff7a40; stroke: var(--g-mid); stroke-width: 1; }
 .room-frame .bw { fill: #021007; stroke: var(--g); stroke-width: 2.5; }
+
+/* =====================================================================================
+   WNĘTRZE STAJNI W KOLORZE. Fosfor zostaje tylko na zewnątrz (wrota) i na ekranach
+   terminala i PipBucka. Mapa to przekrój Stajni w ziemi, pokoje mają ściany, podłogę i lampy.
+   ===================================================================================== */
+:root { --steel: #5c6672; --steel-dk: #2b3138; --steel-lt: #9aa4b0; --brass: #c9a85a; --brass-dk: #6b5428;
+  --cream: #f4ecd8; --paper: #f1e6c8; --ink: #2b2318; --sblue: #2a3d6b; --pink: #e3a3bd; --blue: #8ec0e3; }
+body:not([data-scene="gate"]) .crt { display: none; }
+body:not([data-scene="gate"]) { background: #241913; }
+
+/* pasek i stopka wewnątrz: stal i mosiądz */
+body:not([data-scene="gate"]) .hud-back, body:not([data-scene="gate"]) .langs button { color: var(--cream); background: #2b3138e6; border-color: var(--brass); }
+body:not([data-scene="gate"]) .langs { border-color: var(--brass); }
+body:not([data-scene="gate"]) .hud-back:hover { background: var(--brass); color: var(--ink); }
+html[data-lang] body:not([data-scene="gate"]) .langs button[data-set-lang] { background: #2b3138e6; color: var(--cream); }
+html[data-lang="en"] body:not([data-scene="gate"]) [data-set-lang="en"], html[data-lang="pl"] body:not([data-scene="gate"]) [data-set-lang="pl"] { background: var(--brass); color: var(--ink); }
+body:not([data-scene="gate"]) .hud-loc { color: var(--cream); text-shadow: 0 2px 0 #0008; }
+body:not([data-scene="gate"]) .hud-loc:not(:empty) { justify-self: center; }
+body:not([data-scene="gate"]) .foot { background: linear-gradient(#3a4350, #2b3138); border-top: 3px solid var(--brass-dk); color: #cfc6b4; }
+body:not([data-scene="gate"]) .foot .f-tags b, body:not([data-scene="gate"]) .foot a { color: var(--brass); }
+
+/* mapa */
+.map-scene { background: #2e2018; color: var(--cream); }
+.map-title { color: var(--cream); text-shadow: 0 2px 0 #0009; background: var(--steel-dk); border: 2px solid var(--brass); padding: .05rem .9rem; border-radius: 4px; }
+.map-title svg { color: var(--brass); }
+.map { filter: drop-shadow(0 6px 14px #0008); }
+.map .r-frame { fill: #3a4350; stroke: #1b1e22; stroke-width: 3; transition: stroke .2s, fill .2s; }
+.map .r-inner { transition: filter .25s; }
+.map .room-pin:hover .r-frame, .map .room-pin:focus-visible .r-frame { fill: var(--brass); stroke: #fff3c4; }
+.map .room-pin:hover .r-inner, .map .room-pin:focus-visible .r-inner { filter: brightness(1.25) saturate(1.1); }
+.map .r-plate rect { fill: #1b2a44; stroke: var(--brass); stroke-width: 2; }
+.map .pin-t { fill: #f2d48a; font-size: 18px; }
+.map .pin-s { fill: #f4ecd8; font-size: 11px; paint-order: stroke; stroke: #000a; stroke-width: 3px; opacity: 0; transition: opacity .2s; }
+.map .room-pin:hover .pin-s, .map .room-pin:focus-visible .pin-s { opacity: 1; }
+.map .room-off { color: inherit; }
+.map .room-off rect.r-frame { stroke-dasharray: none; }
+.map .r-off-t { fill: #c9a85a; font-size: 18px; }
+.map .dweller use { pointer-events: none; }
+.map .lift { animation: lift 9s ease-in-out infinite; }
+@keyframes lift { 0%, 20% { transform: translateY(0); } 35%, 55% { transform: translateY(-150px); } 70%, 100% { transform: translateY(150px); } }
+.map-list a { color: var(--cream); background: var(--steel-dk); border-color: var(--brass); }
+.map-list a:hover { background: var(--brass); color: var(--ink); }
+@media (max-width: 640px) { .map .pin-t { font-size: 24px; } .map .r-plate rect { display: none; } .map .pin-t { paint-order: stroke; stroke: #000c; stroke-width: 4px; } }
+
+/* pokoje: kolory ścian (ustawia scene.js przez zmienne), treść na papierze i mosiądzu */
+.room { --wall: #c9cfd6; --side: #8a949f; --ceil: #3a4350; --floor: #4a4f57; --trim: #2b3138; --lampc: #fff3c4; color: var(--ink); background: #1b1e22; }
+#terminal { --wall: #3f6f9c; --side: #2f5d8a; --ceil: #1f2c3f; --floor: #3a3f47; }
+#galeria { --wall: #8e4a46; --side: #6e3634; --ceil: #3a2424; --floor: #4a3426; }
+#warsztat { --wall: #7c8648; --side: #5f6a34; --ceil: #33361f; --floor: #4a4236; }
+#biuro { --wall: #3b5189; --side: #2a3d6b; --ceil: #1d2640; --floor: #5a3e2a; }
+#archiwum { --wall: #8a6a4a; --side: #6b5038; --ceil: #3a2a1d; --floor: #3f3a33; }
+.room-frame { color: var(--trim); filter: none; }
+.room-frame .wall-l, .room-frame .wall-r { fill: var(--side); }
+.room-frame .wall-r { filter: brightness(.85); }
+.room-frame .ceil { fill: var(--ceil); }
+.room-frame .flr { fill: var(--floor); }
+.room-frame .bw { fill: var(--wall); stroke: var(--trim); stroke-width: 4; }
+.room-frame .d { stroke: #0004; stroke-width: 3; }
+.room-frame .f { stroke: #0003; stroke-width: 2; }
+.room-frame .pipe { stroke: #b87333; stroke-width: 6; }
+.room-frame .lamp { fill: var(--lampc); stroke: none; }
+.room-frame .glow { fill: url(#roomglow); }
+.room .back { scrollbar-color: var(--brass) transparent; }
+.room .wall-title { color: var(--cream); text-shadow: 0 2px 0 #0009; }
+.room .wall-title::after { content: ""; display: block; height: 5px; margin: .35rem auto 0; width: min(60%, 360px); background: linear-gradient(90deg, var(--pink) 0 50%, var(--blue) 50%); border-radius: 3px; }
+.room .wall-sub { color: #f4ecd8cc; }
+.room .row-title { color: #f2d48a; text-shadow: 0 1px 0 #0008; }
+
+/* terminal: obudowa ze stali, ekran zostaje zielony */
+.room .monitor { background: linear-gradient(#7d8590, #4a525c); border: 3px solid var(--trim); box-shadow: 0 14px 30px #0009, inset 0 2px 0 #fff3; }
+.room .console i { border-color: var(--trim); background: #9aa4b0; }
+.room .console i:nth-child(5n) { background: #c4221a; } .room .console i:nth-child(7n) { background: var(--brass); }
+
+/* portrety w kolorze, ramy z mosiądzu */
+.room .frame { filter: none; border: 6px solid var(--brass-dk); outline: 0; box-shadow: 0 0 0 3px var(--brass), 0 10px 20px #0009, inset 0 0 18px #0007; }
+.room .tier2 .frame, .room .tier4 .frame { border-width: 4px; }
+.room .token { border: 0; box-shadow: none; }
+.room .plate { padding: .25rem .6rem .35rem; border-radius: 4px; color: var(--ink); background: linear-gradient(180deg, #e8cf8a, #b8944a); box-shadow: inset 0 0 0 2px var(--brass-dk), 0 4px 8px #0008; }
+.room .plate b { font: 700 var(--pf, .9rem)/1.2 Georgia, "DejaVu Serif", serif; text-shadow: none; letter-spacing: 0; }
+.room .plate small, .room .plate em { color: #3a2c18; }
+.room .books { border-bottom: 10px solid #4a3622; box-shadow: 0 8px 12px #0008; }
+.room .book { color: #f4ecd8; border: 0; background: linear-gradient(90deg, #0003, transparent 30%, #fff1 50%, transparent 70%, #0003), var(--b); border-radius: 2px 2px 0 0; }
+.room .book.more { color: #f4ecd8; }
+.room .plaque { color: var(--ink); background: linear-gradient(180deg, #d9bf7a, #a88a46); border: 0; box-shadow: inset 0 0 0 3px var(--brass-dk), 0 8px 16px #0008; }
+.room .plaque summary b { color: var(--cream); background: var(--sblue); }
+.room .plaque-foot { color: #3a2c18; }
+
+/* warsztat: stół z drewna */
+.bench { color: #3a2614; filter: drop-shadow(0 8px 10px #0009); }
+.bench g:first-child { fill: #8a5a32; }
+.bench g:last-child { stroke: #b8c0c8; }
+
+/* biuro: kartki na tablicy, biurko z drewna */
+.room .note { color: var(--ink); background: linear-gradient(170deg, #fdf6dc, #ece0b8); border: 0; border-left: 5px solid var(--blue); box-shadow: 0 6px 14px #0008; }
+.room .note:nth-child(2) { border-left-color: var(--pink); rotate: .6deg; } .room .note:nth-child(1) { rotate: -.6deg; }
+.room .note h3 { color: var(--sblue); }
+.room .note a { color: #8a3f1a; }
+.room .desk { border-bottom: 16px solid #6b4a2a; padding-bottom: 10px; }
+.room .desk::after { border-color: #4a3018; border-width: 0 10px; bottom: -40px; height: 26px; }
+.room .pip-screen { border: 10px solid #6b6c5e; box-shadow: 0 0 0 3px #3a3d35, 0 10px 20px #0009; }
+
+/* archiwum: pieczątki i teczki */
+.room .stamps li { color: #b3261e; border-color: #b3261e; text-shadow: none; background: #f4ecd8d0; }
+.room .files li { color: var(--ink); background: linear-gradient(#e6cf96, #d8bd7c); border: 0; border-top: 6px solid #c4a566; box-shadow: 0 4px 10px #0007; }
+.room .files svg { stroke: var(--sblue); }
+.room .files svg text { fill: var(--sblue); }
+.room .files small, .room .files p { color: #4a3a22; }
+.room .disclaim { color: #f4ecd8cc; }
+.room .sig { color: #f2d48a; text-shadow: 0 2px 0 #0009; }
+
+/* korytarz: stal, pasy w barwach Stajni, ciepłe lampy */
+.corridor { background: #15181c; color: var(--ink); }
+.c-plane { background-color: var(--steel); }
+.c-left, .c-right { background-image:
+  linear-gradient(180deg, #2b3138 0 6%, #0000 6% 62%, var(--sblue) 62% 66%, #e8c25a 66% 67.5%, #0000 67.5% 88%, #2b3138 88%),
+  repeating-linear-gradient(90deg, #3a4350 0 26px, #6c7783 26px 30px, #0000 30px 600px),
+  repeating-linear-gradient(90deg, #0000 0 300px, #0002 300px 302px, #0000 302px 600px); }
+.c-floor { background-color: #3a3f47; background-image: repeating-linear-gradient(0deg, #0004 0 3px, #0000 3px 120px), repeating-linear-gradient(90deg, #0003 0 3px, #0000 3px 120px); }
+.c-ceil { background-color: #2b3138; background-image: repeating-linear-gradient(0deg, #0000 0 260px, #fff3c4 260px 300px, #0000 300px 600px), linear-gradient(90deg, #1b1e22 0 6px, #0000 0 calc(100% - 6px), #1b1e22 0); }
+.c-end { background: #4a525c; border: 10px solid #2b3138; }
+.c-door { color: #f2d48a; border: 10px solid var(--brass); background: #2b3138; text-shadow: 0 3px 0 #000; }
+.c-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 28% 30% at 50% 46%, #000a, #0000 100%); }
+.wposter { color: var(--ink); background: linear-gradient(170deg, #f1e6c8, #dccaa0); border: 0; outline: 0; box-shadow: 0 0 0 10px #4a3622; }
+.wposter:hover, .wposter:focus-visible { background: #fff6d8; }
+.wposter h3 { color: var(--sblue); border-bottom: 6px solid var(--pink); }
+.c-nav button, .c-walk button { color: var(--cream); background: #2b3138e6; border-color: var(--brass); }
+.c-nav button.near, .c-nav button:hover, .c-walk button:hover { background: var(--brass); color: var(--ink); }
+.c-hint { color: #f4ecd8b0; text-shadow: 0 1px 0 #000; }
+.closeup { background: #0009; }
+.closeup-x { color: var(--cream); background: #2b3138; border-color: var(--brass); }
+.corridor .poster { color: var(--ink); border: 0; outline: 0; background: linear-gradient(170deg, #f1e6c8, #dccaa0); box-shadow: 0 0 0 8px #4a3622, 0 16px 30px #000a; text-shadow: none; }
+.corridor .poster h3 { color: var(--sblue); border-bottom: 4px solid var(--pink); }
+.corridor .poster .aside { color: #5b4a32; border-top-color: #b39d72; }
+.corridor .sp-pre { color: #7a6a4c; }
+.corridor .sp-row b { color: #fff; background: var(--sblue); }
+.corridor .sp-row:nth-child(n+5) b { background: #8a3f1a; }
+body:not([data-scene="gate"]) .hud-loc { flex: 0 1 auto; margin: 0 auto; padding: 0 .8rem; background: #2b3138e6; border: 1px solid var(--brass-dk); border-radius: 3px; }
+body:not([data-scene="gate"]) .langs { margin-left: 0; }
