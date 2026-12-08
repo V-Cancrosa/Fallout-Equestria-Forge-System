@@ -4,12 +4,20 @@
 
 Postać musi zjeść co najmniej **jeden pełny posiłek dziennie**. (s. 477, tabela XXXII)
 
+<div class="r-cards">
+<div class="r-card"><div class="r-card-h"><b>JEDZENIE</b><span>s. 477</span></div><div class="r-row"><em>Potrzeba</em><span class="r-chip">1 pełny posiłek / dobę</span></div><div class="r-row"><em>Bez tego</em><span class="r-chip">−1 do losowego atrybutu dziennie</span></div><div class="r-zero">3 tygodnie głodu — śmierć</div></div>
+<div class="r-card"><div class="r-card-h"><b>WODA</b><span>s. 478–479</span></div><div class="r-row"><em>Potrzeba</em><span class="r-chip">4 napoje / dobę</span><span class="r-chip">każdy na 6 h</span></div><div class="r-row"><em>Bez tego</em><span class="r-chip">etap co 6 h</span></div><div class="r-zero">etap 12 (3 doby) — zapaść</div></div>
+<div class="r-card"><div class="r-card-h"><b>SEN</b><span>s. 479–480</span></div><div class="r-row"><em>Potrzeba</em><span class="r-chip">kucyki 4 h / dobę</span><span class="r-chip">2 h na leżąco / 48 h</span><span class="r-chip">inne rasy 8 h</span></div><div class="r-row"><em>Bez tego</em><span class="r-chip">−1 INT i END co 2 h</span></div><div class="r-zero">48 h ponad normę — END ½ albo śmierć</div></div>
+</div>
+
 - Każdy dzień bez pełnego posiłku to **−1 tymczasowo do losowego atrybutu** (k6: 1 STR, 2 PER, 3 END, 4 CHA, 5 INT, 6 AGI; bez Szczęścia). Ten sam atrybut nie spada dwa dni z rzędu (rzut jeszcze raz). Atrybut może spaść do zera — to obezwładnia albo zabija.
 - Po **3 tygodniach** głodu postać umiera.
 - Jedzenie **wbrew diecie** rasy nie syci. Jedzenie niesycące nie chroni przed głodem, ale przez **8 godzin** pozwala nie odczuwać jego kar.
 - Po ponad tygodniu głodu jedzenie za 2 lub więcej posiłków trzeba utrzymać: **END ½** (poza Oatmeal i Slop).
 - Ponad 3 sycące posiłki dziennie, jedzone co najmniej 4 godziny od siebie, dają **+15 do rzutów END** do końca dnia.
 - **Ghule** nie jedzą — potrzebują co najmniej **5 radów na dobę**, inaczej głodują. **Alikorny** mogą zastąpić posiłek promieniowaniem.
+
+> **1.23:** kara za dzień głodu to **−5 do rzutów** losowym atrybutem (i jego umiejętnościami), nie −1 do atrybutu. Głód dłuższy niż tydzień ma w Core II osobne zasady. (s. 13; Core II)
 
 Dieta: kucyki, zebry, bawoły i osły są roślinożerne (mięso nie syci, chyba że Cannibal albo cecha Omnivore); gryfy, psy i minotaury jedzą wszystko.
 
@@ -45,6 +53,8 @@ Postać potrzebuje **4 nawadniających produktów na dobę** — każdy wystarcz
 
 Promieniowanie z otoczenia ma **poziomy 0–7**; dawka liczy się w radach na minutę, minus odporność. (s. 483–484, tabela XXXV)
 
+<div class="r-flow"><div class="r-node">200 radów<small>END −1</small></div><i>→</i><div class="r-node">400<small>END −2 · AGI −1</small></div><i>→</i><div class="r-node">600<small>+ STR −1</small></div><i>→</i><div class="r-node">800<small>END −3 · AGI −2 · STR −2</small></div><i>→</i><div class="r-node r-hot">1000<small>END 1/10 albo śmierć</small></div></div>
+
 | Poziom | Dawka | Gdzie |
 |---|---|---|
 | 0 | poniżej 5 radów na dobę | większość pustkowi |
@@ -57,6 +67,8 @@ Promieniowanie z otoczenia ma **poziomy 0–7**; dawka liczy się w radach na mi
 | 7 | ponad 1200 / min | zabija w mniej niż minutę |
 
 - Kary choroby popromiennej zależą od pochłoniętych radów (pod paskiem *Rady* na karcie): od 200 radów END −1, od 400 END −2 i AGI −1, od 600 także STR −1, od 800 END −3, AGI −2, STR −2.
+
+> **1.23:** kary choroby popromiennej i odwodnienia to premie do rzutu ×5: END −1 → −5 do rzutów END i jego umiejętności, AGI −2 → −10 itd. Próg ×10 atrybutu się nie zmienia. (s. 13)
 - **Silne napromieniowanie:** ponad 400 radów w krótkim czasie, nieusunięte przez 6 godzin — **END ¼**. Porażka: mutacja (wada Mutation). Krytyczna porażka: choroba popromienna — kary jak przy 800 radach i śmierć w ciągu doby, jeśli rady nie spadną.
 - **1000 radów:** od razu **END 1/10**, porażka — śmierć. Kary choroby liczą się w tym rzucie, więc zwykle ratuje tylko krytyczny sukces.
 - Ghule nie mają kar choroby popromiennej.

@@ -73,9 +73,10 @@ zostają po angielsku w obu językach. Wiadomości na czacie i utworzone dokumen
 w języku tego, kto je utworzył — np. tabele FoE zaimportowane po polsku zostaną po polsku, dopóki MG nie zaimportuje ich
 ponownie po angielsku. Tłumaczenie jest w pliku `lang/pl.mjs` (angielski tekst → polski).
 
-## Kompendium zasad
-Najważniejsze zasady systemu, własnymi słowami i z numerami stron podręcznika v1.22 — dla MG i dla graczy (na razie po polsku):
-zakładka **Kompendia** (ikona książek) → **„Zasady Fallout: Equestria (PL)”**. Pięć dzienników:
+## Zasady w oknie PipBucka
+Najważniejsze zasady systemu, własnymi słowami i z numerami stron podręcznika — dla MG i dla graczy (na razie po polsku):
+zakładka **Dzienniki** → przycisk **„Zasady Fallout: Equestria”**. Ramki „1.23” i „1.22” pokazują różnice edycji — świeci ta,
+w którą gra świat. Sześć rozdziałów:
 - **1. Testy i umiejętności** — test d100 i próg, MFD i kroki, krytyki, rzuty przeciwstawne, skradanie i światło, pomoc,
   karty szczęścia, S.P.E.C.I.A.L. i wartości pochodne, umiejętności, awans i tabela PD;
 - **2. Walka** — runda i inicjatywa, zaskoczenie, akcje i ruch, SATS, atak i zasięg, przeładowanie, strzał celowany i lokacje,
@@ -84,7 +85,11 @@ zakładka **Kompendia** (ikona książek) → **„Zasady Fallout: Equestria (PL
   magia jednorożców i alikornów, magia zebr, lot i manewry;
 - **4. Przetrwanie i pustkowia** — jedzenie i głód, picie i odwodnienie, promieniowanie, skażenie, sen, podróż,
   przeskok czasu (s. 477–487);
-- **5. Otoczenie i sprzęt** — zamki i wytrychy, terminale, bariery i osłona z Threshold, pogoda, kalendarz.
+- **5. Otoczenie i sprzęt** — zamki i wytrychy, terminale, bariery i osłona z Threshold, pogoda, kalendarz;
+- **6. Sprzęt, chemia i leczenie** — leczenie (mikstury, bandaże, talizmany, odpoczynek), chemia i uzależnienia, handel
+  i ceny, rzut przedmiotem i telekineza, naprawa, degradacja i warsztat, książki i magazyny.
+
+Rozdział 1 kończy strona **Edycje zasad: 1.23 i 1.22** — tabela różnic.
 
 **Okno zasad PipBucka:** przycisk **ZASADY** na górnym pasku karty postaci albo „Zasady Fallout: Equestria” w zakładce
 dzienników otwiera zasady w osobnym oknie w stylu PipBucka — spis rozdziałów po lewej, wyszukiwarka, przycisk wstecz,

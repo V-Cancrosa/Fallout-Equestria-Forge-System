@@ -5,6 +5,7 @@
  * ({{rule}}, ruleLink) na kartach, w oknach rzutów i na czacie.
  */
 import { t } from "./i18n.mjs";
+import { edition } from "./almanac.mjs";
 
 const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -74,7 +75,7 @@ export class FoeRulesReader extends ApplicationV2 {
         <button type="button" class="rules-back" ${this.history.length ? "" : "disabled"} title="${esc(t("Back"))}"><i class="fa-solid fa-arrow-left"></i></button>
         <input type="search" class="rules-search" value="${esc(this.query)}" placeholder="${esc(t("Search the rules…"))}"></div>
       <div class="rules-body"><nav class="rules-nav">${nav}</nav>
-        <article class="rules-content">${cur ? `<div class="rules-crumb">${esc(cur.chapter.name)}</div><h1>${esc(cur.name)}</h1>${cur.html}
+        <article class="rules-content" data-ed="${esc(edition())}">${cur ? `<div class="rules-crumb">${esc(cur.chapter.name)}</div><h1>${esc(cur.name)}</h1>${cur.html}
           <div class="rules-pager">${prev ? `<a data-page="${esc(prev.key)}"><i class="fa-solid fa-chevron-left"></i> ${esc(prev.name)}</a>` : "<span></span>"}${next ? `<a data-page="${esc(next.key)}">${esc(next.name)} <i class="fa-solid fa-chevron-right"></i></a>` : ""}</div>` : ""}</article></div>`;
   }
 

@@ -76,9 +76,35 @@ export function pageHtml(page, journals, marked) {
     links.push(`<a class="rules-link" data-page="${key}">${label ?? names.get(key)}</a>`);
     return `\u0000${links.length - 1}\u0000`;
   });
-  return marked.parse(md.trim(), { gfm: true, async: false })
+  return dress(marked.parse(md.trim(), { gfm: true, async: false })
     .replace(/\u0000(\d+)\u0000/g, (_, i) => links[Number(i)])
-    .trim();
+    .trim());
+}
+
+/** Ramka z cytatu wg pierwszego pogrubienia: „Na karcie” → uwaga, „Przykład” → przykład, „1.23”/„1.22” → edycja. */
+function box(inner) {
+  const lead = inner.match(/^\s*<p><strong>([^<]*)<\/strong>/)?.[1] ?? "";
+  const ed = lead.match(/^(1\.2[23])\b/)?.[1];
+  if (ed) return `<div class="r-ed" data-ed="${ed}">${inner.trim()}</div>`;
+  if (/^Przykład/i.test(lead)) return `<div class="r-example">${inner.trim()}</div>`;
+  if (/^Zasada domowa/i.test(lead)) return `<div class="r-note r-house">${inner.trim()}</div>`;
+  return `<div class="r-note">${inner.trim()}</div>`;
+}
+
+/**
+ * Wygląd jak w rozdziale 1 bez pisania HTML w każdym rozdziale: cytaty → ramki (box), odwołania do stron „(s. 12–14)”
+ * → plakietki r-pg, pierwszy akapit strony → wstęp r-lead.
+ */
+export function dress(html) {
+  let out = html.replace(/<blockquote>([\s\S]*?)<\/blockquote>/g, (_, inner) => box(inner));
+  out = out.replace(/ ?\(((?:rozdz\. \d+, )?(?:Core II,? )?s\. [^()]+?)\)/g, (m, ref, off, all) => {
+    // w nagłówkach tabel i w kodzie zostaje tekst
+    const before = all.slice(Math.max(0, off - 400), off);
+    if (/<(code|th)[^>]*>[^<]*$/.test(before)) return m;
+    return ` <span class="r-pg">${ref}</span>`;
+  });
+  if (out.startsWith("<p>")) out = out.replace(/^<p>([\s\S]*?)<\/p>/, '<div class="r-lead">$1</div>');
+  return out;
 }
 
 /** Treść okna: [{ key, name, pages: [{ key, name, html }] }]. */
