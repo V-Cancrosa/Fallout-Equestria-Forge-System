@@ -547,3 +547,4 @@ body:not([data-scene="gate"]) .langs { margin-left: 0; }
   .booth { width: 46%; } .booth .bubble { left: 104%; top: 10%; width: 108%; }
 }
 @media (prefers-reduced-motion: reduce) { .coupon.torn .c-top { animation: none; opacity: 0; } }
+.booth-sign { margin: 0 auto .35rem; font-size: 1.4rem; padding: .05rem .9rem; transform: rotateY(28deg); transform-origin: center; }
