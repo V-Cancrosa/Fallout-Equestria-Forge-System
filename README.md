@@ -317,7 +317,9 @@ Siodła bojowe i pancerze wspomagane (s. 161–170, 460):
   ze szkoleniem kary AGI z pancerza znikają. Talizman naprawczy (klucz przy pancerzu): 2 DT na lokację za jednostkę złomu.
 
 Obudowa PipBucka 2.0: postać z założonym PipBuckiem ma kartę w jego obudowie (rysunek własny, wektory i CSS, według
-dwóch szkiców PipBucka od autora kampanii). Kanciasta oliwkowa bryła z dużym ekranem, mosiężne zaokrąglone okucia
+dwóch szkiców PipBucka od autora kampanii). Kanciasta oliwkowa bryła z dużym ekranem
+16:9 (okno otwiera się na 1180 px szerokości; wysokość okna liczy się sama z szerokości, więc zmiana rozmiaru
+zachowuje proporcje ekranu), mosiężne zaokrąglone okucia
 z gwiazdkami na rogach, skórzane paski nad i pod obudową. U góry holotaśma z podpisem bieżącej zakładki (wsuwa się przy
 włączeniu, przy zmianie zakładki wyskakuje i wraca z nowym podpisem) i skrzydlata listwa z trzema kryształami S.A.T.S.
 (każdy to trzecia część maksimum; gasną z migotaniem, gdy ubywa SATS). W prawym górnym rogu czerwony POWER (zamyka

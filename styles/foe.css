@@ -1475,7 +1475,10 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
   --pb-pink: #e3a3bd; --pb-blue: #8ec0e3;
   --pb-brass: #c9a24e; --pb-brass-hi: #f1d58a; --pb-brass-lo: #6e5019;
   --pb-band: 58px;
-  display: grid; grid-template-columns: 120px minmax(0, 1fr) 80px; grid-template-rows: 46px minmax(0, 1fr) 78px;
+  /* ekran 16:9: szerokość okna wyznacza ekran, a wysokość okna liczy się sama (zmiana rozmiaru — tylko w poziomie) */
+  --pb-cols: 236px; /* boczne kolumny 120 + 80 i dwa odstępy po 18 */
+  container-type: inline-size; height: auto !important; min-width: 980px;
+  display: grid; grid-template-columns: 120px minmax(0, 1fr) 80px; grid-template-rows: 46px auto 78px;
   padding: calc(var(--pb-band) + 10px) 16px calc(var(--pb-band) + 14px); gap: 0 18px; overflow: visible; border: 0; border-radius: 0;
   background: none; box-shadow: none; pointer-events: none;
 }
@@ -1615,6 +1618,8 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 /* ekran w ramce — kanciasty, jak największy */
 .foe-rpg.application.pb-casing:not(.minimized) > .window-content {
   grid-column: 2; grid-row: 2; position: relative; z-index: 1; border-radius: 14px 14px 10px 10px; border: 11px solid var(--pb-dark);
+  /* szkło (wnętrze ramki 11 px) dokładnie 16:9 */
+  height: calc((100cqw - var(--pb-cols) - 22px) * 9 / 16 + 22px); min-height: 0; flex: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--pb-shell) 100%, #fff 22%), 0 0 0 5px #11130f, inset 0 0 30px rgba(0, 0, 0, .75), inset 0 0 2px #000;
 }
 /* panel boczny: przykręcone płytki (tarcze, tabliczka, Strain, kompas) */
