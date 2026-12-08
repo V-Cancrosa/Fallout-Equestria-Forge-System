@@ -352,7 +352,9 @@ Siodła bojowe i pancerze wspomagane (s. 161–170, 460):
   ze szkoleniem kary AGI z pancerza znikają. Talizman naprawczy (klucz przy pancerzu): 2 DT na lokację za jednostkę złomu.
 
 Obudowa PipBucka 2.0: postać z założonym PipBuckiem ma kartę w jego obudowie (rysunek własny, wektory i CSS, według
-dwóch szkiców PipBucka od autora kampanii). Kanciasta oliwkowa bryła z dużym ekranem, mosiężne zaokrąglone okucia
+dwóch szkiców PipBucka od autora kampanii). Kanciasta oliwkowa bryła z dużym ekranem
+16:9 (okno otwiera się na 1180 px szerokości; wysokość okna liczy się sama z szerokości, więc zmiana rozmiaru
+zachowuje proporcje ekranu), mosiężne zaokrąglone okucia
 z gwiazdkami na rogach, skórzane paski nad i pod obudową. U góry holotaśma z podpisem bieżącej zakładki (wsuwa się przy
 włączeniu, przy zmianie zakładki wyskakuje i wraca z nowym podpisem) i skrzydlata listwa z trzema kryształami S.A.T.S.
 (każdy to trzecia część maksimum; gasną z migotaniem, gdy ubywa SATS). W prawym górnym rogu czerwony POWER (zamyka
@@ -362,8 +364,9 @@ z nazwy przedmiotu), rurka Strain i kompas. Druga strona: bęben szczęścia (kl
 zmień liczbę kart; kręci się, gdy ubywa kart, i przy krytyku tej postaci na czacie: złoty błysk przy sukcesie, czerwony
 przy porażce), pokrętła BARWA (kolor ekranu) i EFEKT (linie CRT) oraz szczelina na holotaśmy. Kliknięcie w tarczę RADS,
 kryształy albo rurkę Strain otwiera okienko do zmiany wartości; tarcza TAINT przełącza na zakładkę WALKA z suwakiem
-skażenia. Zasoby nie zajmują wtedy ekranu. Zakładki — okrągłe mosiężne przyciski na listwie pod ekranem (STAT, WALKA,
-EKW., MAGIA, DANE, USTAW.); aktywny świeci bursztynowo i błyska przy przełączeniu. Ekran włącza się przy otwarciu
+skażenia. Zasoby nie zajmują wtedy ekranu. Zakładki — klawisze na listwie pod ekranem (STAT, WALKA,
+EKW., MAGIA, DANE, USTAW.) — duże prostokątne klawisze pod kopyto na całą szerokość ekranu; wciśnięty ma zapaloną
+bursztynową lampkę i błyska przy przełączeniu. Ekran włącza się przy otwarciu
 (igły tarcz wędrują od zera) i gaśnie przy zamknięciu; zwinięta dwuklikiem karta to metalowa listwa z diodą (animacje
 wyłącza „efekty karty” albo systemowe „ogranicz ruch”). Lewa albo prawa noga — ustawienie gracza („PipBuck na lewej czy
 prawej nodze”).

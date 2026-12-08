@@ -214,6 +214,9 @@ export function spinDrum(el, kind = "spend") {
   pulse(d, `pb-spin-${kind}`, 1700);
 }
 
+/** Szerokość okna z obudową przy otwarciu: ekran ok. 910 × 510 px (16:9). */
+export const CASING_WIDTH = 1180;
+
 /** Czy karta ma obudowę: postać z założonym PipBuckiem. */
 export const wearsPipbuck = actor => actor?.type === "character" && !!devices(actor).pipbuck;
 
@@ -281,8 +284,13 @@ export function applyCasing(app, actor) {
     await game.settings.set(F, "crtEffect", !get("crtEffect", true));
     syncKnobs(el);
   });
-  // pierwsze otwarcie karty — ekran się włącza
-  if (!app._pbPowered) { app._pbPowered = true; powerAnim(app, "on"); }
+  // pierwsze otwarcie karty — okno dość szerokie na duży ekran 16:9 (wysokość liczy CSS) i ekran się włącza
+  if (!app._pbPowered) {
+    app._pbPowered = true;
+    const w = Math.min(CASING_WIDTH, Math.max(980, (globalThis.innerWidth || CASING_WIDTH) - 40));
+    if ((app.position?.width ?? 0) < w) try { app.setPosition({ width: w }); } catch { /* okno bez pozycji */ }
+    powerAnim(app, "on");
+  }
   el.querySelector(":scope > .pb-power [data-pb-power]")?.addEventListener("click", ev => { ev.preventDefault(); app.close(); });
   syncCasingTabs(app);
   el.querySelectorAll(":scope > :is(.pb-top, .pb-side) [data-pb-meter]").forEach(b => {
