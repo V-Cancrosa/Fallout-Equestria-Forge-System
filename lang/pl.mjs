@@ -3115,6 +3115,8 @@ export default {
   "Choose {n} × +{v}": "Wybierz {n} × +{v}",
   "None.": "Brak.",
   "Racial skills": "Umiejętności rasowe",
+  "Drag or use the arrows to turn": "Przeciągnij albo użyj strzałek, żeby obrócić",
+  "turn": "obróć",
   "based on": "oparta na",
   "No zebra magic: instead of Magic +10, two different skills at +5 each (no starting recipes)": "Bez magii zebr: zamiast Magic +10 dwie różne umiejętności po +5 (bez receptur na start)",
   "Free earth pony perk": "Darmowy perk kucyka ziemskiego",

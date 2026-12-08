@@ -9,6 +9,7 @@ import { grantStartingSpells } from "./magic.mjs";
 import { grantStartingManeuvers } from "./flight.mjs";
 import { t, N_ } from "./i18n.mjs";
 import { is123 } from "./edition.mjs";
+import { raceTurnHTML, bindRaceTurn } from "./race-art.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applications.api;
 const P = "systems/foe-rpg/templates/creator";
@@ -116,6 +117,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
     // --- krok 1: rasa ---
     ctx.races = Object.entries(RACES).filter(([k]) => rulesOn() || !HOUSE_RACES.has(k) || k === st.race).map(([k, v]) => ({ k, label: v.label, sel: k === st.race }));
+    ctx.raceArt = raceTurnHTML(st.race, this.turnAngle ?? 1);
     ctx.raceAttrChips = race.attrs.from.map(k => ({ k, label: ATTRS[k], on: r.raceAttrs.includes(k) }));
     ctx.raceGroups = r.groups.map(g => ({
       n: g.n, value: g.value, chosenCount: g.chosen.length,
@@ -235,6 +237,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
   _onRender(context, options) {
     super._onRender?.(context, options);
     this.#applyFilter();
+    bindRaceTurn(this.element, i => { this.turnAngle = i; });
   }
 
   #applyFilter() {

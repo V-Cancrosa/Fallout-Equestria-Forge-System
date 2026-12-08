@@ -580,6 +580,29 @@ body[data-foe-crt="off"] .foe-card::after { display: none; }
 .foe-rpg .cr { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: .45rem; }
 .foe-rpg .cr-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: .35rem; }
 .foe-rpg .cr h3 { margin-top: .7rem; }
+.foe-rpg .cr-race-turn {
+  float: right; width: 200px; margin: .2rem 0 .4rem .9rem; padding: 0; text-align: center; user-select: none; outline: none;
+}
+.foe-rpg .cr-race-turn svg { display: block; width: 100%; height: auto; max-height: 300px; cursor: ew-resize; touch-action: none; }
+.foe-rpg .cr-race-turn .rt-view[hidden] { display: none; }
+.foe-rpg .cr-race-turn .fl { fill: color-mix(in srgb, var(--pip) 16%, #030604); }
+.foe-rpg .cr-race-turn .far { fill: color-mix(in srgb, var(--pip) 7%, #020302); }
+.foe-rpg .cr-race-turn .ol { fill: var(--pip); }
+.foe-rpg .cr-race-turn .fc-lines { fill: none; stroke: color-mix(in srgb, var(--pip) 32%, transparent); stroke-linejoin: round; }
+.foe-rpg .cr-race-turn .fc-lit { fill: color-mix(in srgb, var(--pip) 22%, transparent); stroke: none; }
+.foe-rpg .cr-race-turn .fc-dim { fill: color-mix(in srgb, #000 30%, transparent); stroke: none; }
+.foe-rpg .cr-race-turn .spark { fill: var(--pip-bright); filter: drop-shadow(0 0 3px var(--pip)); }
+.foe-rpg .cr-race-turn .wx { fill: color-mix(in srgb, var(--pip) 14%, transparent); }
+.foe-rpg .cr-race-turn .hole { fill: var(--pip-bg, #030604); }
+.foe-rpg .cr-race-turn .st { fill: color-mix(in srgb, var(--pip) 55%, #030604); }
+.foe-rpg .cr-race-turn .st-lines { fill: none; stroke: color-mix(in srgb, var(--pip) 55%, #030604); stroke-linecap: round; stroke-linejoin: round; }
+.foe-rpg .cr-race-turn .flst { fill: none; stroke: color-mix(in srgb, var(--pip) 16%, #030604); stroke-linecap: round; }
+.foe-rpg .cr-race-turn .ln { fill: none; stroke: var(--pip); stroke-linecap: round; stroke-linejoin: round; }
+.foe-rpg .cr-race-turn svg { filter: drop-shadow(0 0 3px var(--pip-glow)); }
+.foe-rpg .cr-race-turn figcaption { display: flex; justify-content: center; align-items: center; gap: .6rem; font-family: var(--foe-crt); font-size: 1.05rem; letter-spacing: .1em; text-transform: uppercase; color: var(--pip-mid); }
+.foe-rpg .cr-race-turn figcaption a { cursor: pointer; color: var(--pip); padding: 0 .3rem; }
+.foe-rpg .cr-race-turn figcaption a:hover { color: var(--pip-bright); text-shadow: 0 0 6px var(--pip-glow); }
+.foe-rpg .cr-race-turn:focus-visible { outline: 1px dashed var(--pip-mid); }
 .foe-rpg .cr h3 small { margin-left: auto; color: var(--pip-mid); font-size: .95rem; }
 
 .foe-rpg .cr-steps { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--pip-mid); }

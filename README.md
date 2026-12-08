@@ -1125,6 +1125,7 @@ zlecał, oglądał i zatwierdzał przed wydaniem. Zasady: Fallout: Equestria RPG
 https://v-cancrosa.github.io/Fallout-Equestria-Forge-System/
 
 Sylwetka kucyka z boku: „MLP template SVG — rotation chart” autorstwa Stabzor (DeviantArt, 2012; autor oznaczył pracę jako
-FREE — wolno jej używać), kształty w `module/body-side-data.mjs`, róg dorysowany. MLP:FiM © Lauren Faust i Hasbro.
+FREE — wolno jej używać), kształty w `module/body-side-data.mjs`, róg dorysowany. Ta sama praca (5 póz) daje obracanego kucyka w Kreatorze:
+`module/race-turn-data.mjs`, generowany z `tools/src/stabzor-rotation-chart.svg` przez `tools/build-race-turn.mjs`. MLP:FiM © Lauren Faust i Hasbro.
 Czcionki: VT323 i IBM Plex Mono (SIL Open Font License, pliki licencji w `fonts/`).
 Ikony stanów tokenów (`icons/status/`): Font Awesome Free 6.5.2 (CC BY 4.0, https://fontawesome.com/license/free) — informacja o licencji jest w każdym pliku.
