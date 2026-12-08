@@ -37,6 +37,7 @@
     var c = panel.querySelector('[name="c"]:checked'); if (c && c.value !== "green") q.set("c", c.value);
     var url = base + (q.toString() ? "?" + q.toString() : "");
     out.textContent = url;
+    foundryOut(url);
     clearTimeout(t); t = setTimeout(function () { if (!ops.hidden) view.src = url; }, 500);
   }
   panel.addEventListener("input", build);
@@ -100,6 +101,33 @@
   });
   render();
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+
+  // gotowe wartości do okna „Send url” modułu Inline Webviewer i kod Source HTML do dziennika
+  function nameNow() {
+    var f = function (n) { return panel.querySelector('[name="' + n + '"]').value.trim(); };
+    return f("n") || [f("t") || "STABLE-TEC", f("m").split("\n")[0].slice(0, 40)].filter(Boolean).join(" · ");
+  }
+  function htmlFor(url, name) {
+    var a = url.replace(/&/g, "&amp;").replace(/"/g, "&quot;"), n = name.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+    return '<div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:6px solid #3a4350">\n' +
+      '  <iframe src="' + a + '" title="' + n + '" width="100%" height="100%" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy"></iframe>\n</div>';
+  }
+  function wvMacro(url, name) {
+    return "// Inline Webviewer: pokaż ekran wszystkim graczom / show the screen to every player\n" +
+      "const wv = window.Ardittristan?.InlineViewer;\n" +
+      "if (!wv?.sendUrl) return ui.notifications.warn(\"Inline Webviewer: moduł wyłączony / module is off\");\n" +
+      "wv.sendUrl(" + JSON.stringify(url) + ", false, 800, 450, " + JSON.stringify(name) + ", \"\", []);\n";
+  }
+  function foundryOut(url) {
+    var name = nameNow();
+    sec.querySelector(".o-name").textContent = name;
+    sec.querySelector(".o-url").textContent = url;
+    sec.querySelector(".o-html").textContent = htmlFor(url, name);
+  }
+  sec.querySelectorAll("[data-cp]").forEach(function (b) {
+    b.addEventListener("click", function () { copy(sec.querySelector("." + b.dataset.cp).textContent, b); });
+  });
+  sec.querySelector(".r-wv").addEventListener("click", function (e) { copy(wvMacro(out.textContent, nameNow()), e.currentTarget); });
 
   // po odplombowaniu reaktor zostaje otwarty do zamknięcia karty
   var was = false; try { was = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
