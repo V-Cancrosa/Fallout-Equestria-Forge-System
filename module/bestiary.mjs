@@ -110,7 +110,7 @@ const norm = s => String(s ?? "").toLowerCase().replace(/\(.*?\)/g, "").replace(
 export function buildNpc(e, { catalog = {}, spells = [], maneuvers = [], spellItemData = null, maneuverItemData = null } = {}) {
   const has = !!e.a;
   const notes = [
-    `<p><i>${esc(BESTIARY_KINDS[e.kind] ?? "")}${e.group && e.group !== e.name ? ` · ${esc(e.group)}` : ""}${e.p ? ` · ${t("rulebook p. {p}", { p: e.p })}` : ""}${e.lvl ? ` · ${t("difficulty level {l}", { l: esc(e.lvl) })}` : ""}</i></p>`,
+    `<p><i>${esc(BESTIARY_KINDS[e.kind] ?? "")}${e.group && e.group !== e.name ? ` · ${esc(e.group)}` : ""}${e.p ? ` · ${t("rulebook p. {p}", { p: e.p })}` : ""}${e.p123 ? ` · ${t("v1.23 Core II p. {p}", { p: e.p123 })}` : ""}${e.lvl ? ` · ${t("difficulty level {l}", { l: esc(e.lvl) })}` : ""}</i></p>`,
     `<p>${esc(e.desc)}</p>`,
     e.ab ? `<h3>${t("Abilities")}</h3><p>${esc(e.ab)}</p>` : "",
     e.mv ? `<p><b>${t("Movement:")}</b> ${Object.entries(e.mv).map(([k, v]) => `${{ ground: t("mv|ground"), fly: t("fx|flight"), dig: t("mv|digging"), swim: t("mv|swimming"), sneak: t("mv|sneaking") }[k] ?? k} ${v} ft`).join(", ")}</p>` : "",
