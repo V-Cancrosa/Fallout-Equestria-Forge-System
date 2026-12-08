@@ -18,6 +18,7 @@
       <label>{{t "Name"}} <input type="text" name="name" value="{{st.name}}"></label>
       <label>{{t "Race"}} <select name="race">{{#each races}}<option value="{{k}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
     </div>
+    {{#if raceArt}}<div class="cr-race-art" role="img" aria-label="{{r.race.label}}" style="-webkit-mask-image:url('{{raceArt}}');mask-image:url('{{raceArt}}')"></div>{{/if}}
     <p class="cr-desc">{{r.race.desc}}</p>
     {{#if r.race.manual}}
       <label class="cr-line">{{t "Race name"}} <input type="text" name="raceName" value="{{st.raceName}}"></label>
