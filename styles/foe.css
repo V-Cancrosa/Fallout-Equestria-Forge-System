@@ -1253,6 +1253,7 @@ body[data-foe-crt="off"] .foe-rpg .term-boot::after { display: none; }
 .foe-rpg :is(.term-screen, .term-boot).kind-military.min-moi { --term: #e6dcff; }
 .foe-rpg :is(.term-screen, .term-boot).kind-military.min-mom { --term: #ffa3d7; }
 .foe-rpg :is(.term-screen, .term-boot).kind-military.min-mop { --term: #fff09a; }
+.foe-rpg :is(.term-screen, .term-boot).kind-military.min-oia { --term: #f2cf63; }
 /* logo producenta po załadowaniu: na środku, zmniejszane w małym oknie (znak VT323 ma 0,4 em szerokości) */
 .foe-rpg .term-boot { container-type: size; overflow: hidden; }
 .foe-rpg .term-boot.logo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; }
@@ -1980,21 +1981,25 @@ body:not([data-foe-crt="off"]) .foe-rpg .term-screen.grade-scrap .term-roll {
   position: absolute; inset: 8px; z-index: 0; pointer-events: none; border: 1px solid color-mix(in srgb, var(--term) 40%, transparent);
   clip-path: polygon(0 0, 22% 0, 22% 2px, 2px 2px, 2px 22%, 0 22%, 0 78%, 2px 78%, 2px calc(100% - 2px), 22% calc(100% - 2px), 22% 100%, 78% 100%, 78% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 78%, 100% 78%, 100% 22%, calc(100% - 2px) 22%, calc(100% - 2px) 2px, 78% 2px, 78% 0, 100% 0, 100% 100%, 0 100%);
 }
-.foe-rpg .term-screen .term-crest { display: block; width: 84px; height: 84px; margin: 0 auto .3rem; }
-.foe-rpg .term-screen .term-crest * {
-  stroke: color-mix(in srgb, var(--term) 70%, white); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round;
-  filter: drop-shadow(0 0 3px var(--term)) drop-shadow(0 0 10px var(--term));
+/* logo terminala (assets/terminals/*.svg, terminal-crests.mjs) — pełnokolorowe, z własnym tłem i ramką */
+.foe-rpg .term-crest { display: block; width: 96px; height: 96px; margin: 0 auto .3rem; border: 0; border-radius: 6px; object-fit: contain; user-select: none; }
+/* odsłanianie wiązką z góry na dół (zamiast dawnego rysowania linii) */
+body:not([data-foe-crt="off"]) .foe-rpg .term-crest:not(.damaged) { animation: term-draw 1.4s ease-out both; }
+/* złom: przygaszony, wyblakły, poszarpany poziomymi przerwami i migoczący */
+.foe-rpg .term-screen .term-crest.damaged {
+  width: 72px; height: 72px; opacity: .7; filter: saturate(.35) contrast(1.15) brightness(.9);
+  -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 7px, transparent 7px 9px, #000 9px 23px, transparent 23px 26px);
+  mask-image: repeating-linear-gradient(0deg, #000 0 7px, transparent 7px 9px, #000 9px 23px, transparent 23px 26px);
 }
-body:not([data-foe-crt="off"]) .foe-rpg .term-screen .term-crest:not(.damaged) * { stroke-dasharray: 900; stroke-dashoffset: 900; animation: term-draw 1.6s ease-out forwards; }
-/* złom: znak z przerwami w liniach, przygaszony, bez poświaty i bez rysowania */
-.foe-rpg .term-screen .term-crest.damaged { width: 64px; height: 64px; opacity: .7; }
-.foe-rpg .term-screen .term-crest.damaged * { stroke: var(--term); stroke-width: 6; stroke-linecap: butt; stroke-dasharray: 34 10 6 16; filter: none; }
 body:not([data-foe-crt="off"]) .foe-rpg .term-screen .term-crest.damaged { animation: term-flick 3.1s steps(1) infinite; }
 @keyframes term-flick { 0%, 100% { opacity: .7; } 47% { opacity: .25; } 48% { opacity: .7; } 73% { opacity: .45; } 74% { opacity: .7; } }
-@keyframes term-draw { to { stroke-dashoffset: 0; } }
+@keyframes term-draw {
+  0% { clip-path: inset(0 0 100% 0); filter: brightness(2.2); }
+  70% { clip-path: inset(0 0 0 0); filter: brightness(1.4); }
+  100% { clip-path: inset(0 0 0 0); filter: none; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .foe-rpg .term-screen :is(.term-head, .term-body, .term-noise, .term-roll, .term-crest, .term-crest *) { animation: none !important; }
-  .foe-rpg .term-screen .term-crest:not(.damaged) * { stroke-dashoffset: 0 !important; }
+  .foe-rpg .term-screen :is(.term-head, .term-body, .term-noise, .term-roll, .term-crest) { animation: none !important; }
   .foe-rpg .term-screen.grade-scrap :is(.term-noise, .term-roll) { display: none !important; }
 }
 
@@ -2008,14 +2013,9 @@ body:not([data-foe-crt="off"]) .foe-rpg .term-boot.grade-scrap pre { animation: 
 .foe-rpg .term-boot.grade-vector { font-family: "FoE Share Tech Mono", "Share Tech Mono", var(--foe-mono), monospace; letter-spacing: .05em; }
 .foe-rpg .term-boot .vbar { display: inline-block; width: min(60%, 320px); height: 10px; border: 1px solid color-mix(in srgb, var(--term) 60%, transparent); vertical-align: middle; }
 .foe-rpg .term-boot .vbar i { display: block; height: 100%; background: var(--term); box-shadow: 0 0 8px var(--term); transition: width .25s ease-out; }
-.foe-rpg .term-boot .crest-wrap .term-crest { width: min(180px, 40cqh); height: min(180px, 40cqh); }
-.foe-rpg .term-boot .crest-wrap .term-crest * {
-  stroke: color-mix(in srgb, var(--term) 70%, white); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round;
-  filter: drop-shadow(0 0 3px var(--term)) drop-shadow(0 0 10px var(--term));
-}
-body:not([data-foe-crt="off"]) .foe-rpg .term-boot .crest-wrap .term-crest * { stroke-dasharray: 900; stroke-dashoffset: 900; animation: term-draw 1.6s ease-out forwards; }
+.foe-rpg .term-boot .crest-wrap .term-crest { width: min(220px, 46cqh); height: min(220px, 46cqh); border-radius: 10px; }
 @media (prefers-reduced-motion: reduce) {
-  .foe-rpg .term-boot pre, .foe-rpg .term-boot .crest-wrap .term-crest * { animation: none !important; stroke-dashoffset: 0 !important; }
+  .foe-rpg .term-boot pre, .foe-rpg .term-boot .crest-wrap .term-crest { animation: none !important; }
 }
 
 /* pamięć sygnatur terminala (konfiguracja MG) */

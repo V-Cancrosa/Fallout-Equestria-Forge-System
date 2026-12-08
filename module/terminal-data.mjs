@@ -23,7 +23,8 @@ export const TERMINAL_KINDS = tfields({
 }, ["label"]);
 
 /**
- * Sześć Ministerstw (podręcznik, s. 66 — alfabetycznie, z klaczą, która nim kierowała). Terminal ministerialny ma
+ * Sześć Ministerstw (podręcznik, s. 66 — alfabetycznie, z klaczą, która nim kierowała) i Biuro Spraw Międzyministerialnych
+ * (O.I.A., księżniczka Luna) jako siódme. Terminal ministerialny ma
  * nagłówek, producenta, jedną linię testu przy starcie, logo (terminal-logos.mjs) i kolor ekranu swojego Ministerstwa.
  * Domyślnie Technologia Wojenna — tak wyglądały terminale „wojskowe” sprzed wyboru.
  */
@@ -33,7 +34,9 @@ export const MINISTRIES = tfields({
   moi: { label: N_("Image (Rarity)"), name: N_("MINISTRY OF IMAGE"), brand: "MINISTRY OF IMAGE — PUBLIC RELATIONS TERMLINK", line: N_("> IMAGE ARCHIVE .......... OK") },
   mom: { label: "Morale (Pinkie Pie)", name: N_("MINISTRY OF MORALE"), brand: "MINISTRY OF MORALE — OBSERVATION TERMLINK", line: N_("> LISTENING TALISMANS .... ACTIVE") },   // en=pl
   mop: { label: N_("Peace (Fluttershy)"), name: N_("MINISTRY OF PEACE"), brand: "MINISTRY OF PEACE — MEDICAL TERMLINK", line: N_("> MEDICAL DATABASE ....... OK") },
-  mwt: { label: N_("Wartime Technology (Applejack)"), name: N_("MINISTRY OF WARTIME TECHNOLOGY"), brand: "MINISTRY OF WARTIME TECHNOLOGY — SECURE TERMLINK", line: N_("> ENCRYPTION ............. ACTIVE") }
+  mwt: { label: N_("Wartime Technology (Applejack)"), name: N_("MINISTRY OF WARTIME TECHNOLOGY"), brand: "MINISTRY OF WARTIME TECHNOLOGY — SECURE TERMLINK", line: N_("> ENCRYPTION ............. ACTIVE") },
+  // siódme: Biuro Spraw Międzyministerialnych — nadzorowało sześć Ministerstw (księżniczka Luna)
+  oia: { label: N_("Interministry Affairs (Princess Luna)"), name: N_("OFFICE OF INTERMINISTRY AFFAIRS"), brand: "O.I.A. — INTERMINISTRY COORDINATION TERMLINK", line: N_("> MINISTRY LINKS ......... 6/6 OK") }
 }, ["label", "name", "line"]);
 /** Stan ekranu terminala: urządzenie z Pustkowi, sprawny sprzęt, ministerialny sprzęt sprzed wojny. */
 export const SCREEN_GRADES = tfields({
