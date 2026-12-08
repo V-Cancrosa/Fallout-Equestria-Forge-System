@@ -299,9 +299,14 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const pos = n => Math.max(0, n);
     ctx.attrs = Object.entries(ATTRS).map(([k, label]) => {
       const a = sys.attributes[k];
+      // stałe premie do rzutu (w 1.23 też tymczasowe zmiany ×5) są już w progach — jak przy umiejętnościach
+      const m = Number(a.fxRoll) || 0;
+      const sitList = list => list?.length ? list.map(v => `(${signed(v)})`).join(" ") : "";
       return {
         key: k, label, letter: label[0], rest: label.slice(1), ...a,
-        tn: pos(a.tn), q3: pos(Math.floor(a.tn * .75)), q2: pos(Math.floor(a.tn / 2)), q1: pos(Math.floor(a.tn / 4)), tnZero: a.tn <= 0,
+        tn: pos(a.tn + m), q3: pos(Math.floor(a.tn * .75) + m), q2: pos(Math.floor(a.tn / 2) + m), q1: pos(Math.floor(a.tn / 4) + m), tnZero: a.tn + m <= 0,
+        sitFx: sitList(a.fxSit), sitTip: tip(a.fxSitSources),
+        sitPts: sitList(a.sitPts), sitPtsTip: tip(a.sitPtsSources),
         fxLabel: a.fx ? signed(a.fx) : "", fxTip: tip(a.fxSources),
         tempLabel: a.temp ? signed(a.temp) : "", tempTip: tip(a.tempSources),
         rollLabel: a.fxRoll ? signed(a.fxRoll) : "", rollTip: tip(a.fxRollSources)

@@ -1,4 +1,4 @@
-import { actorEffects, sumFx, sourcesFx, hits, signed, targets } from "./effects.mjs";
+import { actorEffects, sumFx, sourcesFx, hits, signed, targets, effectOnRoll } from "./effects.mjs";
 import { waterWeight } from "./water-data.mjs";
 import { LAYER_CATEGORIES, defaultCover, layerPenalties, loadMovement, loadNote, sneakWeightPenalty } from "./combat.mjs";
 import { iconFor } from "./catalog-data.mjs";
@@ -129,7 +129,9 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
     const allFx = actorEffects(this.parent, { state: false });
     const fx = allFx.filter(e => !e.when);
     // sytuacyjne premie do rzutów wskazujące umiejętność wprost (np. Specialization: Sneak) — tylko do podglądu na karcie
-    const sitFx = allFx.filter(e => e.when && e.type === "skillRoll" && Number(e.value));
+    // oraz sytuacyjne zmiany atrybutów (Dressed for Success +1 CHA, Touched by Luna…) — liczone tak jak w oknie rzutu (effectOnRoll)
+    const sitFx = allFx.filter(e => e.when && Number(e.value));
+    const sitLine = (e, v) => `${e.source} ${signed(v)} — ${t(e.when)}`;
     const sum = (type, pred) => sumFx(fx, type, pred);
     const src = (type, pred) => sourcesFx(fx, type, pred);
     // Touched by the Sun (s. 124) jako jedyna cecha może zbić rangę poniżej 5 (do 0)
@@ -177,6 +179,22 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
         att.total = Math.max(0, att.base + att.temp);
       }
       att.tn = att.total * 10;
+      // sytuacyjne (zaznaczane w oknie rzutu): 1.22 — zmiana atrybutu w punktach przy wartości (rzut ×10, umiejętności ±5 za punkt);
+      // 1.23 — premia do rzutu ×5 (s. 13, 68), nie zmienia wartości atrybutu
+      att.sitPts = []; att.sitPtsSources = []; att.fxSit = []; att.fxSitSources = [];
+      for (const e of sitFx) {
+        if (e.type === "tempAttr" && !ed123) {
+          if (!hits(e.target, k)) continue;
+          att.sitPts.push(Number(e.value)); att.sitPtsSources.push(sitLine(e, Number(e.value)));
+          continue;
+        }
+        const r = effectOnRoll(e, { kind: "attr", attr: k });
+        if (!r.mod) continue;
+        att.fxSit.push(r.mod);
+        att.fxSitSources.push(e.type === "tempAttr"
+          ? `${e.source} ${signed(Number(e.value))} ${k.toUpperCase()} → ${t("roll")} ${signed(r.mod)} — ${t(e.when)}`
+          : sitLine(e, r.mod));
+      }
     }
     const tb = k => (ed123 ? a[k]?.tempBonus ?? 0 : 0);
     const luck = a.luck.base;
@@ -205,9 +223,15 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
         sk.fxRollSources.push(`${t("Temporary change")} ${attrKey.toUpperCase()} ${signed(att.tempBonus)}`);
       }
       sk.rollMod = sk.mod + sk.fxRoll;
-      const sit = sitFx.filter(e => targets(e.target).includes(k));
-      sk.fxSit = sit.map(e => Number(e.value));
-      sk.fxSitSources = sit.map(e => `${e.source} ${signed(Number(e.value))} — ${t(e.when)}`);
+      sk.fxSit = []; sk.fxSitSources = [];
+      for (const e of sitFx) {
+        const r = effectOnRoll(e, { kind: "skill", skill: k, skillAttr: attrKey });
+        if (!r.mod) continue;
+        sk.fxSit.push(r.mod);
+        sk.fxSitSources.push(e.type === "tempAttr"
+          ? `${e.source} ${signed(Number(e.value))} ${attrKey.toUpperCase()} → ${signed(r.mod)} — ${t(e.when)}`
+          : sitLine(e, r.mod));
+      }
     }
 
     const agi = a.agi.total;
