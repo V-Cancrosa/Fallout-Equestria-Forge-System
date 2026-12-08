@@ -232,13 +232,14 @@
   <text x="315" y="479" class="pin-t"><tspan data-l="en">ARCHIVE</tspan><tspan data-l="pl">ARCHIWUM</tspan></text></g>
   <text x="315" y="548" class="pin-s"><tspan data-l="en">rights, licences, thanks</tspan><tspan data-l="pl">prawa, licencje, podziękowania</tspan></text>
 </a>
-    <g class="room-off">
+    <a class="room-pin reactor-pin" href="#reaktor" data-go="reaktor"><title>Reactor / Reaktor</title>
       <rect class="r-frame" x="540" y="450" width="420" height="120" rx="3"/>
       <rect x="546" y="456" width="408" height="108" fill="#1d2126"/>
       <path d="M546 544 h408 v20 h-408 Z" fill="url(#w-hazard)"/>
       <circle cx="750" cy="512" r="24" fill="#2b3138" stroke="#c9a85a" stroke-width="4"/><path d="M750 512 l0 -16 M750 512 l14 8 M750 512 l-14 8" stroke="#c9a85a" stroke-width="6"/>
       <text x="750" y="477" class="pin-t r-off-t"><tspan data-l="en">REACTOR · SEALED</tspan><tspan data-l="pl">REAKTOR · ZAPLOMBOWANY</tspan></text>
-    </g>
+      <text x="750" y="536" class="pin-s"><tspan data-l="en">GM only · game screens</tspan><tspan data-l="pl">tylko MG · ekrany do gry</tspan></text>
+    </a>
   </svg>
   <svg class="map map-tall" viewBox="0 0 420 1010" role="group" aria-label="Rooms / Pomieszczenia">
     <defs>
@@ -327,13 +328,14 @@
   <text x="245" y="779" class="pin-t"><tspan data-l="en">ARCHIVE</tspan><tspan data-l="pl">ARCHIWUM</tspan></text></g>
   <text x="245" y="840" class="pin-s"><tspan data-l="en">rights, licences, thanks</tspan><tspan data-l="pl">prawa, licencje, podziękowania</tspan></text>
 </a>
-    <g class="room-off">
+    <a class="room-pin reactor-pin" href="#reaktor" data-go="reaktor"><title>Reactor / Reaktor</title>
       <rect class="r-frame" x="80" y="870" width="330" height="112" rx="3"/>
       <rect x="86" y="876" width="318" height="100" fill="#1d2126"/>
       <path d="M86 956 h318 v20 h-318 Z" fill="url(#t-hazard)"/>
       <circle cx="245" cy="928" r="24" fill="#2b3138" stroke="#c9a85a" stroke-width="4"/><path d="M245 928 l0 -16 M245 928 l14 8 M245 928 l-14 8" stroke="#c9a85a" stroke-width="6"/>
       <text x="245" y="897" class="pin-t r-off-t"><tspan data-l="en">REACTOR · SEALED</tspan><tspan data-l="pl">REAKTOR · ZAPLOMBOWANY</tspan></text>
-    </g>
+      <text x="245" y="948" class="pin-s"><tspan data-l="en">GM only · game screens</tspan><tspan data-l="pl">tylko MG · ekrany do gry</tspan></text>
+    </a>
   </svg>
   <nav class="map-list" aria-label="Rooms / Pomieszczenia">
     <a href="#terminal"><span data-l="en">Terminal</span><span data-l="pl">Terminal</span></a>
@@ -536,6 +538,49 @@
   </div>
 </section>
 
+<!-- ======================= 9. REAKTOR: dyspozytornia MG, ekrany do okna „Ekran PipBucka” ======================= -->
+<!-- Zamek tylko fabularny: hasło sprawdza przeglądarka (w kodzie jest jego skrót SHA-256). Nie chroni niczego tajnego. -->
+<section class="scene room reactor" id="reaktor" data-name-en="Reactor" data-name-pl="Reaktor">
+  <div class="room-frame" aria-hidden="true"></div>
+  <div class="back">
+    <form class="r-lock">
+      <svg class="r-hazard" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#1b1e22" stroke="#e8c25a" stroke-width="4"/><circle cx="30" cy="30" r="5" fill="#e8c25a"/><path d="M30 30 L30 8 A22 22 0 0 1 49 19 Z M30 30 L49 41 A22 22 0 0 1 11 41 Z M30 30 L11 19 A22 22 0 0 1 30 8 Z" fill="#e8c25a" transform="rotate(30 30 30)" opacity=".9"/></svg>
+      <h2 class="wall-title"><span data-l="en">Reactor · sealed</span><span data-l="pl">Reaktor · zaplombowany</span></h2>
+      <p class="r-who"><span data-l="en">Overseer and Game Master only. Enter the access code.</span><span data-l="pl">Tylko Nadzorca i Mistrz Gry. Podaj kod dostępu.</span></p>
+      <div class="r-keys"><input type="password" autocomplete="off" aria-label="Access code / Kod dostępu"><button type="submit"><span data-l="en">Unseal</span><span data-l="pl">Odplombuj</span></button></div>
+      <p class="r-err" hidden><span data-l="en">ACCESS DENIED. The incident has been reported to Security.</span><span data-l="pl">ODMOWA DOSTĘPU. Incydent zgłoszono Ochronie.</span></p>
+    </form>
+    <div class="r-ops" hidden>
+      <h2 class="wall-title"><span data-l="en">Reactor · game screens</span><span data-l="pl">Reaktor · ekrany do gry</span></h2>
+      <p class="wall-sub"><span data-l="en">Copy a screen's address and paste it into the <b>PipBuck screen</b> window in Foundry, then show it to the players.</span><span data-l="pl">Skopiuj adres ekranu i wklej go w okno <b>Ekran PipBucka</b> w Foundry, a potem pokaż graczom.</span></p>
+      <div class="r-grid">
+        <div class="r-panel">
+          <h3><span data-l="en">Stable-Tec announcement</span><span data-l="pl">Komunikat Stable-Tec</span></h3>
+          <label><span data-l="en">Header</span><span data-l="pl">Nagłówek</span><input name="t" maxlength="60" value="STABLE-TEC"></label>
+          <label><span data-l="en">Message</span><span data-l="pl">Treść</span><textarea name="m" rows="4" maxlength="600"></textarea></label>
+          <label><span data-l="en">Sender</span><span data-l="pl">Nadawca</span><input name="s" maxlength="40" placeholder="STABLE-TEC"></label>
+          <div class="r-colors" role="radiogroup" aria-label="Colour / Kolor">
+            <label><input type="radio" name="c" value="green" checked><i style="--c:#4dff8a"></i></label>
+            <label><input type="radio" name="c" value="amber"><i style="--c:#ffb547"></i></label>
+            <label><input type="radio" name="c" value="blue"><i style="--c:#5fd8ff"></i></label>
+            <label><input type="radio" name="c" value="white"><i style="--c:#e4f2e8"></i></label>
+            <label><input type="radio" name="c" value="red"><i style="--c:#ff5a48"></i></label>
+          </div>
+          <div class="copy"><code class="r-url"></code><button type="button" class="r-copy"><span data-l="en">Copy</span><span data-l="pl">Kopiuj</span></button></div>
+        </div>
+        <div class="r-panel r-view">
+          <h3><span data-l="en">Preview</span><span data-l="pl">Podgląd</span></h3>
+          <iframe class="r-frame-view" title="Preview / Podgląd" loading="lazy"></iframe>
+        </div>
+      </div>
+      <ul class="r-list">
+        <li class="soon"><b><span data-l="en">Stable board</span><span data-l="pl">Tablica Stajni</span></b> <small><span data-l="en">coming soon</span><span data-l="pl">wkrótce</span></small></li>
+      </ul>
+      <button type="button" class="r-relock"><span data-l="en">Seal the reactor</span><span data-l="pl">Zaplombuj reaktor</span></button>
+    </div>
+  </div>
+</section>
+
 <!-- ======================= 8. ARCHIWUM (stopka w całości) ======================= -->
 <section class="scene room" id="archiwum" data-name-en="Archive" data-name-pl="Archiwum">
   <div class="room-frame" aria-hidden="true"></div>
@@ -585,5 +630,6 @@
 
 <script src="scene.js"></script>
 <script src="vestibule.js"></script>
+<script src="reactor.js"></script>
 </body>
 </html>
