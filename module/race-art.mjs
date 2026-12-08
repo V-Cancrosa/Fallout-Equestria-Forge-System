@@ -31,13 +31,39 @@ export function hornPaths({ b1, b2, tip, bend = 0, grooves = 4 }) {
   return [{ c: "fl", d: outline }, { c: "ln", d: outline, w: 5.3 }, ...gr.map(d => ({ c: "ln", d, w: 3.4 }))];
 }
 
-// Dodatki rasy na każdą z 5 póz; under — za głową (rysowane przed pozą).
+// Dodatki rasy na każdą z 5 póz: under — za pozą (rysowane przed nią), over — na wierzchu.
 const UNICORN = {
-  front: { under: false, horn: { b1: [169, 54], b2: [201, 54], tip: [185, -22] } },
-  qfront: { under: false, horn: { b1: [262, 64], b2: [292, 74], tip: [305, -8], bend: -2 } },
-  side: { under: false, horn: { b1: [262, 50], b2: [294, 62], tip: [309, -16], bend: -2 } },
-  qback: { under: true, horn: { b1: [250, 84], b2: [278, 86], tip: [280, 6], bend: -3 } },
-  back: { under: true, horn: { b1: [176, 62], b2: [204, 62], tip: [190, 8] } }
+  front: { over: hornPaths({ b1: [169, 54], b2: [201, 54], tip: [185, -22] }) },
+  qfront: { over: hornPaths({ b1: [262, 64], b2: [292, 74], tip: [305, -8], bend: -2 }) },
+  side: { over: hornPaths({ b1: [262, 50], b2: [294, 62], tip: [309, -16], bend: -2 }) },
+  qback: { under: hornPaths({ b1: [250, 84], b2: [278, 86], tip: [280, 6], bend: -3 }) },
+  back: { under: hornPaths({ b1: [176, 62], b2: [204, 62], tip: [190, 8] }) }
+};
+
+// Złożone skrzydło pegaza, widok z boku (bark z przodu w 214,300, lotki do tyłu); inne pozy — przekształcenia.
+const WING_SIDE = "M214,300 C200,288 170,286 140,292 C118,296 100,302 86,312 C98,314 106,316 111,320 C103,326 97,334 94,343 "
+  + "C107,341 117,339 125,341 C121,347 119,353 119,359 C133,353 145,349 157,349 C181,350 206,342 216,328 C222,318 222,306 214,300 Z";
+const WING_SIDE_LINES = ["M111,320 C130,318 152,318 172,323", "M125,341 C142,337 160,337 182,339", "M206,304 C198,312 196,322 200,332"];
+const WING_FAR = "M198,288 C180,272 150,266 122,272 C138,278 160,283 178,292 Z";
+const wingAt = (ax, ay, sx = 1, sy = 1, far = false) => {
+  const t = `translate(${ax},${ay}) scale(${sx},${sy}) translate(-214,-300)`;
+  if (far) return [{ c: "far", d: WING_FAR, t }, { c: "ln", d: WING_FAR, t, w: 5.3 / Math.abs(sx) }];
+  return [{ c: "fl", d: WING_SIDE, t }, { c: "ln", d: WING_SIDE, t, w: 5.3 / Math.abs(sx) },
+    ...WING_SIDE_LINES.map(d => ({ c: "ln", d, t, w: 3.4 / Math.abs(sx) }))];
+};
+// Przód i tył: skrzydła wystają po bokach (za piersią / za zadem); prawe = lustro lewego względem osi cx.
+const WING_EDGE_FRONT = "M122,270 C100,272 85,291 85,312 C85,326 91,338 100,345 C98,335 100,327 104,321 C102,335 106,347 115,353 C115,341 117,333 121,327 L134,300 Z";
+const WING_EDGE_BACK = "M152,262 C128,255 104,264 97,285 C93,299 97,313 105,321 C105,311 109,303 115,299 C113,311 117,323 126,329 L152,302 Z";
+const edgePair = (d, cx) => {
+  const m = `translate(${2 * cx},0) scale(-1,1)`;
+  return [{ c: "fl", d }, { c: "ln", d, w: 5.3 }, { c: "fl", d, t: m }, { c: "ln", d, t: m, w: 5.3 }];
+};
+const PEGASUS = {
+  front: { under: edgePair(WING_EDGE_FRONT, 181) },
+  qfront: { under: wingAt(190, 270, .72, 1, true), over: wingAt(240, 304, .74, 1) },
+  side: { under: wingAt(206, 286, 1, 1, true), over: wingAt(212, 296) },
+  qback: { over: wingAt(262, 316, .82, 1) },
+  back: { under: edgePair(WING_EDGE_BACK, 178) }
 };
 
 // Zapas nad głową na róg (ta sama ramka dla wszystkich ras, żeby kucyk nie zmieniał rozmiaru)
@@ -45,24 +71,22 @@ const TOP = 40;
 
 const RACE_TURN = {
   earth: {},
-  unicorn: { add: UNICORN }
+  unicorn: { add: UNICORN },
+  pegGround: { add: PEGASUS },
+  pegDash: { add: PEGASUS },
+  pegEnclave: { add: PEGASUS }
 };
 
 export const hasRaceArt = key => key in RACE_TURN;
 
 const pathsSvg = ps => ps.map(p => `<path class="${p.c}" d="${p.d}"${p.t ? ` transform="${p.t}"` : ""}${p.w ? ` stroke-width="${p.w}"` : ""}/>`).join("");
 
-function addSvg(add) {
-  if (!add) return "";
-  return add.horn ? pathsSvg(hornPaths(add.horn)) : "";
-}
 
 export function viewSvg(view, mirror, race = {}) {
   const v = TURN_VIEWS[view], add = race.add?.[view];
   const body = `<g transform="${v.tf}">${pathsSvg(v.ps)}</g>`;
-  const extra = addSvg(add);
   const flip = mirror ? ` transform="translate(${TURN_BOX.w},0) scale(-1,1)"` : "";
-  return `<g${flip}>${add?.under ? extra + body : body + extra}</g>`;
+  return `<g${flip}>${pathsSvg(add?.under ?? [])}${body}${pathsSvg(add?.over ?? [])}</g>`;
 }
 
 export function raceTurnHTML(key, angle = 2) {
