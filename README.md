@@ -1,4 +1,4 @@
-# Fallout: Equestria RPG — system do Foundry VTT
+# Fallout: Equestria Role-Playing Game — system do Foundry VTT
 Nieoficjalny, fanowski. Zasady: Fallout: Equestria RPG System Core Rulebook v1.23 (do wyboru także v1.22 Legacy).
 
 **English:** an unofficial fan system for Foundry VTT (v13/v14) based on the Fallout: Equestria RPG System Core Rulebook v1.23 (the Legacy v1.22 rules stay available).
@@ -501,7 +501,7 @@ pojawiają się w oknie rzutu jako pola do zaznaczenia. Kreator nadaje efekty ws
 (s. 67–124) razem z wyborami gracza; własne cechy i perki można opisać edytorem efektów w karcie cechy.
 Kwadracik przy cesze na karcie wyłącza jej efekty.
 
-Wygląd: ekran PipBucka. W Ustawieniach gry → Fallout: Equestria RPG każdy gracz wybiera kolor ekranu
+Wygląd: ekran PipBucka. W Ustawieniach gry → Fallout: Equestria Role-Playing Game każdy gracz wybiera kolor ekranu
 (zielony / bursztynowy / niebieski / biały) i może wyłączyć linie skanowania. Rzuty na czacie pokazują
 drabinkę MFD: wymagany poziom (CEL), osiągnięty poziom (WYNIK) i progi wszystkich poziomów.
 
@@ -603,7 +603,7 @@ Animacje walki (atak bronią albo celowanym zaklęciem z zaznaczonym celem, klaw
   animacje JB2A; bez nich wbudowane efekty w stylu PipBucka (bez żadnych modułów). Na The Forge: Bazaar → Modules →
   wyszukaj „Sequencer” i „JB2A”, zainstaluj i włącz w świecie (Manage Modules). Modułu Automated Animations nie
   włączaj do ataków FoE — dublowałby animacje.
-- Opcje gracza (Ustawienia gry → Fallout: Equestria RPG): „Animacje walki i czarów” (wł./wył.) i „Animacje walki: wygląd” (JB2A,
+- Opcje gracza (Ustawienia gry → Fallout: Equestria Role-Playing Game): „Animacje walki i czarów” (wł./wył.) i „Animacje walki: wygląd” (JB2A,
   gdy są, albo zawsze wygląd PipBucka). Jeśli w Sequencerze MG zabronił graczom efektów, gracze widzą wygląd PipBucka.
 
 Animacje stanów na tokenach (idą za ikonami stanów w HUD tokena — także za tymi, które system zapala sam):
@@ -837,7 +837,7 @@ Kalendarz Equestrii (z modułem **Simple Calendar Reborn** — pełny kalendarz;
   Wigilia Serdeczności (24 grudnia), a do tego Ostatni Dzień (23 października 0 PA) i jego rocznica. 23 października
   to data Wielkiej Wojny z serii Fallout — kanon FoE jej nie podaje; MG przesunie notatkę w kalendarzu, jeśli chce.
 - Simple Calendar Reborn: przy pierwszym uruchomieniu świata z modułem MG dostaje pytanie, czy ustawić kalendarz
-  Equestrii (później: Ustawienia gry → Fallout: Equestria RPG → „Ustaw kalendarz Equestrii”). Okno pyta o rok startu,
+  Equestrii (później: Ustawienia gry → Fallout: Equestria Role-Playing Game → „Ustaw kalendarz Equestrii”). Okno pyta o rok startu,
   rok Ostatniego Dnia, datę (1 stycznia roku startu, 8:00) i święta (dodaje tylko brakujące). Zastępuje miesiące, dni
   i pory roku modułu; notatki zostają. Ciemny motyw modułu (domyślny) dostaje kolory PipBucka przy włączonym motywie
   interfejsu; motyw jasny i klasyczny zostają, jeśli gracz je wybierze.
@@ -1080,7 +1080,7 @@ i Chrysalis, te gry nie używają). Same zasady gier są jak w kasynach.
   wyniki na czacie”).
 
 Celownik S.A.T.S. (opcja, domyślnie wyłączona; na podstawie modułu foe-sats): MG włącza go w Ustawieniach gry →
-Fallout: Equestria RPG → „Celownik S.A.T.S. (opcja)”. Po namierzeniu celu (T) i zaznaczeniu SATS w oknie ataku
+Fallout: Equestria Role-Playing Game → „Celownik S.A.T.S. (opcja)”. Po namierzeniu celu (T) i zaznaczeniu SATS w oknie ataku
 kamera najeżdża na cel, a na ekranie pojawia się jego sylwetka V.A.T.S. z szansą trafienia każdej części ciała —
 klik ustawia strzał celowany i zaznacza SATS (jeśli wystarcza AP), Esc albo „Wyjdź z SATS” przywraca stan checkboxa
 sprzed otwarcia. Przycisk ⌖ przy „Cel ataku” otwiera celownik także przy niezaznaczonym SATS.
