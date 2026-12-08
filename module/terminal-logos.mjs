@@ -205,6 +205,24 @@ const MINISTRY_LOGOS = {
       "|_|  |_(_) \\/  \\/ (_)  |_|(_)"
     ],
     tagline: [N_("MINISTRY OF WARTIME TECHNOLOGY"), N_("AUTHORIZED PERSONNEL ONLY")]
+  },
+  oia: {
+    art: [
+      "          /\\",
+      "      .--'  '--.",
+      "     /  .-..-.  \\",
+      "    <  (  ()  )  >",
+      "     \\  '-''-'  /",
+      "      '--.  .--'",
+      "          \\/",
+      "",
+      "  ___      ___       _",
+      " / _ \\    |_ _|     / \\",
+      "| | | |    | |     / _ \\",
+      "| |_| |_   | |  _ / ___ \\ _",
+      " \\___/(_) |___|(_)_/   \\_(_)"
+    ],
+    tagline: [N_("OFFICE OF INTERMINISTRY AFFAIRS"), N_("SIX AS ONE")]
   }
 };
 
