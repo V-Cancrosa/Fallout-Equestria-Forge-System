@@ -5,7 +5,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ["pages/**", "fonts/**", "assets/frames/**", ".github/workflows/pages.yml"]
+    paths: ["pages/**", "fonts/**", "assets/frames/**", "module/creation-data.mjs", "lang/**", "tools/build-pages-races.mjs", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,12 +25,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Złóż stronę (pages/ + czcionki systemu)
         run: |
           mkdir -p _site/fonts
           cp -r pages/. _site/
           cp fonts/*.ttf fonts/OFL-*.txt _site/fonts/
           mkdir -p _site/img && cp assets/frames/frame-pc.webp _site/img/
+          # rasy do wydruku w przedsionku: prosto z danych kreatora postaci
+          node tools/build-pages-races.mjs _site/races.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
