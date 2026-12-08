@@ -3,6 +3,16 @@ import { CREATION, RACES, HINDRANCES, TRAITS, EARTH_PERKS, NPC_ARCHETYPES } from
 import { hits, CREATION_ONLY } from "./effects.mjs";
 import { evalLimit, GRANTS } from "./creation-limits.mjs";
 import { t, tn } from "./i18n.mjs";
+import { is123 } from "./edition.mjs";
+
+/** Atrybuty, które kucyk ziemski może wzmocnić obok END (1.23, s. 24). */
+export const EARTH_BOOST_ATTRS = ["str", "per", "cha", "int", "agi", "luck"];
+/** 1.23: wzmocnione atrybuty kucyka ziemskiego — premia do rzutu równa poziomowi (efekt „levelRoll” na cesze rasy). */
+export function earthFx(race, state = {}) {
+  if (!race?.earthPerk || !is123()) return [];
+  const pick = EARTH_BOOST_ATTRS.includes(state.earthBoost) ? state.earthBoost : "str";
+  return [{ type: "levelRoll", target: `end,${pick}`, value: 1, when: "" }];
+}
 
 const ATTR_KEYS = Object.keys(ATTRS);
 const RACIAL_SKILLS = Object.entries(SKILLS).filter(([, s]) => s.racial).map(([k]) => k);
@@ -22,6 +32,7 @@ export function defaultPcState(name = "") {
     zebraSplit: [],
     magicAttr: "int",
     earthPerk: "strongBack",
+    earthBoost: "str",       // 1.23: drugi wzmocniony atrybut kucyka ziemskiego (obok END)
     hindrances: [],
     traits: {},              // klucz → wybrany koszt (dla cech z zakresem kosztu)
     choices: {},             // „h:klucz” / „t:klucz” → { idWyboru: wartość | [wartości] }
@@ -242,7 +253,7 @@ export function computePc(state, pool = CREATION.pool) {
 
   // --- cechy do zapisania na karcie (z efektami) ---
   const features = [];
-  if (!race.manual) features.push({ kind: "other", key: "race", label: t("Race: {name}", { name: race.label }), desc: [race.desc, ...(race.notes ?? [])].join(" "), notes: race.notes, fx: race.fx ?? [], auto: true });
+  if (!race.manual) features.push({ kind: "other", key: "race", label: t("Race: {name}", { name: race.label }), desc: [race.desc, ...(race.notes ?? [])].join(" "), notes: race.notes, fx: [...(race.fx ?? []), ...earthFx(race, state)], auto: true });
   if (perk) features.push({ kind: "perk", key: "earthPerk", label: perk.label, desc: `${t("Free earth pony perk.")} ${perk.desc}`, fx: perk.fx ?? [], auto: true });
   features.push(...hList, ...tList);
 
@@ -385,7 +396,7 @@ export function computeNpc({ race: raceKey = "earth", archetype = "raider", leve
   const rankOf = (k, pts) => Math.min(100, Math.max(5, baseRank(attrs[attrOf(k)], attrs.luck) + (bonus[k] ?? 0)) + (tags.includes(k) ? 15 : 0) + pts);
 
   // punkty z awansów: 10 + INT/2 na poziom (+1 kucyk ziemski), rozdzielone wg wag archetypu
-  const perLevel = 10 + Math.floor(attrs.int / 2) + (race.earthPerk ? 1 : 0);
+  const perLevel = 10 + Math.floor(attrs.int / 2) + (race.earthPerk && !is123() ? 1 : 0);
   let pool = (lvl - 1) * perLevel;
   const points = {};
   const focus = Object.entries(arch.focus).filter(([k]) => usable(k));
@@ -448,7 +459,7 @@ export function buildNpcUpdate(opts, r) {
   }
   // rasa i jej darmowe cechy (np. Large) jako przedmioty z efektami
   const feats = [];
-  if (!r.race.manual) feats.push({ kind: "other", key: "race", label: t("Race: {name}", { name: r.race.label }), desc: [r.race.desc, ...(r.race.notes ?? [])].join(" "), fx: r.race.fx ?? [], auto: true });
+  if (!r.race.manual) feats.push({ kind: "other", key: "race", label: t("Race: {name}", { name: r.race.label }), desc: [r.race.desc, ...(r.race.notes ?? [])].join(" "), fx: [...(r.race.fx ?? []), ...earthFx(r.race, r.state ?? {})], auto: true });
   for (const tr of r.race.traits ?? []) {
     if (TRAITS[tr.key]) feats.push(resolveFeature("trait", tr.key, TRAITS[tr.key], tr.choices, { auto: true }));
   }

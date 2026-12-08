@@ -8,6 +8,7 @@
  *   - wykonanie: rzut Flight na MFD manewru (pogoda i ciężar ponad 100 lb doliczają się same),
  *   - upadek: 1d20 na 10 ft (kontrolowany 1d10), ignoruje DT pancerza, lokacja k8 (ze skrzydłami) albo k6; > 100 ft — każda lokacja.
  */
+import { withRules123 } from "./edition.mjs";
 import { tint } from "./dice3d.mjs";
 import { MFD_STEPS, LOCATIONS } from "./data.mjs";
 import { rollContext } from "./effects.mjs";
@@ -29,6 +30,7 @@ let cache = null;
 export function loadManeuvers() {
   cache ??= fetch(`systems/${game.system.id}/data/maneuvers.json`)
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then(list => withRules123("maneuvers", list))   // 1.23: opisy zmienione w podręczniku (edition.mjs)
     .catch(err => { cache = null; throw err; });
   return cache;
 }

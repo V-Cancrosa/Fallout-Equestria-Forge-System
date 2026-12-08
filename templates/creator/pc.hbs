@@ -54,6 +54,11 @@
         <h3>{{t "Free earth pony perk"}}</h3>
         <div class="cr-row">{{#each earthPerks}}<label class="cr-radio"><input type="radio" name="earthPerk" value="{{k}}" {{#if sel}}checked{{/if}}> <b>{{label}}</b> — {{desc}}</label>{{/each}}</div>
       {{/if}}
+      {{#if earthBoost}}
+        <h3>{{t "Earth Pony Dedication: boosted attribute"}}</h3>
+        <p class="hint">{{t "Endurance and the chosen attribute (and their skills) get a roll bonus equal to the character's level."}}</p>
+        <div class="cr-row">{{#each earthBoost}}<label class="cr-radio"><input type="radio" name="earthBoost" value="{{k}}" {{#if sel}}checked{{/if}}> <b>{{label}}</b></label>{{/each}}</div>
+      {{/if}}
 
       {{#if autoTraits}}<p class="cr-fixed">{{t "Free racial traits:"}} {{autoTraits}}</p>{{/if}}
       {{#if autoHindrances}}<p class="cr-fixed">{{t "Racial hindrances (mandatory):"}} {{autoHindrances}}</p>{{/if}}

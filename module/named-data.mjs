@@ -5,13 +5,15 @@
  *     efekt specjalny za 2 pkt (gdy broń żadnego nie ma), większa kość za 2 pkt na stopień (nie przy d12),
  *   - dystans (bez obszarowych): to samo + magazynek o jeden strzał, zasięg +5 ft (raz),
  *   - obszarowa: +1 kość (bezpośrednio i w 5 ft; maks. +2), magazynek, zasięg +5 ft (raz), −5 AP, −1 waga, efekt specjalny,
- *   - pancerz: +1d6 DT, −1 waga, +1 tymczasowy atrybut (maks. dwa różne), +5 do rzutów umiejętności (raz na umiejętność),
+ *   - pancerz: +1d6 DT, −1 waga, +1 tymczasowy atrybut (maks. dwa różne; w 1.23 +5 do rzutu), +5 do rzutów umiejętności
+ *     (raz na umiejętność; w 1.23 +3, s. 210),
  *     +2 do dwóch umiejętności, +5 maks. AP (do +25), efekt specjalny (wyposażenie zintegrowane).
  * Według podręcznika tak tworzy się je przy tworzeniu postaci; później MG traktuje to jako wskazówki.
  */
 import { isClose, isAoe } from "./combat.mjs";
 import { shiftDice } from "./ammo-data.mjs";
 import { t, tmap } from "./i18n.mjs";
+import { is123 } from "./edition.mjs";
 
 export const DIE_STEPS = [4, 6, 8, 10, 12];
 /** Niedozwolone jako dodany efekt specjalny (s. 205). */
@@ -47,8 +49,9 @@ export function armorOptions(a) {
   return [
     { key: "dt", label: "DT +1d6", cost: 1, max: 5 },
     ...((Number(a.weight) || 0) >= 1 ? [{ key: "weight", label: t("Weight −1"), cost: 1, max: Math.floor(Number(a.weight) || 0) }] : []),
-    { key: "attr", label: t("+1 temporary to an attribute (max. two different)"), cost: 1, max: 2, pick: "attr" },
-    { key: "skill5", label: t("+5 to skill rolls"), cost: 1, max: 3, pick: "skill" },
+    // 1.23 (s. 210): +5 do rzutów atrybutu zamiast +1 punktu, premia do umiejętności +3 zamiast +5
+    { key: "attr", label: is123() ? t("+5 temporary roll bonus to an attribute (max. two different)") : t("+1 temporary to an attribute (max. two different)"), cost: 1, max: 2, pick: "attr" },
+    { key: "skill5", label: is123() ? t("+3 to skill rolls") : t("+5 to skill rolls"), cost: 1, max: 3, pick: "skill" },
     { key: "skill2", label: t("+2 to rolls of two skills"), cost: 1, max: 2, pick: "skill2" },
     { key: "ap", label: t("+5 max. AP (up to +25)"), cost: 1, max: 5 },
     { key: "special", label: t("Integrated equipment (night vision, radio, filter, SATS interface…)"), cost: 1, max: 2, text: true },
@@ -115,7 +118,7 @@ export function applyArmorNaming(a, counts, { dtRolls = [], picks = {}, specials
   const dt = Math.max(0, (Number(a.dt) || 0) + dtRolls.reduce((sum, v) => sum + v, 0));
   const fx = [...(a.effects ?? [])];
   for (const k of (picks.attr ?? []).slice(0, Math.min(2, n("attr")))) fx.push({ type: "tempAttr", target: k, value: 1, when: "" });
-  for (const k of (picks.skill5 ?? []).slice(0, n("skill5"))) fx.push({ type: "skillRoll", target: k, value: 5, when: "" });
+  for (const k of (picks.skill5 ?? []).slice(0, n("skill5"))) fx.push({ type: "skillRoll", target: k, value: is123() ? 3 : 5, when: "" });
   for (const pair of (picks.skill2 ?? []).slice(0, n("skill2"))) fx.push({ type: "skillRoll", target: pair.join(","), value: 2, when: "" });
   if (n("ap")) fx.push({ type: "sats", target: "all", value: Math.min(25, 5 * n("ap")), when: "" });
   return {

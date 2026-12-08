@@ -8,6 +8,7 @@
  *   - Fixer znosi odstawienie, Mint-als zaostrzają je po każdym użyciu w uzależnieniu,
  *   - Dash + alkohol („krew ghula”): rzut END ½ albo zawał.
  */
+import { is123, patchChems123, TEMP_MULT, tempMod } from "./edition.mjs";
 import { tint } from "./dice3d.mjs";
 import { rollTest } from "./rolls.mjs";
 import { activeChems, addictionsOf, worldTime } from "./body.mjs";
@@ -27,6 +28,8 @@ let cache = null;
 export function loadChems() {
   cache ??= fetch(`systems/${game.system.id}/data/chems.json`)
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    // 1.23: opisy tymczasowych zmian atrybutów jako premie do rzutu (×5) — edition.mjs
+    .then(list => (is123() ? patchChems123(list) : list))
     .catch(err => { cache = null; throw err; });
   return cache;
 }
@@ -64,14 +67,14 @@ async function addictionCheck(actor, chem, group, penalty) {
   const sys = actor.system;
   const notes = [t("addiction chance −{n}", { n: penalty })];
   const endB = addictionBonus(actor, "end");
-  const endMsg = await rollTest(actor, { label: t("Addiction ({group}): END", { group }), baseTn: sys.attributes.end.tn, step: "1", mod: endB - penalty, notes: [...notes, ...(endB ? [t("features +{n}", { n: endB })] : [])] });
+  const endMsg = await rollTest(actor, { label: t("Addiction ({group}): END", { group }), baseTn: sys.attributes.end.tn, step: "1", mod: endB - penalty + tempMod(actor, "end"), notes: [...notes, ...(endB ? [t("features +{n}", { n: endB })] : [])] });
   const res = m => m?.getFlag?.(F, "test")?.result ?? m?.flags?.[F]?.test?.result ?? "fail";
   const endOk = ["success", "crit-success"].includes(res(endMsg));
   if (endOk) return { addicted: false, line: t("{group}: END passed — no addiction", { group }) };
   const personality = actor.items.some(i => i.type === "feature" && i.system?.active !== false && /addictive personality/i.test(i.name));
   if (personality) return { addicted: true, line: t("{group}: END failed, INT is forfeit (Addictive Personality) — ADDICTED", { group }) };
   const intB = addictionBonus(actor, "int");
-  const intMsg = await rollTest(actor, { label: t("Addiction ({group}): INT", { group }), baseTn: sys.attributes.int.tn, step: "1", mod: intB - penalty, notes: [...notes, ...(intB ? [t("features +{n}", { n: intB })] : [])] });
+  const intMsg = await rollTest(actor, { attr: "int", label: t("Addiction ({group}): INT", { group }), baseTn: sys.attributes.int.tn, step: "1", mod: intB - penalty + tempMod(actor, "int"), notes: [...notes, ...(intB ? [t("features +{n}", { n: intB })] : [])] });
   const intOk = ["success", "crit-success"].includes(res(intMsg));
   return intOk ? { addicted: false, line: t("{group}: END failed, INT passed — no addiction", { group }) } : { addicted: true, line: t("{group}: both rolls failed — ADDICTED", { group }) };
 }
@@ -155,7 +158,7 @@ export async function useChem(actor, item) {
   const groupsNow = new Set(chems.flatMap(c => c.groups ?? []));
   if (groupsNow.has("Dash") && groupsNow.has("Alcohol") && (chem.groups.includes("Dash") || chem.groups.includes("Alcohol"))) {
     lines.push(t("Dash + alcohol (“ghoul blood”): END ½ roll — failure is a heart attack without immediate help"));
-    await rollTest(actor, { label: t("Ghoul blood: heart attack (END)"), baseTn: sys.attributes.end.tn, step: "1/2", mod: 0, notes: [t("Dash + alcohol")] });
+    await rollTest(actor, { label: t("Ghoul blood: heart attack (END)"), baseTn: sys.attributes.end.tn, step: "1/2", mod: tempMod(actor, "end"), notes: [t("Dash + alcohol")] });
   }
 
   return ChatMessage.create({
@@ -195,11 +198,11 @@ export function chemRows(actor) {
   const fixer = act.some(c => c.fixer);
   return {
     active: act.map(c => ({ id: c.id, name: c.name, left: c.until ? formatLeft(c.until - now) : "", note: c.note,
-      fx: (c.fx ?? []).map(e => `${e.value > 0 ? "+" : ""}${e.value} ${e.type === "tempAttr" ? e.target.toUpperCase() : { sats: "AP", initiative: t("initiative"), dt: "DT", damage: t("dmg"), accuracy: t("accuracy"), satsRegen: t("AP/round"), radResist: t("% rad res."), wound: t("dmg/wound"), speed: "ft", attrRoll: t("END (poisons)") }[e.type] ?? e.type}`).join(", ") })),
+      fx: (c.fx ?? []).map(e => ({ ...e, value: e.type === "tempAttr" && is123() ? e.value * TEMP_MULT : e.value })).map(e => `${e.value > 0 ? "+" : ""}${e.value} ${e.type === "tempAttr" ? e.target.toUpperCase() : { sats: "AP", initiative: t("initiative"), dt: "DT", damage: t("dmg"), accuracy: t("accuracy"), satsRegen: t("AP/round"), radResist: t("% rad res."), wound: t("dmg/wound"), speed: "ft", attrRoll: t("END (poisons)") }[e.type] ?? e.type}`).join(", ") })),
     addictions: addictionsOf(actor).map(a => {
       const on = !fixer && !act.some(c => (c.groups ?? []).includes(a.group));
       const days = Math.floor((now - (a.since ?? now)) / 86400);
-      return { group: a.group, on, withdrawal: a.withdrawal + (a.level ? ` ${t("(worse by {n})", { n: a.level })}` : ""), long: days >= 30, days };
+      return { group: a.group, on, withdrawal: a.withdrawal + (a.level ? ` ${t("(worse by {n})", { n: a.level * (is123() ? TEMP_MULT : 1) })}` : ""), long: days >= 30, days };
     })
   };
 }
