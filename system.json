@@ -2,7 +2,7 @@
   "id": "foe-rpg",
   "title": "Fallout: Equestria Role-Playing Game",
   "description": "<p>Two hundred years after the megaspells fell, Equestria is a wasteland under a sky the Pegasi sealed shut. The Stable door rolls aside, and the world you were told about is gone: ruined cities full of scavengers, raiders and slavers, ghouls in the dark, the pink cloud on the horizon, and the voice of DJ Pon3 crackling through the static.</p><p>Who will you be out there? A unicorn with a half-learned spell, an earth pony who can fix anything with a wrench, a pegasus who fell from the clouds, a zebra alchemist, a bat pony, a changeling hiding in plain sight. Trade caps for ammo, make friends you can't afford to lose, choose who to save and who to leave behind, and find out how much of your heart the Wasteland lets you keep.</p><p><em>An unofficial fan system for the Fallout: Equestria Role-Playing Game v1.23 by Alex Georges (the Legacy v1.22 rules stay available).</em></p><ul><li>d100 roll-under with S.P.E.C.I.A.L., skills, luck and perks; character creator and levels</li><li>S.A.T.S. targeting, wounds and armor per body part; the rulebook’s catalog of weapons, armor and gear</li><li>Survival: food, water, sleep, radiation, taint, travel with random encounters</li><li>PipBuck-style sheets and interface, an in-game rules window</li><li>In English, with Polish as the first of many languages to come</li></ul><p>Not affiliated with the authors of Fallout or My Little Pony.</p>",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "authors": [{ "name": "V_Cancrosa" }],
   "compatibility": { "minimum": "13", "verified": "14" },
   "esmodules": ["module/foe.mjs"],
