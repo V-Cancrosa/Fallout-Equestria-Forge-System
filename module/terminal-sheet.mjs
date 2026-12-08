@@ -265,8 +265,8 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const words = (grade === "scrap" ? scrapLogo(logo0, seed).tagline : logo0.tagline).join("\n");
       if (grade === "vector") {
         box.innerHTML = `<div class="crest-wrap">${crestSvg(kind, kind === "military" ? ministryOf(ts) : null)}</div><pre class="tag"></pre>`;
-        drawCrest(box.querySelector(".crest-wrap svg"));
-        await sleep(still ? 200 : 1700);
+        drawCrest(box.querySelector(".crest-wrap svg"), { duration: 2200 });
+        await sleep(still ? 200 : 2300);
       } else {
         const logo = grade === "scrap" ? { ...logo0, ...scrapLogo(logo0, seed) } : logo0;
         box.innerHTML = `<pre class="art"></pre><pre class="tag"></pre>`;
