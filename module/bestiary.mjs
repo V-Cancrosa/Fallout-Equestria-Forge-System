@@ -110,7 +110,7 @@ const norm = s => String(s ?? "").toLowerCase().replace(/\(.*?\)/g, "").replace(
 export function buildNpc(e, { catalog = {}, spells = [], maneuvers = [], spellItemData = null, maneuverItemData = null } = {}) {
   const has = !!e.a;
   const notes = [
-    `<p><i>${esc(BESTIARY_KINDS[e.kind] ?? "")}${e.group && e.group !== e.name ? ` · ${esc(e.group)}` : ""}${e.p ? ` · ${t("rulebook p. {p}", { p: e.p })}` : ""}${e.lvl ? ` · ${t("difficulty level {l}", { l: esc(e.lvl) })}` : ""}</i></p>`,
+    `<p><i>${esc(BESTIARY_KINDS[e.kind] ?? "")}${e.group && e.group !== e.name ? ` · ${esc(e.group)}` : ""}${e.p ? ` · ${t("rulebook p. {p}", { p: e.p })}` : ""}${e.p123 ? ` · ${t("v1.23 Core II p. {p}", { p: e.p123 })}` : ""}${e.lvl ? ` · ${t("difficulty level {l}", { l: esc(e.lvl) })}` : ""}</i></p>`,
     `<p>${esc(e.desc)}</p>`,
     e.ab ? `<h3>${t("Abilities")}</h3><p>${esc(e.ab)}</p>` : "",
     e.mv ? `<p><b>${t("Movement:")}</b> ${Object.entries(e.mv).map(([k, v]) => `${{ ground: t("mv|ground"), fly: t("fx|flight"), dig: t("mv|digging"), swim: t("mv|swimming"), sneak: t("mv|sneaking") }[k] ?? k} ${v} ft`).join(", ")}</p>` : "",
@@ -124,8 +124,9 @@ export function buildNpc(e, { catalog = {}, spells = [], maneuvers = [], spellIt
   const items = [];
   const flags = { [F]: { bestiary: e.name, bestiaryKind: e.kind ?? "" } };
   const type = bestiaryType(e);
-  const art = e.icon ? { img: e.icon } : {};
-  const tex = e.icon ? { texture: { src: e.icon } } : {};
+  const pic = e.token ?? e.icon;   // token — obrazek stworzenia (assets/tokens), icon — rysunek z tools/build-item-icons
+  const art = pic ? { img: pic } : {};
+  const tex = pic ? { texture: { src: pic } } : {};
   if (!has) return { actor: { name: e.name, type, ...art, system, flags, prototypeToken: { disposition: -1, actorLink: false, ...tex } }, items };
 
   const level = Math.max(1, firstNum(e.lvl) || 1);

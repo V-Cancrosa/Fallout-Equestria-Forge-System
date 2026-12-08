@@ -1,11 +1,11 @@
 /**
  * Okno „Protokół zasad” (MG): edycja podręcznika — dwie karty obok siebie (Legacy 1.22 / 1.23) — i baner dodatku
- * Wanderer's Almanac pod nimi. Pokazuje się raz w nowym świecie; potem przycisk w Ustawieniach Fallout: Equestria
- * (Narzędzia MG). Istniejące światy dostają bez pytania Legacy 1.22 z Almanachem — grają dalej jak dotąd.
+ * Wanderer's Almanac pod nimi. Pokazuje się raz w nowym świecie (wybrana 1.23); potem przycisk w Ustawieniach
+ * Fallout: Equestria (Narzędzia MG). Istniejące światy zostają przy tym, co mają (bez zapisu — Legacy 1.22).
  * Grafiki: assets/protocol/{legacy,core,almanac}.webp (Vince), a do tego czasu zastępcze .svg.
  */
 import { t } from "./i18n.mjs";
-import { EDITIONS_OPEN, almanacOn, rulesOn, edition } from "./almanac.mjs";
+import { EDITIONS_OPEN, EDITION_NEW_WORLD, almanacOn, rulesOn, edition } from "./almanac.mjs";
 
 const F = "foe-rpg";
 const { ApplicationV2 } = foundry.applications.api;
@@ -33,13 +33,14 @@ export class FoeProtocol extends ApplicationV2 {
         <span class="pc-radio"></span>${open ? "" : `<span class="pc-tag">${esc(t("SOON"))}</span>`}
         <img class="pc-art" src="${IMG(`${img}.webp`)}" data-fallback="${IMG(`${img}.svg`)}" alt="">
         <span class="pc-body"><span class="pc-ver">${esc(ver)}</span><span class="pc-name">${esc(name)}</span><span class="pc-desc">${esc(desc)}</span>
-        ${open ? "" : `<span class="pc-lock">${esc(t("Waiting for the author's consent: the 1.23 rulebook isn't published yet."))}</span>`}</span></a>`;
+        </span></a>`;
     };
     return `<p class="pc-sub">${esc(t("The rules for this world (GM). You can change them later in the Fallout: Equestria settings."))}</p>
       <div class="pc-cards">
         ${card("1.22", "legacy", "LEGACY · v1.22", "Stable-Tec: A Brighter Future", t("The pre-war promise. The classic rules of the 1.22 rulebook — a complete base, frozen in time before the megaspells fell."))}
-        ${card("1.23", "core", "CORE · v1.23", "Equestrian Wasteland: 200 Years After", t("Reality strikes. The updated 1.23 rules — roll bonuses instead of attribute points and other changes. The window will show what was added, removed and changed."))}
+        ${card("1.23", "core", "CORE · v1.23", "Equestrian Wasteland: 200 Years After", t("Reality strikes. The 1.23 rules — the system's main rule set: temporary attribute changes become roll bonuses (×5, they don't stack), earth ponies get a roll bonus equal to their level, donkeys roll twice on CHA and INT, and more."))}
       </div>
+      ${this.pick === "1.23" ? `<ul class="pc-changes">${CHANGES_123().map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
       <a class="pc-banner ${this.wa ? "on" : ""}" data-action="almanac" role="switch" aria-checked="${this.wa}">
         <img class="pc-art" src="${IMG("almanac.webp")}" data-fallback="${IMG("almanac.svg")}" alt="">
         <span class="pc-body"><span class="pc-ver">${esc(t("ADD-ON · OUR RULES AND LOOKS"))}</span><span class="pc-name">Wanderer's Almanac</span>
@@ -81,6 +82,16 @@ export class FoeProtocol extends ApplicationV2 {
   }
 }
 
+/** Co zmienia 1.23 w systemie (krótko, do okna protokołu). */
+const CHANGES_123 = () => [
+  t("Temporary attribute changes (chems, food, alcohol, clothing, armor, perks, illness) are roll bonuses: 1 point of 1.22 = +5 to the attribute's rolls and its skills. The attribute itself doesn't change."),
+  t("Temporary bonuses don't stack: the strongest bonus and the strongest penalty to an attribute count."),
+  t("Derived values: AGI — SATS ±5 per 5, movement ±5 ft per 10, sneaking ±5 ft per 20, flight ±5 ft per 5; END — wounds to maim ±1 per 5, to cripple ±1 per 10; STR — carry weight + the bonus; AGI penalties lower the initiative ¼ value."),
+  t("Earth ponies: END and one chosen attribute get a roll bonus equal to the level (instead of +1 skill point per level)."),
+  t("Donkeys: rolls based on CHA or INT are rolled twice — the better one counts."),
+  t("Named armor: +3 to skill rolls instead of +5. Healing talismans hold 60 charges. With ≤ 1 working leg you drag along at 5 ft per two actions.")
+];
+
 export function openProtocol() {
   if (!game.user.isGM) return ui.notifications.warn(t("Only the GM sets the rules protocol."));
   const open = foundry.applications.instances?.get?.("foe-protocol");
@@ -109,7 +120,7 @@ export function registerProtocol() {
   game.settings.registerMenu(F, "protocolMenu", {
     name: "Rules protocol",
     label: "Open",
-    hint: "The rulebook edition (Legacy 1.22; 1.23 later) and the Wanderer's Almanac add-on — our rules and looks beyond the rulebook.",
+    hint: "The rulebook edition (1.23 or Legacy 1.22) and the Wanderer's Almanac add-on — our rules and looks beyond the rulebook.",
     icon: "fa-solid fa-book-atlas",
     type: Menu,
     restricted: true
@@ -122,5 +133,10 @@ export function registerProtocol() {
   });
   Hooks.once("ready", async () => {
     game.socket?.on?.(`system.${F}`, p => { if (p?.kind === "protocol-reload") window.location.reload(); });
+    // nowy świat (bez aktorów, scen i dzienników): od razu 1.23 i okno protokołu do potwierdzenia
+    if (!game.user.isGM || game.settings.get(F, "protocolSet")) return;
+    if (!isFreshWorld({ actors: game.actors?.size, scenes: game.scenes?.size, journal: game.journal?.size })) return;
+    await game.settings.set(F, "rulesEdition", EDITION_NEW_WORLD);
+    openProtocol();
   });
 }

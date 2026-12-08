@@ -6,6 +6,7 @@
  * Spotkania losowe co 4 h (w drodze i na postoju) z tabeli „Spotkania losowe”: podróż staje w chwili spotkania,
  * karta ma przycisk „Kontynuuj podróż” na resztę trasy.
  */
+import { tempMod } from "./edition.mjs";
 import { t, N_ } from "./i18n.mjs";
 import { trackedActors } from "./survival.mjs";
 import { travelSleepHint } from "./sleep.mjs";
@@ -39,7 +40,7 @@ function members() {
   const onScene = new Set([...(scene?.tokens ?? [])].map(td => td.actor?.id));
   return trackedActors().map(a => ({
     id: a.id, name: a.name, speed: Number(a.system.speed) || 0, fly: Number(a.system.flySpeed) || 0, canFly: !!a.system.canFly,
-    end: Number(a.system.attributes?.end?.tn) || 0, flight: Number(a.system.skills?.flight?.tn) || 0,
+    end: (Number(a.system.attributes?.end?.tn) || 0) + tempMod(a, "end"), flight: Number(a.system.skills?.flight?.tn) || 0,
     pace: !onScene.size || onScene.has(a.id)
   }));
 }

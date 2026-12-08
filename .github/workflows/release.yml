@@ -65,6 +65,10 @@ jobs:
         if: steps.check.outputs.exists != 'true'
         run: node tools/boot-check.mjs
 
+      - name: Sprawdź zasady edycji 1.23
+        if: steps.check.outputs.exists != 'true'
+        run: node tools/edition-check.mjs
+
       - name: Zbuduj kompendium zasad
         if: steps.check.outputs.exists != 'true'
         run: |

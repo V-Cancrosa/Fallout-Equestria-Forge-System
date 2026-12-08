@@ -1,7 +1,7 @@
 # Fallout: Equestria RPG — system do Foundry VTT
-Nieoficjalny, fanowski. Zasady: Fallout: Equestria RPG System Core Rulebook v1.22.
+Nieoficjalny, fanowski. Zasady: Fallout: Equestria RPG System Core Rulebook v1.23 (do wyboru także v1.22 Legacy).
 
-**English:** an unofficial fan system for Foundry VTT (v13/v14) based on the Fallout: Equestria RPG System Core Rulebook v1.22.
+**English:** an unofficial fan system for Foundry VTT (v13/v14) based on the Fallout: Equestria RPG System Core Rulebook v1.23 (the Legacy v1.22 rules stay available).
 The whole system is in English, with the rulebook's terms; a Polish translation can be switched on per player.
 Made by V-Cancrosa; the code was written by Claude (Anthropic's AI assistant) under V-Cancrosa's direction and review.
 Language: *Configure Settings → System Settings → “Language (Fallout: Equestria)”* — Same as Foundry / English / Polski
@@ -18,10 +18,22 @@ Strzałka przywraca wartość domyślną, „Zapisz” zapisuje wszystkie zmiany
 zmieniają swoje ustawienia (wygląd, dźwięk, animacje); światowe widzą tylko do odczytu. Przyciski narzędzi MG
 (ustawienia tokenów, własne wyglądy kart, kalendarz w Simple Calendar) są w kategorii „Narzędzia MG”.
 
-## Podręcznik 1.22 i Wanderer's Almanac
+## Podręcznik 1.23, Legacy 1.22 i Wanderer's Almanac
 
-System działa według podręcznika **1.22 (Legacy)**. Wdrażamy wersję 1.23 — pojawi się, gdy zgodzi się autor podręcznika
-(w oknie **Protokół zasad**, Ustawienia → Narzędzia MG, karta 1.23 ma na razie napis „WKRÓTCE”).
+Podstawowy zbiór zasad systemu to podręcznik **1.23** (Core I i Core II). Edycję świata wybiera MG w oknie
+**Protokół zasad** (Ustawienia → Narzędzia MG): nowe światy startują z 1.23, istniejące zostają przy tym, co miały
+(bez zapisanego protokołu — **1.22 Legacy**), dopóki MG nie przełączy. Co 1.23 zmienia w systemie:
+- **Tymczasowe zmiany atrybutów to premie do rzutu** (chemia, jedzenie, alkohol, ubrania, pancerze, perki, wady,
+  choroby): punkt z 1.22 = +5 do rzutów atrybutu i jego umiejętności (wyjątki ×10: Dressed for Success, Rad Sight).
+  Atrybut się nie zmienia (wymagania perków, próg ×10). Premie się nie sumują — liczy się największa premia
+  i największa kara. Wartości pochodne: SATS ±5 na 5 pkt AGI, ruch ±5 ft na 10, skradanie ±5 ft na 20, lot ±5 ft na 5;
+  rany do zmasakrowania ±1 na 5 pkt END, do okaleczenia ±1 na 10; udźwig + premia STR; pula strain ±1 na 5 pkt END/INT
+  (nasze odczytanie); kary AGI obniżają wartość ¼ do inicjatywy. Opisy w katalogu i przy chemii pokazują wartości ×5.
+- **Kucyki ziemne**: END i jeden wybrany atrybut (kreator) dostają premię do rzutów równą poziomowi — zamiast
+  +1 punktu umiejętności na poziom. Postać sprzed 1.23 ma automatycznie tylko END; drugi atrybut doda kreator.
+- **Osły**: rzuty na CHA i INT (i ich umiejętności) — dwie kości, liczy się lepsza.
+- Pancerz nazwany: +3 do rzutów umiejętności zamiast +5; talizman leczący — 60 ładunków; przy ≤ 1 sprawnej nodze
+  postać czołga się 5 ft na dwie akcje.
 
 Wszystko, co dodaliśmy ponad podręcznik, jest w dodatku **Wanderer's Almanac** — **domyślnie wyłączonym**, w dwóch
 częściach (Ustawienia Fallout: Equestria → kategoria „Wanderer's Almanac”; zmiana przeładowuje grę u wszystkich):

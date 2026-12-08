@@ -3,7 +3,8 @@
  * Strony w komentarzach odnoszą się do podręcznika.
  */
 import { ATTRS, SKILLS, LOCATIONS } from "./data.mjs";
-import { N_, tfields } from "./i18n.mjs";
+import { t, N_, tfields } from "./i18n.mjs";
+import { is123 } from "./edition.mjs";
 
 // ---------- Zasady ogólne (s. 51–52, 62) ----------
 export const CREATION = {
@@ -44,13 +45,20 @@ const LP = { lockpick: -10 };
 export const RACES = tfields({
   earth: {
     label: "Earth Pony",
-    desc: "Versatile and strong. Two racial points, a free 1-point trait, +1 skill point every level.",
+    // 1.23 (s. 24): zamiast +1 punktu umiejętności na poziom — premia do rzutów END i wybranego atrybutu równa poziomowi
+    get desc() {
+      return is123() ? t("Versatile and strong. Two racial points, a free 1-point trait, a roll bonus equal to the level to END and one chosen attribute.")
+        : t("Versatile and strong. Two racial points, a free 1-point trait, +1 skill point every level.");
+    },
     attrs: { pick: 2, from: ["str", "end", "int"] },
     skills: { fixed: LP, picks: [{ n: 2, value: 5, from: ["science", "repair", "unarmed", "bigGuns", "survival"] }] },
     freeTraitPoints: 1,
     earthPerk: true,
-    notes: ["Earth Pony Dedication: +1 skill point every level.",
-      "May take Ricochet as a 1-point trait, and Cyberpony without GM approval."]
+    get notes() {
+      return [is123() ? t("Earth Pony Dedication: END and one chosen attribute (not END) are boosted — they and their skills get a roll bonus equal to the character's level.")
+        : t("Earth Pony Dedication: +1 skill point every level."),
+      t("May take Ricochet as a 1-point trait, and Cyberpony without GM approval.")];
+    }
   },
   unicorn: {
     label: "Unicorn",

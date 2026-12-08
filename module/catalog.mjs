@@ -1,4 +1,5 @@
 import { rulesOn } from "./almanac.mjs";
+import { is123, patchCatalog123, patchLists123 } from "./edition.mjs";
 import { WEAPON_KINDS, ARMOR_KINDS, GEAR_KINDS, catalogItem, priceOf } from "./catalog-data.mjs";
 import { SKILLS, LOCATIONS } from "./data.mjs";
 import { shortFx } from "./effects.mjs";
@@ -20,7 +21,9 @@ let cache = null;
 export function loadCatalog() {
   const get = name => fetch(`systems/${game.system.id}/data/${name}`).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
   cache ??= Promise.all([get("catalog.json"), get("spells.json").catch(() => []), get("recipes.json").catch(() => []), get("maneuvers.json").catch(() => []), get("perks.json").catch(() => []), get("bestiary.json").catch(() => []), get("vehicles.json").catch(() => []), get("cyber.json").catch(() => [])])
-    .then(([cat, spells, recipes, maneuvers, perks, bestiary, vehicles, cyber]) => ({ ...cat, spells, recipes, maneuvers, perks, bestiary, vehicles, cyber, ammo: Object.values(SPECIAL_AMMO), traits: featureEntries() }))
+    .then(([cat, spells, recipes, maneuvers, perks, bestiary, vehicles, cyber]) => ({ ...(is123() ? patchCatalog123(cat) : cat), spells, recipes, maneuvers, perks, bestiary, vehicles, cyber, ammo: Object.values(SPECIAL_AMMO), traits: featureEntries() }))
+    // 1.23: opisy zaklęć, receptur i manewrów zmienionych w podręczniku (data/rules-1.23.json)
+    .then(d => (is123() ? get("rules-1.23.json").then(o => ({ ...d, ...patchLists123(d, o) })).catch(() => d) : d))
     .catch(err => { cache = null; throw err; });
   // bez Wanderer's Almanac: tylko podręcznik 1.22 — bez stworzeń ze statystykami domowymi (Timberwolf) i bez pojazdów
   return cache.then(d => (rulesOn() ? d : { ...d, bestiary: d.bestiary.filter(e => !e.hr), vehicles: [] }));
@@ -114,7 +117,7 @@ function rowOf(tab, e, i, actor = null) {
     const areas = (e.ar ?? []).map(([l, dt]) => `${l} ${dt}`).join(", ");
     return {
       i, name: e.name, notes: e.desc, search: `${e.name} ${e.group ?? ""}`.toLowerCase(), kind: `${e.kind}${e.a ? " S" : ""}`,
-      img: e.icon || "systems/foe-rpg/icons/creature.svg", qty: 0, noBuy: true,
+      img: e.token || e.icon || "systems/foe-rpg/icons/creature.svg", qty: 0, noBuy: true,
       cols: [BESTIARY_KINDS[e.kind] ?? e.kind, e.lvl ?? "—", areas ? (areas.length > 60 ? `${areas.slice(0, 58)}…` : areas) : "—", e.dw ?? "—", e.a ? "✓" : t("description only")]
     };
   }
