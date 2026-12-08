@@ -328,16 +328,22 @@ Siodła bojowe i pancerze wspomagane (s. 161–170, 460):
 - Pancerz wspomagany bez Power Armor Training: bez premii do atrybutów i umiejętności z pancerza (kary zostają);
   ze szkoleniem kary AGI z pancerza znikają. Talizman naprawczy (klucz przy pancerzu): 2 DT na lokację za jednostkę złomu.
 
-Obudowa PipBucka: postać z założonym PipBuckiem ma kartę w jego obudowie (rysunek własny według szkicu PipBucka 3000,
-inspiracja: jeffk38uk). Sylwetka urządzenia z wypukłym panelem bocznym i skórzanymi paskami nad i pod obudową; ekran
-w grubej ramce, u góry tabliczka „PIPBUCK-… SERIES” (model z nazwy przedmiotu: 2000, 3000, Alpha, Delta, Golden…),
-w prawym górnym rogu czerwony POWER (zamyka kartę zamiast krzyżyka; menu ⋮ zostaje). Z boku tarcza RAD (igła pokazuje
-rady postaci, skala 0–1000), tabliczka z modelem i trzy słupki: SATS, Szczęście, Strain — paski zasobów nie zajmują
-wtedy ekranu. Kliknięcie w tarczę albo słupek otwiera okienko do zmiany wartości; guzik z koniczyną pod słupkami
-wydaje kartę szczęścia. Z drugiej strony małe pokrętła BARWA (kolor ekranu) i EFEKT (linie CRT) oraz szczelina na holotaśmy.
-Zakładki — okrągłe przyciski pod ekranem (STAT, WALKA, EKW., MAGIA, DANE, USTAW.). Ekran włącza się przy otwarciu
-i gaśnie przy zamknięciu; zwinięta dwuklikiem karta to metalowa listwa z diodą (animacje wyłącza „efekty karty”
-albo systemowe „ogranicz ruch”). Lewa albo prawa noga — ustawienie gracza („PipBuck na lewej czy prawej nodze”).
+Obudowa PipBucka 2.0: postać z założonym PipBuckiem ma kartę w jego obudowie (rysunek własny, wektory i CSS, według
+dwóch szkiców PipBucka od autora kampanii). Kanciasta oliwkowa bryła z dużym ekranem, mosiężne zaokrąglone okucia
+z gwiazdkami na rogach, skórzane paski nad i pod obudową. U góry holotaśma z podpisem bieżącej zakładki (wsuwa się przy
+włączeniu, przy zmianie zakładki wyskakuje i wraca z nowym podpisem) i skrzydlata listwa z trzema kryształami S.A.T.S.
+(każdy to trzecia część maksimum; gasną z migotaniem, gdy ubywa SATS). W prawym górnym rogu czerwony POWER (zamyka
+kartę zamiast krzyżyka; menu ⋮ zostaje). Panel boczny: tarcza RADS (rady postaci, skala 0–1000) i fioletowa tarcza
+TAINT (pozycja suwaka skażenia, romby i kreski), mosiężna tabliczka z modelem (2000, 3000, Alpha, Delta, Golden… —
+z nazwy przedmiotu), rurka Strain i kompas. Druga strona: bęben szczęścia (klik — wydaj kartę szczęścia, prawy klik —
+zmień liczbę kart; kręci się, gdy ubywa kart, i przy krytyku tej postaci na czacie: złoty błysk przy sukcesie, czerwony
+przy porażce), pokrętła BARWA (kolor ekranu) i EFEKT (linie CRT) oraz szczelina na holotaśmy. Kliknięcie w tarczę RADS,
+kryształy albo rurkę Strain otwiera okienko do zmiany wartości; tarcza TAINT przełącza na zakładkę WALKA z suwakiem
+skażenia. Zasoby nie zajmują wtedy ekranu. Zakładki — okrągłe mosiężne przyciski na listwie pod ekranem (STAT, WALKA,
+EKW., MAGIA, DANE, USTAW.); aktywny świeci bursztynowo i błyska przy przełączeniu. Ekran włącza się przy otwarciu
+(igły tarcz wędrują od zera) i gaśnie przy zamknięciu; zwinięta dwuklikiem karta to metalowa listwa z diodą (animacje
+wyłącza „efekty karty” albo systemowe „ogranicz ruch”). Lewa albo prawa noga — ustawienie gracza („PipBuck na lewej czy
+prawej nodze”).
 
 Sylwetka PipBucka / V.A.T.S. (zakładka Walka, „Rany, okaleczenia i DT”): kucyk ziemski i jednorożec — z boku, jak ekran
 STAT w Falloucie (bliższe nogi to prawe, dalsze — lewe; róg dorysowany przy czole); kucyki ze skrzydłami — z góry „na

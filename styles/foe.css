@@ -1463,50 +1463,59 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 .foe-rpg .formula-help .fh-hint { color: var(--pip-dim); }
 
 /* ==========================================================================
-   Obudowa PipBucka (pipbuck-casing.mjs) — karta postaci z założonym PipBuckiem. Siatka: góra (tabliczka, POWER),
-   panel boczny | ekran | prawa strona (pokrętła, holotaśmy), pod ekranem okrągłe przyciski zakładek.
-   Pastelowe paski Stable-Tec (::before/::after), nity, rdza i rysy w tle. .pb-mirror — PipBuck na prawej nodze.
+   Obudowa PipBucka 2.0 (pipbuck-casing.mjs) — karta postaci z założonym PipBuckiem. Kanciasta oliwkowa bryła
+   z mosiężnymi okuciami i gwiazdkami na rogach. Siatka: góra (holotaśma, kryształy S.A.T.S., POWER),
+   panel boczny (tarcze RADS/TAINT, tabliczka, Strain, kompas) | ekran | bęben szczęścia, pokrętła, szczelina,
+   pod ekranem listwa z okrągłymi przyciskami zakładek. .pb-mirror — PipBuck na prawej nodze.
+   Animacje tylko z klasą .pb-fx (efekty karty włączone i bez „ogranicz ruch”).
    ========================================================================== */
 .foe-rpg.application.pb-casing:not(.minimized) {
-  --pb-shell: color-mix(in srgb, var(--pip) 5%, #6b6c5e);
+  --pb-shell: color-mix(in srgb, var(--pip) 4%, #6c6e4a);
   --pb-dark: #1b1e1a;
   --pb-pink: #e3a3bd; --pb-blue: #8ec0e3;
+  --pb-brass: #c9a24e; --pb-brass-hi: #f1d58a; --pb-brass-lo: #6e5019;
   --pb-band: 58px;
-  display: grid; grid-template-columns: 112px minmax(0, 1fr) 66px; grid-template-rows: 40px minmax(0, 1fr) 70px;
-  padding: calc(var(--pb-band) + 10px) 18px calc(var(--pb-band) + 16px); gap: 0 26px; overflow: visible; border: 0; border-radius: 0;
+  display: grid; grid-template-columns: 120px minmax(0, 1fr) 80px; grid-template-rows: 46px minmax(0, 1fr) 78px;
+  padding: calc(var(--pb-band) + 10px) 16px calc(var(--pb-band) + 14px); gap: 0 18px; overflow: visible; border: 0; border-radius: 0;
   background: none; box-shadow: none; pointer-events: none;
 }
 .foe-rpg.application.pb-casing:not(.minimized) > * { pointer-events: auto; }
-/* sylwetka: korpus, wypukły panel boczny i skórzane paski wychodzące nad i pod urządzenie (bez klikania) */
+/* sylwetka: korpus, panel boczny i skórzane paski wychodzące nad i pod urządzenie (bez klikania) */
 .foe-rpg.application.pb-casing:not(.minimized) > .pb-shell { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .foe-rpg .pb-shell :is(.pb-body, .pb-hump) {
   position: absolute;
   background:
     radial-gradient(circle at 14px 50%, #a1a596 0 3px, #262823 3.5px 5px, transparent 5.5px),
     radial-gradient(circle at calc(100% - 14px) 50%, #a1a596 0 3px, #262823 3.5px 5px, transparent 5.5px),
-    radial-gradient(circle at 22px 22px, #a1a596 0 3.5px, #262823 4px 5.5px, transparent 6px),
-    radial-gradient(circle at calc(100% - 22px) 22px, #a1a596 0 3.5px, #262823 4px 5.5px, transparent 6px),
-    radial-gradient(circle at 22px calc(100% - 22px), #a1a596 0 3.5px, #262823 4px 5.5px, transparent 6px),
-    radial-gradient(circle at calc(100% - 22px) calc(100% - 22px), #a1a596 0 3.5px, #262823 4px 5.5px, transparent 6px),
-    radial-gradient(ellipse 140px 90px at 0 100%, rgba(122, 64, 28, .45), transparent 70%),
-    radial-gradient(ellipse 120px 80px at 100% 0, rgba(122, 64, 28, .35), transparent 70%),
-    radial-gradient(ellipse 90px 60px at 85% 100%, rgba(122, 64, 28, .3), transparent 70%),
+    radial-gradient(circle at 50% 12px, #a1a596 0 3px, #262823 3.5px 5px, transparent 5.5px),
+    radial-gradient(circle at 50% calc(100% - 12px), #a1a596 0 3px, #262823 3.5px 5px, transparent 5.5px),
+    radial-gradient(ellipse 140px 90px at 0 100%, rgba(122, 64, 28, .42), transparent 70%),
+    radial-gradient(ellipse 120px 80px at 100% 0, rgba(122, 64, 28, .32), transparent 70%),
+    radial-gradient(ellipse 90px 60px at 85% 100%, rgba(122, 64, 28, .28), transparent 70%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.18'/></filter><rect width='220' height='220' filter='url(%23n)'/><g stroke='%23d8d4c4' stroke-opacity='.18' stroke-width='.8' fill='none'><path d='M12 40 l38 -9 M150 18 l30 12 M60 190 l44 -6 M170 150 l26 21 M30 120 l18 4'/></g></svg>"),
     linear-gradient(165deg, color-mix(in srgb, var(--pb-shell) 100%, #fff 16%), var(--pb-shell) 45%, color-mix(in srgb, var(--pb-shell) 100%, #000 40%));
   box-shadow: 0 0 0 2px #0b0c0a, inset 0 2px 0 rgba(255, 255, 255, .16), inset 0 -4px 0 rgba(0, 0, 0, .35), 0 18px 40px rgba(0, 0, 0, .75);
 }
-.foe-rpg .pb-shell .pb-body { inset: var(--pb-band) 0 var(--pb-band) 0; border-radius: 30px 56px 56px 30px; }
+.foe-rpg .pb-shell .pb-body { inset: var(--pb-band) 0 var(--pb-band) 0; border-radius: 12px; }
 .foe-rpg .pb-shell .pb-hump {
-  top: calc(var(--pb-band) - 14px); bottom: calc(var(--pb-band) - 14px); left: 0; width: 142px; border-radius: 26px 34px 34px 26px;
+  top: calc(var(--pb-band) - 12px); bottom: calc(var(--pb-band) - 12px); left: 0; width: 150px; border-radius: 10px;
   box-shadow: 0 0 0 2px #0b0c0a, inset 0 2px 0 rgba(255, 255, 255, .18), inset -3px 0 0 rgba(0, 0, 0, .3), 6px 0 10px rgba(0, 0, 0, .45);
 }
-.foe-rpg.pb-mirror .pb-shell .pb-body { border-radius: 56px 30px 30px 56px; }
-.foe-rpg.pb-mirror .pb-shell .pb-hump { left: auto; right: 0; border-radius: 34px 26px 26px 34px;
+.foe-rpg.pb-mirror .pb-shell .pb-hump { left: auto; right: 0;
   box-shadow: 0 0 0 2px #0b0c0a, inset 0 2px 0 rgba(255, 255, 255, .18), inset 3px 0 0 rgba(0, 0, 0, .3), -6px 0 10px rgba(0, 0, 0, .45); }
 /* pastelowe paski Stable-Tec wzdłuż krawędzi korpusu */
-.foe-rpg .pb-shell .pb-body::before, .foe-rpg .pb-shell .pb-body::after { content: ""; position: absolute; pointer-events: none; border-radius: inherit; }
-.foe-rpg .pb-shell .pb-body::before { inset: 5px; border: 2.5px solid var(--pb-pink); opacity: .75; }
-.foe-rpg .pb-shell .pb-body::after { inset: 10px; border: 2.5px solid var(--pb-blue); opacity: .75; }
+.foe-rpg .pb-shell .pb-body::before, .foe-rpg .pb-shell .pb-body::after { content: ""; position: absolute; pointer-events: none; border-radius: 8px; }
+.foe-rpg .pb-shell .pb-body::before { inset: 6px; border: 2px solid var(--pb-pink); opacity: .6; }
+.foe-rpg .pb-shell .pb-body::after { inset: 10px; border: 2px solid var(--pb-blue); opacity: .6; }
+/* mosiężne zaokrąglone okucia z gwiazdką na rogach korpusu */
+.foe-rpg .pb-shell .pb-corner {
+  position: absolute; z-index: 1; width: 40px; height: 40px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55));
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23f1d58a'/><stop offset='.45' stop-color='%23c09640'/><stop offset='1' stop-color='%236e5019'/></linearGradient></defs><path d='M1 39 V14 A13 13 0 0 1 14 1 H39 V12 H17 A5 5 0 0 0 12 17 V39 Z' fill='url(%23g)' stroke='%232a1e08' stroke-width='1.5'/><path d='M1 39 H12 M39 1 V12' stroke='%232a1e08' stroke-width='1.5'/><path d='M7.5 3 L8.9 6.4 L12.5 6.6 L9.7 8.9 L10.7 12.4 L7.5 10.4 L4.3 12.4 L5.3 8.9 L2.5 6.6 L6.1 6.4 Z' fill='%23fff3c4' stroke='%235a3f10' stroke-width='.6'/><circle cx='27' cy='6.5' r='2' fill='%237a5a1e'/><circle cx='6.5' cy='27' r='2' fill='%237a5a1e'/></svg>") center / 100% 100% no-repeat;
+}
+.foe-rpg .pb-shell .pb-c-tl { top: -3px; left: -3px; }
+.foe-rpg .pb-shell .pb-c-tr { top: -3px; right: -3px; transform: scaleX(-1); }
+.foe-rpg .pb-shell .pb-c-bl { bottom: -3px; left: -3px; transform: scaleY(-1); }
+.foe-rpg .pb-shell .pb-c-br { bottom: -3px; right: -3px; transform: scale(-1); }
 /* paski: skóra z przeszyciem, klamra u góry; końce znikają, jakby owijały nogę */
 .foe-rpg .pb-shell .pb-strap {
   position: absolute; top: 0; bottom: 0; width: 70px; left: 29%;
@@ -1526,16 +1535,15 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
   box-shadow: 0 1px 2px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(0, 0, 0, .35);
   background: linear-gradient(90deg, transparent calc(50% - 1.5px), #c9c6b4 calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
 }
-.foe-rpg.application.pb-casing.pb-mirror:not(.minimized) { grid-template-columns: 66px minmax(0, 1fr) 112px; }
-/* góra: uchwyt do przeciągania (tytuł niewidoczny), tabliczka i POWER na wierzchu */
+.foe-rpg.application.pb-casing.pb-mirror:not(.minimized) { grid-template-columns: 80px minmax(0, 1fr) 120px; }
+/* góra: uchwyt do przeciągania (tytuł niewidoczny), holotaśma, kryształy i POWER na wierzchu */
 .foe-rpg.application.pb-casing:not(.minimized) > .window-header {
   grid-column: 1 / -1; grid-row: 1; height: 40px; min-height: 0; margin: 0; padding: 0 4px; border: 0; font-size: 0;
   background: none; text-shadow: none; cursor: grab; position: relative; z-index: 1; align-self: start; padding-right: 96px;
 }
-/* zakładki karty — tylko jako okrągłe przyciski pod ekranem */
 /* zakładki są pod ekranem (przyciski obudowy); Foundry v14 nie daje już data-group na <nav>, więc chowamy całą część „tabs” */
 .foe-rpg.application.pb-casing:not(.minimized) > .window-content :is(nav.tabs[data-group="primary"], [data-application-part="tabs"]) { display: none; }
-/* SATS, Szczęście, Strain i rady są na obudowie (słupki i tarcza RAD) — ekran zostaje dla karty */
+/* SATS, Szczęście, Strain i rady są na obudowie (kryształy, bęben, rurka i tarcza RADS) — ekran zostaje dla karty */
 .foe-rpg.application.pb-casing:not(.minimized) > .window-content .foe-header > .resources { display: none; }
 /* zamykanie — tylko przyciskiem POWER w prawym górnym rogu (jak krzyżyk Foundry); menu ⋮ zostaje obok */
 .foe-rpg.application.pb-casing:not(.minimized) > .window-header [data-action="close"] { display: none; }
@@ -1543,94 +1551,211 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 .foe-rpg.application.pb-casing:not(.minimized) > .window-header :is(button, a, .header-control) {
   font-size: 11px; width: 18px; height: 18px; min-height: 0; padding: 0; line-height: 18px; color: #e4e6dc; opacity: .8;
 }
-.foe-rpg.application.pb-casing:not(.minimized) > .pb-top { grid-column: 2; grid-row: 1; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; z-index: 2; }
-.foe-rpg .pb-nameplate {
-  margin-top: 2px; padding: 3px 26px 4px; text-align: center; color: #1c1d18; border-radius: 4px 4px 10px 10px;
-  background: linear-gradient(180deg, #c9c6b5, #8e8b78); box-shadow: inset 0 0 0 1.5px #2a2a24, 0 2px 3px rgba(0, 0, 0, .5);
-  background-image: radial-gradient(circle at 9px 50%, #4a4a40 0 2px, transparent 2.5px), radial-gradient(circle at calc(100% - 9px) 50%, #4a4a40 0 2px, transparent 2.5px), linear-gradient(180deg, #c9c6b5, #8e8b78);
+.foe-rpg.application.pb-casing:not(.minimized) > .pb-top { grid-column: 2; grid-row: 1; position: relative; pointer-events: none; z-index: 3; }
+/* holotaśma: wystaje nad korpus, dolna część chowa się za wargą gniazda */
+.foe-rpg .pb-top::before {
+  content: ""; position: absolute; left: 50%; top: -15px; width: 236px; height: 12px; transform: translateX(-50%); z-index: 2; border-radius: 3px;
+  background: linear-gradient(180deg, #11130f, #2d2f27 40%, #4b4d40); box-shadow: 0 0 0 1.5px #0b0c0a, inset 0 1px 0 rgba(255, 255, 255, .15);
 }
-.foe-rpg .pb-nameplate b { display: block; font: 700 12px/1.1 var(--foe-mono, monospace); letter-spacing: .1em; }
-.foe-rpg .pb-nameplate small { display: block; font: 700 10px/1.1 var(--foe-mono, monospace); letter-spacing: .25em; }
-.foe-rpg.application.pb-casing:not(.minimized) > .pb-power { grid-column: 3; grid-row: 1; justify-self: end; display: flex; flex-direction: row-reverse; align-items: center; gap: 6px; padding-right: 16px; z-index: 2; }
+.foe-rpg .pb-tape {
+  position: absolute; left: 50%; top: -52px; width: 216px; height: 46px; margin-left: -108px; z-index: 1; pointer-events: auto;
+  border-radius: 6px 6px 2px 2px; padding: 6px 12px 0;
+  background: linear-gradient(180deg, #4a4b44, #2b2c27 60%, #1d1e1a); box-shadow: 0 0 0 1.5px #0b0c0a, inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.foe-rpg .pb-tape-label {
+  display: flex; align-items: baseline; justify-content: center; gap: 8px; height: 20px; border-radius: 2px; overflow: hidden; white-space: nowrap;
+  background: linear-gradient(180deg, #e2dfcd, #b9b6a2); box-shadow: inset 0 0 0 1px #3a3a32; color: #2a2a24;
+  font: 700 12px/20px var(--foe-mono, monospace); letter-spacing: .14em; text-transform: uppercase;
+}
+.foe-rpg .pb-tape-label small { font-size: 8px; letter-spacing: .2em; opacity: .7; }
+.foe-rpg.pb-fx.pb-anim-on .pb-tape { animation: pb-tape-in .5s ease-out both; }
+.foe-rpg .pb-tape.pb-tape-swap { animation: pb-tape-swap .6s ease-in-out; }
+@keyframes pb-tape-in { from { transform: translateY(-46px); opacity: 0; } 60% { opacity: 1; } to { transform: none; } }
+@keyframes pb-tape-swap { 0% { transform: none; } 35%, 55% { transform: translateY(-20px); } 100% { transform: none; } }
+/* skrzydlata listwa z trzema kryształami S.A.T.S. na górnej ramce ekranu */
+.foe-rpg .pb-sats {
+  position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; pointer-events: auto;
+  width: auto; height: auto; min-height: 0; margin: 0; padding: 3px 8px; border: 0; border-radius: 12px; cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pb-shell) 100%, #fff 14%), color-mix(in srgb, var(--pb-shell) 100%, #000 30%));
+  box-shadow: 0 0 0 1.5px #0b0c0a, inset 0 1px 0 rgba(255, 255, 255, .2), 0 2px 3px rgba(0, 0, 0, .5);
+}
+.foe-rpg .pb-sats small {
+  position: absolute; left: 50%; top: -13px; transform: translateX(-50%); white-space: nowrap; color: #e9e3c2; text-shadow: 0 1px 0 #000;
+  font: 700 8px/1 var(--foe-mono, monospace); letter-spacing: .16em;
+}
+.foe-rpg .pb-wing { width: 46px; height: 19px; flex: none; }
+.foe-rpg .pb-wing-r { transform: scaleX(-1); }
+.foe-rpg .pb-wing .pb-w-body { fill: #a9ada4; stroke: #20221d; stroke-width: 1.2; }
+.foe-rpg .pb-wing .pb-w-line { fill: none; stroke: #5d6158; stroke-width: 1; }
+.foe-rpg .pb-crystals { display: flex; gap: 3px; padding: 3px 5px; border-radius: 4px; background: #11130f; box-shadow: inset 0 0 4px #000, 0 0 0 1.5px var(--pb-brass); }
+.foe-rpg .pb-crystals i { display: block; width: 30px; height: 13px; }
+.foe-rpg .pb-crystals i.on { filter: drop-shadow(0 0 4px #6fdcff); }
+.foe-rpg .pb-crystals b {
+  position: relative; display: block; width: 100%; height: 100%; clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%);
+  background: linear-gradient(180deg, #2a4652, #0e1c22 55%, #183039);
+}
+.foe-rpg .pb-crystals b::after {
+  content: ""; position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(180deg, #f0feff, #8fe6ff 35%, #2aa6dc 60%, #146d99), linear-gradient(90deg, transparent 30%, rgba(255, 255, 255, .5) 50%, transparent 70%);
+  background-blend-mode: screen;
+}
+.foe-rpg .pb-crystals i.on b::after { opacity: 1; }
+.foe-rpg .pb-crystals i.pb-fading b::after { animation: pb-crystal-out .9s ease-in both; }
+.foe-rpg .pb-crystals i.pb-lighting b::after { animation: pb-crystal-in .7s ease-out both; }
+@keyframes pb-crystal-out { 0% { opacity: 1; } 20% { opacity: .25; } 32% { opacity: .9; } 48% { opacity: .15; } 60% { opacity: .5; } 100% { opacity: 0; } }
+@keyframes pb-crystal-in { 0% { opacity: 0; } 30% { opacity: .8; } 45% { opacity: .3; } 100% { opacity: 1; } }
+.foe-rpg .pb-sats:hover .pb-crystals { box-shadow: inset 0 0 4px #000, 0 0 0 1.5px var(--pb-brass-hi), 0 0 8px #6fdcff; }
+.foe-rpg.application.pb-casing:not(.minimized) > .pb-power { grid-column: 3; grid-row: 1; justify-self: end; display: flex; flex-direction: row-reverse; align-items: center; gap: 6px; padding-right: 10px; z-index: 2; }
 .foe-rpg .pb-power span { font: 700 8px/1 var(--foe-mono, monospace); color: #e7e8de; letter-spacing: .06em; text-shadow: 0 1px 0 #000; }
 .foe-rpg .pb-power-btn {
   width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; border-radius: 50%; border: 2px solid #2a1210; cursor: pointer;
   background: radial-gradient(circle at 35% 30%, #ff8a7a, #c4221a 55%, #6d0d08); box-shadow: 0 0 0 3px #3b3d35, 0 2px 3px rgba(0, 0, 0, .6);
 }
 .foe-rpg .pb-power-btn:hover { background: radial-gradient(circle at 35% 30%, #ffb3a8, #e2342a 55%, #7d1009); box-shadow: 0 0 0 3px #3b3d35, 0 0 10px #ff4a3a; }
-/* ekran w ramce */
+/* ekran w ramce — kanciasty, jak największy */
 .foe-rpg.application.pb-casing:not(.minimized) > .window-content {
-  grid-column: 2; grid-row: 2; position: relative; z-index: 1; border-radius: 22px 22px 16px 16px; border: 11px solid var(--pb-dark);
+  grid-column: 2; grid-row: 2; position: relative; z-index: 1; border-radius: 14px 14px 10px 10px; border: 11px solid var(--pb-dark);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--pb-shell) 100%, #fff 22%), 0 0 0 5px #11130f, inset 0 0 30px rgba(0, 0, 0, .75), inset 0 0 2px #000;
 }
-/* panel boczny */
+/* panel boczny: przykręcone płytki (tarcze, tabliczka, Strain, kompas) */
 .foe-rpg.application.pb-casing:not(.minimized) > .pb-side {
-  grid-column: 1; grid-row: 2 / 4; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 4px 14px; z-index: 1;
+  grid-column: 1; grid-row: 2 / 4; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 0 6px; z-index: 1;
 }
 .foe-rpg.application.pb-casing.pb-mirror:not(.minimized) > .pb-side { grid-column: 3; }
-.foe-rpg .pb-dial { width: 92px; height: 92px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none;
+.foe-rpg .pb-side :is(.pb-gauges, .pb-compass-box) {
+  width: 118px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border-radius: 6px; flex: none;
+  background:
+    radial-gradient(circle at 6px 6px, #a1a596 0 1.8px, #262823 2.2px 3px, transparent 3.4px),
+    radial-gradient(circle at calc(100% - 6px) 6px, #a1a596 0 1.8px, #262823 2.2px 3px, transparent 3.4px),
+    radial-gradient(circle at 6px calc(100% - 6px), #a1a596 0 1.8px, #262823 2.2px 3px, transparent 3.4px),
+    radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #a1a596 0 1.8px, #262823 2.2px 3px, transparent 3.4px),
+    linear-gradient(170deg, color-mix(in srgb, var(--pb-shell) 100%, #fff 8%), color-mix(in srgb, var(--pb-shell) 100%, #000 22%));
+  box-shadow: 0 0 0 1.5px #0b0c0a, inset 0 1px 0 rgba(255, 255, 255, .18), 0 2px 3px rgba(0, 0, 0, .45);
+}
+.foe-rpg .pb-dial { width: 84px; height: 84px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none;
   cursor: pointer; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); flex: none; }
 .foe-rpg .pb-dial:hover { filter: drop-shadow(0 0 5px var(--pip)); }
-.foe-rpg .pb-gauge .pb-g-needle { transition: all .4s ease; }
-.foe-rpg .pb-gauge .pb-g-unit { font: 600 5.5px var(--foe-mono, monospace); fill: #2a2a24; text-anchor: middle; }
+.foe-rpg .pb-dial[data-pb-taint]:hover { filter: drop-shadow(0 0 5px #b57bff); }
 .foe-rpg .pb-gauge { width: 100%; height: 100%; }
-.foe-rpg .pb-gauge .pb-g-rim { fill: var(--pb-dark); stroke: color-mix(in srgb, var(--pb-shell) 100%, #fff 30%); stroke-width: 2; }
-.foe-rpg .pb-gauge .pb-g-face { fill: #ebe5cd; }
-.foe-rpg .pb-gauge .pb-g-tick, .foe-rpg .pb-gauge .pb-g-arc { stroke: #2a2a24; stroke-width: 1.6; fill: none; }
-.foe-rpg .pb-gauge .pb-g-num { font: 700 7px var(--foe-mono, monospace); fill: #2a2a24; text-anchor: middle; dominant-baseline: middle; }
-.foe-rpg .pb-gauge .pb-g-lbl { font: 700 8px var(--foe-mono, monospace); fill: #2a2a24; text-anchor: middle; letter-spacing: .1em; }
-.foe-rpg .pb-gauge .pb-g-needle { stroke: #b3261e; stroke-width: 2.2; stroke-linecap: round; }
-.foe-rpg .pb-gauge .pb-g-hub { fill: #2a2a24; }
-.foe-rpg .pb-gauge .pb-g-screw { fill: #8a8f84; stroke: #2a2a24; stroke-width: .8; }
+.foe-rpg .pb-gauge .pb-g-rim { fill: #24251d; stroke: var(--pb-brass); stroke-width: 2.5; }
+.foe-rpg .pb-gauge-rads .pb-g-face { fill: #ece4c8; }
+.foe-rpg .pb-gauge-taint .pb-g-face { fill: #1e1428; }
+.foe-rpg .pb-gauge :is(.pb-g-z1, .pb-g-z2, .pb-g-z3, .pb-g-zt) { fill: none; stroke-width: 5; }
+.foe-rpg .pb-gauge .pb-g-z1 { stroke: #3f9a3a; }
+.foe-rpg .pb-gauge .pb-g-z2 { stroke: #d8b23a; }
+.foe-rpg .pb-gauge .pb-g-z3 { stroke: #c0392b; }
+.foe-rpg .pb-gauge .pb-g-zt { stroke: #9b4dff; filter: drop-shadow(0 0 2px #b57bff); }
+.foe-rpg .pb-gauge-rads .pb-g-tick { stroke: #2a2a24; stroke-width: 1.4; }
+.foe-rpg .pb-gauge-taint .pb-g-tick { stroke: #cdb6ff; stroke-width: 1.4; }
+.foe-rpg .pb-gauge .pb-g-dia { fill: #d9c6ff; }
+.foe-rpg .pb-gauge .pb-g-num { font: 700 9px var(--foe-mono, monospace); fill: #2a2a24; text-anchor: middle; dominant-baseline: middle; }
+.foe-rpg .pb-gauge .pb-g-lbl { font: 700 10px var(--foe-mono, monospace); text-anchor: middle; letter-spacing: .06em; }
+.foe-rpg .pb-gauge-rads .pb-g-lbl { fill: #2a2a24; }
+.foe-rpg .pb-gauge-taint .pb-g-lbl { fill: #d8c4ff; }
+.foe-rpg .pb-gauge .pb-g-needle { transform: rotate(var(--a, -120deg)); transform-origin: 50px 50px; transform-box: view-box; transition: transform .5s ease; }
+.foe-rpg .pb-gauge-rads .pb-g-needle path { fill: #b3261e; }
+.foe-rpg .pb-gauge-taint .pb-g-needle path { fill: #f2eaff; }
+.foe-rpg .pb-gauge .pb-g-hub { fill: #2a2a24; stroke: var(--pb-brass); stroke-width: 1; }
+.foe-rpg .pb-gauge .pb-g-glare { fill: none; stroke: rgba(255, 255, 255, .3); stroke-width: 3; stroke-linecap: round; }
+.foe-rpg.pb-fx.pb-anim-on .pb-g-needle { animation: pb-needle-in 1s .25s ease-out both; }
+@keyframes pb-needle-in { from { transform: rotate(-120deg); } 70% { transform: rotate(calc(var(--a, -120deg) + 8deg)); } }
 .foe-rpg .pb-plate {
-  width: 94px; padding: 6px 4px 5px; text-align: center; border-radius: 4px; color: #1d211c;
-  background: linear-gradient(180deg, #d9d6c4, #a9a690); box-shadow: inset 0 0 0 1.5px #2a2a24, 0 2px 3px rgba(0, 0, 0, .5);
+  width: 112px; padding: 6px 4px 5px; text-align: center; border-radius: 4px; color: #2a1e08;
+  background:
+    radial-gradient(circle at 6px 50%, #6e5019 0 1.6px, transparent 2px), radial-gradient(circle at calc(100% - 6px) 50%, #6e5019 0 1.6px, transparent 2px),
+    linear-gradient(180deg, #e3c77e, #b48f3f 60%, #8e6c27);
+  box-shadow: inset 0 0 0 1.5px #3a2a0c, inset 0 2px 0 rgba(255, 255, 255, .35), 0 2px 3px rgba(0, 0, 0, .5);
 }
-.foe-rpg .pb-plate b { display: block; font: italic 700 17px/1 Georgia, "DejaVu Serif", serif; letter-spacing: .02em; }
+.foe-rpg .pb-plate b { display: block; font: italic 700 18px/1 Georgia, "DejaVu Serif", serif; letter-spacing: .02em; text-shadow: 0 1px 0 rgba(255, 240, 190, .6); }
 .foe-rpg .pb-plate small { display: block; margin-top: 3px; font: 600 9px var(--foe-mono, monospace); letter-spacing: .06em; text-transform: uppercase; }
-/* trzy słupki zasobów pod tabliczką (SATS, Szczęście, Strain): szklane rurki w kolorze ekranu */
-.foe-rpg .pb-meters { flex: 0 1 300px; min-height: 90px; width: 100px; display: flex; justify-content: space-between; gap: 4px; margin-top: auto; }
-.foe-rpg .pb-meters + .pb-luck { margin-bottom: auto; }
-.foe-rpg .pb-meter {
-  flex: 1; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+/* Strain: pozioma szklana rurka w kolorze ekranu */
+.foe-rpg .pb-strain {
+  width: 112px; height: auto; min-height: 0; margin: 0; padding: 0; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 6px;
   background: none; border: 0; box-shadow: none; cursor: pointer;
 }
-.foe-rpg .pb-meter small {
-  font: 700 7.5px/1 var(--foe-mono, monospace); letter-spacing: .06em; color: #1c1d18; padding: 2px 3px; border-radius: 2px; white-space: nowrap;
+.foe-rpg .pb-strain small {
+  font: 700 8px/1 var(--foe-mono, monospace); letter-spacing: .08em; color: #1c1d18; padding: 2px 4px; border-radius: 2px; white-space: nowrap; justify-self: start;
   background: linear-gradient(180deg, #d9d6c4, #a9a690); box-shadow: inset 0 0 0 1px #2a2a24;
 }
-.foe-rpg .pb-meter .pb-tube {
-  position: relative; flex: 1; min-height: 40px; width: 18px; border-radius: 9px; overflow: hidden;
-  background: repeating-linear-gradient(180deg, transparent 0 9px, rgba(0, 0, 0, .45) 9px 10px), #070907;
+.foe-rpg .pb-strain b {
+  justify-self: end; font: 700 10px/1 var(--foe-mono, monospace); color: var(--pip); text-shadow: 0 0 4px var(--pip-glow, var(--pip)); white-space: nowrap;
+  padding: 2px 4px; border-radius: 3px; background: #070907; box-shadow: inset 0 0 0 1px #11130f;
+}
+.foe-rpg .pb-strain b em { font-style: normal; font-size: 8px; opacity: .65; }
+.foe-rpg .pb-htube {
+  grid-column: 1 / -1; grid-row: 2; position: relative; height: 16px; border-radius: 8px; overflow: hidden;
+  background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(0, 0, 0, .45) 9px 10px), #070907;
   box-shadow: inset 0 0 0 2px #11130f, inset 0 0 6px #000, 0 1px 0 rgba(255, 255, 255, .15);
 }
-.foe-rpg .pb-meter .pb-tube i {
-  position: absolute; left: 3px; right: 3px; bottom: 3px; max-height: calc(100% - 6px); border-radius: 6px; transition: height .4s ease;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--pip) 70%, #000), var(--pip) 45%, color-mix(in srgb, var(--pip) 60%, #000));
+.foe-rpg .pb-htube i {
+  position: absolute; left: 3px; top: 3px; bottom: 3px; max-width: calc(100% - 6px); border-radius: 5px; transition: width .4s ease;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pip) 70%, #000), var(--pip) 45%, color-mix(in srgb, var(--pip) 60%, #000));
   box-shadow: 0 0 6px var(--pip-glow, var(--pip));
 }
-.foe-rpg .pb-meter b {
-  font: 700 10px/1 var(--foe-mono, monospace); color: var(--pip); text-shadow: 0 0 4px var(--pip-glow, var(--pip)); white-space: nowrap;
-  padding: 2px 3px; border-radius: 3px; background: #070907; box-shadow: inset 0 0 0 1px #11130f;
-}
-.foe-rpg .pb-meter b em { font-style: normal; font-size: 8px; opacity: .65; }
-.foe-rpg .pb-meter:hover .pb-tube { box-shadow: inset 0 0 0 2px #11130f, inset 0 0 6px #000, 0 0 6px var(--pip); }
-.foe-rpg .pb-luck {
-  flex: none; width: 30px; height: 30px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; border: 2px solid #151712;
-  display: grid; place-items: center; color: #1c1d18; font-size: 13px; cursor: pointer;
-  background: radial-gradient(circle at 38% 32%, #9da196, #555a4f 55%, #2a2d26); box-shadow: 0 0 0 3px #3a3d35, 0 3px 4px rgba(0, 0, 0, .6);
-}
-.foe-rpg .pb-luck:hover { color: var(--pip); background: radial-gradient(circle at 38% 32%, #c2c6ba, #6a6f63 55%, #33362e); }
+.foe-rpg .pb-strain:hover .pb-htube { box-shadow: inset 0 0 0 2px #11130f, inset 0 0 6px #000, 0 0 6px var(--pip); }
+/* kompas (ozdoba): igła kołysze się powoli */
+.foe-rpg .pb-side .pb-compass-box { margin-top: auto; padding: 6px; }
+.foe-rpg .pb-compass { width: 88px; height: 88px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+.foe-rpg .pb-compass .pb-c-spike { fill: var(--pb-brass); stroke: #3a2a0c; stroke-width: .8; }
+.foe-rpg .pb-compass .pb-c-rim { fill: #2a2b22; stroke: var(--pb-brass); stroke-width: 2.5; }
+.foe-rpg .pb-compass .pb-c-face { fill: #22261f; }
+.foe-rpg .pb-compass .pb-c-tick { stroke: #cfc9a8; stroke-width: 1.2; }
+.foe-rpg .pb-compass .pb-c-l { font: 700 9px var(--foe-mono, monospace); fill: #e6dfbf; text-anchor: middle; dominant-baseline: middle; }
+.foe-rpg .pb-compass .pb-c-n1 { fill: #d94a3a; }
+.foe-rpg .pb-compass .pb-c-n2 { fill: #8e2418; }
+.foe-rpg .pb-compass .pb-c-s { fill: #d8d4c4; }
+.foe-rpg .pb-compass .pb-c-hub { fill: var(--pb-brass); stroke: #3a2a0c; stroke-width: .8; }
+.foe-rpg .pb-compass .pb-c-needle { transform: rotate(28deg); transform-origin: 50px 50px; transform-box: view-box; }
+.foe-rpg.pb-fx .pb-compass .pb-c-needle { animation: pb-wobble 7s ease-in-out infinite; }
+@keyframes pb-wobble { 0%, 100% { transform: rotate(28deg); } 30% { transform: rotate(18deg); } 55% { transform: rotate(34deg); } 80% { transform: rotate(24deg); } }
 .foe-rpg :is(.pb-knob) { width: 100%; height: 100%; }
-.foe-rpg .pb-knob .pb-k-base { fill: var(--pb-dark); stroke: color-mix(in srgb, var(--pb-shell) 100%, #fff 30%); stroke-width: 2; }
+.foe-rpg .pb-knob .pb-k-base { fill: var(--pb-dark); stroke: var(--pb-brass); stroke-width: 2; }
 .foe-rpg .pb-knob .pb-k-grip { stroke: #5a6056; stroke-width: 3; stroke-linecap: round; }
 .foe-rpg .pb-knob .pb-k-cap { fill: #3a3d35; stroke: #11130f; stroke-width: 1.5; }
 .foe-rpg .pb-knob .pb-k-mark { fill: var(--pip); filter: drop-shadow(0 0 2px var(--pip)); }
-/* prawa strona: dwa pokrętła i szczelina na holotaśmy */
+/* prawa strona: bęben szczęścia, dwa pokrętła i szczelina na holotaśmy */
 .foe-rpg.application.pb-casing:not(.minimized) > .pb-right {
-  grid-column: 3; grid-row: 2 / 4; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 0 18px; z-index: 1;
+  grid-column: 3; grid-row: 2 / 4; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; padding: 0 0 16px; z-index: 1;
 }
 .foe-rpg.application.pb-casing.pb-mirror:not(.minimized) > .pb-right { grid-column: 1; }
+.foe-rpg .pb-drum {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: auto; height: auto; min-height: 0; margin: 0; padding: 0;
+  background: none; border: 0; box-shadow: none; cursor: pointer;
+}
+.foe-rpg .pb-reels {
+  display: flex; gap: 3px; padding: 4px; border-radius: 6px;
+  background: linear-gradient(160deg, var(--pb-brass-hi), var(--pb-brass) 45%, var(--pb-brass-lo));
+  box-shadow: 0 0 0 1.5px #2a1e08, inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 4px rgba(0, 0, 0, .55);
+}
+.foe-rpg .pb-reel {
+  position: relative; display: block; width: 32px; height: 32px; overflow: hidden; border-radius: 3px; background: #f1ead2;
+  box-shadow: inset 0 0 0 1px #3a2a0c;
+}
+.foe-rpg .pb-reel::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .55), transparent 30%, transparent 70%, rgba(0, 0, 0, .55));
+}
+.foe-rpg .pb-strip { display: block; width: 32px; height: auto; }
+.foe-rpg .pb-strip .pb-s-shoe { fill: none; stroke: #8a6a2a; stroke-width: 5; stroke-linecap: butt; }
+.foe-rpg .pb-strip .pb-s-nail { fill: #f1ead2; }
+.foe-rpg .pb-strip .pb-s-star { fill: #d2a12e; stroke: #6e5019; stroke-width: 1.2; }
+.foe-rpg .pb-strip .pb-s-clover circle { fill: #3a8a3a; }
+.foe-rpg .pb-strip .pb-s-stem { fill: none; stroke: #2f6e2f; stroke-width: 2.5; }
+.foe-rpg .pb-strip .pb-s-seven { font: 900 28px Georgia, "DejaVu Serif", serif; fill: #b3261e; text-anchor: middle; }
+.foe-rpg .pb-drum small {
+  font: 700 8px/1 var(--foe-mono, monospace); letter-spacing: .1em; color: #1c1d18; padding: 2px 4px; border-radius: 2px; white-space: nowrap;
+  background: linear-gradient(180deg, #d9d6c4, #a9a690); box-shadow: inset 0 0 0 1px #2a2a24;
+}
+.foe-rpg .pb-drum:hover .pb-reels { box-shadow: 0 0 0 1.5px #2a1e08, inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 8px #ffd66a; }
+.foe-rpg .pb-drum.empty .pb-reel { filter: grayscale(.85) brightness(.6); }
+/* obrót: pasek symboli przewija się od dołu i staje na pierwszym symbolu; drugi bęben dłużej */
+.foe-rpg .pb-drum:is(.pb-spin-spend, .pb-spin-crit, .pb-spin-fumble) .pb-strip-0 { animation: pb-reel-spin 1s cubic-bezier(.15, .6, .3, 1) both; }
+.foe-rpg .pb-drum:is(.pb-spin-spend, .pb-spin-crit, .pb-spin-fumble) .pb-strip-1 { animation: pb-reel-spin 1.4s cubic-bezier(.15, .6, .3, 1) both; }
+.foe-rpg .pb-drum.pb-spin-crit .pb-reels { animation: pb-drum-win 1.7s ease-out; }
+.foe-rpg .pb-drum.pb-spin-fumble .pb-reels { animation: pb-drum-lose 1.7s ease-out; }
+@keyframes pb-reel-spin { from { transform: translateY(-88.889%); } to { transform: none; } }
+@keyframes pb-drum-win { 0%, 80% { box-shadow: 0 0 0 1.5px #2a1e08; } 88% { box-shadow: 0 0 0 1.5px #2a1e08, 0 0 16px 4px #ffd66a; } 100% { box-shadow: 0 0 0 1.5px #2a1e08; } }
+@keyframes pb-drum-lose { 0%, 80% { box-shadow: 0 0 0 1.5px #2a1e08; } 88% { box-shadow: 0 0 0 1.5px #2a1e08, 0 0 16px 4px #ff4a3a; } 100% { box-shadow: 0 0 0 1.5px #2a1e08; } }
 .foe-rpg .pb-knob-side {
   display: flex; flex-direction: column; align-items: center; gap: 3px; width: auto; height: auto; min-height: 0; margin: 0; padding: 0;
   background: none; border: 0; box-shadow: none; cursor: pointer;
@@ -1641,25 +1766,48 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
   background: linear-gradient(180deg, #d9d6c4, #a9a690); box-shadow: inset 0 0 0 1px #2a2a24;
 }
 .foe-rpg .pb-knob-side:hover svg { filter: drop-shadow(0 0 4px var(--pip)); }
-.foe-rpg .pb-slot { width: 22px; height: 110px; border-radius: 6px; background: linear-gradient(90deg, #2b2e27, #4b4f45); box-shadow: inset 0 0 0 2px #11130f, 0 1px 0 rgba(255, 255, 255, .15); display: flex; justify-content: center; padding: 8px 0; }
-.foe-rpg .pb-slot span { width: 6px; border-radius: 3px; background: #050605; box-shadow: inset 0 0 3px #000; }
-/* okrągłe przyciski zakładek pod ekranem */
-.foe-rpg.application.pb-casing:not(.minimized) > .pb-foot { grid-column: 2; grid-row: 3; display: flex; justify-content: center; align-items: flex-end; gap: 16px; padding-bottom: 2px; z-index: 1; }
+/* szczelina na holotaśmy z mosiężnymi podkowami */
+.foe-rpg .pb-slot {
+  width: 34px; flex: 0 1 130px; min-height: 60px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0;
+  background: linear-gradient(90deg, #2b2e27, #4b4f45); box-shadow: inset 0 0 0 2px #11130f, 0 1px 0 rgba(255, 255, 255, .15);
+}
+.foe-rpg .pb-slot span { flex: 1; width: 6px; border-radius: 3px; background: #050605; box-shadow: inset 0 0 3px #000; }
+.foe-rpg .pb-slot i { flex: none; width: 14px; height: 11px; border: 3px solid var(--pb-brass); border-top: 0; border-radius: 0 0 8px 8px; box-shadow: 0 1px 0 #000; }
+/* listwa z okrągłymi przyciskami zakładek pod ekranem (mosiężne zakończenia) */
+.foe-rpg.application.pb-casing:not(.minimized) > .pb-foot {
+  grid-column: 2; grid-row: 3; justify-self: center; align-self: end; position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 14px;
+  margin-bottom: 2px; padding: 5px 26px 7px; border-radius: 10px; z-index: 1;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pb-shell) 100%, #fff 12%), color-mix(in srgb, var(--pb-shell) 100%, #000 35%));
+  box-shadow: 0 0 0 1.5px #0b0c0a, inset 0 1px 0 rgba(255, 255, 255, .2), 0 3px 5px rgba(0, 0, 0, .5);
+}
+.foe-rpg .pb-foot::before, .foe-rpg .pb-foot::after {
+  content: ""; position: absolute; top: -4px; bottom: -4px; width: 13px; border-radius: 6px;
+  background: linear-gradient(90deg, var(--pb-brass-lo), var(--pb-brass-hi) 40%, var(--pb-brass) 60%, var(--pb-brass-lo));
+  box-shadow: 0 0 0 1.5px #2a1e08, 0 2px 3px rgba(0, 0, 0, .5);
+}
+.foe-rpg .pb-foot::before { left: -6px; }
+.foe-rpg .pb-foot::after { right: -6px; }
 .foe-rpg .pb-foot .pb-btn {
   display: flex; flex-direction: column; align-items: center; gap: 4px; width: auto; min-height: 0; height: auto; margin: 0; padding: 0;
   background: none; border: 0; box-shadow: none; cursor: pointer;
 }
-.foe-rpg .pb-foot .pb-btn span { font: 700 11px var(--foe-mono, monospace); letter-spacing: .1em; color: #ecede4; text-shadow: 0 1px 0 #000; }
+.foe-rpg .pb-foot .pb-btn span { font: 700 11px var(--foe-mono, monospace); letter-spacing: .1em; color: #ece4bd; text-shadow: 0 1px 0 #000; }
 .foe-rpg .pb-foot .pb-btn i {
   display: block; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #151712;
-  background: radial-gradient(circle at 38% 32%, #9da196, #555a4f 55%, #2a2d26); box-shadow: 0 0 0 3px #3a3d35, 0 3px 4px rgba(0, 0, 0, .6);
+  background: radial-gradient(circle at 38% 32%, #ead48f, #a8843a 55%, #5d4515); box-shadow: 0 0 0 3px #3a3b2a, 0 3px 4px rgba(0, 0, 0, .6), inset 0 -2px 3px rgba(0, 0, 0, .35);
 }
-.foe-rpg .pb-foot .pb-btn:hover i { background: radial-gradient(circle at 38% 32%, #c2c6ba, #6a6f63 55%, #33362e); }
-.foe-rpg .pb-foot .pb-btn.active i { background: radial-gradient(circle at 38% 32%, #fff3c0, #d2b15a 55%, #7a5f1e); box-shadow: 0 0 0 3px #3a3d35, 0 0 10px #ffd66a; }
-.foe-rpg .pb-foot .pb-btn.active span { color: #ffe9a6; }
+.foe-rpg .pb-foot .pb-btn:hover i { background: radial-gradient(circle at 38% 32%, #fff0b8, #c9a24e 55%, #6e5019); }
+.foe-rpg .pb-foot .pb-btn.active i { background: radial-gradient(circle at 40% 35%, #fff6c8, #ffb83a 45%, #b86a0a); box-shadow: 0 0 0 3px #3a3b2a, 0 0 12px #ffb02e; }
+.foe-rpg .pb-foot .pb-btn.active span { color: #ffcf6a; text-shadow: 0 0 6px rgba(255, 176, 46, .7), 0 1px 0 #000; }
+.foe-rpg .pb-foot .pb-btn.pb-press i { animation: pb-press .65s ease-out; }
+@keyframes pb-press {
+  0% { transform: scale(.86); box-shadow: 0 0 0 3px #3a3b2a, 0 0 2px #ffb02e; }
+  35% { transform: scale(1); box-shadow: 0 0 0 3px #3a3b2a, 0 0 22px 6px #ffcf6a; }
+  100% { box-shadow: 0 0 0 3px #3a3b2a, 0 0 12px #ffb02e; }
+}
 .foe-rpg.application.pb-casing.minimized > :is(.pb-shell, .pb-glass, .pb-top, .pb-power, .pb-side, .pb-right, .pb-foot) { display: none; }
 /* zwinięta karta (dwuklik na pasku): metalowa listwa z tabliczką i zieloną diodą */
-.foe-rpg.application.pb-casing.minimized { border: 0; border-radius: 14px; background: linear-gradient(180deg, #8a8b7c, #5b5c50 60%, #3e3f36); box-shadow: 0 0 0 2px #0b0c0a, inset 0 1px 0 rgba(255, 255, 255, .25), 0 8px 18px rgba(0, 0, 0, .6); }
+.foe-rpg.application.pb-casing.minimized { border: 0; border-radius: 14px; background: linear-gradient(180deg, #8a8b6c, #5b5c40 60%, #3e3f2c); box-shadow: 0 0 0 2px #0b0c0a, inset 0 1px 0 rgba(255, 255, 255, .25), 0 8px 18px rgba(0, 0, 0, .6); }
 .foe-rpg.application.pb-casing.minimized > .window-header { background: none; border: 0; color: #1c1d18; }
 .foe-rpg.application.pb-casing.minimized > .window-header .window-title { font: 700 12px var(--foe-mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: #ecede4; text-shadow: 0 1px 0 #000; }
 .foe-rpg.application.pb-casing.minimized > .window-header::before { content: ""; flex: 0 0 9px; height: 9px; margin: 0 4px 0 6px; border-radius: 50%; background: var(--pip); box-shadow: 0 0 6px var(--pip), inset 0 0 0 1px rgba(0, 0, 0, .4); animation: pb-led 2.4s ease-in-out infinite; }
@@ -1668,12 +1816,13 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 /* włączanie i wyłączanie ekranu: szkło nad ekranem z „dziurą”, która rośnie z kreski albo zwija się do kropki */
 .foe-rpg.application.pb-casing > .pb-glass { display: none; }
 .foe-rpg.application.pb-casing:is(.pb-anim-on, .pb-anim-off, .pb-anim-fold):not(.minimized) > .pb-glass {
-  display: block; grid-column: 2; grid-row: 2; margin: 11px; border-radius: 12px; overflow: hidden; position: relative; z-index: 3; pointer-events: none;
+  display: block; grid-column: 2; grid-row: 2; margin: 11px; border-radius: 6px; overflow: hidden; position: relative; z-index: 2; pointer-events: none;
 }
 .foe-rpg.application.pb-casing > .pb-glass::before {
   content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 3000px #020302;
 }
-.foe-rpg.application.pb-casing.pb-anim-on > .pb-glass::before { animation: pb-crt-on .95s ease-out both; }
+/* najpierw wsuwa się holotaśma, potem zapala się ekran */
+.foe-rpg.application.pb-casing.pb-anim-on > .pb-glass::before { animation: pb-crt-on .95s .15s ease-out both; }
 .foe-rpg.application.pb-casing:is(.pb-anim-off, .pb-anim-fold) > .pb-glass::before { animation: pb-crt-off .5s ease-in both; }
 .foe-rpg.application.pb-casing.pb-anim-on:not(.minimized) { animation: pb-device-in .45s ease-out both; }
 .foe-rpg.application.pb-casing.pb-anim-off:not(.minimized) { animation: pb-device-out .56s ease-in both; }
@@ -1694,7 +1843,7 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 @keyframes pb-device-out { 0%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(10px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) {
   .foe-rpg.application.pb-casing > .pb-glass { display: none !important; }
-  .foe-rpg.application.pb-casing { animation: none !important; }
+  .foe-rpg.application.pb-casing, .foe-rpg.application.pb-casing [class*="pb-"], .foe-rpg.application.pb-casing [class*="pb-"] * { animation: none !important; }
 }
 
 /* ==========================================================================
