@@ -352,16 +352,25 @@
   <div class="mist" aria-hidden="true"></div>
   <div class="back vest">
     <div class="v-stage">
-      <figure class="guard" aria-hidden="true">
-        <!-- strażnik: kucyk z szablonu systemu w hełmie ochrony Stajni -->
-        <svg viewBox="220 30 300 370" style="--coat:#9aa6b6;--coat-far:#7a8696;--mane:#3a4a63;--line:#1b2230">
-          <use href="#pony-b1" x="220" y="30" width="290" height="370"/>
-          <path d="M292 112 C288 60 330 36 392 34 C452 34 488 62 486 104 Z" fill="#4a5462" stroke="#1b2230" stroke-width="5" stroke-linejoin="round"/>
-          <path d="M286 112 H496" stroke="#1b2230" stroke-width="9" stroke-linecap="round"/>
-          <path d="M300 78 C340 66 440 64 482 80" fill="none" stroke="#e8c25a" stroke-width="7"/>
-          <path d="M430 124 h56" stroke="#1b2230" stroke-width="6" stroke-linecap="round" opacity=".8"/>
-          <path d="M402 238 l9 -16 9 16 -16 -10 h18 Z" fill="#e8c25a" stroke="#6b5428" stroke-width="2" stroke-linejoin="round"/>
-        </svg>
+      <figure class="booth" aria-hidden="true">
+        <p class="booth-sign"><span data-l="en">SECURITY</span><span data-l="pl">OCHRONA</span></p>
+        <div class="booth-win">
+          <!-- strażnik: kucyk z szablonu systemu w hełmie i kamizelce ochrony Stajni, widoczny przez okienko budki -->
+          <svg class="guard" viewBox="262 22 290 250" style="--coat:#b9b2a4;--coat-far:#958e80;--mane:#4a3a2e;--line:#1f1a16">
+            <use href="#pony-b1" x="220" y="30" width="290" height="370"/>
+            <path d="M312 205 C300 240 300 275 304 300 H470 C476 268 470 232 452 204 C430 222 400 228 372 224 C350 222 330 216 312 205 Z" fill="#2a3d6b" stroke="#1f1a16" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M372 224 l-6 76 M452 204 l-4 20" stroke="#1b2a44" stroke-width="3"/>
+            <path d="M398 250 l7 -13 7 13 -13 -8 h14 Z" fill="#e8c25a" stroke="#6b5428" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="320" y="246" width="38" height="14" rx="2" fill="#e8c25a"/><text x="339" y="257" text-anchor="middle" class="sec-t">SEC</text>
+            <path d="M286 116 C276 64 320 30 388 28 C452 26 494 56 496 106 L524 112 C526 120 518 124 506 124 L290 124 C282 124 280 120 286 116 Z" fill="#4f5a69" stroke="#1f1a16" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M296 96 C330 82 440 78 492 92" fill="none" stroke="#e8c25a" stroke-width="7"/>
+            <path d="M300 60 C330 44 380 38 420 40" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="392" cy="64" r="11" fill="#2a3d6b" stroke="#e8c25a" stroke-width="3"/>
+            <path d="M432 124 C438 156 444 178 452 198" fill="none" stroke="#2b2520" stroke-width="4"/>
+          </svg>
+          <i class="glass"></i>
+        </div>
+        <div class="booth-ledge"></div>
         <p class="bubble" id="guard-say"></p>
       </figure>
       <div class="v-console">

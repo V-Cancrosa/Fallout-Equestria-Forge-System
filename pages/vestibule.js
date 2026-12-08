@@ -25,9 +25,11 @@
       g_decon: "Hold still.",
       done: "Squeaky clean! Printing your resident papers now.",
       g_done: "Papers. Keep them on you at all times, {n}.",
-      back: "Welcome back, {n}! Your papers are on file.",
-      g_back: "Back already? Hooves where I can see them.",
-      reprint: "Reprint my papers", someone: "I'm someone else",
+      back: "Our records say this terminal knows you. Is that you, {n}?",
+      g_back: "Hooves where I can see them. Well?",
+      reprint: "Yes, it's me", someone: "No, someone else",
+      g_weird: "A {r}? Weird. But okay.",
+      copied: "COPIED ✓", tear: "click to tear off and copy",
       noraces: "Records unavailable. The race register could not be loaded.",
       shared: "Copied to clipboard.",
       card: "STABLE-TEC · RESIDENT PAPERS", no: "No.", name: "Name", race: "Race", date: "Date",
@@ -44,9 +46,11 @@
       g_decon: "Nie ruszaj się.",
       done: "Czyściutko! Drukuję twoje papiery mieszkańca.",
       g_done: "Papiery. Noś je zawsze przy sobie, {n}.",
-      back: "Witaj z powrotem, {n}! Twoje papiery są w kartotece.",
-      g_back: "Już wracasz? Kopyta tak, żebym je widział.",
-      reprint: "Wydrukuj ponownie", someone: "Jestem kimś innym",
+      back: "W kartotece tego terminala już ktoś jest. Czy to ty, {n}?",
+      g_back: "Kopyta tak, żebym je widział. No i?",
+      reprint: "Tak, to ja", someone: "Nie, ktoś inny",
+      g_weird: "{r}? Dziwne. Ale okej.",
+      copied: "SKOPIOWANO ✓", tear: "kliknij, by oderwać i skopiować",
       noraces: "Brak dostępu do kartoteki. Nie udało się wczytać rejestru ras.",
       shared: "Skopiowano do schowka.",
       card: "STABLE-TEC · PAPIERY MIESZKAŃCA", no: "Nr", name: "Imię", race: "Rasa", date: "Data",
@@ -54,7 +58,9 @@
       foot: "Nieoficjalny system fanowski · darmowy · niekomercyjny"
     }
   };
-  var tr = function (k, n) { return (TXT[L()][k] || k).replace("{n}", n || ""); };
+  var tr = function (k, n) { return (TXT[L()][k] || k).replace("{n}", n || "").replace("{r}", n || ""); };
+  // kucyki (z alikornami i nietoperzami), gryfy, psy piaskowe, bawoły i osły to dla ochrony codzienność
+  var USUAL = /^(earth|unicorn|peg|bat|alicorn|griffin|sanddog|buffalo|donkey)/;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var later = function (fn, ms) { timers.push(setTimeout(fn, still ? 0 : ms)); };
   var clear = function () { timers.forEach(clearTimeout); timers = []; clearInterval(typing); };
@@ -69,7 +75,7 @@
     }, 22);
     sec.classList.add("talking"); later(function () { sec.classList.remove("talking"); }, text.length * 11 + 200);
   }
-  function guard(text) { guardSay.textContent = text; guardSay.classList.remove("pop"); void guardSay.offsetWidth; guardSay.classList.add("pop"); }
+  function guard(text) { sec.classList.remove("talking-g"); void sec.offsetWidth; sec.classList.add("talking-g"); guardSay.textContent = text; guardSay.classList.remove("pop"); void guardSay.offsetWidth; guardSay.classList.add("pop"); }
 
   function loadRaces() {
     if (races) return Promise.resolve(races);
@@ -97,15 +103,15 @@
     say(buckSay, tr("ask_race", state.name), function () {
       loadRaces().then(function (rs) {
         input.innerHTML = '<div class="v-races">' + rs.map(function (r, k) { return '<button type="button" data-k="' + k + '" title="' + esc(r[L()].desc) + '">' + esc(r[L()].label) + "</button>"; }).join("") + "</div>";
-        input.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { state.race = rs[+b.dataset.k].key; decon(); }); });
+        input.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { var r = rs[+b.dataset.k]; state.race = r.key; decon(USUAL.test(r.key) ? "" : r[L()].label.replace(/\s*[—(].*$/, "")); }); });
       }).catch(function () { input.innerHTML = '<p class="v-err">' + esc(tr("noraces")) + "</p>"; });
     });
     later(function () { guard(tr("g_race")); }, 600);
   }
 
-  function decon() {
+  function decon(weird) {
     input.innerHTML = "";
-    guard(tr("g_decon"));
+    guard(weird ? tr("g_weird", weird) : tr("g_decon"));
     say(buckSay, tr("decon"));
     sec.classList.add("deconning"); bar.hidden = false;
     bar.firstElementChild.style.animation = "none"; void bar.offsetWidth; bar.firstElementChild.style.animation = "";
@@ -126,7 +132,7 @@
     var tpl = document.getElementById("install-tpl").content;
     var steps = Array.prototype.map.call(tpl.querySelectorAll("ol > li"), function (li) {
       var c = li.cloneNode(true); c.querySelectorAll("[data-l]").forEach(function (x) { if (x.dataset.l !== l) x.remove(); });
-      c.querySelectorAll("button").forEach(function (x) { x.remove(); });
+      c.querySelectorAll("button, .copy").forEach(function (x) { x.remove(); });
       return c.textContent.replace(/\s+/g, " ").trim();
     });
     return { s: s, r: r ? r[l] : null, steps: steps, manifest: tpl.querySelector("#manifest").textContent.trim() };
@@ -142,7 +148,7 @@
       "<dt>" + tr("race") + "</dt><dd>" + esc(r ? r.label : "—") + "</dd><dt>" + tr("date") + "</dt><dd>" + esc(s.date || "") + "</dd></dl>" +
       (r ? "<p>" + esc(r.desc) + "</p>" + (r.notes.length ? "<h4>" + tr("notes") + "</h4><ul>" + r.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" : "") : "") +
       "<h4>" + tr("inst") + "</h4><ol>" + c.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" +
-      '<p class="p-url">' + esc(c.manifest) + "</p>" +
+      '<div class="coupon"><span class="c-under">' + tr("copied") + '</span><button type="button" class="c-top" title="' + esc(tr("tear")) + '">' + esc(c.manifest).replace(/\//g, "/<wbr>") + "</button></div>" +
       '<p class="p-stamp">' + tr("stamp") + "</p><footer>" + tr("foot") + "</footer>";
     paper.hidden = false; sec.classList.add("printing");
     later(function () { actions.hidden = false; }, 1600);
@@ -152,10 +158,18 @@
     var c = card(), s = c.s, r = c.r, line = "=".repeat(44);
     var out = [line, tr("card"), line, tr("no") + ": " + (s.no || ""), tr("name") + ": " + (s.name || ""), tr("race") + ": " + (r ? r.label : "-"), tr("date") + ": " + (s.date || ""), ""];
     if (r) { out.push(r.desc, ""); if (r.notes.length) { out.push(tr("notes") + ":"); r.notes.forEach(function (n) { out.push(" - " + n); }); out.push(""); } }
-    out.push(tr("inst") + ":"); c.steps.forEach(function (x, i) { out.push(" " + (i + 1) + ". " + x); });
+    out.push(tr("inst") + ":"); c.steps.forEach(function (x, i) { out.push(" " + (i + 1) + ". " + x); if (i === 1) out.push("    " + c.manifest); });
     out.push("", "[ " + tr("stamp") + " ]", tr("foot"), location.href.split("#")[0]);
     return out.join("\n");
   }
+
+  // kupon z Manifest URL: kliknięcie odrywa wierzchnią warstwę i kopiuje adres
+  printout.addEventListener("click", function (e) {
+    var top = e.target.closest(".c-top, .c-under"); if (!top) return;
+    var cp = top.closest(".coupon"), url = card().manifest;
+    if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+    cp.classList.remove("torn"); void cp.offsetWidth; cp.classList.add("torn");
+  });
 
   actions.addEventListener("click", function (e) {
     var b = e.target.closest("[data-act]"); if (!b) return;

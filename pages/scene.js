@@ -109,8 +109,10 @@
     var l = Math.round(W * (narrow ? 0.035 : 0.11)), r = l;
     var t = Math.round(Math.max(52, H * (narrow ? 0.075 : 0.1)));
     var b = Math.round(Math.max(56, H * (room.id === "warsztat" ? 0.24 : narrow ? 0.09 : 0.17)));
+    var deep = room.id === "terminal";            // przedsionek: długi korytarz, tylna ściana daleko
+    if (deep) { l = r = Math.round(W * (narrow ? 0.3 : 0.38)); t = Math.round(H * 0.3); b = Math.round(H * 0.36); }
     var bk = room.querySelector(".back");
-    bk.style.left = l + "px"; bk.style.right = r + "px"; bk.style.top = t + "px"; bk.style.bottom = b + "px";
+    if (!deep) { bk.style.left = l + "px"; bk.style.right = r + "px"; bk.style.top = t + "px"; bk.style.bottom = b + "px"; }
     var x0 = l, x1 = W - r, y0 = t, y1 = H - b, p = [];
     var lerp = function (a, c, k) { return a + (c - a) * k; };
     var line = function (ax, ay, bx, by, cls) { p.push('<line x1="' + ax.toFixed(1) + '" y1="' + ay.toFixed(1) + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '"' + (cls ? ' class="' + cls + '"' : "") + "/>"); };
@@ -136,10 +138,18 @@
     // podłużne linie podłogi i rury na ścianach
     for (var i = 1; i < 6; i++) line(W * i / 6, H, lerp(x0, x1, i / 6), y1, "f");
     [0.22, 0.27].forEach(function (h) { line(0, H * h, x0, lerp(y0, y1, h), "pipe"); line(W, H * h, x1, lerp(y0, y1, h), "pipe"); });
+    if (deep) {
+      // żółta linia na podłodze i wewnętrzne wrota na końcu korytarza
+      poly([W / 2 - W * 0.035, H, W / 2 + W * 0.035, H, W / 2 + 4, y1, W / 2 - 4, y1], "yline");
+    }
     p.push('<rect class="bw" x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '"/>');
     // światło lamp na tylnej ścianie
     p.push('<rect class="glow" x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '"/>');
     var svg = '<svg xmlns="' + NS + '" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="roomglow" cx=".5" cy="0" r=".8"><stop offset="0" stop-color="#fff3c4" stop-opacity=".35"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs><g fill="none" stroke="currentColor" stroke-width="2">' + p.join("") + "</g></svg>";
+    if (deep) {
+      var cx = W / 2, cy = (y0 + y1) / 2, rr = Math.min(x1 - x0, y1 - y0) * 0.38;
+      svg = svg.replace("</g></svg>", '<circle class="idoor" cx="' + cx + '" cy="' + cy + '" r="' + rr.toFixed(1) + '"/><circle class="idoor-in" cx="' + cx + '" cy="' + cy + '" r="' + (rr * 0.7).toFixed(1) + '"/><path class="idoor-in" d="M' + (cx - rr * 0.45) + " " + cy + " h" + rr * 0.9 + " M" + cx + " " + (cy - rr * 0.45) + " v" + rr * 0.9 + '"/></g></svg>');
+    }
     room.querySelector(".room-frame").innerHTML = svg;
   }
   var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (current && current.classList.contains("room")) drawRoom(current); corridor.layout(); }, 120); });
