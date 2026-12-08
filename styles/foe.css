@@ -2078,6 +2078,19 @@ body.foe-break #breaktime-app { display: none !important; }
 #foe-break.plain { --pip: #e9dfc8; --pip-bright: #fff6df; --pip-mid: #b3a689; --pip-dim: #6a604c; --pip-glow: transparent; --pip-alert: #ff8a6a; --foe-crt: Georgia, serif; background: #121212; }
 #foe-break.plain .fb-crt { display: none; }
 #foe-break.plain .fb-ph { filter: none; opacity: .5; }
+/* tapety MG: obraz na cały ekran nad paskiem porad (tło — ten sam obraz rozmyty), okienko w miejscu wybranym dla tapety */
+#foe-break .fb-phead { display: none; }
+#foe-break .fb-wall { position: absolute; left: 0; right: 0; top: 0; bottom: 88px; overflow: hidden; background: #000; }
+#foe-break .fb-wall img { position: absolute; inset: 0; width: 100%; height: 100%; }
+#foe-break .fb-wall-img { object-fit: contain; z-index: 1; }
+#foe-break .fb-wall-blur { object-fit: cover; filter: blur(28px) brightness(.45); transform: scale(1.1); }
+#foe-break.wall .fb-top { display: none; }
+#foe-break.wall .fb-panel { transform-origin: 0 0; width: 230px; background: rgba(0, 0, 0, .72); border-color: var(--pip-mid, #2fbf63); box-shadow: 0 0 14px var(--pip-glow, rgba(77, 255, 138, .4)), 0 0 18px rgba(0, 0, 0, .6); }
+#foe-break.wall .fb-phead { display: flex; justify-content: space-between; align-items: center; font: 20px var(--foe-crt, monospace); letter-spacing: .12em; color: var(--pip, #4dff8a); }
+#foe-break.wall .fb-phead a { color: inherit; opacity: .6; cursor: pointer; } #foe-break.wall .fb-phead a:hover { opacity: 1; }
+#foe-break.wall .fb-who ul { max-height: none; }
+#foe-break.wall .fb-dots { left: auto; right: 18px; bottom: 60px; z-index: 2; }
+#foe-break.wall .fb-tip { padding-right: 120px; }
 @media (max-width: 760px) { #foe-break .fb-panel { left: 12px; right: 12px; width: auto; top: 56px; } #foe-break .fb-who ul { max-height: 22vh; } }
 @media (prefers-reduced-motion: reduce) { #foe-break .fb-bar i { animation: none; width: 60%; } #foe-break .fb-slide { animation: none; } }
 

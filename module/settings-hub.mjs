@@ -39,7 +39,7 @@ export const CATEGORIES = [
     keys: ["autoCreator", "creationPool", "xpProgression", "playerAdvancement", "playerFreeItems", "addictionFrequency", "cyberPower", "lootReminder"] },
   { id: "world", icon: "fa-solid fa-earth-europe", label: N_("World"),
     about: N_("Weather, the calendar, terminals, the stable, the wasteland radio and the radar. Affects roll modifiers and the map."),
-    keys: ["weather", "weatherForging", "calendarStart", "calendarLastDay", "terminalMinigame", "terminalReach", "stableNumber", "stableName", "radioMode", "radioHost", "radioQuote", "radioImage", "efsColors", "tokenizerFrames", "tokenizerAuto"] },
+    keys: ["weather", "weatherForging", "calendarStart", "calendarLastDay", "terminalMinigame", "terminalReach", "stableNumber", "stableName", "radioMode", "radioHost", "radioQuote", "radioImage", "breakWallMode", "efsColors", "tokenizerFrames", "tokenizerAuto"] },
   { id: "look", icon: "fa-solid fa-palette", label: N_("Look and sound (only for you)"),
     about: N_("How the game looks and sounds on your computer: the PipBuck theme, colours, animations, dice. Doesn't change anything for other players."),
     keys: ["uiTheme", "phoneMode", "phoneTouch", "pipbuckHand", "uiWelcome", "uiSounds", "pipColor", "crtEffect", "sheetEffects", "fxCombat", "fxEngine", "fxStatuses", "dice3dByRoll", "dice3dColors", "terminalBootAnim", "language"] },
