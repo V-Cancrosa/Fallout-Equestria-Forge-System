@@ -88,10 +88,10 @@
   door.addEventListener("click", function (e) {
     e.preventDefault();
     if (opening) return;
-    if (still) { location.hash = "#map"; return; }
+    if (still) { location.hash = "#terminal"; return; }
     opening = true;
     gate.classList.add("opening");
-    setTimeout(function () { opening = false; location.hash = "#map"; }, 2900);
+    setTimeout(function () { opening = false; location.hash = "#terminal"; }, 2900);
   });
   door.addEventListener("keydown", function (e) { if (e.key === " ") { e.preventDefault(); door.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
 
