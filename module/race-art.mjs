@@ -79,6 +79,77 @@ const ALICORN = {
     ...edgePair(WING_EDGE_BACK, 178).map(p => ({ ...p, t: `${p.t ?? ""} translate(178,290) scale(1.15) translate(-178,-290)`.trim() }))] }
 };
 
+// Zebra: paski (linie przycięte do kształtu ciała), krótki irokez wzdłuż karku i ogon z kitką.
+const r1 = n => Math.round(n * 10) / 10;
+// Irokez: grzebień wzdłuż linii pts (od potylicy do kłębu), kolce na zewnątrz (side: 1 = w lewo od kierunku linii, -1 = w prawo)
+function mohawk(pts, side = 1, w = [7, 17], n = 9) {
+  const at = k => { // łamana → punkt i kierunek
+    const segs = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+    let d = k * segs.reduce((a, b) => a + b, 0), i = 0;
+    while (i < segs.length - 1 && d > segs[i]) d -= segs[i++];
+    const a = pts[i], b = pts[i + 1], t = Math.min(1, d / segs[i]);
+    return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dir: [(b[0] - a[0]) / segs[i], (b[1] - a[1]) / segs[i]] };
+  };
+  const out = [], inn = [];
+  for (let i = 0; i <= 2 * n; i++) {
+    const { p, dir } = at(i / (2 * n)), nx = dir[1] * side, ny = -dir[0] * side;
+    const taper = Math.sin(Math.PI * Math.min(1, .15 + .85 * i / (2 * n))) * .6 + .4;
+    const o = (i % 2 ? w[1] : w[0]) * taper;
+    out.push(`${r1(p[0] + nx * o)},${r1(p[1] + ny * o)}`);
+    inn.push(`${r1(p[0] - nx * 4)},${r1(p[1] - ny * 4)}`);
+  }
+  const d = `M${inn[0]} L${out.join(" L")} L${inn.reverse().join(" L")} Z`;
+  return [{ c: "st", d }, { c: "ln", d, w: 4.4 }];
+}
+// Ogon zebry: cienki trzon i kitka na końcu
+function zebraTail(root, mid, end, tuft = 30) {
+  const stalk = `M${root} Q${mid} ${end}`;
+  const [ex, ey] = end, dx = ex - mid[0], dy = ey - mid[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+  const tip = [ex + ux * tuft * 1.9, ey + uy * tuft * 1.9], nx = -uy, ny = ux, hw = tuft * .42;
+  const f = p => `${r1(p[0])},${r1(p[1])}`;
+  const tuftD = `M${f([ex - ux * 6, ey - uy * 6])} C${f([ex + nx * hw, ey + ny * hw])} ${f([tip[0] + nx * hw * 1.1, tip[1] + ny * hw * 1.1 - 4])} ${f(tip)}`
+    + ` L${f([tip[0] - nx * 4 - ux * 8, tip[1] - ny * 4 - uy * 8])} L${f([tip[0] - nx * 9 + ux * 2, tip[1] - ny * 9 + uy * 2])}`
+    + ` C${f([ex - nx * hw * 1.2 + ux * 20, ey - ny * hw * 1.2 + uy * 20])} ${f([ex - nx * hw, ey - ny * hw])} ${f([ex - ux * 6, ey - uy * 6])} Z`;
+  return [{ c: "ln", d: stalk, w: 13 }, { c: "flst", d: stalk, w: 5.5 }, { c: "st", d: tuftD }, { c: "ln", d: tuftD, w: 4.4 }];
+}
+const legBands = [434, 456, 478, 500, 522].map(y => ({ d: `M0,${y} L369,${y + 4}`, w: 10 }));
+const ln = (pts, w = 10) => ({ d: "M" + pts.map(p => p.join(",")).join(" L"), w });
+const ZEBRA = {
+  front: {
+    under: mohawk([[150, 48], [168, 40], [186, 38], [204, 40], [222, 48]], 1, [4, 14], 7),
+    stripes: [...legBands, ln([[120, 268], [181, 300], [245, 268]]), ln([[118, 296], [181, 330], [248, 296]]), ln([[120, 324], [181, 356], [248, 324]]),
+      ln([[130, 236], [235, 236]], 9), ln([[132, 258], [235, 258]], 9),
+      ln([[166, 52], [172, 92]], 7), ln([[198, 52], [192, 92]], 7), ln([[182, 50], [182, 78]], 6)]
+  },
+  qfront: {
+    under: zebraTail([66, 304], [50, 350], [52, 390], 34),
+    over: mohawk([[160, 112], [157, 150], [158, 200], [160, 250], [162, 282]], -1),
+    stripes: [...legBands, ln([[150, 258], [270, 270]], 9), ln([[150, 282], [270, 294]], 9),
+      ln([[86, 236], [76, 410]]), ln([[114, 236], [106, 410]]), ln([[142, 250], [136, 410]]), ln([[178, 300], [186, 330], [176, 410]]), ln([[214, 302], [222, 340], [210, 420]]),
+      ln([[160, 60], [176, 110]], 7), ln([[186, 50], [196, 96]], 7)]
+  },
+  side: {
+    under: zebraTail([48, 300], [26, 340], [30, 386], 36),
+    over: mohawk([[170, 112], [164, 150], [166, 200], [175, 240], [181, 276]], -1),
+    stripes: [...legBands, ln([[172, 236], [300, 244]], 9), ln([[176, 260], [300, 270]], 9),
+      ln([[62, 248], [48, 330]]), ln([[92, 236], [80, 410]]), ln([[124, 236], [112, 410]]), ln([[154, 250], [144, 410]]), ln([[190, 286], [200, 330], [186, 410]]), ln([[226, 290], [236, 340], [222, 420]]),
+      ln([[186, 72], [206, 124]], 7), ln([[210, 56], [226, 104]], 7), ln([[236, 50], [250, 96]], 7)]
+  },
+  qback: {
+    over: [...mohawk([[248, 78], [232, 130], [218, 190], [210, 240], [204, 292]], -1, [6, 15]), ...zebraTail([76, 306], [58, 346], [60, 390], 36)],
+    stripes: [...legBands, ln([[200, 262], [300, 270]], 9), ln([[200, 284], [300, 292]], 9),
+      ln([[92, 296], [100, 420]]), ln([[124, 292], [130, 420]]), ln([[156, 296], [160, 420]]), ln([[190, 300], [192, 420]]), ln([[222, 300], [224, 420]]),
+      ln([[200, 150], [290, 140]], 8), ln([[196, 180], [296, 170]], 8), ln([[200, 210], [300, 200]], 8)]
+  },
+  back: {
+    over: [...mohawk([[182, 54], [182, 110], [182, 170], [181, 220], [180, 262]], 1, [5, 12]), ...mohawk([[182, 54], [182, 110], [182, 170], [181, 220], [180, 262]], -1, [5, 12]),
+      ...zebraTail([182, 300], [182, 346], [182, 386], 34)],
+    stripes: [...legBands, ln([[100, 290], [180, 260], [260, 290]]), ln([[100, 318], [180, 288], [260, 318]]), ln([[100, 346], [180, 316], [260, 346]]), ln([[100, 374], [180, 344], [260, 374]]),
+      ln([[130, 196], [235, 196]], 9), ln([[130, 222], [235, 222]], 9), ln([[130, 248], [235, 248]], 9),
+      ln([[110, 120], [255, 120]], 8), ln([[106, 150], [260, 150]], 8)]
+  }
+};
+
 // Zapas nad głową na róg (ta sama ramka dla wszystkich ras, żeby kucyk nie zmieniał rozmiaru)
 const TOP = 60;
 
@@ -90,7 +161,8 @@ const RACE_TURN = {
   pegEnclave: { add: PEGASUS },
   alicornUnity: { add: ALICORN },
   alicornPost: { add: ALICORN },
-  alicornGen2: { add: ALICORN }
+  alicornGen2: { add: ALICORN },
+  zebra: { add: ZEBRA }
 };
 
 export const hasRaceArt = key => key in RACE_TURN;
@@ -100,7 +172,17 @@ const pathsSvg = ps => ps.map(p => `<path class="${p.c}" d="${p.d}"${p.t ? ` tra
 
 export function viewSvg(view, mirror, race = {}) {
   const v = TURN_VIEWS[view], add = race.add?.[view];
-  const body = `<g transform="${v.tf}">${pathsSvg(v.ps)}</g>`;
+  let body = `<g transform="${v.tf}">${pathsSvg(v.ps)}</g>`;
+  if (add?.stripes?.length) { // paski po każdym wypełnieniu, przycięte do niego — kolejne kształty i obrysy kryją je jak trzeba
+    const lines = add.stripes.map(s => `<path d="${s.d}" stroke-width="${s.w}"/>`).join("");
+    body = v.ps.map((p, i) => {
+      const one = pathsSvg([p]);
+      if (p.c !== "fl" && p.c !== "far") return `<g transform="${v.tf}">${one}</g>`;
+      const id = `foe-rt-${view}-${i}`;
+      return `<g transform="${v.tf}">${one}</g><clipPath id="${id}"><path d="${p.d}" transform="${v.tf}${p.t ? " " + p.t : ""}"/></clipPath>`
+        + `<g class="st-lines" clip-path="url(#${id})">${lines}</g>`;
+    }).join("");
+  }
   const flip = mirror ? ` transform="translate(${TURN_BOX.w},0) scale(-1,1)"` : "";
   return `<g${flip}>${pathsSvg(add?.under ?? [])}${body}${pathsSvg(add?.over ?? [])}</g>`;
 }
