@@ -5,7 +5,8 @@
  * Wstawiamy je w treść strony (nie jako <img>), żeby dało się je rysować wiązką jak dawne herby liniami: drawCrest()
  * prowadzi każdą linię od początku do końca, potem dolewa wypełnienia i napisy. Każde wstawienie dostaje własny
  * przedrostek id, bo pliki mają filtry o tych samych nazwach (glow-white, scanlines…), a kilka okien terminali
- * może być otwartych naraz. Do czasu wczytania plików (chwila po starcie) zostaje zwykły <img>.
+ * może być otwartych naraz. Kwadratowe tło pliku (i jego linie skanowania) odpada — logo leży wprost na ekranie.
+ * Do czasu wczytania plików (chwila po starcie) zostaje zwykły <img>.
  *
  * Klucze Ministerstw (z O.I.A.) jak w MINISTRIES (terminal-data.mjs), producentów jak w TERMINAL_KINDS:
  * RobronCo (office), Stable-Tec, Enklawa (cloud), Unics, PipBuck (portable).
@@ -44,6 +45,8 @@ export function crestSvg(kind, ministry = null, { damaged = false } = {}) {
   if (!src) { loadCrests(); return `<img class="${cls}" data-crest="${key}" src="${crestSrc(key)}" alt="" aria-hidden="true" draggable="false">`; }
   const p = `crest${++serial}-`;
   return src
+    // bez kwadratowego tła i linii skanowania pliku: logo leży wprost na ekranie terminala i rysuje się od zera
+    .replace(/<rect width="512" height="512"[^>]*\/>/g, "")
     .replace(/\bid="([^"]+)"/g, `id="${p}$1"`)
     .replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`)
     .replace(/^\s*<svg\b([^>]*?)\s(?:width|height)="\d+"/, "<svg$1")

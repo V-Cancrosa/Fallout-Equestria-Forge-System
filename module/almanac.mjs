@@ -1,5 +1,5 @@
 /**
- * Protokół zasad świata: edycja podręcznika (Legacy 1.22, 1.23 — na razie zablokowana) i dodatek
+ * Protokół zasad świata: edycja podręcznika (Legacy 1.22 albo 1.23 — zasady zależne od edycji: edition.mjs) i dodatek
  * „Wanderer's Almanac” — wszystko, co nasze ponad podręcznik. Na razie Almanach obejmuje wygląd (obudowa PipBucka,
  * motyw, drabinka wyglądów kart, animacje, efekty, dźwięki, kości) i nasze zasady (zasady domowe, Project Horizons,
  * minigra hakowania, rasa podmieńców, oznaczenie „Porażony” broni Shock). Bez Almanachu działają zasady podręcznika.
@@ -11,8 +11,10 @@
 const F = "foe-rpg";
 
 export const EDITIONS = ["1.22", "1.23"];
-/** Edycje, które można dziś wybrać (1.23 czeka na zgodę autora — repozytorium systemu jest publiczne). */
-export const EDITIONS_OPEN = ["1.22"];
+/** Edycje, które można wybrać. 1.23 (Core I + Core II) to od grudnia 2026 podstawowy, publiczny zbiór zasad systemu. */
+export const EDITIONS_OPEN = ["1.22", "1.23"];
+/** Edycja nowych światów (istniejące bez zapisanego protokołu zostają przy 1.22 — kampania nie zmienia zasad sama). */
+export const EDITION_NEW_WORLD = "1.23";
 
 /** Wizualne ustawienia Almanachu i ich wartość „wyłączone” (gdy Almanach jest wyłączony). */
 export const ALMANAC_VISUALS = {

@@ -1,7 +1,7 @@
-# Fallout: Equestria RPG — system do Foundry VTT
-Nieoficjalny, fanowski. Zasady: Fallout: Equestria RPG System Core Rulebook v1.22.
+# Fallout: Equestria Role-Playing Game — system do Foundry VTT
+Nieoficjalny, fanowski. Zasady: Fallout: Equestria RPG System Core Rulebook v1.23 (do wyboru także v1.22 Legacy).
 
-**English:** an unofficial fan system for Foundry VTT (v13/v14) based on the Fallout: Equestria RPG System Core Rulebook v1.22.
+**English:** an unofficial fan system for Foundry VTT (v13/v14) based on the Fallout: Equestria RPG System Core Rulebook v1.23 (the Legacy v1.22 rules stay available).
 The whole system is in English, with the rulebook's terms; a Polish translation can be switched on per player.
 Made by V-Cancrosa; the code was written by Claude (Anthropic's AI assistant) under V-Cancrosa's direction and review.
 Language: *Configure Settings → System Settings → “Language (Fallout: Equestria)”* — Same as Foundry / English / Polski
@@ -18,10 +18,22 @@ Strzałka przywraca wartość domyślną, „Zapisz” zapisuje wszystkie zmiany
 zmieniają swoje ustawienia (wygląd, dźwięk, animacje); światowe widzą tylko do odczytu. Przyciski narzędzi MG
 (ustawienia tokenów, własne wyglądy kart, kalendarz w Simple Calendar) są w kategorii „Narzędzia MG”.
 
-## Podręcznik 1.22 i Wanderer's Almanac
+## Podręcznik 1.23, Legacy 1.22 i Wanderer's Almanac
 
-System działa według podręcznika **1.22 (Legacy)**. Wdrażamy wersję 1.23 — pojawi się, gdy zgodzi się autor podręcznika
-(w oknie **Protokół zasad**, Ustawienia → Narzędzia MG, karta 1.23 ma na razie napis „WKRÓTCE”).
+Podstawowy zbiór zasad systemu to podręcznik **1.23** (Core I i Core II). Edycję świata wybiera MG w oknie
+**Protokół zasad** (Ustawienia → Narzędzia MG): nowe światy startują z 1.23, istniejące zostają przy tym, co miały
+(bez zapisanego protokołu — **1.22 Legacy**), dopóki MG nie przełączy. Co 1.23 zmienia w systemie:
+- **Tymczasowe zmiany atrybutów to premie do rzutu** (chemia, jedzenie, alkohol, ubrania, pancerze, perki, wady,
+  choroby): punkt z 1.22 = +5 do rzutów atrybutu i jego umiejętności (wyjątki ×10: Dressed for Success, Rad Sight).
+  Atrybut się nie zmienia (wymagania perków, próg ×10). Premie się nie sumują — liczy się największa premia
+  i największa kara. Wartości pochodne: SATS ±5 na 5 pkt AGI, ruch ±5 ft na 10, skradanie ±5 ft na 20, lot ±5 ft na 5;
+  rany do zmasakrowania ±1 na 5 pkt END, do okaleczenia ±1 na 10; udźwig + premia STR; pula strain ±1 na 5 pkt END/INT
+  (nasze odczytanie); kary AGI obniżają wartość ¼ do inicjatywy. Opisy w katalogu i przy chemii pokazują wartości ×5.
+- **Kucyki ziemne**: END i jeden wybrany atrybut (kreator) dostają premię do rzutów równą poziomowi — zamiast
+  +1 punktu umiejętności na poziom. Postać sprzed 1.23 ma automatycznie tylko END; drugi atrybut doda kreator.
+- **Osły**: rzuty na CHA i INT (i ich umiejętności) — dwie kości, liczy się lepsza.
+- Pancerz nazwany: +3 do rzutów umiejętności zamiast +5; talizman leczący — 60 ładunków; przy ≤ 1 sprawnej nodze
+  postać czołga się 5 ft na dwie akcje.
 
 Wszystko, co dodaliśmy ponad podręcznik, jest w dodatku **Wanderer's Almanac** — **domyślnie wyłączonym**, w dwóch
 częściach (Ustawienia Fallout: Equestria → kategoria „Wanderer's Almanac”; zmiana przeładowuje grę u wszystkich):
@@ -31,13 +43,32 @@ częściach (Ustawienia Fallout: Equestria → kategoria „Wanderer's Almanac�
   a stwory mają zwykłą kartę NPC.
 - **Nasze zasady** — SATS i Geiger tylko z PipBuckiem, stopnie przeciążenia, rzut telekinezą jednym rzutem, dodatkowa
   kara AGI pancerza wspomaganego bez szkolenia, minigra hakowania, opcje różowej chmury z Project Horizons i jej poziomy
-  1, 2, 3 i 5, podmieńcy w kreatorze, pojazdy, statystyki Timberwolfa, oznaczenie „Porażony” broni Shock. Wyłączone —
+  1, 2, 3 i 5, pojazdy, statystyki Timberwolfa, oznaczenie „Porażony” broni Shock. Wyłączone —
   zasady podręcznika (przeciążenie −5 ft na 10 lb, rzut telekinezą: Magic, potem Explosives, tylko duszący poziom chmury).
 
 Ustawienia należące do Almanachu mają w oknie ustawień znacznik „Wanderer's Almanac” i działają tylko przy włączonej
 części. Narzędzia (terminale, tryb telefonu, ekran PipBucka) działają zawsze.
 Przy pierwszym wejściu po aktualizacji każdy dostaje okno „co nowego”; MG może w nim od razu włączyć Almanach.
 Grafiki protokołu (`assets/protocol/`) są zastępcze, wygenerowane przez AI (Gemini).
+
+## Księga 2 (szkic): thestrale, nowe rasy i języki
+
+Część dodatku *Races, Relics and Rituals* (Księga 2, v2.01 — niedokończona). Wdrożone są tylko części opisane w całości;
+braki są oznaczone w systemie słowem „BRAK” (MISSING).
+- **Thestrale** zastępują kucyki nietoperzowe z podręcznika (klucz rasy się nie zmienia, stare postacie z „Bat Pony”
+  w polu rasy dalej są rozpoznawane): +1 do PER, AGI albo Luck; +3 do dwóch z Energy Weapons, Survival, Unarmed,
+  Repair, Sneak; −10 Lockpicking; Flight +10, Magic +5 (PER, magia cieni); Night Sight za darmo; Sonic Screech;
+  organizacja Nocna Straż. BRAK: rozdział o magii cieni — Shadowflash zostaje jako cecha.
+- **Podmieńcy** — wyżej, w sekcji o magii cieni i podmieńcach.
+- **Nowe rasy**: kryształowe kucyki (też odmiany jednorożca i pegaza za 1 punkt cech; połowa obrażeń od broni
+  energetycznej — w notatkach), smoki (+2 do dwóch atrybutów i +1 do reszty, ognisty oddech w notatkach, 5 + INT/2
+  punktów umiejętności na poziom), żyrafy (Magic +5 CHA — BRAK rozdziału o Canto), brahminy (+2 do STR, END albo Luck,
+  INT na starcie maks. 6, udźwig 200 + 20×STR).
+- **Rasy-zalążki** (kozy, konie, roboty, kucyki morskie, yao guai): w Księdze 2 jest tylko nagłówek — w kreatorze są
+  jako rasy ręczne z opisem „BRAK”.
+- **Języki**: każdy zna equestriański; rasy niekucykowe — też swój język (w opisie cechy rasowej). Cecha Linguist
+  (dwa języki z 14), wada Language Barrier, perk Linguist (poziom 2, INT 4).
+- Piekielne i piaskowe psy zostają według podręcznika (Księga 2 zmienia je tylko trochę).
 
 ## Tryb telefonu
 
@@ -73,9 +104,10 @@ zostają po angielsku w obu językach. Wiadomości na czacie i utworzone dokumen
 w języku tego, kto je utworzył — np. tabele FoE zaimportowane po polsku zostaną po polsku, dopóki MG nie zaimportuje ich
 ponownie po angielsku. Tłumaczenie jest w pliku `lang/pl.mjs` (angielski tekst → polski).
 
-## Kompendium zasad
-Najważniejsze zasady systemu, własnymi słowami i z numerami stron podręcznika v1.22 — dla MG i dla graczy (na razie po polsku):
-zakładka **Kompendia** (ikona książek) → **„Zasady Fallout: Equestria (PL)”**. Pięć dzienników:
+## Zasady w oknie PipBucka
+Najważniejsze zasady systemu, własnymi słowami i z numerami stron podręcznika — dla MG i dla graczy (na razie po polsku):
+zakładka **Dzienniki** → przycisk **„Zasady Fallout: Equestria”**. Ramki „1.23” i „1.22” pokazują różnice edycji — świeci ta,
+w którą gra świat. Sześć rozdziałów:
 - **1. Testy i umiejętności** — test d100 i próg, MFD i kroki, krytyki, rzuty przeciwstawne, skradanie i światło, pomoc,
   karty szczęścia, S.P.E.C.I.A.L. i wartości pochodne, umiejętności, awans i tabela PD;
 - **2. Walka** — runda i inicjatywa, zaskoczenie, akcje i ruch, SATS, atak i zasięg, przeładowanie, strzał celowany i lokacje,
@@ -84,22 +116,25 @@ zakładka **Kompendia** (ikona książek) → **„Zasady Fallout: Equestria (PL
   magia jednorożców i alikornów, magia zebr, lot i manewry;
 - **4. Przetrwanie i pustkowia** — jedzenie i głód, picie i odwodnienie, promieniowanie, skażenie, sen, podróż,
   przeskok czasu (s. 477–487);
-- **5. Otoczenie i sprzęt** — zamki i wytrychy, terminale, bariery i osłona z Threshold, pogoda, kalendarz.
+- **5. Otoczenie i sprzęt** — zamki i wytrychy, terminale, bariery i osłona z Threshold, pogoda, kalendarz;
+- **6. Sprzęt, chemia i leczenie** — leczenie (mikstury, bandaże, talizmany, odpoczynek), chemia i uzależnienia, handel
+  i ceny, rzut przedmiotem i telekineza, naprawa, degradacja i warsztat, książki i magazyny.
+
+Rozdział 1 kończy strona **Edycje zasad: 1.23 i 1.22** — tabela różnic.
 
 **Okno zasad PipBucka:** przycisk **ZASADY** na górnym pasku karty postaci albo „Zasady Fallout: Equestria” w zakładce
-dzienników otwiera kompendium w osobnym oknie w stylu PipBucka — spis rozdziałów po lewej, wyszukiwarka, przycisk wstecz,
+dzienników otwiera zasady w osobnym oknie w stylu PipBucka — spis rozdziałów po lewej, wyszukiwarka, przycisk wstecz,
 strzałki do poprzedniej i następnej strony, linki między stronami w tym samym oknie; okno pamięta ostatnio czytaną stronę.
-Ikonki **?** też otwierają to okno (opcja gracza „Zasady: okno PipBucka”; wyłączona — zwykły dziennik).
+Zasady nie są kompendium (pakietem dzienników) — nie ma ich w zakładce Kompendium, okno czyta je wprost z systemu.
 
 Na każdej stronie ramka „Na karcie” mówi, gdzie dana zasada działa w systemie, a podkreślone nazwy prowadzą do innych stron.
 **Szybki skok do zasad:** mała ikonka **?** przy nagłówkach karty postaci (S.P.E.C.I.A.L., umiejętności, krytyki, inicjatywa,
 SATS, szczęście, strain, awans, broń, stany, rany, lot, zaklęcia, receptury zebr), w kreatorze postaci, w oknie rzutu (MFD)
-i w oknie ataku (SATS, odległość, lokacje) otwiera właściwą stronę. Kompendium jest tylko do odczytu; MG może je
-zaimportować do świata (prawy przycisk na dzienniku → „Importuj”), jeśli chce dopisać własne zasady domowe.
-Kompendium pojawia się po aktualizacji systemu i ponownym uruchomieniu świata.
+i w oknie ataku (SATS, odległość, lokacje) otwiera właściwą stronę.
 
-Dla twórców: treść jest w plikach Markdown `packs-src/rules/pl/*.md` (`# Dziennik {#klucz}`, `## Strona {#klucz}`,
-linki `[[walka/sats]]`). Paczkę `packs/rules` buduje `npm ci && node tools/build-packs.mjs` — przy wydaniu robi to GitHub sam.
+Dla twórców: treść jest w plikach Markdown `packs-src/rules/pl/*.md` (`# Rozdział {#klucz}`, `## Strona {#klucz}`,
+linki `[[walka/sats]]`, bloki HTML z klasami `r-…` — wzory, karty, schematy, ramki). Plik `rules/pl.json`, który czyta okno,
+buduje `npm ci && node tools/build-rules.mjs` — przy wydaniu robi to GitHub sam.
 Przed spakowaniem wydanie sprawdza też, czy system w ogóle startuje (`node tools/boot-check.mjs`: wczytanie modułów
 i rejestracja kart) — jeśli nie, wydanie nie powstaje.
 
@@ -398,12 +433,16 @@ Magia cieni (s. 35, 574) — zakładka „Magia i lot”:
 - Sonic Screech kucyków nietoperzowych jako broń (przycisk „Dodaj Sonic Screech”): 3d12, SATS 40, zasięg 10 ft (maks. 30),
   ignoruje pancerz noszony (liczy się tylko naturalne DT; pole „Ignoruje pancerz” w broni).
 
-Podmieńcy — ZASADA DOMOWA (podręcznik v1.22 opisuje ich tylko fabularnie, zasady zapowiada księga II):
-- Rasa „Podmieniec (Changeling)” w kreatorze (za zgodą MG): +1 do CHA, AGI albo INT; Magic i Flight (owadzie skrzydła);
-  chityna +2 DT wszędzie i +10% odporności na promieniowanie; tabela trafień jak u alikornów (róg i skrzydła).
-- Miłość: pula CHA + END, 1 dziennie (liczy się, gdy MG przesuwa czas), 1 za przemianę; pusta pula — −1 krok rzutów END i CHA.
-- Przemiana: wygląd i głos widzianego kucyka; tokeny dostają jego imię (prawdziwe zostaje na karcie). „Wykrycie przebrania”:
-  rzut PER obserwatora z MFD wg znajomości oryginału (jak przy Voice Alteration, s. 316). Żerowanie: Speechcraft, sukces +1d4 miłości.
+Podmieńcy — Księga 2 (szkic), zastępuje dawną zasadę domową:
+- Rasa „Podmieniec” w kreatorze: +1 do END, CHA, INT albo Luck; +3 do dwóch z Speechcraft, Mercantile, Unarmed, Melee;
+  Magic +10 (CHA), Flight +5 (bez manewrów 4. poziomu); Mute bez punktu; 1 punkt za 2 wady (maks. 8); −40 Speechcraft
+  z innymi rasami bez przebrania. Na start Telekinesis i Voice Alteration (królowa także Mind Trick).
+- Miłość w dniach sytości: maks. 14 (królowa 56), 1 dziennie (królowa 2; liczy się, gdy MG przesuwa czas); pusta — głód
+  (system: −1 krok rzutów END i CHA — uproszczenie zasad głodowania).
+- Przemiana: Magic MFD 1, 1 akcja, 1 strain; tokeny dostają imię kopii (prawdziwe zostaje na karcie). „Wykrycie przebrania”:
+  rzut PER obserwatora z MFD wg znajomości oryginału (jak przy Voice Alteration, s. 316). Żerowanie: Speechcraft MFD ½, 1d6 dni.
+- Cechy: Changeling Queen (3), Empath, Built in Tools, Night Sight; organizacje Rój (2) i Bez roju (1).
+- BRAK w systemie: kokon, wysysanie (Feed) i umysł roju — są w notatkach rasy.
 
 MG i gracze (uprawnienia):
 - Gracz widzi i obsługuje tylko postacie, których jest właścicielem (uprawnienia aktora w Foundry); obrażenia na cudzy
@@ -488,7 +527,7 @@ pojawiają się w oknie rzutu jako pola do zaznaczenia. Kreator nadaje efekty ws
 (s. 67–124) razem z wyborami gracza; własne cechy i perki można opisać edytorem efektów w karcie cechy.
 Kwadracik przy cesze na karcie wyłącza jej efekty.
 
-Wygląd: ekran PipBucka. W Ustawieniach gry → Fallout: Equestria RPG każdy gracz wybiera kolor ekranu
+Wygląd: ekran PipBucka. W Ustawieniach gry → Fallout: Equestria Role-Playing Game każdy gracz wybiera kolor ekranu
 (zielony / bursztynowy / niebieski / biały) i może wyłączyć linie skanowania. Rzuty na czacie pokazują
 drabinkę MFD: wymagany poziom (CEL), osiągnięty poziom (WYNIK) i progi wszystkich poziomów.
 
@@ -590,7 +629,7 @@ Animacje walki (atak bronią albo celowanym zaklęciem z zaznaczonym celem, klaw
   animacje JB2A; bez nich wbudowane efekty w stylu PipBucka (bez żadnych modułów). Na The Forge: Bazaar → Modules →
   wyszukaj „Sequencer” i „JB2A”, zainstaluj i włącz w świecie (Manage Modules). Modułu Automated Animations nie
   włączaj do ataków FoE — dublowałby animacje.
-- Opcje gracza (Ustawienia gry → Fallout: Equestria RPG): „Animacje walki i czarów” (wł./wył.) i „Animacje walki: wygląd” (JB2A,
+- Opcje gracza (Ustawienia gry → Fallout: Equestria Role-Playing Game): „Animacje walki i czarów” (wł./wył.) i „Animacje walki: wygląd” (JB2A,
   gdy są, albo zawsze wygląd PipBucka). Jeśli w Sequencerze MG zabronił graczom efektów, gracze widzą wygląd PipBucka.
 
 Animacje stanów na tokenach (idą za ikonami stanów w HUD tokena — także za tymi, które system zapala sam):
@@ -824,7 +863,7 @@ Kalendarz Equestrii (z modułem **Simple Calendar Reborn** — pełny kalendarz;
   Wigilia Serdeczności (24 grudnia), a do tego Ostatni Dzień (23 października 0 PA) i jego rocznica. 23 października
   to data Wielkiej Wojny z serii Fallout — kanon FoE jej nie podaje; MG przesunie notatkę w kalendarzu, jeśli chce.
 - Simple Calendar Reborn: przy pierwszym uruchomieniu świata z modułem MG dostaje pytanie, czy ustawić kalendarz
-  Equestrii (później: Ustawienia gry → Fallout: Equestria RPG → „Ustaw kalendarz Equestrii”). Okno pyta o rok startu,
+  Equestrii (później: Ustawienia gry → Fallout: Equestria Role-Playing Game → „Ustaw kalendarz Equestrii”). Okno pyta o rok startu,
   rok Ostatniego Dnia, datę (1 stycznia roku startu, 8:00) i święta (dodaje tylko brakujące). Zastępuje miesiące, dni
   i pory roku modułu; notatki zostają. Ciemny motyw modułu (domyślny) dostaje kolory PipBucka przy włączonym motywie
   interfejsu; motyw jasny i klasyczny zostają, jeśli gracz je wybierze.
@@ -1067,7 +1106,7 @@ i Chrysalis, te gry nie używają). Same zasady gier są jak w kasynach.
   wyniki na czacie”).
 
 Celownik S.A.T.S. (opcja, domyślnie wyłączona; na podstawie modułu foe-sats): MG włącza go w Ustawieniach gry →
-Fallout: Equestria RPG → „Celownik S.A.T.S. (opcja)”. Po namierzeniu celu (T) i zaznaczeniu SATS w oknie ataku
+Fallout: Equestria Role-Playing Game → „Celownik S.A.T.S. (opcja)”. Po namierzeniu celu (T) i zaznaczeniu SATS w oknie ataku
 kamera najeżdża na cel, a na ekranie pojawia się jego sylwetka V.A.T.S. z szansą trafienia każdej części ciała —
 klik ustawia strzał celowany i zaznacza SATS (jeśli wystarcza AP), Esc albo „Wyjdź z SATS” przywraca stan checkboxa
 sprzed otwarcia. Przycisk ⌖ przy „Cel ataku” otwiera celownik także przy niezaznaczonym SATS.
@@ -1089,6 +1128,7 @@ zlecał, oglądał i zatwierdzał przed wydaniem. Zasady: Fallout: Equestria RPG
 https://v-cancrosa.github.io/Fallout-Equestria-Forge-System/
 
 Sylwetka kucyka z boku: „MLP template SVG — rotation chart” autorstwa Stabzor (DeviantArt, 2012; autor oznaczył pracę jako
-FREE — wolno jej używać), kształty w `module/body-side-data.mjs`, róg dorysowany. MLP:FiM © Lauren Faust i Hasbro.
+FREE — wolno jej używać), kształty w `module/body-side-data.mjs`, róg dorysowany. Ta sama praca (5 póz) daje obracanego kucyka w Kreatorze:
+`module/race-turn-data.mjs`, generowany z `tools/src/stabzor-rotation-chart.svg` przez `tools/build-race-turn.mjs`. MLP:FiM © Lauren Faust i Hasbro.
 Czcionki: VT323 i IBM Plex Mono (SIL Open Font License, pliki licencji w `fonts/`).
 Ikony stanów tokenów (`icons/status/`): Font Awesome Free 6.5.2 (CC BY 4.0, https://fontawesome.com/license/free) — informacja o licencji jest w każdym pliku.

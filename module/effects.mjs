@@ -15,6 +15,7 @@ import { powerArmorFilter, hasPowerArmorTraining, untrainedAgiPenalty } from "./
 import { cyberFilter } from "./cyber-data.mjs";
 import { changelingEffects } from "./shadow-data.mjs";
 import { t, tn, N_, tfields } from "./i18n.mjs";
+import { is123, tempBonus, isEarthPony } from "./edition.mjs";
 
 export const FX_TYPES = tfields({
   attr:        { label: N_("Attribute (permanent)"), targets: "attr" },
@@ -24,6 +25,7 @@ export const FX_TYPES = tfields({
   basedRoll:   { label: N_("Rolls of the attribute and its skills"), targets: "attr" },
   skillsOf:    { label: N_("Skill rolls of the attribute"), targets: "attr" },
   tempAttr:    { label: N_("Temporary attribute change"), targets: "attr" },
+  levelRoll:   { label: N_("Roll bonus equal to the level (attribute and its skills, 1.23)"), targets: "attr" },
   accuracy:    { label: N_("Attack accuracy"), targets: "attack" },
   mfdStep:     { label: N_("MFD steps (+ easier, − harder)"), targets: "any" },
   basedStep:   { label: N_("MFD steps of the attribute and its skills"), targets: "attr" },
@@ -90,7 +92,15 @@ export function actorEffects(actor, { state = true } = {}) {
   for (const e of bodyEffects(actor)) if (!CREATION_ONLY.has(e.type)) out.push(e);
   for (const e of changelingEffects(actor)) out.push(e);
   if (state) for (const e of actor?.system?.stateFx ?? []) out.push(e);
-  return out;
+  // kucyk ziemski w 1.23 bez efektu na cesze rasy (postać sprzed 1.23): END zawsze, drugi atrybut z flagi „earthBoost”
+  if (is123() && ["character", "npc"].includes(actor?.type) && isEarthPony(actor?.system?.race) && !out.some(e => e.type === "levelRoll")) {
+    const extra = actor?.flags?.["foe-rpg"]?.earthBoost;
+    out.push({ type: "levelRoll", target: ["end", ...(extra && extra !== "end" ? [extra] : [])].join(","), value: 1, when: "", source: "Earth Pony Dedication", id: "race.earth" });
+  }
+  // „premia równa poziomowi” (kucyk ziemski w 1.23, s. 24) — w 1.22 nie działa
+  const level = Math.max(1, Number(actor?.system?.level) || 1);
+  return out.flatMap(e => (e.type !== "levelRoll" ? [e]
+    : is123() ? [{ ...e, type: "basedRoll", value: level * (Number(e.value) || 1) }] : []));
 }
 
 /** Suma stałych efektów danego typu spełniających warunek. */
@@ -122,9 +132,12 @@ export function effectOnRoll(e, ctx) {
       if ((isAttr && hits(e.target, ctx.attr)) || (sk && hits(e.target, ctx.skillAttr))) out.mod = v; break;
     case "skillsOf": if (sk && hits(e.target, ctx.skillAttr)) out.mod = v; break;
     case "tempAttr":
-      // stałe zmiany są już w wartości atrybutu na karcie (próg ×10, umiejętności ±5 za punkt)
+      // stałe zmiany są już w wartości atrybutu na karcie (1.22: próg ×10, umiejętności ±5 za punkt;
+      // 1.23: jedna wypadkowa premia — rollContext); sytuacyjne: 1.22 ×10 / ×5, 1.23 ×5 i atrybutowi, i umiejętnościom
       if (!e.when) break;
-      if (isAttr && hits(e.target, ctx.attr)) out.mod = 10 * v;
+      if (is123()) {
+        if ((isAttr && hits(e.target, ctx.attr)) || (sk && hits(e.target, ctx.skillAttr))) out.mod = tempBonus(e);
+      } else if (isAttr && hits(e.target, ctx.attr)) out.mod = 10 * v;
       else if (sk && hits(e.target, ctx.skillAttr)) out.mod = 5 * v;
       break;
     case "accuracy": if (ctx.kind === "attack" && hitsAttack(e.target, sk)) out.mod = v; break;
@@ -163,6 +176,12 @@ export function rollContext(actor, ctx, { manualMod = 0, manualLabel = t("Sheet 
   const crit = { success: 0, fail: 0 };
   const groups = new Map();
   if (manualMod) mods.push({ label: manualLabel, value: manualMod });
+  // 1.23: wypadkowa tymczasowych zmian atrybutu (największa premia i największa kara) — data.mjs → tempBonus
+  if (is123()) {
+    const key = ctx.kind === "attr" ? ctx.attr : ctx.skillAttr;
+    const tb = Number(actor?.system?.attributes?.[key]?.tempBonus) || 0;
+    if (tb) mods.push({ label: t("Temporary change {attr}", { attr: String(key).toUpperCase() }), value: tb });
+  }
 
   for (const e of fx) {
     const r = effectOnRoll(e, ctx);
@@ -191,7 +210,7 @@ export function rollContext(actor, ctx, { manualMod = 0, manualLabel = t("Sheet 
 
   const situational = [...groups.values()].filter(g => g.mod || g.steps);
   return {
-    actor, mods, steps, crit, situational,
+    actor, mods, steps, crit, situational, attr: ctx.kind === "attr" ? ctx.attr : ctx.skillAttr,
     fixedMod: mods.reduce((t, m) => t + m.value, 0),
     fixedSteps: steps.reduce((t, m) => t + m.value, 0)
   };
@@ -203,6 +222,7 @@ export function describeFx(e, labels = {}) {
   const v = n(e.value);
   const tgt = targets(e.target).map(k => (k === "all" ? t("all") : labels[k] ?? k)).join(", ");
   const steps = ["mfdStep", "basedStep"].includes(e.type);
+  if (e.type === "tempAttr" && is123()) return `${t("Temporary roll bonus")}${tgt ? ` (${tgt})` : ""}: ${signed(tempBonus(e))}${e.when ? ` ${t("— when: {w}", { w: t(e.when) })}` : ""}`;
   const value = steps ? tn(v, "{s} step", "{s} steps", { s: signed(v) }) : `${signed(v)}${["speedPct", "radResist", "xpPct"].includes(e.type) ? "%" : ""}`;
   const what = ft ? ft.label : e.type;
   const showTarget = ft && ft.targets !== "none" && tgt;
@@ -215,9 +235,9 @@ export function shortFx(e, labels = {}) {
   const v = n(e.value);
   const tgt = targets(e.target).map(k => labels[k] ?? k).join("/");
   const steps = tn(v, "{s} MFD step", "{s} MFD steps", { s: signed(v) });
-  const d = { v: signed(v), tgt, steps };
+  const d = { v: signed(e.type === "tempAttr" && is123() ? tempBonus(e) : v), tgt, steps };
   const txt = {
-    attr: `${signed(v)} ${tgt}`, tempAttr: `${signed(v)} ${tgt}`,
+    attr: `${signed(v)} ${tgt}`, tempAttr: `${d.v} ${tgt}`, levelRoll: t("+level to {tgt} and skills", d),
     skillRank: t("{v} {tgt} (rank)", d), skillRoll: `${signed(v)} ${tgt}`, attrRoll: t("{v} {tgt} rolls", d),
     basedRoll: t("{v} {tgt} and skills", d), skillsOf: t("{v} {tgt} skills", d),
     mfdStep: `${tgt}: ${steps}`, basedStep: t("{tgt} and skills: {steps}", d), accuracy: t("{v} accuracy ({tgt})", d),

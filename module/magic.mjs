@@ -7,6 +7,7 @@
  *   - brak strain: każdy punkt ponad zero = krok MFD trudniej, porażka = wypalenie (1d4 tygodnie bez magii),
  *   - procent nauki: +1% za każde rzucenie; rzut ≤ procent pozwala nauczyć się zaklęcia, którego to jest prekursorem.
  */
+import { withRules123 } from "./edition.mjs";
 import { MFD_STEPS } from "./data.mjs";
 import { rollContext } from "./effects.mjs";
 import { promptMfd, rollTest, rollDamage, threshold, stepIndex, shiftStep } from "./rolls.mjs";
@@ -27,6 +28,7 @@ let cache = null;
 export function loadSpells() {
   cache ??= fetch(`systems/${game.system.id}/data/spells.json`)
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then(list => withRules123("spells", list))   // 1.23: opisy zmienione w podręczniku (edition.mjs)
     .catch(err => { cache = null; throw err; });
   return cache;
 }
@@ -230,10 +232,12 @@ export async function grantStartingSpells(actor, raceKey = "") {
     const n = Math.min(5, Math.floor((actor.system.skills.magic?.rank ?? 0) / 10));
     if (n) ui.notifications.info(tn(n, "{name}: pick {n} level 0–1 recipe in the catalog (Magic tab → Zebra recipes).", "{name}: pick {n} level 0–1 recipes in the catalog (Magic tab → Zebra recipes).", { name: actor.name }));
   }
+  if (/^(bat|giraffe|dragon)$/.test(raceKey)) return;   // Księga 2: magia cieni i Canto — nie zaklęcia jednorożców
   if (!actor.system.caster || actor.items.some(i => i.type === "spell" && (i.system.tradition ?? "unicorn") === "unicorn")) return;
   let list;
   try { list = await loadSpells(); } catch { return; }
   const names = ["Telekinesis"];
+  if (raceKey === "changeling") names.push("Voice Alteration", ...(actor.items.some(i => /changeling queen|królowa podmieńców/i.test(i.name)) ? ["Mind Trick"] : []));   // Księga 2
   if (/alicornUnity|alicornPost/.test(raceKey)) names.push("Access Memory", "Magical Arrow", "Mighty Telekinesis I", "Telepathy II", "Teleportation II");
   const items = names.map(n => list.find(e => e.name === n)).filter(Boolean).map(spellItemData);
   if (!items.length) return;

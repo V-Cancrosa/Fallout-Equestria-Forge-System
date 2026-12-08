@@ -2,6 +2,7 @@ import { installAlmanacGate } from "./almanac.mjs";
 import { registerProtocol } from "./protocol.mjs";
 import { registerWelcome } from "./welcome.mjs";
 import { registerBreakScreen } from "./breaktime-screen.mjs";
+import { registerRadioSettings } from "./radio.mjs";
 import { CharacterData, NpcData, CreatureData, VehicleData, WeaponData, ArmorData, GearData, FeatureData, SpellData } from "./data.mjs";
 import { FoeVehicleSheet } from "./vehicle-sheet.mjs";
 import { registerVehicleHooks } from "./vehicle.mjs";
@@ -68,6 +69,7 @@ Hooks.once("init", () => {
   registerProtocol();
   registerWelcome();
   registerBreakScreen();
+  registerRadioSettings();
   installAlmanacGate(game.settings);
   registerRuleLinks();
   CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData, creature: CreatureData, vehicle: VehicleData, terminal: terminalDataClass() };

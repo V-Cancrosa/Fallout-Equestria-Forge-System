@@ -1,13 +1,15 @@
 import { rulesOn } from "./almanac.mjs";
 import { ATTRS, SKILLS, LOCATIONS } from "./data.mjs";
 import { CREATION, RACES, HINDRANCES, TRAITS, EARTH_PERKS, NPC_ARCHETYPES } from "./creation-data.mjs";
-/** Rasy spoza podręcznika 1.22 (zasada domowa) — tylko z Wanderer's Almanac. */
-const HOUSE_RACES = new Set(["changeling"]);
-import { defaultPcState, computePc, buildPcUpdate, computeNpc, buildNpcUpdate, archetypeFits } from "./creator-logic.mjs";
+/** Rasy z zasad domowych — tylko z Wanderer's Almanac. Podmieńcy mają już zasady z Księgi 2, więc są zawsze. */
+const HOUSE_RACES = new Set();
+import { defaultPcState, computePc, buildPcUpdate, computeNpc, buildNpcUpdate, archetypeFits, EARTH_BOOST_ATTRS } from "./creator-logic.mjs";
 import { FX_TYPES, describeFx } from "./effects.mjs";
 import { grantStartingSpells } from "./magic.mjs";
 import { grantStartingManeuvers } from "./flight.mjs";
 import { t, N_ } from "./i18n.mjs";
+import { is123 } from "./edition.mjs";
+import { raceTurnHTML, bindRaceTurn } from "./race-art.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applications.api;
 const P = "systems/foe-rpg/templates/creator";
@@ -115,6 +117,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
     // --- krok 1: rasa ---
     ctx.races = Object.entries(RACES).filter(([k]) => rulesOn() || !HOUSE_RACES.has(k) || k === st.race).map(([k, v]) => ({ k, label: v.label, sel: k === st.race }));
+    ctx.raceArt = raceTurnHTML(st.race, this.turnAngle ?? 1);
     ctx.raceAttrChips = race.attrs.from.map(k => ({ k, label: ATTRS[k], on: r.raceAttrs.includes(k) }));
     ctx.raceGroups = r.groups.map(g => ({
       n: g.n, value: g.value, chosenCount: g.chosen.length,
@@ -131,6 +134,8 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         .map(([k, s]) => ({ k, label: s.label, on: r.zebraSplit.includes(k) }))
     } : null;
     ctx.earthPerks = race.earthPerk ? Object.entries(EARTH_PERKS).map(([k, p]) => ({ k, ...p, sel: k === st.earthPerk })) : null;
+    // 1.23 (s. 24): drugi wzmocniony atrybut (obok END) — premia do rzutu równa poziomowi
+    ctx.earthBoost = race.earthPerk && is123() ? EARTH_BOOST_ATTRS.map(k => ({ k, label: ATTRS[k], sel: k === (st.earthBoost ?? "str") })) : null;
     ctx.autoTraits = (race.traits ?? []).map(tr => TRAITS[tr.key]?.label ?? tr.label).join(", ");
     ctx.autoHindrances = (race.hindrances ?? []).map(h => HINDRANCES[h.key]?.label + (h.points === false ? ` (${t("no point")})` : "")).join(", ");
     ctx.hindRule = race.hindrancePoints === "half" ? t("1 point for every 2 hindrances")
@@ -232,6 +237,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
   _onRender(context, options) {
     super._onRender?.(context, options);
     this.#applyFilter();
+    bindRaceTurn(this.element, i => { this.turnAngle = i; });
   }
 
   #applyFilter() {

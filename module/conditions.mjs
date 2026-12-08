@@ -1,4 +1,5 @@
 import { tint } from "./dice3d.mjs";
+import { tempMod } from "./edition.mjs";
 import { clearFlag } from "./flags.mjs";
 import { rollTest, locationName } from "./rolls.mjs";
 import { hitTableFor, tableLocations, effectiveDT, woundsFrom, isMetalArmor } from "./combat.mjs";
@@ -142,8 +143,10 @@ export async function endOfRound(actor) {
 }
 
 /** Rzut testowy bez okna (np. END przeciw truciźnie); zwraca wynik karty: success / crit-success / fail / crit-fail. */
-export async function quickTest(actor, label, baseTn, step) {
-  const msg = await rollTest(actor, { label, baseTn, step, mod: 0, notes: [] });
+export async function quickTest(actor, label, baseTn, step, attr = "") {
+  // 1.23: tymczasowe zmiany atrybutu to premia do rzutu, nie część progu (edition.mjs)
+  const mod = attr ? tempMod(actor, attr) : 0;
+  const msg = await rollTest(actor, { label, baseTn, step, mod, notes: [], ...(attr ? { attr } : {}) });
   return msg?.getFlag?.("foe-rpg", "test")?.result ?? msg?.flags?.["foe-rpg"]?.test?.result ?? "fail";
 }
 const passed = r => r === "success" || r === "crit-success";
@@ -162,7 +165,7 @@ export async function stayConscious(actor) {
     ui.notifications.warn(t("{name} is unconscious.", { name: actor.name }));
     return false;
   }
-  const res = await quickTest(actor, t("Staying conscious (END ¾, wounds {n}/{max})", { n: sys.totalWounds, max: sys.unconsciousAt }), sys.attributes.end.tn, "3/4");
+  const res = await quickTest(actor, t("Staying conscious (END ¾, wounds {n}/{max})", { n: sys.totalWounds, max: sys.unconsciousAt }), sys.attributes.end.tn, "3/4", "end");
   if (passed(res)) return true;
   await toggleStatus(actor, "unconscious", true);
   ui.notifications.warn(t("{name} passes out — the action doesn't happen.", { name: actor.name }));
@@ -181,7 +184,7 @@ export function registerConditionSettings() {
 export async function extinguish(actor) {
   if (!(await stayConscious(actor))) return;
   await spendActions(actor, 2, t("putting out fire"));
-  const res = await quickTest(actor, t("Putting out fire (AGI, 2 actions)"), actor.system.attributes.agi.tn, "1/2");
+  const res = await quickTest(actor, t("Putting out fire (AGI, 2 actions)"), actor.system.attributes.agi.tn, "1/2", "agi");
   if (passed(res)) { await clearCondition(actor, "burning"); ui.notifications.info(t("{name}: fire put out.", { name: actor.name })); }
 }
 
@@ -189,7 +192,7 @@ export async function extinguish(actor) {
 export async function resistParalysis(actor) {
   const c = conditionsOf(actor).paralyzed;
   if (!c) return;
-  const res = await quickTest(actor, t("Resisting paralysis (END)"), actor.system.attributes.end.tn, "1/2");
+  const res = await quickTest(actor, t("Resisting paralysis (END)"), actor.system.attributes.end.tn, "1/2", "end");
   const step = res.startsWith("crit") ? 2 : 1;
   const next = passed(res) ? { ok: (c.ok ?? 0) + step, bad: 0 } : { ok: 0, bad: (c.bad ?? 0) + step };
   if (next.ok >= 3) {
@@ -202,12 +205,12 @@ export async function resistParalysis(actor) {
 /** Pierwszy rzut przeciw truciźnie po trafieniu. */
 export async function poisonCheck(actor, type) {
   if (type === "radscorpion") {
-    const res = await quickTest(actor, t("Resisting radscorpion poison (END)"), actor.system.attributes.end.tn, "3/4");
+    const res = await quickTest(actor, t("Resisting radscorpion poison (END)"), actor.system.attributes.end.tn, "3/4", "end");
     if (!passed(res)) await setCondition(actor, "poisoned", { type });
     return passed(res) ? t("resisted the poison") : t("poisoned: 1 wound per round");
   }
   if (type === "manticore") {
-    const res = await quickTest(actor, t("Resisting manticore venom (END)"), actor.system.attributes.end.tn, "1/2");
+    const res = await quickTest(actor, t("Resisting manticore venom (END)"), actor.system.attributes.end.tn, "1/2", "end");
     if (!passed(res)) await setCondition(actor, "paralyzed", { ok: 0, bad: 1, locked: false });
     return passed(res) ? t("resisted the venom") : t("paralyzed");
   }

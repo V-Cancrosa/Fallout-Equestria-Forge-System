@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Fallout: Equestria RPG — ekran PipBucka
+   Fallout: Equestria Role-Playing Game — ekran PipBucka
    Cała kolorystyka wynika z jednej zmiennej --pip (kolor fosforu),
    którą gracz wybiera w ustawieniach (zielony / bursztynowy / niebieski / biały).
    ========================================================================== */
@@ -580,6 +580,29 @@ body[data-foe-crt="off"] .foe-card::after { display: none; }
 .foe-rpg .cr { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: .45rem; }
 .foe-rpg .cr-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: .35rem; }
 .foe-rpg .cr h3 { margin-top: .7rem; }
+.foe-rpg .cr-race-turn {
+  float: right; width: 200px; margin: .2rem 0 .4rem .9rem; padding: 0; text-align: center; user-select: none; outline: none;
+}
+.foe-rpg .cr-race-turn svg { display: block; width: 100%; height: auto; max-height: 300px; cursor: ew-resize; touch-action: none; }
+.foe-rpg .cr-race-turn .rt-view[hidden] { display: none; }
+.foe-rpg .cr-race-turn .fl { fill: color-mix(in srgb, var(--pip) 16%, #030604); }
+.foe-rpg .cr-race-turn .far { fill: color-mix(in srgb, var(--pip) 7%, #020302); }
+.foe-rpg .cr-race-turn .ol { fill: var(--pip); }
+.foe-rpg .cr-race-turn .fc-lines { fill: none; stroke: color-mix(in srgb, var(--pip) 32%, transparent); stroke-linejoin: round; }
+.foe-rpg .cr-race-turn .fc-lit { fill: color-mix(in srgb, var(--pip) 22%, transparent); stroke: none; }
+.foe-rpg .cr-race-turn .fc-dim { fill: color-mix(in srgb, #000 30%, transparent); stroke: none; }
+.foe-rpg .cr-race-turn .spark { fill: var(--pip-bright); filter: drop-shadow(0 0 3px var(--pip)); }
+.foe-rpg .cr-race-turn .wx { fill: color-mix(in srgb, var(--pip) 14%, transparent); }
+.foe-rpg .cr-race-turn .hole { fill: var(--pip-bg, #030604); }
+.foe-rpg .cr-race-turn .st { fill: color-mix(in srgb, var(--pip) 55%, #030604); }
+.foe-rpg .cr-race-turn .st-lines { fill: none; stroke: color-mix(in srgb, var(--pip) 55%, #030604); stroke-linecap: round; stroke-linejoin: round; }
+.foe-rpg .cr-race-turn .flst { fill: none; stroke: color-mix(in srgb, var(--pip) 16%, #030604); stroke-linecap: round; }
+.foe-rpg .cr-race-turn .ln { fill: none; stroke: var(--pip); stroke-linecap: round; stroke-linejoin: round; }
+.foe-rpg .cr-race-turn svg { filter: drop-shadow(0 0 3px var(--pip-glow)); }
+.foe-rpg .cr-race-turn figcaption { display: flex; justify-content: center; align-items: center; gap: .6rem; font-family: var(--foe-crt); font-size: 1.05rem; letter-spacing: .1em; text-transform: uppercase; color: var(--pip-mid); }
+.foe-rpg .cr-race-turn figcaption a { cursor: pointer; color: var(--pip); padding: 0 .3rem; }
+.foe-rpg .cr-race-turn figcaption a:hover { color: var(--pip-bright); text-shadow: 0 0 6px var(--pip-glow); }
+.foe-rpg .cr-race-turn:focus-visible { outline: 1px dashed var(--pip-mid); }
 .foe-rpg .cr h3 small { margin-left: auto; color: var(--pip-mid); font-size: .95rem; }
 
 .foe-rpg .cr-steps { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--pip-mid); }
@@ -1314,7 +1337,7 @@ body[data-foe-crt="off"] .foe-rpg .term-boot::after { display: none; }
 .foe-rules .rules-content tr:nth-child(even) td { background: rgba(0, 0, 0, .25); }
 .foe-rules .rules-content blockquote { margin: .8rem 0; padding: .4rem .7rem; border: 1px solid var(--pip-dim); border-left: 4px solid var(--pip); background: var(--pip-faint); color: var(--pip); }
 .foe-rules .rules-content strong { color: var(--pip-bright, var(--pip)); }
-.foe-rules .rules-content a.content-link { color: var(--pip-bright, var(--pip)); background: none; border: 0; border-bottom: 1px dotted var(--pip); }
+.foe-rules .rules-content :is(a.content-link, a.rules-link) { color: var(--pip-bright, var(--pip)); background: none; border: 0; border-bottom: 1px dotted var(--pip); cursor: pointer; }
 .foe-rules .rules-pager { display: flex; justify-content: space-between; margin-top: 1.4rem; padding-top: .5rem; border-top: 1px solid var(--pip-line); }
 .foe-rules .rules-pager a { color: var(--pip-mid); cursor: pointer; }
 .foe-rules .rules-pager a:hover { color: var(--pip); }
@@ -1355,6 +1378,13 @@ body[data-foe-crt="off"] .foe-rpg .term-boot::after { display: none; }
 :is(.foe-rules .rules-content, .journal-page-content) .r-example { border-left: 4px solid #ffb547; background: rgba(255, 181, 71, .07); }
 :is(.foe-rules .rules-content, .journal-page-content) .r-example > b:first-child { color: #ffcf80; }
 :is(.foe-rules .rules-content, .journal-page-content) .r-note { border-left: 4px solid var(--r-pip); background: var(--r-faint); }
+:is(.foe-rules .rules-content, .journal-page-content) .r-house { border-left-color: #7fb7ff; background: rgba(127, 183, 255, .07); }
+:is(.foe-rules .rules-content, .journal-page-content) :is(.r-note, .r-example, .r-ed) > p { margin: .15rem 0; }
+/* ramki edycji: ta, w którą gra świat (ustawienie MG „Protokół zasad”), świeci; druga jest przygaszona */
+:is(.foe-rules .rules-content, .journal-page-content) .r-ed { margin: .7rem 0; padding: .45rem .7rem; border: 1px dashed var(--r-dim); border-left: 4px solid var(--r-mid); }
+.foe-rules .rules-content[data-ed="1.23"] .r-ed[data-ed="1.23"], .foe-rules .rules-content[data-ed="1.22"] .r-ed[data-ed="1.22"] { border-style: solid; border-left-color: var(--r-bright); background: var(--r-faint); }
+.foe-rules .rules-content[data-ed="1.23"] .r-ed[data-ed="1.22"], .foe-rules .rules-content[data-ed="1.22"] .r-ed[data-ed="1.23"] { opacity: .55; }
+:is(.foe-rules .rules-content, .journal-page-content) h3 .r-pg { vertical-align: .15em; text-transform: none; letter-spacing: 0; text-shadow: none; }
 
 /* ---------- Suwak skażenia (taint.mjs) ---------- */
 .foe-rpg .taint-box { display: flex; flex-direction: column; gap: .25rem; padding: .2rem 0 .5rem; }
@@ -2012,6 +2042,8 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
 .foe-protocol .pc-banner.on .pc-toggle { border-color: #d9a35a; background: #3b2a14; }
 .foe-protocol .pc-banner.on .pc-toggle::after { left: 31px; background: #ffb347; box-shadow: 0 0 10px #ffb347; }
 .foe-protocol .pc-banner:not(.on) { filter: grayscale(.7); opacity: .8; }
+.foe-protocol .pc-changes { margin: 10px 0 0; padding-left: 20px; font-size: 12px; line-height: 1.45; color: var(--pip-dim); }
+.foe-protocol .pc-changes li { margin: 2px 0; }
 .foe-protocol .pc-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; font-size: 12px; color: var(--pip-dim); }
 .foe-protocol .pc-foot button { flex: none; width: auto; padding: 4px 18px; font: 20px var(--foe-crt); letter-spacing: .08em; }
 @media (max-width: 760px) { .foe-protocol .pc-cards { grid-template-columns: 1fr; } .foe-protocol .pc-banner { grid-template-columns: 1fr auto; } .foe-protocol .pc-banner .pc-art { display: none; } }
@@ -2060,6 +2092,19 @@ body.foe-break #breaktime-app { display: none !important; }
 #foe-break.plain { --pip: #e9dfc8; --pip-bright: #fff6df; --pip-mid: #b3a689; --pip-dim: #6a604c; --pip-glow: transparent; --pip-alert: #ff8a6a; --foe-crt: Georgia, serif; background: #121212; }
 #foe-break.plain .fb-crt { display: none; }
 #foe-break.plain .fb-ph { filter: none; opacity: .5; }
+/* tapety MG: obraz na cały ekran nad paskiem porad (tło — ten sam obraz rozmyty), okienko w miejscu wybranym dla tapety */
+#foe-break .fb-phead { display: none; }
+#foe-break .fb-wall { position: absolute; left: 0; right: 0; top: 0; bottom: 88px; overflow: hidden; background: #000; }
+#foe-break .fb-wall img { position: absolute; inset: 0; width: 100%; height: 100%; }
+#foe-break .fb-wall-img { object-fit: contain; z-index: 1; }
+#foe-break .fb-wall-blur { object-fit: cover; filter: blur(28px) brightness(.45); transform: scale(1.1); }
+#foe-break.wall .fb-top { display: none; }
+#foe-break.wall .fb-panel { transform-origin: 0 0; width: 230px; background: rgba(0, 0, 0, .72); border-color: var(--pip-mid, #2fbf63); box-shadow: 0 0 14px var(--pip-glow, rgba(77, 255, 138, .4)), 0 0 18px rgba(0, 0, 0, .6); }
+#foe-break.wall .fb-phead { display: flex; justify-content: space-between; align-items: center; font: 20px var(--foe-crt, monospace); letter-spacing: .12em; color: var(--pip, #4dff8a); }
+#foe-break.wall .fb-phead a { color: inherit; opacity: .6; cursor: pointer; } #foe-break.wall .fb-phead a:hover { opacity: 1; }
+#foe-break.wall .fb-who ul { max-height: none; }
+#foe-break.wall .fb-dots { left: auto; right: 18px; bottom: 60px; z-index: 2; }
+#foe-break.wall .fb-tip { padding-right: 120px; }
 @media (max-width: 760px) { #foe-break .fb-panel { left: 12px; right: 12px; width: auto; top: 56px; } #foe-break .fb-who ul { max-height: 22vh; } }
 @media (prefers-reduced-motion: reduce) { #foe-break .fb-bar i { animation: none; width: 60%; } #foe-break .fb-slide { animation: none; } }
 
@@ -2144,10 +2189,10 @@ body:not([data-foe-crt="off"]) .foe-rpg .term-screen.grade-scrap .term-roll {
 }
 /* logo terminala (assets/terminals/*.svg, terminal-crests.mjs) — pełnokolorowe, z własnym tłem i ramką */
 /* rysowanie wiązką — w skrypcie (drawCrest): linia po linii, potem wypełnienia i napisy */
-.foe-rpg .term-crest { display: block; width: 96px; height: 96px; margin: 0 auto .3rem; border: 0; border-radius: 6px; overflow: hidden; user-select: none; }
+.foe-rpg .term-crest { display: block; width: clamp(170px, 62%, 320px); height: auto; aspect-ratio: 1; margin: -.4rem auto .1rem; border: 0; overflow: visible; user-select: none; }
 /* złom: przygaszony, wyblakły, poszarpany poziomymi przerwami i migoczący */
 .foe-rpg .term-screen .term-crest.damaged {
-  width: 72px; height: 72px; opacity: .7; filter: saturate(.35) contrast(1.15) brightness(.9);
+  width: clamp(120px, 40%, 200px); opacity: .7; filter: saturate(.35) contrast(1.15) brightness(.9);
   -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 7px, transparent 7px 9px, #000 9px 23px, transparent 23px 26px);
   mask-image: repeating-linear-gradient(0deg, #000 0 7px, transparent 7px 9px, #000 9px 23px, transparent 23px 26px);
 }
@@ -2168,7 +2213,7 @@ body:not([data-foe-crt="off"]) .foe-rpg .term-boot.grade-scrap pre { animation: 
 .foe-rpg .term-boot.grade-vector { font-family: "FoE Share Tech Mono", "Share Tech Mono", var(--foe-mono), monospace; letter-spacing: .05em; }
 .foe-rpg .term-boot .vbar { display: inline-block; width: min(60%, 320px); height: 10px; border: 1px solid color-mix(in srgb, var(--term) 60%, transparent); vertical-align: middle; }
 .foe-rpg .term-boot .vbar i { display: block; height: 100%; background: var(--term); box-shadow: 0 0 8px var(--term); transition: width .25s ease-out; }
-.foe-rpg .term-boot .crest-wrap .term-crest { width: min(220px, 46cqh); height: min(220px, 46cqh); border-radius: 10px; }
+.foe-rpg .term-boot .crest-wrap .term-crest { width: min(440px, 72cqh, 90cqw); height: auto; margin: 0 auto; }
 @media (prefers-reduced-motion: reduce) {
   .foe-rpg .term-boot pre, .foe-rpg .term-boot .crest-wrap .term-crest { animation: none !important; }
 }

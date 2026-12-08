@@ -43,6 +43,8 @@ Większość kopytnych ras ma −10 do Lockpicking (minimum 5). Nie mają tej ka
 - Umiejętności: +5 do dwóch z: Science, Repair, Unarmed, Big Guns, Survival; −10 Lockpicking.
 - Może wziąć perk Ricochet jako cechę za 1 punkt, a Cyberpony bez zgody MG.
 
+> **1.23:** END i jeden wybrany atrybut to **wzmocnione atrybuty**: premia do rzutu równa **poziomowi postaci** — przy rzutach tym atrybutem i jego umiejętnościami. Darmowy perk na start bez zmian: Strong Back (+50 lb) albo High Ho Silver, Away! (+5 ft). (s. 22–24)
+
 ### Jednorożec (s. 25)
 
 - **Magia:** telekineza (precyzyjne „ręce” — brak kary do Lockpicking), zaklęcie znaczka, jeśli pasuje do talentu, i jedno darmowe zaklęcie poziomu 1. Zob. [[races/magic]].
@@ -110,6 +112,8 @@ Rasy opcjonalne — tylko za zgodą MG; podręcznik ostrzega przed tworzeniem ni
 - **Osioł:** 2 punkty rasowe, darmowe Sterner Stuff i cecha; Tough Hide jako cecha za 1 punkt.
 - **Minotaur:** dwunożny (połowa prędkości, ręce), darmowe Large; magia zebr jako cecha za 2 punkty.
 
+> **1.23:** **osioł** przy rzutach CHA i INT (i ich umiejętnościach, także odporności, uzależnieniu i sile woli) rzuca **dwa razy i bierze lepszy wynik**; przy sile woli — cztery rzuty. (s. 37)
+
 ### Mieszańce i podmieńce (s. 40–48)
 
 - **Mieszaniec** łączy zdolności dwóch ras i jest słabszy fizycznie od obu; każdy ma własny opis w podręczniku.
@@ -119,12 +123,16 @@ Rasy opcjonalne — tylko za zgodą MG; podręcznik ostrzega przed tworzeniem ni
 
 ## Magia jednorożców i alikornów {#magic}
 
-(rozdz. 5, s. 242–249)
+Jednorożce i alikorny czarują rogiem i płacą za to **strainem**. Każde zaklęcie to rzut Magic, a mocniejsze efekty kupuje się warstwami overglow. (rozdz. 5, s. 242–249)
+
+<div class="r-formula"><span class="r-f-label">Pula strain</span><span class="r-f-eq"><var>END</var> + <var>INT</var> + 2</span><span class="r-f-ex">alikorny +5 · cechy (Channeler) · odnawia się 1 na godzinę</span></div>
+
+<div class="r-flow"><div class="r-node">Rzut Magic<small>czy wychodzi</small></div><i>→</i><div class="r-node">Celowanie<small>przedział 20 ft</small></div><i>→</i><div class="r-node">Overglow<small>× 2 · × 4 · × 8</small></div><i>=</i><div class="r-node r-hot">Efekt<small>koszt × warstwy</small></div></div>
 
 ### Strain
 
-- Pula **strain** = END + INT + 2 (alikorny: + 5) + cechy (np. Channeler). Odnawia się o **1 na godzinę**.
-- Koszt zaklęcia: niski 1, średni 2, wysoki 3, bardzo wysoki 4.
+- Koszt zaklęcia:
+  <span class="r-chip">niski 1</span><span class="r-chip">średni 2</span><span class="r-chip">wysoki 3</span><span class="r-chip">bardzo wysoki 4</span>
 - Zwykła telekineza (trzymanie broni, drobne ruchy) nic nie kosztuje i nie zabiera akcji; telekineza jako osobne zaklęcie — tak.
 
 ### Rzucanie
@@ -154,6 +162,8 @@ Gdy strain się skończy, możesz czerpać dalej: każdy punkt „na minusie” 
 - Limity jednorożca: poziom 0 i 1 bez limitu, poziom 2 — INT, poziom 3 — INT / 3, poziom 4 — jedno (Arcane Devotion i Magical Savant podwajają). Alikorny: poziomy 0–3 bez limitu, poziom 4 — jedno.
 - Okaleczony róg: 2 kroki trudniej i podwójny strain; bez rogu — brak magii. Zob. [[combat/locations]].
 
+> **1.23:** zaklęć **poziomu 0** uczy się każdy jednorożec, ćwicząc — **nie kosztują perka**. (s. 249)
+
 > **Na karcie:** zakładka *Magia i lot* — rzut zaklęcia z wyborem overglow, pula strain liczy się sama, podtrzymywane zaklęcia pobierają koszt co rundę, procent nauki rośnie sam. Zaklęcia znajdziesz w katalogu (zakładka *Zaklęcia*).
 
 ## Magia zebr {#zebra}
@@ -167,6 +177,8 @@ Gdy strain się skończy, możesz czerpać dalej: każdy punkt „na minusie” 
 - **Szukanie składników:** Survival albo Magic; MFD zależy od terenu (tabela XXV), każdy stopień rzadkości o krok trudniej; sukces daje 1k4 składników.
 - **Receptury na start:** ranga Magic / 10 (najwyżej 5), poziomu 0–1. Nowe — od innych zebr, z książek, zapisów albo wymyślone z MG.
 
+> **1.23:** receptura **Imbue Attribute** daje +10 do rzutów atrybutem zamiast +2 do atrybutu, a po jej działaniu przychodzi −10. Szamani zebr (Zony) też zaczynają tylko z recepturami poziomu 0–1. (s. 48, 346)
+
 > **Na karcie:** zakładka *Magia i lot*, sekcja zebr — składniki to przedmioty w *Ekwipunku*, gotowe wyroby mają przycisk *Użyj*. Receptury są w katalogu (zakładka *Receptury zebr*).
 
 ## Lot i manewry {#flight}
@@ -175,7 +187,9 @@ Gdy strain się skończy, możesz czerpać dalej: każdy punkt „na minusie” 
 
 ### Lot
 
-- **5 × AGI ft** na akcję w dowolnym kierunku. Walka w powietrzu działa jak na ziemi, z trzecim wymiarem.
+<div class="r-formula"><span class="r-f-label">Lot</span><span class="r-f-eq">5 × <var>AGI</var> ft</span><span class="r-f-ex">na akcję, w dowolnym kierunku · bieg w powietrzu × 3</span></div>
+
+- Lot w dowolnym kierunku. Walka w powietrzu działa jak na ziemi, z trzecim wymiarem.
 - Ciężar ponad 100 lb to kara do Flight (1 za każdy funt); ponad udźwig — lotnik nie wystartuje, a jeśli przeciążenie przyjdzie w locie, rzuca Flight MFD 1, żeby bezpiecznie wylądować.
 - Okaleczone skrzydła: rzut Flight ¼ albo upadek; z okaleczonymi albo utraconymi skrzydłami nie da się latać.
 
@@ -187,6 +201,8 @@ Gdy strain się skończy, możesz czerpać dalej: każdy punkt „na minusie” 
 - **Nauka manewru:** rzut Flight na MFD manewru, ale **3 kroki trudniej**; liczba prób = poziom postaci (każda to godzina ćwiczeń, bez kart szczęścia). Jeden sukces wystarczy — potem manewr wykonuje się na zwykłym MFD. Pasywne nie wymagają ćwiczeń.
 - Manewry oznaczone jako *Aerial Dodge* można wykonać zamiast uniku.
 - Pogoda zmienia MFD manewrów (szybka tabela pogody, s. 628).
+
+> **1.23:** lot na oślep to **2 kroki MFD** (także do celowania) zamiast kary −50. (s. 393)
 
 ### Upadek (s. 580)
 

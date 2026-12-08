@@ -38,11 +38,11 @@ export const CATEGORIES = [
     about: N_("The creator, experience, what players may do themselves, chems, cybernetics and loot."),
     keys: ["autoCreator", "creationPool", "xpProgression", "playerAdvancement", "playerFreeItems", "addictionFrequency", "cyberPower", "lootReminder"] },
   { id: "world", icon: "fa-solid fa-earth-europe", label: N_("World"),
-    about: N_("Weather, the calendar, terminals, the stable and the radar. Affects roll modifiers and the map."),
-    keys: ["weather", "weatherForging", "calendarStart", "calendarLastDay", "terminalMinigame", "terminalReach", "stableNumber", "stableName", "efsColors", "tokenizerFrames", "tokenizerAuto"] },
+    about: N_("Weather, the calendar, terminals, the stable, the wasteland radio and the radar. Affects roll modifiers and the map."),
+    keys: ["weather", "weatherForging", "calendarStart", "calendarLastDay", "terminalMinigame", "terminalReach", "stableNumber", "stableName", "radioMode", "radioHost", "radioQuote", "radioImage", "breakWallMode", "efsColors", "tokenizerFrames", "tokenizerAuto"] },
   { id: "look", icon: "fa-solid fa-palette", label: N_("Look and sound (only for you)"),
     about: N_("How the game looks and sounds on your computer: the PipBuck theme, colours, animations, dice. Doesn't change anything for other players."),
-    keys: ["uiTheme", "phoneMode", "phoneTouch", "pipbuckHand", "uiWelcome", "uiSounds", "pipColor", "crtEffect", "sheetEffects", "fxCombat", "fxEngine", "fxStatuses", "dice3dByRoll", "dice3dColors", "rulesReader", "terminalBootAnim", "language"] },
+    keys: ["uiTheme", "phoneMode", "phoneTouch", "pipbuckHand", "uiWelcome", "uiSounds", "pipColor", "crtEffect", "sheetEffects", "fxCombat", "fxEngine", "fxStatuses", "dice3dByRoll", "dice3dColors", "terminalBootAnim", "language"] },
   { id: "tools", icon: "fa-solid fa-toolbox", label: N_("GM tools"), about: N_("One-off actions and editors."), keys: [] },
   { id: "other", icon: "fa-solid fa-ellipsis", label: N_("Other"), about: N_("Settings without a category."), keys: [] }
 ];

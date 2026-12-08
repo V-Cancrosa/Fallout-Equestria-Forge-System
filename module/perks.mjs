@@ -10,6 +10,7 @@ import { ATTRS, SKILLS } from "./data.mjs";
 import { shortFx } from "./effects.mjs";
 import { canLevelUp, canAwardXp } from "./permissions.mjs";
 import { t, N_, tfields } from "./i18n.mjs";
+import { is123 } from "./edition.mjs";
 
 const F = "foe-rpg";
 const { DialogV2 } = foundry.applications.api;
@@ -306,14 +307,17 @@ export async function addPerk(actor, e, { level = actor.system.level, view = nul
 }
 
 // ---------- awans ----------
-/** Punkty umiejętności na poziom: 10 + INT/2 + perki (Egghead) + kucyk ziemski 1 − Touched by the Sun. */
+/** Punkty umiejętności na poziom: 10 + INT/2 + perki (Egghead) + kucyk ziemski 1 (tylko 1.22) − Touched by the Sun. */
 export function skillPointsPerLevel(actor) {
   const sys = actor.system;
   const has = re => actor.items.some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
   // stały INT (bez zmian tymczasowych — chemia, pancerz; s. 17 ich tu nie wymienia)
-  const parts = [["10 + INT/2", 10 + Math.floor(sys.attributes.int.base / 2)]];
-  if (sys.fx?.skillPoints) parts.push([t("perks"), sys.fx.skillPoints]);
-  if (/ziemsk|earth/i.test(sys.race ?? "")) parts.push(["Earth Pony Dedication", 1]);
+  // Księga 2: smoki dostają połowę (5 + INT/2), a Egghead daje im tylko +2 zamiast +3
+  const dragon = /^(dragon|smok)\b/i.test(sys.race ?? "");
+  const parts = [[dragon ? "5 + INT/2" : "10 + INT/2", (dragon ? 5 : 10) + Math.floor(sys.attributes.int.base / 2)]];
+  if (sys.fx?.skillPoints) parts.push([t("perks"), sys.fx.skillPoints - (dragon && has(/^egghead/i) ? 1 : 0)]);
+  // 1.23 (s. 24): kucyk ziemski zamiast punktu dostaje premię do rzutów równą poziomowi (effects.mjs → levelRoll)
+  if (/ziemsk|earth/i.test(sys.race ?? "") && !is123()) parts.push(["Earth Pony Dedication", 1]);
   if (has(/touched by the sun/i)) parts.push(["Touched by the Sun", -1]);
   return { total: Math.max(0, parts.reduce((sum, [, v]) => sum + v, 0)), parts };
 }

@@ -34,7 +34,7 @@
   {{#if layers.warn}}<p class="hint warn">{{t "Armor layers: {n} ({names}) → −{agi} AGI" n=layers.count names=layers.names agi=layers.agi}}{{#if layers.str}}, −{{layers.str}} STR{{/if}} {{t "(temporary)"}}.</p>{{/if}}
   <p class="hint">{{t "Worn armor gives DT on the locations it covers (the highest counts) and its bonuses by itself. You can wear one layer from each category (clothing, light, medium, heavy); every further layer is −1 AGI, and from the third also −1 STR."}}</p>
 
-  <h3>{{t "Items"}}
+  <h3>{{t "Items"}} {{rule "gear/repair"}}
     <a data-action="workshop" title="{{t "Workshop (p. 198–199): rounds, cells, propellant, powder, flamer fuel"}}"><i class="fa-solid fa-hammer"></i> {{t "Workshop"}}</a>
     <a data-action="openCatalog" data-tab="gear" title="{{t "Gear catalog from the rulebook"}}"><i class="fa-solid fa-boxes-stacked"></i> {{t "Catalog"}}</a>
     <a class="plus" data-action="createItem" data-type="gear" title="{{t "Blank item"}}"><i class="fa-solid fa-plus"></i></a>
