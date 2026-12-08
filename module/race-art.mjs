@@ -141,6 +141,27 @@ const CHANGELING = {
     over: [...blade([170, 262], [138, 330], 24), ...blade([190, 262], [222, 330], 24), ...legHole(129, 472, 3), ...legHole(238, 472, -3)] }
 };
 
+// Osioł: długie uszy (liść od podstawy b1–b2 do czubka, ciemny koniec) i ogon z kitką.
+function longEar(b1, b2, tip, bulge = 10) {
+  const f = p => `${r1(p[0])},${r1(p[1])}`, mid = [(b1[0] + b2[0]) / 2, (b1[1] + b2[1]) / 2];
+  const ax = [tip[0] - mid[0], tip[1] - mid[1]], L = Math.hypot(...ax), n = [-ax[1] / L, ax[0] / L];
+  const c1 = [b1[0] + ax[0] * .55 - n[0] * bulge, b1[1] + ax[1] * .55 - n[1] * bulge], c2 = [b2[0] + ax[0] * .55 + n[0] * bulge, b2[1] + ax[1] * .55 + n[1] * bulge];
+  const d = `M${f(b1)} Q${f(c1)} ${f(tip)} Q${f(c2)} ${f(b2)} Z`;
+  const q = (a, c, b, t) => [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
+  const e1 = q(b1, c1, tip, .78), e2 = q(tip, c2, b2, .22);
+  const tipD = `M${f(e1)} L${f(tip)} L${f(e2)} Q${f([(e1[0] + e2[0]) / 2 - ax[0] * .04, (e1[1] + e2[1]) / 2 - ax[1] * .04])} ${f(e1)} Z`;
+  const inner = `M${f([mid[0] + ax[0] * .12, mid[1] + ax[1] * .12])} Q${f([mid[0] + ax[0] * .5 + n[0] * 3, mid[1] + ax[1] * .5 + n[1] * 3])} ${f([mid[0] + ax[0] * .72, mid[1] + ax[1] * .72])}`;
+  return [{ c: "fl", d }, { c: "st", d: tipD }, { c: "ln", d: inner, w: 3.4 }, { c: "ln", d: d.slice(0, -2), w: 5.3 }];
+}
+const DONKEY = {
+  front: { over: [...longEar([78, 104], [124, 78], [84, -48], 14), ...longEar([240, 78], [292, 104], [288, -46], 14)] },
+  qfront: { under: zebraTail([66, 304], [50, 350], [52, 390], 30),
+    over: [...longEar([226, 62], [276, 58], [262, -46], 12), ...longEar([152, 128], [202, 96], [168, -40], 13)] },
+  side: { under: zebraTail([48, 300], [26, 340], [30, 386], 32), over: longEar([152, 124], [205, 92], [160, -46], 13) },
+  qback: { over: [...longEar([188, 96], [240, 72], [214, -30], 12), ...longEar([266, 130], [328, 104], [318, -42], 14), ...zebraTail([76, 306], [58, 346], [60, 390], 32)] },
+  back: { over: [...longEar([86, 118], [138, 80], [96, -40], 14), ...longEar([230, 80], [284, 118], [272, -38], 14), ...zebraTail([182, 300], [182, 346], [182, 386], 30)] }
+};
+
 // Zebra: paski (linie przycięte do kształtu ciała), krótki irokez wzdłuż karku i ogon z kitką.
 // Irokez: grzebień wzdłuż linii pts (od potylicy do kłębu), kolce na zewnątrz (side: 1 = w lewo od kierunku linii, -1 = w prawo)
 function mohawk(pts, side = 1, w = [7, 17], n = 9) {
@@ -212,7 +233,7 @@ const ZEBRA = {
 };
 
 // Zapas nad głową na róg (ta sama ramka dla wszystkich ras, żeby kucyk nie zmieniał rozmiaru)
-const TOP = 60;
+const TOP = 80;
 
 const RACE_TURN = {
   earth: {},
@@ -225,7 +246,8 @@ const RACE_TURN = {
   alicornGen2: { add: ALICORN },
   zebra: { add: ZEBRA },
   bat: { add: BAT },
-  changeling: { add: CHANGELING }
+  changeling: { add: CHANGELING },
+  donkey: { add: DONKEY }
 };
 
 export const hasRaceArt = key => key in RACE_TURN;
