@@ -36,7 +36,8 @@ function raceKeyOf(actor) {
   const saved = readJson(actor, "creation").race || readJson(actor, "npcCreation").race;
   if (saved && RACES[saved]) return saved;
   const name = String(actor.system?.race ?? "").trim().toLowerCase();
-  return Object.keys(RACES).find(k => String(RACES[k].label).toLowerCase() === name) ?? "";
+  return Object.keys(RACES).find(k => String(RACES[k].label).toLowerCase() === name)
+    ?? Object.keys(RACES).find(k => RACES[k].match?.test(name)) ?? "";   // np. „Bat Pony” → thestral (Księga 2)
 }
 
 /** Przedmiot-cecha postaci odpowiadający cesze/wadzie (z kreatora, nadany przez MG albo dodany ręcznie pod tą nazwą). */

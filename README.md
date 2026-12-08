@@ -43,13 +43,32 @@ częściach (Ustawienia Fallout: Equestria → kategoria „Wanderer's Almanac�
   a stwory mają zwykłą kartę NPC.
 - **Nasze zasady** — SATS i Geiger tylko z PipBuckiem, stopnie przeciążenia, rzut telekinezą jednym rzutem, dodatkowa
   kara AGI pancerza wspomaganego bez szkolenia, minigra hakowania, opcje różowej chmury z Project Horizons i jej poziomy
-  1, 2, 3 i 5, podmieńcy w kreatorze, pojazdy, statystyki Timberwolfa, oznaczenie „Porażony” broni Shock. Wyłączone —
+  1, 2, 3 i 5, pojazdy, statystyki Timberwolfa, oznaczenie „Porażony” broni Shock. Wyłączone —
   zasady podręcznika (przeciążenie −5 ft na 10 lb, rzut telekinezą: Magic, potem Explosives, tylko duszący poziom chmury).
 
 Ustawienia należące do Almanachu mają w oknie ustawień znacznik „Wanderer's Almanac” i działają tylko przy włączonej
 części. Narzędzia (terminale, tryb telefonu, ekran PipBucka) działają zawsze.
 Przy pierwszym wejściu po aktualizacji każdy dostaje okno „co nowego”; MG może w nim od razu włączyć Almanach.
 Grafiki protokołu (`assets/protocol/`) są zastępcze, wygenerowane przez AI (Gemini).
+
+## Księga 2 (szkic): thestrale, nowe rasy i języki
+
+Część dodatku *Races, Relics and Rituals* (Księga 2, v2.01 — niedokończona). Wdrożone są tylko części opisane w całości;
+braki są oznaczone w systemie słowem „BRAK” (MISSING).
+- **Thestrale** zastępują kucyki nietoperzowe z podręcznika (klucz rasy się nie zmienia, stare postacie z „Bat Pony”
+  w polu rasy dalej są rozpoznawane): +1 do PER, AGI albo Luck; +3 do dwóch z Energy Weapons, Survival, Unarmed,
+  Repair, Sneak; −10 Lockpicking; Flight +10, Magic +5 (PER, magia cieni); Night Sight za darmo; Sonic Screech;
+  organizacja Nocna Straż. BRAK: rozdział o magii cieni — Shadowflash zostaje jako cecha.
+- **Podmieńcy** — wyżej, w sekcji o magii cieni i podmieńcach.
+- **Nowe rasy**: kryształowe kucyki (też odmiany jednorożca i pegaza za 1 punkt cech; połowa obrażeń od broni
+  energetycznej — w notatkach), smoki (+2 do dwóch atrybutów i +1 do reszty, ognisty oddech w notatkach, 5 + INT/2
+  punktów umiejętności na poziom), żyrafy (Magic +5 CHA — BRAK rozdziału o Canto), brahminy (+2 do STR, END albo Luck,
+  INT na starcie maks. 6, udźwig 200 + 20×STR).
+- **Rasy-zalążki** (kozy, konie, roboty, kucyki morskie, yao guai): w Księdze 2 jest tylko nagłówek — w kreatorze są
+  jako rasy ręczne z opisem „BRAK”.
+- **Języki**: każdy zna equestriański; rasy niekucykowe — też swój język (w opisie cechy rasowej). Cecha Linguist
+  (dwa języki z 14), wada Language Barrier, perk Linguist (poziom 2, INT 4).
+- Piekielne i piaskowe psy zostają według podręcznika (Księga 2 zmienia je tylko trochę).
 
 ## Tryb telefonu
 
@@ -411,12 +430,16 @@ Magia cieni (s. 35, 574) — zakładka „Magia i lot”:
 - Sonic Screech kucyków nietoperzowych jako broń (przycisk „Dodaj Sonic Screech”): 3d12, SATS 40, zasięg 10 ft (maks. 30),
   ignoruje pancerz noszony (liczy się tylko naturalne DT; pole „Ignoruje pancerz” w broni).
 
-Podmieńcy — ZASADA DOMOWA (podręcznik v1.22 opisuje ich tylko fabularnie, zasady zapowiada księga II):
-- Rasa „Podmieniec (Changeling)” w kreatorze (za zgodą MG): +1 do CHA, AGI albo INT; Magic i Flight (owadzie skrzydła);
-  chityna +2 DT wszędzie i +10% odporności na promieniowanie; tabela trafień jak u alikornów (róg i skrzydła).
-- Miłość: pula CHA + END, 1 dziennie (liczy się, gdy MG przesuwa czas), 1 za przemianę; pusta pula — −1 krok rzutów END i CHA.
-- Przemiana: wygląd i głos widzianego kucyka; tokeny dostają jego imię (prawdziwe zostaje na karcie). „Wykrycie przebrania”:
-  rzut PER obserwatora z MFD wg znajomości oryginału (jak przy Voice Alteration, s. 316). Żerowanie: Speechcraft, sukces +1d4 miłości.
+Podmieńcy — Księga 2 (szkic), zastępuje dawną zasadę domową:
+- Rasa „Podmieniec” w kreatorze: +1 do END, CHA, INT albo Luck; +3 do dwóch z Speechcraft, Mercantile, Unarmed, Melee;
+  Magic +10 (CHA), Flight +5 (bez manewrów 4. poziomu); Mute bez punktu; 1 punkt za 2 wady (maks. 8); −40 Speechcraft
+  z innymi rasami bez przebrania. Na start Telekinesis i Voice Alteration (królowa także Mind Trick).
+- Miłość w dniach sytości: maks. 14 (królowa 56), 1 dziennie (królowa 2; liczy się, gdy MG przesuwa czas); pusta — głód
+  (system: −1 krok rzutów END i CHA — uproszczenie zasad głodowania).
+- Przemiana: Magic MFD 1, 1 akcja, 1 strain; tokeny dostają imię kopii (prawdziwe zostaje na karcie). „Wykrycie przebrania”:
+  rzut PER obserwatora z MFD wg znajomości oryginału (jak przy Voice Alteration, s. 316). Żerowanie: Speechcraft MFD ½, 1d6 dni.
+- Cechy: Changeling Queen (3), Empath, Built in Tools, Night Sight; organizacje Rój (2) i Bez roju (1).
+- BRAK w systemie: kokon, wysysanie (Feed) i umysł roju — są w notatkach rasy.
 
 MG i gracze (uprawnienia):
 - Gracz widzi i obsługuje tylko postacie, których jest właścicielem (uprawnienia aktora w Foundry); obrażenia na cudzy

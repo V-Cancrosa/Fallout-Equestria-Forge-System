@@ -35,6 +35,26 @@ const attrOpts = keys => keys.map(k => ({ v: k, label: ATTRS[k] }));
 const locOpts = () => Object.entries(LOCATIONS).map(([v, label]) => ({ v, label }));
 const ALL_SKILLS = Object.keys(SKILLS).filter(k => !SKILLS[k].racial).concat(["magic"]);
 
+// ---------- Języki (Księga 2, cecha Linguist) ----------
+// Equestriański zna każdy; rasy nie-kucykowe znają też swój język rasowy (RACES[…].languages).
+export const LANGUAGES = tfields({
+  bitalian: { label: "Bitalian", desc: "Bitaly, some zebra territories (Roam, Propoli)." },
+  buffalo: { label: "lang|Buffalo", desc: "Buffalo; no written form." },
+  bovine: { label: "Bovine", desc: "Brahmin, minotaurs." },
+  canine: { label: "Canine", desc: "Sand dogs, hellhounds." },
+  changeling: { label: "lang|Changeling", desc: "Changelings; only with Big Ears, dogs or thestrals.", hearing: true },
+  draconic: { label: "Draconic", desc: "Dragons." },
+  elken: { label: "Elken", desc: "Deer." },
+  fancee: { label: "Fancee", desc: "Crystal ponies, Prance." },
+  ghoti: { label: "Ghoti", desc: "Goats (a secret slave tongue)." },
+  neighponese: { label: "Neighponese", desc: "Neighpon." },
+  saddleArabian: { label: "Saddle Arabian", desc: "Horses, some equestrians." },
+  swazebree: { label: "Swazebree", desc: "Zebras, giraffes." },
+  thestran: { label: "Thestran", desc: "Thestrals; only with Big Ears, dogs or changelings.", hearing: true },
+  ursine: { label: "Ursine", desc: "Yao guai." }
+}, ["label", "desc"]);
+const langOpts = () => Object.entries(LANGUAGES).map(([v, l]) => ({ v, label: l.label }));
+
 // ---------- Rasy (s. 21–40) ----------
 // attrs: ile punktów rasowych (pick) i z jakich atrybutów (from)
 // skills.fixed: stałe premie rang; skills.picks: „wybierz n z listy po +value”
@@ -164,28 +184,44 @@ export const RACES = tfields({
     hindrances: [{ key: "bigEars", points: true }],
     notes: ["−15 Speechcraft with ponies.", "Biped, Opposable Thumb for free. Cyber Dog costs 1 point less."]
   },
+  // Księga 2 (Races, Relics and Rituals v2.01, szkic): thestrale zastępują kucyki nietoperzowe z podręcznika
+  // (klucz „bat” zostaje — zapisy kreatora i stare postacie dalej działają; match łapie też starą nazwę).
   bat: {
-    label: "Bat Pony",
-    desc: "Flight, echolocation and an ultrasonic screech. Speaks outside the hearing range of other races.",
-    attrs: { pick: 1, from: ["per", "agi"] },
-    skills: { fixed: LP, picks: [{ n: 2, value: 5, from: ["energy", "survival", "unarmed", "sneak"] }] },
-    racial: { flight: { bonus: 10, attrs: ["agi"] } },
+    label: "Thestral",
+    match: /thestral|testral|bat ?pon|nietoperz/i,
+    book2: true,
+    desc: "Book 2 (draft) — replaces the rulebook's bat pony. Flight, echolocation, a sonic screech and shadow magic; Night Sight for free.",
+    attrs: { pick: 1, from: ["per", "agi", "luck"] },
+    skills: { fixed: LP, picks: [{ n: 2, value: 3, from: ["energy", "survival", "unarmed", "repair", "sneak"] }] },
+    racial: { flight: { bonus: 10, attrs: ["agi"] }, magic: { bonus: 5, attrs: ["per"] } },
+    traits: [{ key: "nightSight", free: true }],
     hindrances: [{ key: "mute", points: false, uncounted: true }],
-    notes: ["Sonic Screech: 3d12, SATS 40, range 10 (max. 30), ignores armor (Energy Weapons).",
-      "Echolocation: ignores lighting penalties, “sees” 60 ft.", "Shadowflash (a 1-point trait)."]
+    languages: ["thestran"],
+    notes: ["Sonic Screech: 3d12, crit x1, SATS 40, range 10 ft (max. 30), Energy Weapons; hits the target and everyone adjacent; +2d12 against machines and power armor; ignores DT unless the target is in sealed armor.",
+      "Speaks Thestran above the hearing range of other races (dogs and Big Ears hear it); understands normal speech.",
+      "Flight: full access to aerial maneuvers and Enclave cloud terminals.",
+      "Shadow magic (Magic, PER): MISSING — the Book 2 shadow-magic chapter isn't in the system yet. Shadowflash (a 1-point trait) stays available.",
+      "Organization: only Tribe or Night Guard (1 point).",
+      "Sanguiphage: with Cannibal, lives on blood instead of meat (1 unit = 2 hydration and heals 2 wounds; not from a corpse older than 2 hours)."]
   },
   changeling: {
-    label: "Changeling — house rule",
-    desc: "A race outside the v1.22 rulebook (its rules were announced for book II) — only with GM approval. Chitin armor, insect wings, a horn, transformation and feeding on love.",
-    attrs: { pick: 1, from: ["cha", "agi", "int"] },
-    skills: { fixed: LP, picks: [{ n: 2, value: 5, from: ["speech", "sneak", "energy", "lockpick", "mercantile"] }] },
-    racial: { magic: { bonus: 5, attrs: ["cha"] }, flight: { bonus: 5, attrs: ["agi"] } },
-    notes: ["Chitin: +2 DT on all locations; magically hardened against radiation (+10%).",
-      "Changeling magic grows from charm and deception, so it is based on CHA, not INT (house rule).",
-      "A stronger race than the rest: the GM may ask for one extra hindrance that gives no point (house rule).",
-      "Transformation into any seen pony of similar size (1 love); naturally changes the voice (like Voice Alteration).",
-      "Love: a pool of CHA + END, 1 per day; feeding with a Speechcraft roll. With an empty pool: −1 step on END and CHA rolls.",
-      "Flight on insect wings (no cloud walking)."]
+    label: "Changeling",
+    match: /changeling|podmie/i,
+    book2: true,
+    desc: "Book 2 (draft). Shapeshifting, feeding on love, cocoons; insect wings and CHA-based magic. Only 1 point for every 2 hindrances (max. 8). Not recommended for beginners.",
+    attrs: { pick: 1, from: ["end", "cha", "int", "luck"] },
+    skills: { picks: [{ n: 2, value: 3, from: ["speech", "mercantile", "unarmed", "melee"] }] },
+    racial: { flight: { bonus: 5, attrs: ["agi"] }, magic: { bonus: 10, attrs: ["cha"] } },
+    hindrances: [{ key: "mute", points: false, uncounted: true }],
+    hindrancePoints: "half", maxHindrances: 8,
+    languages: ["changeling"],
+    notes: ["−40 Speechcraft with other races unless disguised. No Lockpicking penalty.",
+      "Shapeshift: Magic MFD 1 (an imperfect copy ¾), 1 action and 1 strain; only into someone the changeling has seen; copies voice; no attribute or racial-ability changes.",
+      "Love instead of food: Speechcraft MFD ½ feeds for 1d6 days (stores up to 14); after that, starvation as for other races. Feed (drain): Magic against the victim's willpower, 1d6 days per step.",
+      "Cocoon: 5 minutes with a restrained victim; a cocooned creature feeds its changeling 2d4 days per day. Cocoon: DT 25.",
+      "Magic: unicorn spells up to level 2 (levels 3–4 only Mental/Memory and Illusion/Stealth), only spells it has seen cast; starts with Telekinesis and Voice Alteration (free, only while shapeshifted).",
+      "Flight +5: no level 4 maneuvers; Hover without a roll; wings DT 5, 2 MFD steps harder to hit.",
+      "1-point options: Smooth Talker, Built in Tools, Empath (half a point), Night Sight with glowing eyes (−15 Sneak and Speechcraft). Changeling Queen (3), Hive (2), Hiveless (1)."]
   },
   buffalo: {
     label: "race|Buffalo",
@@ -213,6 +249,110 @@ export const RACES = tfields({
     traits: [{ key: "large", free: true }],
     notes: ["Biped: half base speed, Opposable Thumb for free.", "Zebra magic as a 2-point trait (Magic +10, CHA or INT)."]
   },
+  crystal: {
+    label: "Crystal Pony",
+    book2: true,
+    desc: "Book 2 (draft). Sharp minds and crystal resonance: energy weapons hit them for half damage. Usually earth-pony-like; see the unicorn and pegasus variants.",
+    attrs: { pick: 1, from: ["int", "per", "end"] },
+    skills: { fixed: { energy: 5, science: 5, lockpick: -10 } },
+    languages: ["fancee"],
+    notes: ["Reflective (free): half damage (rounded up) from energy weapons — except gauss and rail weapons and the Fire effect. Characters adjacent when a non-area shot is reduced roll Luck (the shot's MFD) or take the same damage to a random location.",
+      "Varied Ancestry: the unicorn or pegasus variant costs 1 trait point (Magic or Flight +5)."]
+  },
+  crystalUnicorn: {
+    label: "Crystal Pony (unicorn)",
+    book2: true,
+    desc: "Book 2 (draft). A crystal pony of unicorn ancestry: Magic +5. Varied Ancestry costs 1 trait point.",
+    attrs: { pick: 1, from: ["int", "per", "end"] },
+    skills: { fixed: { energy: 5, science: 5, lockpick: -10 } },
+    racial: { magic: { bonus: 5, attrs: ["int"] } },
+    traitCost: 1,
+    languages: ["fancee"],
+    notes: ["Reflective (free): half damage from energy weapons (not gauss, rail or Fire).", "Learns spells like a unicorn."]
+  },
+  crystalPegasus: {
+    label: "Crystal Pony (pegasus)",
+    book2: true,
+    desc: "Book 2 (draft). A crystal pony of pegasus ancestry: Flight +5. Varied Ancestry costs 1 trait point.",
+    attrs: { pick: 1, from: ["int", "per", "end"] },
+    skills: { fixed: { energy: 5, science: 5, lockpick: -10 } },
+    racial: { flight: { bonus: 5, attrs: ["agi"] } },
+    traitCost: 1,
+    languages: ["fancee"],
+    notes: ["Reflective (free): half damage from energy weapons (not gauss, rail or Fire).", "Learns aerial maneuvers like a pegasus."]
+  },
+  dragon: {
+    label: "Dragon",
+    book2: true,
+    desc: "Book 2 (draft). +2 to two attributes and +1 to all others; fire breath; eats gemstones. Half skill points per level and no Intense Training.",
+    attrs: { pick: 2, from: ["str", "per", "end", "cha", "int", "agi", "luck"], value: 2, plusAll: 1 },
+    halfSkillPoints: true,
+    skills: { fixed: { bigGuns: 5, survival: 5, unarmed: 5 } },
+    languages: ["draconic"],
+    notes: ["Attributes: +2 to two of your choice (may start at 10) and +1 to all others (up to 9).",
+      "Fire Breath: 5d12, crit x2, SATS 30, range 20 ft (max. 60), Energy Weapons, Fire effect; hits the target and everyone adjacent.",
+      "Skill points per level: 5 + INT/2; Egghead gives only +2. Can't take Intense Training.",
+      "Biped with Opposable Claw (free): half base speed, climbs. Dragon Scales: the Toughness perk for free (add it from the perk list).",
+      "Winged (1-point trait): Flight +5 (AGI), maneuvers up to level 3; not with Young.",
+      "Elderly is a 2-point trait for dragons (bigger and stronger: weight ×2, damage per wound +4, −1 step to dodge); Young doubles its penalties (−2 damage per wound).",
+      "Diet: gemstones (1 wt a day for an adolescent; ½ for dragons under 300 macs); no need to drink."]
+  },
+  giraffe: {
+    label: "Giraffe",
+    book2: true,
+    desc: "Book 2 (draft). A towering cloud-walker with Canto magic (CHA). Walks on clouds and resists lightning.",
+    attrs: { pick: 1, from: ["per", "end", "luck"] },
+    skills: { picks: [{ n: 2, value: 5, from: ["survival", "repair", "unarmed"] }] },
+    racial: { magic: { bonus: 5, attrs: ["cha"] } },
+    traits: [{ key: "agileTongue", free: true }],
+    languages: ["swazebree"],
+    notes: ["Canto (giraffe magic): MISSING — the Book 2 chapter has only the heading; use the Magic skill with the GM's rulings.",
+      "Head in the Clouds (free): walks on clouds, Enclave cloud terminals; falls count as ¾ of the distance.",
+      "Feet on the Ground (free): half damage (rounded down) from lightning and electricity (Electricity effect, spells and maneuvers).",
+      "Agile Tongue for free."]
+  },
+  brahmin: {
+    label: "race|Brahmin",
+    book2: true,
+    desc: "Book 2 (draft). Two heads, one brain (mostly): a third non-move action every round and double carry weight. INT max. 6 at the start.",
+    attrs: { pick: 1, from: ["str", "end", "luck"], value: 2 },
+    attrMaxStart: { int: 6 },
+    skills: { fixed: { survival: 10, unarmed: 10, lockpick: -10 } },
+    languages: ["bovine"],
+    notes: ["Starting INT at most 6.",
+      "Multitasking (free): a third non-move action every combat round.",
+      "Pack Animal (free): carry weight 200 + 20×STR; carry bonuses from traits and perks count double."]
+  },
+  goat: {
+    label: "Goat",
+    book2: true, missing: true, manual: true,
+    desc: "Book 2 (draft): MISSING — only the heading and the racial ability name (Bound to Service) are written; no bonuses yet. Enter the race bonuses by hand.",
+    attrs: { pick: 0, from: [] }
+  },
+  horse: {
+    label: "Horse",
+    book2: true, missing: true, manual: true,
+    desc: "Book 2 (draft): MISSING — only the heading and the racial ability name (Fight or Flight) are written; no bonuses yet. Enter the race bonuses by hand.",
+    attrs: { pick: 0, from: [] }
+  },
+  robot: {
+    label: "Robot",
+    book2: true, missing: true, manual: true,
+    desc: "Book 2 (draft): MISSING — only the heading and the racial ability name (Equeficial Intelligence) are written; no bonuses yet. Enter the race bonuses by hand.",
+    attrs: { pick: 0, from: [] }
+  },
+  seaPony: {
+    label: "Sea Pony",
+    book2: true, missing: true, manual: true,
+    desc: "Book 2 (draft): MISSING — only the heading and the racial ability name (Pollution Resistant) are written; no bonuses yet. Enter the race bonuses by hand.",
+    attrs: { pick: 0, from: [] }
+  },
+  yaoGuai: {
+    label: "race|Yao Guai",
+    book2: true, missing: true, manual: true,
+    desc: "Book 2 (draft): MISSING — only the heading and the racial ability name (Strength of a Bear) are written; no bonuses yet. Enter the race bonuses by hand.",
+    attrs: { pick: 0, from: [] }
+  },
   other: {
     label: "Other race (e.g. a half-breed) — manual",
     desc: "No automatic bonuses. Enter the race bonuses by hand (pp. 40–48 of the rulebook).",
@@ -229,7 +369,8 @@ const RACE_FX = {
   hellhound: [ROLL("speech", -50, N_("With races other than dogs")), fx("speedPct", "ground", -50)],
   sanddog: [ROLL("speech", -15, N_("With ponies")), fx("speedPct", "ground", -50)],
   minotaur: [fx("speedPct", "ground", -50)],
-  changeling: [fx("dt", "all", 2), fx("radResist", "all", 10)]
+  dragon: [fx("speedPct", "ground", -50)],
+  changeling: [ROLL("speech", -40, N_("With other races (without a disguise)"))]
 };
 for (const [k, v] of Object.entries(RACE_FX)) RACES[k].fx = v;
 
@@ -339,7 +480,7 @@ export const HINDRANCES = tfields({
   mpd: { label: "Multiple Personality Disorder", type: "M", desc: "Multiple personalities — see the full description in the rulebook." },
   mutation: { label: "Mutation", type: "P", desc: "−5 to CHA rolls with strangers when the mutation is visible.",
     fx: [BASED("cha", -5, N_("Visible mutation, talking to a stranger"))] },
-  mute: { label: "Mute", type: "P", desc: "Doesn't speak (bat ponies: speech outside the hearing range of other races)." },
+  mute: { label: "Mute", type: "P", desc: "Doesn't speak (thestrals and changelings: speech outside the hearing range of other races)." },
   naive: { label: "Naïve", type: "M", desc: "Doesn't know how bad the world is; at level 10 it turns into another hindrance." },
   narcoleptic: { label: "Narcoleptic", type: "M", desc: "Certain stimuli put the character to sleep (INT ¼ to resist)." },
   nastyHabit: { label: "Nasty Habit", type: "M/P", desc: "−5 to Speechcraft, Mercantile and CHA rolls; −10 to Sneak when the habit makes noise.",
@@ -347,6 +488,8 @@ export const HINDRANCES = tfields({
   obese: { label: "Obese", type: "P", desc: "+1 END, −1 AGI (max. 8), −5 to dodge; eats 1.5–2× more.",
     fx: [A("end", 1), A("agi", -1), fx("dodge", "all", -5)] },
   obligation: { label: "Obligation", type: "P", desc: "A regular obligation to someone or an organization." },
+  languageBarrier: { label: "Language Barrier", type: "P", desc: "Book 2 (draft): doesn't speak or read Equestrian — only the chosen tongue (not for earth ponies, unicorns and pegasi).",
+    choices: [one("lang", N_("Language"), langOpts())] },
   oblivious: { label: "Oblivious", type: "M", desc: "−15 to all Perception rolls.", fx: [AROLL("per", -15)] },
   ocd: { label: "OCD", type: "M", desc: "Symptoms of obsessive-compulsive disorder (willpower roll ¾ to resist)." },
   oneTrickPony: { label: "One Trick Pony", type: "M", desc: "Unicorn: one spell, but 4 layers of overglow. Zebra: only survival stew (+1 point and +5 to rolls of 3 skills) or one school of magic.",
@@ -453,12 +596,17 @@ export const TRAITS = tfields({
     resolve: ch => [fx("radResist", "all", 10), fx("fireDt", "all", 10), fx("limbWounds", "flLeg,frLeg,rlLeg,rrLeg,wings", 1),
       ...(ch.level === "3" ? [fx("dt", "all", 3)] : ch.loc ? [fx("dt", ch.loc, 6)] : [])] },
   shadowflash: { label: "Shadowflash", cost: [1, 1],
-    desc: "Bat pony shadow magic (p. 35): a teleport like Teleportation I (10×INT ft) of only yourself and held items; shadow pool AGI+PER+2, cost 2, regains 1 per hour; Flight roll MFD ½ when dodging (success = dodge), ¾ otherwise. Magic suppression doesn't work on it." },
+    desc: "Thestral (bat pony) shadow magic (p. 35): a teleport like Teleportation I (10×INT ft) of only yourself and held items; shadow pool AGI+PER+2, cost 2, regains 1 per hour; Flight roll MFD ½ when dodging (success = dodge), ¾ otherwise. Magic suppression doesn't work on it." },
   dareingDo: { label: "D.A.R.E.-ing Do", cost: [1, 1], desc: "+20 to END or INT against addiction." },
   diseaseResistant: { label: "Disease Resistant", cost: [1, 1], desc: "+20 to END against diseases." },
   faith: { label: "Faith", cost: [1, 1], desc: "Once per session a personal critical success range; helps the party avoid mental hindrances." },
   foalAtHeart: { label: "Foal at Heart", cost: [1, 1], desc: "Dialogue options with the young; temporarily +2 CHA with young NPCs.",
     fx: [fx("tempAttr", "cha", 2, N_("Talking with a young NPC"))] },
+  empath: { label: "Empath", cost: [1, 1], desc: "Book 2 (draft): senses emotions within PER×5 ft and living creatures within PER×10 ft; +5 to Speechcraft, +2 MFD steps to tell a lie. Changeling or CHA 8.",
+    fx: [ROLL("speech", 5, N_("Reading emotions (Empath)"))] },
+  builtInTools: { label: "Built in Tools", cost: [1, 1], desc: "Book 2 (draft): always has the tools for one non-combat skill (changelings: leg lockpicks, also a knife). Robot, changeling, cyberpony or GM approval." },
+  changelingQueen: { label: "Changeling Queen", cost: [3, 3], desc: "Book 2 (draft): Large for free, no Mute, free Voice Alteration and Mind Trick, 1d4 loyal drones; +10 to willpower, +1 END; love lasts half as long (1d3 days a feeding).",
+    fx: [A("end", 1)] },
   formalEducation: { label: "Formal Education", cost: [1, 1], desc: "+10 to INT rolls for knowledge about the world.",
     fx: [AROLL("int", 10, N_("A roll for knowledge about the world"))] },
   goodLuckCharm: { label: "Good Luck Charm", cost: [1, 1], desc: "Once per session an ally rerolls a failure; allies have one more luck card." },
@@ -479,12 +627,15 @@ export const TRAITS = tfields({
   ironStomach: { label: "Iron Stomach", cost: [1, 1], desc: "Eats spoiled food without ill effects; half the radiation from food; swallowed poisons one step easier." },
   large: { label: "Large", cost: [1, 1], desc: "A wound every 12 damage (+2), +20 carry weight, −5 to dodge and −5 to Sneak.",
     fx: [fx("wound", "all", 2), fx("carry", "all", 20), fx("dodge", "all", -5), ROLL("sneak", -5)] },
+  linguist: { label: "Linguist", cost: [1, 1], desc: "Book 2 (draft): two more languages (non-pony races: one the first time). Everyone speaks Equestrian.",
+    choices: [many("langs", N_("Languages"), langOpts(), 2)] },
   lucky: { label: "Lucky", cost: [1, 3], desc: "Once per session a reroll and a choice of the result, plus +1 luck card — for each time it's taken (max. 3).",
     choices: [one("times", N_("How many times"), [{ v: "1", label: N_("Once (1)"), cost: 1 }, { v: "2", label: N_("Twice (2)"), cost: 2 }, { v: "3", label: N_("Three times (3)"), cost: 3 }])],
     resolve: ch => [fx("luckCards", "all", Number(ch.times) || 1)] },
   magicalSavant: { label: "Magical Savant", cost: [2, 2], desc: "Learns spells more easily (+10); spell strain cost −1 (min. 1). Requires INT 8 and Magic." },
   ministryDescendant: { label: "Ministry Descendant", cost: [0, 0], desc: "A descendant of a Ministry Mare: access to locked places and files. Only with GM approval." },
   ministryEmployee: { label: "Ministry Employee", cost: [0, 0], desc: "A former Ministry employee (alicorns, cyberponies, ghouls). Only with GM approval." },
+  nightSight: { label: "Night Sight", cost: [1, 1], desc: "Book 2 (draft): no Perception or accuracy penalties in the dark; uncomfortable in bright light." },
   named: { label: "Named Weapon/Armor", cost: [1, 1], desc: "Starts with a named weapon or armor." },
   omnivore: { label: "Omnivore", cost: [1, 1], desc: "A broader diet; +3 to the Survival rank.", fx: [RANK("survival", 3)] },
   openMinded: { label: "Open Minded", cost: [1, 1], desc: "Ignores racial Speechcraft penalties with other races." },
@@ -498,7 +649,9 @@ export const TRAITS = tfields({
         { v: "settleMinor", label: N_("Minor settlement") }, { v: "settleMajor", label: N_("Major settlement") }, { v: "slaver", label: N_("org|Slaver") },
         { v: "knight", label: N_("Steel Rangers — Knight") }, { v: "scribe", label: N_("Steel Rangers — Scribe") },
         { v: "ajKnight", label: N_("Applejack's Rangers — Knight") }, { v: "ajScribe", label: N_("Applejack's Rangers — Scribe") },
-        { v: "tribal", label: N_("Tribe") }]),
+        { v: "tribal", label: N_("Tribe") },
+        { v: "hive", label: N_("Hive (changeling, 2)"), cost: 2 }, { v: "hiveless", label: N_("Hiveless (changeling, 1)"), cost: 1 },
+        { v: "nightGuard", label: N_("Night Guard (thestral, 1)"), cost: 1 }]),
       one("skill", N_("Skill"), skillOpts(["survival", "energy", "science", "medicine"]), { show: ch => ch.org === "evc", label: N_("+3 to (EVC)") }),
       one("skill", N_("+5 to a combat skill"), skillOpts(COMBAT), { show: ch => ch.org === "reaper2" || ch.org === "reaper3" }),
       one("skill", N_("+7 to a skill"), skillOpts(ALL_SKILLS), { show: ch => ch.org === "settleMinor" }),
@@ -520,6 +673,7 @@ export const TRAITS = tfields({
         case "scribe": return (ch.skills ?? []).map(k => RANK(k, 3));
         case "ajScribe": return [...(ch.skills ?? []).map(k => RANK(k, 3)), fx("karma", "all", 10)];
         case "tribal": return sk ? [RANK(sk, 5)] : [];
+        case "hiveless": return [RANK("survival,speech", 3)];
         default: return [];
       }
     } },

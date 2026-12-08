@@ -1,8 +1,8 @@
 import { rulesOn } from "./almanac.mjs";
 import { ATTRS, SKILLS, LOCATIONS } from "./data.mjs";
 import { CREATION, RACES, HINDRANCES, TRAITS, EARTH_PERKS, NPC_ARCHETYPES } from "./creation-data.mjs";
-/** Rasy spoza podręcznika 1.22 (zasada domowa) — tylko z Wanderer's Almanac. */
-const HOUSE_RACES = new Set(["changeling"]);
+/** Rasy z zasad domowych — tylko z Wanderer's Almanac. Podmieńcy mają już zasady z Księgi 2, więc są zawsze. */
+const HOUSE_RACES = new Set();
 import { defaultPcState, computePc, buildPcUpdate, computeNpc, buildNpcUpdate, archetypeFits, EARTH_BOOST_ATTRS } from "./creator-logic.mjs";
 import { FX_TYPES, describeFx } from "./effects.mjs";
 import { grantStartingSpells } from "./magic.mjs";

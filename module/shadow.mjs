@@ -58,7 +58,7 @@ export async function addSonicScreech(actor) {
   return true;
 }
 
-// ---------- podmieńcy (zasady domowe) ----------
+// ---------- podmieńcy (Księga 2, szkic) ----------
 
 async function setLove(actor, value, extra = {}) {
   const s = loveState(actor);
@@ -67,12 +67,15 @@ async function setLove(actor, value, extra = {}) {
 
 const raceOptions = () => Object.entries(RACES).filter(([k]) => !["other", "changeling"].includes(k)).map(([k, r]) => `<option value="${esc(r.label)}">${esc(r.label)}</option>`).join("");
 
-/** Przemiana: wygląd i głos wybranego kucyka; tokeny dostają jego imię. Koszt 1 miłości. */
+/** Przemiana (Księga 2): rzut Magic MFD 1 (niedokładna kopia ¾), 1 akcja, 1 strain; tokeny dostają imię kopii. */
 export async function shapeshift(actor) {
   if (!isChangeling(actor)) return warn(t("{name} is not a changeling.", { name: actor.name }));
   if (!(await stayConscious(actor))) return null;
   const s = loveState(actor);
-  if (s.value < 1) return warn(t("{name}: no love for a transformation — feed first.", { name: actor.name }));
+  const strain = actor.system.resources?.strain?.value ?? 0;
+  if (strain < 1) return warn(t("{name}: no strain left for a transformation.", { name: actor.name }));
+  const mg = actor.system.skills.magic;
+  if (!mg || mg.known === false) return warn(t("{name}: the transformation needs the Magic skill.", { name: actor.name }));
   const cur = disguiseOf(actor);
   const pick = await DialogV2.wait({
     window: { title: t("Transformation: {name}", { name: actor.name }) }, classes: ["foe-rpg", "foe-roll-dialog"], position: { width: 440 }, rejectClose: false,
@@ -80,20 +83,26 @@ export async function shapeshift(actor) {
       <label class="atk-row">${t("Who to impersonate (name)")} <input type="text" name="name" value="${esc(cur?.name ?? "")}" placeholder="${t("e.g. Velvet Remedy")}"></label>
       <label class="atk-row">${t("Race of the form")} <select name="race">${raceOptions()}</select></label>
       <label class="atk-row atk-check"><input type="checkbox" name="tokens" checked><span>${t("Rename the tokens on the scene")}</span><small>${t("players see the disguise; the real name stays on the sheet")}</small></label>
-      <p class="hint">${t("House rule: 1 love per transformation; keeping the form costs nothing. The character must have seen the original; a pony-like size. The form doesn't give racial abilities (e.g. a pegasus's flight or a unicorn's magic) — a changeling has its own wings and horn.")}</p></div>`,
+      <p class="hint">${t("Book 2: a Magic roll MFD 1 (a deliberately imperfect copy ¾), 1 action and 1 strain; keeping the form costs nothing. Only someone the changeling has seen, of a similar size (weight ±50%). No attribute changes and no racial abilities of the form; skills it lacks (e.g. Dig) at rank 25. Held items take 3d20 from the green fire.")}</p></div>`,
     buttons: [{ action: "ok", label: t("Transform"), icon: "fa-solid fa-masks-theater", default: true,
       callback: (ev, btn) => ({ name: btn.form.elements.name.value.trim(), race: btn.form.elements.race.value, tokens: btn.form.elements.tokens.checked }) }]
   });
   if (!pick?.name) return pick ? warn(t("Enter who the changeling impersonates.")) : null;
+  const rc = rollContext(actor, { kind: "skill", skill: "magic", skillAttr: mg.attr }, { manualMod: mg.mod });
+  const r = await promptMfd(t("Transformation: {name}", { name: actor.name }), mg.tn, rc, { defaultStep: "1" });
+  if (!r) return null;
+  const { extra, ...roll } = r;
+  await actor.update({ "system.resources.strain.value": Math.max(0, strain - 1) });
+  await spendActions(actor, 1, t("transformation"));
+  const msg = await rollTest(actor, { label: t("Shapeshift (Magic)"), baseTn: mg.tn, ...roll });
+  if (!ok(resultOf(msg))) return msg;
   const original = cur?.original ?? actor.getActiveTokens?.()[0]?.document?.name ?? actor.name;
   if (pick.tokens) for (const tk of actor.getActiveTokens?.() ?? []) await tk.document.update({ name: pick.name });
   await actor.setFlag(F, "disguise", { name: pick.name, race: pick.race, original, tokens: pick.tokens });
-  await setLove(actor, s.value - 1);
-  await spendActions(actor, 1, t("transformation"));
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }), whisper: game.users.filter(u => u.isGM || actor.testUserPermission?.(u, "OWNER")).map(u => u.id),
     content: `<div class="foe-card spell"><div class="fc-tag"><span>PIPBUCK // ${t("TRANSFORMATION")}</span><span>${t("changeling")}</span></div><h3>${esc(actor.name)}</h3>
-      <div class="fc-calc">${t("Looks like {who} ({race}) · love {v}/{max}", { who: `<b>${esc(pick.name)}</b>`, race: esc(pick.race), v: s.value - 1, max: s.max })}</div></div>`
+      <div class="fc-calc">${t("Looks like {who} ({race}) · love {v}/{max}", { who: `<b>${esc(pick.name)}</b>`, race: esc(pick.race), v: s.value, max: s.max })}</div></div>`
   });
 }
 
@@ -106,20 +115,20 @@ export async function endDisguise(actor) {
   return true;
 }
 
-/** Żerowanie: rzut Speechcraft; sukces +1d4 miłości (krytyk 2d4). Poza walką. */
+/** Żerowanie (Księga 2): Speechcraft MFD ½; sukces = 1d6 dni sytości (królowa 1d3). Poza walką. */
 export async function feedOnLove(actor) {
   if (!isChangeling(actor)) return warn(t("{name} is not a changeling.", { name: actor.name }));
   const sk = actor.system.skills.speech;
-  const extraHtml = `<div class="dlg-attack"><div class="atk-info"><div>${t("Feeding on the feelings of nearby ponies (house rule): success +1d4 love, critical +2d4. Hostile or suspicious ones — harder (MFD ¾ or ½). The victims feel tired.")}</div></div></div>`;
+  const extraHtml = `<div class="dlg-attack"><div class="atk-info"><div>${t("Garnering affection (Book 2): Speechcraft MFD ½, a success feeds for 1d6 days (queens 1d3); up to 14 days stored (queens 56). Normal Speechcraft bonuses and penalties apply.")}</div></div></div>`;
   const rc = rollContext(actor, { kind: "skill", skill: "speech", skillAttr: sk.attr }, { manualMod: sk.mod });
-  const r = await promptMfd(t("Feeding: {name}", { name: actor.name }), sk.tn, rc, { defaultStep: "1", extraHtml });
+  const r = await promptMfd(t("Feeding: {name}", { name: actor.name }), sk.tn, rc, { defaultStep: "1/2", extraHtml });
   if (!r) return null;
   const { extra, ...roll } = r;
   const msg = await rollTest(actor, { label: t("Feeding on love (Speechcraft)"), baseTn: sk.tn, ...roll });
   const res = resultOf(msg);
   if (!ok(res)) return msg;
-  const gain = await new Roll(res === "crit-success" ? "2d4" : "1d4").evaluate();
   const s = loveState(actor);
+  const gain = await new Roll(s.feed).evaluate();
   await setLove(actor, s.value + gain.total);
   ui.notifications.info(t("{name}: +{n} love ({v}/{max}).", { name: actor.name, n: gain.total, v: Math.min(s.max, s.value + gain.total), max: s.max }));
   return msg;
@@ -150,7 +159,7 @@ export async function detectDisguise(changeling) {
   return rollTest(obs, { label: t("Detect disguise ({attr})", { attr: ATTRS.per }), baseTn: a.tn, ...roll });
 }
 
-/** Upływ czasu: utrzymanie 1 miłości dziennie (aktywny MG; wołane przez timeskip.mjs). actors — tylko te podmieńce. */
+/** Upływ czasu: utrzymanie 1 dnia miłości dziennie (królowa 2) (aktywny MG; wołane przez timeskip.mjs). actors — tylko te podmieńce. */
 export async function loveUpkeep(worldTime, actors = null) {
   for (const actor of actors ?? game.actors ?? []) {
     if (!isChangeling(actor)) continue;
@@ -158,12 +167,12 @@ export async function loveUpkeep(worldTime, actors = null) {
     const { today, days } = upkeepDays(s, worldTime);
     if (!s.day) { await actor.setFlag(F, "love", { value: s.value, day: today }); continue; }
     if (!days) continue;
-    const value = Math.max(0, s.value - days);
+    const value = Math.max(0, s.value - days * s.perDay);
     await actor.setFlag(F, "love", { value, day: today });
     if (value <= 0 && s.value > 0) ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }), whisper: game.users.filter(u => u.isGM || actor.testUserPermission?.(u, "OWNER")).map(u => u.id),
       content: `<div class="foe-card spell"><div class="fc-tag"><span>PIPBUCK // ${t("CHANGELING")}</span><span>${t("hunger")}</span></div><h3>${esc(actor.name)}</h3>
-        <div class="fc-meta">${t("The love pool is empty: −1 step to END and CHA rolls until the changeling feeds.")}</div></div>`
+        <div class="fc-meta">${t("No love left: the changeling starves like any race (starvation rules); the system applies −1 step to END and CHA rolls until it feeds.")}</div></div>`
     });
   }
 }

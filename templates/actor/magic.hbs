@@ -16,20 +16,20 @@
   {{/if}}
 
   {{#if changeling}}
-  <h3>{{t "Changeling"}} <small>{{t "house rules"}}</small></h3>
+  <h3>{{t "Changeling"}} <small>{{t "Book 2 (draft)"}}</small></h3>
   <div class="status-bar">
-    <span class="cs {{#if changeling.starving}}alert{{/if}}" title="{{t "CHA + END; 1 per day for upkeep, 1 per transformation"}}">{{t "Love"}} <b>{{changeling.value}}/{{changeling.max}}</b></span>
+    <span class="cs {{#if changeling.starving}}alert{{/if}}" title="{{t "Days of love stored: max. 14 (queen 56); 1 a day (queen 2)"}}">{{t "Love (days)"}} <b>{{changeling.value}}/{{changeling.max}}</b></span>
     <a class="cs act" data-action="setLove" title="{{t "Set manually"}}"><i class="fa-solid fa-pen"></i></a>
     {{#if changeling.disguise}}<span class="cs" title="{{t "Only the owner and the GM see the real name"}}">{{t "Disguised as:"}} <b>{{changeling.disguise.name}}</b> ({{changeling.disguise.race}})</span>{{/if}}
-    {{#if changeling.starving}}<span class="cs alert">{{t "HUNGER — −1 step END and CHA"}}</span>{{/if}}
+    {{#if changeling.starving}}<span class="cs alert">{{t "STARVING — −1 step END and CHA"}}</span>{{/if}}
   </div>
   <div class="veh-actions">
-    <a data-action="shapeshift" title="{{t "Take the appearance and voice of a pony you can see (1 love)"}}"><i class="fa-solid fa-masks-theater"></i> {{t "Transform"}}</a>
+    <a data-action="shapeshift" title="{{t "Magic MFD 1, 1 action and 1 strain: the appearance and voice of someone you have seen"}}"><i class="fa-solid fa-masks-theater"></i> {{t "Transform"}}</a>
     {{#if changeling.disguise}}<a data-action="endDisguise" title="{{t "Return to your own form"}}"><i class="fa-solid fa-rotate-left"></i> {{t "Own form"}}</a>
     <a data-action="detectDisguise" title="{{t "Select the observer's token: PER roll, MFD by familiarity with the original"}}"><i class="fa-solid fa-eye"></i> {{t "Detect disguise"}}</a>{{/if}}
-    <a data-action="feedLove" title="{{t "Speechcraft: success +1d4 love"}}"><i class="fa-solid fa-heart"></i> {{t "Feed"}}</a>
+    <a data-action="feedLove" title="{{t "Speechcraft MFD ½: success feeds for 1d6 days"}}"><i class="fa-solid fa-heart"></i> {{t "Feed"}}</a>
   </div>
-  <p class="hint">{{t "The v1.22 rulebook has no changeling rules (announced for book II) — these are house rules described in the README. They change their voice naturally (like Voice Alteration); they can cast Perfect Illusion despite level 4."}}</p>
+  <p class="hint">{{t "Changeling rules from Book 2 (Races, Relics and Rituals, draft). MISSING in the system: Cocoon, Feed (drain) and the Hivemind — use the race notes. Starvation is simplified to −1 step to END and CHA."}}</p>
   {{/if}}
   {{#if flight.flier}}
   <div class="status-bar">

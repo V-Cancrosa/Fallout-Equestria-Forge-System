@@ -232,10 +232,12 @@ export async function grantStartingSpells(actor, raceKey = "") {
     const n = Math.min(5, Math.floor((actor.system.skills.magic?.rank ?? 0) / 10));
     if (n) ui.notifications.info(tn(n, "{name}: pick {n} level 0–1 recipe in the catalog (Magic tab → Zebra recipes).", "{name}: pick {n} level 0–1 recipes in the catalog (Magic tab → Zebra recipes).", { name: actor.name }));
   }
+  if (/^(bat|giraffe|dragon)$/.test(raceKey)) return;   // Księga 2: magia cieni i Canto — nie zaklęcia jednorożców
   if (!actor.system.caster || actor.items.some(i => i.type === "spell" && (i.system.tradition ?? "unicorn") === "unicorn")) return;
   let list;
   try { list = await loadSpells(); } catch { return; }
   const names = ["Telekinesis"];
+  if (raceKey === "changeling") names.push("Voice Alteration", ...(actor.items.some(i => /changeling queen|królowa podmieńców/i.test(i.name)) ? ["Mind Trick"] : []));   // Księga 2
   if (/alicornUnity|alicornPost/.test(raceKey)) names.push("Access Memory", "Magical Arrow", "Mighty Telekinesis I", "Telepathy II", "Teleportation II");
   const items = names.map(n => list.find(e => e.name === n)).filter(Boolean).map(spellItemData);
   if (!items.length) return;

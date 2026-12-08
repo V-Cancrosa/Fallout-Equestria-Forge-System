@@ -250,7 +250,8 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
 
     // Obciążenie (s. 18): amunicja i pieniądze nic nie ważą
     // 1.23 (s. 150): tymczasowa premia STR podnosi udźwig o swoją wartość
-    this.carry = 100 + 10 * a.str.total + (this.carryBonus ?? 0) + this.fx.carry + DERIVED_123.carry(tb("str"));
+    // Księga 2: brahmin (Pack Animal) — udźwig 200 + 20×STR
+    this.carry = (100 + 10 * a.str.total) * (/brahmin|bramin/i.test(race) ? 2 : 1) + (this.carryBonus ?? 0) + this.fx.carry + DERIVED_123.carry(tb("str"));
     const carried = items.reduce((t, i) => {
       if (!["weapon", "armor", "gear"].includes(i.type)) return t;
       if (i.type === "gear" && i.system?.category === "ammo") return t;
