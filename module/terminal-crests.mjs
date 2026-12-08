@@ -4,11 +4,10 @@
  * w treść strony: mają własne filtry poświaty o tych samych id (glow-white, scanlines…), które w jednym dokumencie
  * gryzłyby się między sobą i z innymi oknami terminali.
  *
- * Klucze Ministerstw jak w MINISTRIES (terminal-data.mjs), producentów jak w TERMINAL_KINDS:
+ * Klucze Ministerstw (z O.I.A.) jak w MINISTRIES (terminal-data.mjs), producentów jak w TERMINAL_KINDS:
  * RobronCo (office), Stable-Tec, Enklawa (cloud), Unics, PipBuck (portable).
- * assets/terminals/oia.svg (Biuro Spraw Międzyministerialnych) czeka na terminal tego typu — jeszcze go nie ma.
  */
-export const CRESTS = { mas: "mas", mwt: "mwt", mop: "mop", moi: "moi", moa: "moa", mom: "mom" };
+export const CRESTS = { mas: "mas", mwt: "mwt", mop: "mop", moi: "moi", moa: "moa", mom: "mom", oia: "oia" };
 export const MAKERS = { office: "office", stabletec: "stabletec", cloud: "cloud", unics: "unics", portable: "portable" };
 
 /** Klucz pliku z logo dla typu terminala (i Ministerstwa, gdy terminal ministerialny); "" — brak logo. */
