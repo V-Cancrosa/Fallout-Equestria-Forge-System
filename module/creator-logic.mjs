@@ -1,5 +1,5 @@
 import { ATTRS, SKILLS } from "./data.mjs";
-import { CREATION, RACES, HINDRANCES, TRAITS, EARTH_PERKS, NPC_ARCHETYPES } from "./creation-data.mjs";
+import { CREATION, RACES, HINDRANCES, TRAITS, EARTH_PERKS, NPC_ARCHETYPES, LANGUAGES } from "./creation-data.mjs";
 import { hits, CREATION_ONLY } from "./effects.mjs";
 import { evalLimit, GRANTS } from "./creation-limits.mjs";
 import { t, tn } from "./i18n.mjs";
@@ -120,7 +120,7 @@ export function computePc(state, pool = CREATION.pool) {
     ...Object.keys(state.traits).filter(k => TRAITS[k] && !gm.has(`t:${k}`) && !autoT.some(a => a.key === k))
       .map(k => resolveFeature("trait", k, TRAITS[k], choices[`t:${k}`], { chosenCost: state.traits[k] }))
   ];
-  const rawTraitCost = tList.reduce((sum, x) => sum + x.cost, 0);
+  const rawTraitCost = tList.reduce((sum, x) => sum + x.cost, 0) + (race.traitCost ?? 0);   // Księga 2: odmiana kryształowego kucyka
   const credit = Math.min(race.freeTraitPoints ?? 0, rawTraitCost);
   const traitCost = rawTraitCost - credit;
 
@@ -177,7 +177,7 @@ export function computePc(state, pool = CREATION.pool) {
   const attrs = {};
   for (const k of ATTR_KEYS) {
     const spent = num(state.spent[k]);
-    const racial = raceAttrs.includes(k) ? 1 : 0;
+    const racial = raceAttrs.includes(k) ? (race.attrs.value ?? 1) : (race.attrs.plusAll ?? 0);   // Księga 2: brahmin +2, smok +2/+1
     const eff = fxSum(allFx, "attr", k);
     const adj = num(state.adj[k]);
     const base = CREATION.attrStart + spent + racial + adj;    // zapisywane na karcie
@@ -186,6 +186,7 @@ export function computePc(state, pool = CREATION.pool) {
     attrs[k] = { key: k, label: ATTRS[k], spent, racial, eff, adj, base, total, maxSpent };
     if (total > CREATION.hardCap) errors.push(t("{attr} exceeds the limit of {n}.", { attr: ATTRS[k], n: CREATION.hardCap }));
     if (total < 1) errors.push(t("{attr} drops below 1.", { attr: ATTRS[k] }));
+    if (race.attrMaxStart?.[k] && total > race.attrMaxStart[k]) errors.push(t("{attr} can start at most at {n} for this race.", { attr: ATTRS[k], n: race.attrMaxStart[k] }));   // Księga 2: brahmin INT ≤ 6
   }
 
   // --- premie rasowe do umiejętności ---
@@ -253,7 +254,9 @@ export function computePc(state, pool = CREATION.pool) {
 
   // --- cechy do zapisania na karcie (z efektami) ---
   const features = [];
-  if (!race.manual) features.push({ kind: "other", key: "race", label: t("Race: {name}", { name: race.label }), desc: [race.desc, ...(race.notes ?? [])].join(" "), notes: race.notes, fx: [...(race.fx ?? []), ...earthFx(race, state)], auto: true });
+  const langs = (race.languages ?? []).map(k => LANGUAGES[k]?.label ?? k);
+  const langNote = langs.length ? [t("Languages: Equestrian, {list}.", { list: langs.join(", ") })] : [];
+  if (!race.manual) features.push({ kind: "other", key: "race", label: t("Race: {name}", { name: race.label }), desc: [race.desc, ...(race.notes ?? []), ...langNote].join(" "), notes: race.notes, fx: [...(race.fx ?? []), ...earthFx(race, state)], auto: true });
   if (perk) features.push({ kind: "perk", key: "earthPerk", label: perk.label, desc: `${t("Free earth pony perk.")} ${perk.desc}`, fx: perk.fx ?? [], auto: true });
   features.push(...hList, ...tList);
 
@@ -367,7 +370,7 @@ export function computeNpc({ race: raceKey = "earth", archetype = "raider", leve
 
   // premia rasowa do atrybutów, które archetyp ceni najbardziej
   const raceAttrs = [...race.attrs.from].sort((a, b) => attrs[b] - attrs[a]).slice(0, race.attrs.pick);
-  for (const k of raceAttrs) attrs[k] = Math.min(12, attrs[k] + 1);
+  for (const k of Object.keys(attrs)) attrs[k] = Math.min(12, attrs[k] + (raceAttrs.includes(k) ? (race.attrs.value ?? 1) : (race.attrs.plusAll ?? 0)));
 
   // umiejętności rasowe
   const known = Object.fromEntries(Object.entries(SKILLS).map(([k, d]) => [k, !d.racial || !!race.manual]));
@@ -396,7 +399,7 @@ export function computeNpc({ race: raceKey = "earth", archetype = "raider", leve
   const rankOf = (k, pts) => Math.min(100, Math.max(5, baseRank(attrs[attrOf(k)], attrs.luck) + (bonus[k] ?? 0)) + (tags.includes(k) ? 15 : 0) + pts);
 
   // punkty z awansów: 10 + INT/2 na poziom (+1 kucyk ziemski), rozdzielone wg wag archetypu
-  const perLevel = 10 + Math.floor(attrs.int / 2) + (race.earthPerk && !is123() ? 1 : 0);
+  const perLevel = (race.halfSkillPoints ? 5 : 10) + Math.floor(attrs.int / 2) + (race.earthPerk && !is123() ? 1 : 0);
   let pool = (lvl - 1) * perLevel;
   const points = {};
   const focus = Object.entries(arch.focus).filter(([k]) => usable(k));

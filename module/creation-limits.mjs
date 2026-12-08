@@ -11,7 +11,7 @@ import { t, N_ } from "./i18n.mjs";
 
 const ALI = ["alicornUnity", "alicornPost", "alicornGen2"];
 const PEG = ["pegGround", "pegDash", "pegEnclave"];
-const PONY = ["earth", "unicorn", ...PEG, "bat"];          // kucyki (bez alikornów — mają własne zasady)
+const PONY = ["earth", "unicorn", ...PEG, "bat", "crystal", "crystalUnicorn", "crystalPegasus"];          // kucyki (bez alikornów — mają własne zasady)
 const GHOULS = ["t:ghoul", "t:canterlotGhoul"];
 
 export const LIMITS = {
@@ -91,10 +91,18 @@ export const LIMITS = {
   "t:ghoul": { notRaces: ALI, notWith: ["h:addictive", "h:unstableGenetics", "h:mutation", "t:canterlotGhoul", "t:zebraAugmented"] },
   "t:canterlotGhoul": { races: [...PONY, "zebra", "griffin"], notWith: ["h:addictive", "h:unstableGenetics", "h:mutation"] },
   "t:shadowflash": { races: ["bat"] },
+  // Księga 2 (szkic)
+  "t:changelingQueen": { races: ["changeling"] },
+  "t:empath": { gm: { races: ["changeling"], why: N_("changelings, or CHA 8 with the GM's approval") } },
+  "t:builtInTools": { gm: { races: ["changeling"], orAny: ["t:cyberpony"], why: N_("robots, changelings and cyberponies") } },
+  "h:languageBarrier": { notRaces: ["earth", "unicorn", ...PEG] },
   // ---------- organizacje (opcje cechy Organization, s. 112–116) ----------
   "org:legion": { races: ["zebra", "minotaur"] },
   "org:proditor": { races: ["zebra"] },
   "org:evc": { races: PEG },
+  "org:hive": { races: ["changeling"] },
+  "org:hiveless": { races: ["changeling"] },
+  "org:nightGuard": { races: ["bat"] },
   "org:raider": { needsAny: ["h:sadist"] },
   "org:crusaders": { needsAny: ["h:young", "t:foalAtHeart"] }
 };

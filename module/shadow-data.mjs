@@ -10,10 +10,11 @@
  *     i pancerzom wspomaganym, ignoruje pancerz (chyba że cel jest w szczelnym pancerzu); celowanie Energy Weapons,
  *   - Shadow Form (Czarna Księga): forma cienia — 4 kroki MFD do skradania w cieniu, przeskok między cieniami do 40 ft.
  *
- * Podmieńcy: podręcznik v1.22 opisuje ich tylko fabularnie (zasady zapowiedziane w księdze II) i wspomina, że naturalnie
- * zmieniają głos i potrafią Perfect Illusion. Wszystko poniżej o podmieńcach to ZASADY DOMOWE:
- *   - pula miłości = CHA + END; 1 dziennie na utrzymanie, 1 za przemianę; przy 0 — głód: −1 krok rzutów END i CHA,
- *   - żerowanie: rzut Speechcraft, sukces +1d4 miłości (krytyk 2d4),
+ * Podmieńcy — Księga 2 (Races, Relics and Rituals v2.01, szkic):
+ *   - miłość liczona w dniach sytości: maks. 14 (królowa 4× tyle, ale zużywa 2 dziennie),
+ *   - żerowanie: Speechcraft MFD ½, sukces = 1d6 dni (królowa 1d3); potem głód jak u innych ras,
+ *   - przemiana: Magic MFD 1 (celowo niedokładna ¾), 1 akcja, 1 strain; utrzymanie nic nie kosztuje,
+ *   - głód: Księga 2 odsyła do zasad głodowania; system daje −1 krok do rzutów END i CHA (nasze uproszczenie),
  *   - wykrycie przebrania: rzut PER obserwatora z MFD wg znajomości (jak przy Voice Alteration, s. 316).
  */
 import { t, tfields } from "./i18n.mjs";
@@ -21,7 +22,7 @@ const F = "foe-rpg";
 const flags = actor => actor?.flags?.[F] ?? {};
 const featureNamed = (actor, re) => (actor?.items ?? []).some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
 
-export const isBatPony = actor => /nietoperz|bat ?pon/i.test(String(actor?.system?.race ?? ""));
+export const isBatPony = actor => /thestral|testral|nietoperz|bat ?pon/i.test(String(actor?.system?.race ?? ""));
 export const isChangeling = actor => /podmie|changeling/i.test(String(actor?.system?.race ?? ""));
 export const hasShadowflash = actor => featureNamed(actor, /shadowflash/i);
 export const hasShadowForm = actor => featureNamed(actor, /shadow form|forma cienia/i);
@@ -60,13 +61,15 @@ export function sonicScreechItem() {
   };
 }
 
-// ---------- podmieńcy (zasady domowe) ----------
+// ---------- podmieńcy (Księga 2) ----------
+export const isQueen = actor => featureNamed(actor, /changeling queen|królowa podmieńców/i);   // pl-ok: nazwa cechy
+/** Miłość w dniach sytości: maks. 14 (królowa 56), zużycie 1 dziennie (królowa 2). */
 export function loveState(actor) {
-  const a = actor?.system?.attributes ?? {};
-  const max = Math.max(1, (a.cha?.total ?? 0) + (a.end?.total ?? 0));
+  const queen = isQueen(actor);
+  const max = queen ? 56 : 14;
   const f = flags(actor).love ?? {};
   const value = Math.max(0, Math.min(max, f.value ?? max));
-  return { max, value, starving: value <= 0, day: Number(f.day) || 0 };
+  return { max, value, starving: value <= 0, day: Number(f.day) || 0, queen, perDay: queen ? 2 : 1, feed: queen ? "1d3" : "1d6" };
 }
 export const disguiseOf = actor => flags(actor).disguise ?? null;
 
