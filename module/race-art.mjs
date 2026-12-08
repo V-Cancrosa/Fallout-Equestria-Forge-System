@@ -265,7 +265,83 @@ const ZEBRA = {
 };
 
 // Zapas nad głową na róg (ta sama ramka dla wszystkich ras, żeby kucyk nie zmieniał rozmiaru)
-const TOP = 80;
+// gryf (wzór: Gallus) — ciało kuca Stabzora + dziób, czub z piór, szpony z przodu, lwie łapy z tyłu, skrzydła, ogon z pędzlem
+const f2 = p => `${r1(p[0])},${r1(p[1])}`;
+function plume(b, t, w = 18, curl = .18, open = false) { // pióro-liść od nasady b do czubka t, z jasnym końcem
+  const ax = [t[0] - b[0], t[1] - b[1]], L = Math.hypot(...ax), n = [-ax[1] / L, ax[0] / L];
+  const b1 = [b[0] + n[0] * w / 2, b[1] + n[1] * w / 2], b2 = [b[0] - n[0] * w / 2, b[1] - n[1] * w / 2];
+  const c1 = [b1[0] + ax[0] * .55 + n[0] * w * (.35 + curl), b1[1] + ax[1] * .55 + n[1] * w * (.35 + curl)];
+  const c2 = [b2[0] + ax[0] * .55 - n[0] * w * (.35 - curl), b2[1] + ax[1] * .55 - n[1] * w * (.35 - curl)];
+  const d = `M${f2(b1)} Q${f2(c1)} ${f2(t)} Q${f2(c2)} ${f2(b2)}`;
+  const q = (a, c, e, s) => [(1 - s) ** 2 * a[0] + 2 * (1 - s) * s * c[0] + s * s * e[0], (1 - s) ** 2 * a[1] + 2 * (1 - s) * s * c[1] + s * s * e[1]];
+  const e1 = q(b1, c1, t, .7), e2 = q(t, c2, b2, .3);
+  const tipD = `M${f2(e1)} Q${f2(t)} ${f2(t)} L${f2(e2)} Q${f2([(e1[0] + e2[0]) / 2 - ax[0] * .03, (e1[1] + e2[1]) / 2 - ax[1] * .03])} ${f2(e1)} Z`;
+  return [{ c: "fl", d: d + " Z" }, { c: "st", d: tipD }, { c: "ln", d: open ? d : d + " Z", w: 4.4 }];
+}
+const plumes = (list, w, open) => list.flatMap(([b, t, ww = w, curl]) => plume(b, t, ww, curl, open));
+function claw(b, t, w = 9, bend = .35) { // zakrzywiony szpon
+  const ax = [t[0] - b[0], t[1] - b[1]], L = Math.hypot(...ax), n = [-ax[1] / L, ax[0] / L];
+  const b1 = [b[0] + n[0] * w / 2, b[1] + n[1] * w / 2], b2 = [b[0] - n[0] * w / 2, b[1] - n[1] * w / 2];
+  const c1 = [b1[0] + ax[0] * .5 + n[0] * L * bend, b1[1] + ax[1] * .5 + n[1] * L * bend];
+  const c2 = [b2[0] + ax[0] * .6 + n[0] * L * bend * .6, b2[1] + ax[1] * .6 + n[1] * L * bend * .6];
+  const d = `M${f2(b1)} Q${f2(c1)} ${f2(t)} Q${f2(c2)} ${f2(b2)} Z`;
+  return [{ c: "st", d }, { c: "ln", d, w: 3.6 }];
+}
+const claws = list => list.flatMap(([b, t, w, bend]) => claw(b, t, w, bend));
+function talonBand(x0, x1, y, n = 5, amp = 9) { // pióra kończą się ząbkami, niżej łuskowata stopa w kolorze szponów
+  const pts = []; for (let i = 0; i <= 2 * n; i++) pts.push([x0 + (x1 - x0) * i / (2 * n), y + (i % 2 ? amp : 0)]);
+  const zig = pts.map(f2).join(" L");
+  return [{ c: "st", d: `M${zig} L${x1},640 L${x0},640 Z`, w: 0 }, { c: "ln", d: `M${zig}`, w: 3.6 },
+    ...[1, 2].map(k => ({ c: "st-lines", d: `M${x0},${y + amp + 12 * k} L${x1},${y + amp + 12 * k + 2}`, w: 2.4 }))];
+}
+const toe = (x, y0, y1) => ({ c: "ln", d: `M${x},${y0} Q${x + 1.5},${(y0 + y1) / 2} ${x},${y1}`, w: 3.6 });
+const beakSvg = (upper, lower, extra = []) => [{ c: "st", d: lower }, { c: "ln", d: lower, w: 4.4 }, { c: "st", d: upper }, { c: "ln", d: upper, w: 4.4 }, ...extra];
+const GRIFFIN = {
+  front: {
+    under: [...plumes([[[150, 76], [116, 14]], [[218, 76], [252, 14]], [[166, 64], [150, -10]], [[202, 64], [218, -10]], [[184, 60], [184, -20], 24]], 22),
+      ...edgePair(WING_EDGE_FRONT, 181).map(p => ({ ...p, t: `${p.t ?? ""} translate(181,300) scale(1.15) translate(-181,-300)`.trim() }))],
+    over: [...beakSvg("M156,150 C162,134 206,134 212,150 C214,174 200,196 184,214 C168,196 154,174 156,150 Z",
+      "M166,180 C176,192 192,192 202,180 C198,196 192,204 184,212 C176,204 170,196 166,180 Z",
+      [{ c: "ln", d: "M170,150 q4,-3 8,0", w: 3.4 }, { c: "ln", d: "M190,150 q4,-3 8,0", w: 3.4 }]),
+      ...claws([[[112, 560], [110, 578], 9, .15], [[133, 562], [133, 580], 9, .1], [[154, 560], [157, 578], 9, .15],
+        [[208, 560], [205, 578], 9, .15], [[229, 562], [229, 580], 9, .1], [[250, 560], [253, 578], 9, .15]])],
+    stripes: [...talonBand(96, 168, 528, 4), ...talonBand(192, 262, 528, 4), toe(122, 542, 566), toe(144, 542, 566), toe(218, 542, 566), toe(240, 542, 566)]
+  },
+  qfront: {
+    under: [...plumes([[[190, 82], [116, 38]], [[182, 110], [98, 88]], [[176, 138], [94, 136]], [[172, 164], [106, 186], 20]], 26),
+      ...zebraTail([66, 304], [50, 350], [52, 390], 32), ...claws([[[244, 530], [258, 544]], [[234, 534], [246, 548]]])],
+    over: [...wingAt(186, 280, .86, 1.15, false, 6),
+      ...beakSvg("M298,166 C322,158 352,170 364,194 C370,206 368,218 360,226 C356,216 348,210 336,210 L302,214 Q292,190 298,166 Z",
+        "M302,212 L336,210 C334,222 322,230 304,230 Z", [{ c: "ln", d: "M314,180 q5,-3 9,1", w: 3.4 }]),
+      ...claws([[[190, 550], [204, 568]], [[174, 555], [186, 572]], [[157, 557], [166, 574]]])],
+    stripes: [...talonBand(122, 205, 524, 4), ...talonBand(206, 256, 504, 2, 8), toe(52, 538, 556), toe(74, 538, 556)]
+  },
+  side: {
+    under: [...plumes([[[230, 70], [148, 28]], [[222, 96], [126, 68]], [[218, 120], [116, 112]], [[216, 142], [120, 152]], [[218, 162], [138, 190], 22]], 26),
+      ...wingAt(194, 282, 1.15, 1.15, true), ...zebraTail([48, 300], [26, 340], [30, 386], 34),
+      ...claws([[[264, 530], [280, 542]], [[256, 536], [270, 548]]])],
+    over: [...wingAt(204, 292, 1.15, 1.15),
+      ...beakSvg("M316,128 C346,124 378,140 390,166 C396,180 394,196 386,206 C382,196 374,190 362,190 L322,194 Q308,162 316,128 Z",
+        "M322,192 L360,190 C356,202 342,210 324,212 Z", [{ c: "ln", d: "M334,146 q6,-3 10,1", w: 3.4 }]),
+      ...claws([[[238, 552], [260, 566]], [[230, 559], [250, 572]], [[218, 562], [236, 576]]])],
+    stripes: [...talonBand(150, 246, 528, 5), ...talonBand(240, 282, 508, 2, 8), toe(48, 546, 562), toe(68, 544, 560)]
+  },
+  qback: {
+    under: [...plumes([[[236, 100], [180, 48]], [[220, 122], [146, 96]], [[208, 150], [134, 148]], [[206, 180], [138, 206]], [[214, 206], [160, 250], 22]], 26),
+      ...beakSvg("M330,176 C350,178 366,190 372,206 C374,214 370,222 364,226 C360,218 352,214 342,214 Z", "M340,214 L362,216 C358,226 350,230 340,230 Z"),
+      ...claws([[[274, 570], [292, 580]]])],
+    over: [...wingAt(226, 309, 1.06, 1.15, false, -3), ...zebraTail([76, 306], [58, 346], [60, 390], 34),
+],
+    stripes: [...talonBand(198, 290, 546, 4), ...talonBand(176, 200, 528, 1, 7), toe(40, 554, 570), toe(62, 554, 570), toe(124, 566, 583), toe(148, 566, 583)]
+  },
+  back: {
+    under: edgePair(WING_EDGE_BACK, 178).map(p => ({ ...p, t: `${p.t ?? ""} translate(178,290) scale(1.15) translate(-178,-290)`.trim() })),
+    over: [...zebraTail([182, 300], [182, 346], [182, 386], 32),
+      ...plumes([[[148, 74], [124, 168]], [[220, 74], [244, 168]], [[162, 66], [152, 192]], [[206, 66], [216, 192]], [[184, 62], [184, 204], 24]], 22, true)],
+    stripes: [toe(117, 568, 585), toe(143, 568, 585), toe(227, 568, 585), toe(253, 568, 585)]
+  }
+};
+const TOP = 80, PAD = 28; // zapas nad głową i po bokach (dziób gryfa wystaje poza szablon)
 
 const RACE_TURN = {
   earth: {},
@@ -276,6 +352,7 @@ const RACE_TURN = {
   alicornUnity: { add: ALICORN },
   alicornPost: { add: ALICORN },
   alicornGen2: { add: ALICORN },
+  griffin: { add: GRIFFIN },
   zebra: { add: ZEBRA },
   bat: { add: BAT },
   changeling: { add: CHANGELING },
@@ -312,7 +389,7 @@ export function raceTurnHTML(key, angle = 2) {
   const race = RACE_TURN[key];
   const views = ANGLES.map(([v, m], i) => `<g class="rt-view" data-i="${i}"${i === angle ? "" : " hidden"}>${viewSvg(v, m, race)}</g>`).join("");
   return `<figure class="cr-race-turn" data-angle="${angle}" tabindex="0" title="${t("Drag or use the arrows to turn")}">
-    <svg viewBox="0 ${-TOP} ${TURN_BOX.w} ${TURN_BOX.h + TOP}" role="img">${views}</svg>
+    <svg viewBox="${-PAD} ${-TOP} ${TURN_BOX.w + 2 * PAD} ${TURN_BOX.h + TOP}" role="img">${views}</svg>
     <figcaption><a data-turn="-1">◀</a><span>${t("turn")}</span><a data-turn="1">▶</a></figcaption>
   </figure>`;
 }
