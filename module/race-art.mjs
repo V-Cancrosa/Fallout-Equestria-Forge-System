@@ -103,8 +103,45 @@ const BAT = {
   back: { under: edgePair(BAT_EDGE_BACK, 178), over: [...tuft(108, 34, -10), ...tuft(262, 37, 10)] }
 };
 
-// Zebra: paski (linie przycięte do kształtu ciała), krótki irokez wzdłuż karku i ogon z kitką.
 const r1 = n => Math.round(n * 10) / 10;
+
+// Podmieniec: krzywy, poszarpany róg, przezroczyste owadzie skrzydła (ostrza z żyłkami) i dziury w nogach.
+function jaggedHorn({ b1, b2, tip, bend = 6 }) {
+  const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  const mid = lerp(b1, b2, .5), ax = [tip[0] - mid[0], tip[1] - mid[1]], len = Math.hypot(...ax), n = [-ax[1] / len, ax[0] / len];
+  const side = (b, k, j = 0) => { const p = lerp(b, tip, k), o = 4 * k * (1 - k) * bend + j; return [p[0] + n[0] * o, p[1] + n[1] * o]; };
+  const f = p => `${r1(p[0])},${r1(p[1])}`, steps = 6, L = [], R = [];
+  for (let i = 0; i <= steps; i++) { const k = i / steps; L.push(side(b1, k, i % 2 && i < steps ? -3.5 : 0)); R.push(side(b2, k)); }
+  const d = `M${f(b1)} ${L.slice(1).map(p => "L" + f(p)).join(" ")} ${R.slice(0, -1).reverse().map(p => "L" + f(p)).join(" ")} Z`;
+  return [{ c: "fl", d }, { c: "ln", d, w: 5 }];
+}
+function blade(a, b, w = 26, hole = true) { // owadzie skrzydło od nasady a do końca b
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  const P = (k, o) => [a[0] + ux * L * k + nx * o, a[1] + uy * L * k + ny * o], f = p => `${r1(p[0])},${r1(p[1])}`;
+  const d = `M${f(P(0, -3))} C${f(P(.25, -w * .9))} ${f(P(.9, -w * .85))} ${f(P(1, 0))} C${f(P(.92, w * .55))} ${f(P(.3, w * .6))} ${f(P(0, 3))} Z`;
+  const veins = [`M${f(P(.02, 0))} Q${f(P(.5, -3))} ${f(P(.96, -2))}`, `M${f(P(.3, -2))} L${f(P(.62, -w * .4))}`, `M${f(P(.45, -1))} L${f(P(.8, w * .3))}`];
+  const out = [{ c: "wx", d }, ...veins.map(v => ({ c: "ln", d: v, w: 2.4 })), { c: "ln", d, w: 4 }];
+  if (hole) for (const [k, o, r] of [[.7, -w * .25, 5], [.42, w * .2, 3.5]]) { const h = P(k, o); out.push({ c: "hole", d: `M${r1(h[0] - r)},${r1(h[1])} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0 Z` }, { c: "ln", d: `M${r1(h[0] - r)},${r1(h[1])} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0 Z`, w: 2.4 }); }
+  return out;
+}
+const legHole = (x, y, a = 0, s = 1) => {
+  const d = `M0,-13 C7,-12 9,-2 7,6 C5,12 -3,14 -6,8 C-9,2 -7,-12 0,-13 Z`, t = `translate(${x},${y}) rotate(${a}) scale(${s})`;
+  return [{ c: "hole", d, t }, { c: "ln", d, t, w: 4 / s }];
+};
+const CHANGELING = {
+  front: { under: [...blade([140, 268], [92, 200], 24, false), ...blade([222, 268], [270, 200], 24, false)],
+    over: [...jaggedHorn({ b1: [171, 54], b2: [199, 54], tip: [190, -16], bend: 5 }), ...legHole(135, 470, 4), ...legHole(229, 470, -4)] },
+  qfront: { over: [...jaggedHorn({ b1: [262, 64], b2: [290, 74], tip: [302, -2], bend: 6 }), ...blade([170, 262], [60, 238], 30),
+    ...legHole(163, 472, 2), ...legHole(56, 476, 12, .9)] },
+  side: { over: [...jaggedHorn({ b1: [262, 50], b2: [292, 62], tip: [306, -10], bend: 7 }), ...blade([186, 272], [30, 244], 34),
+    ...legHole(199, 470, 0), ...legHole(44, 476, 8)] },
+  qback: { under: jaggedHorn({ b1: [250, 84], b2: [276, 86], tip: [282, 12], bend: 5 }),
+    over: [...blade([206, 290], [60, 292], 38), ...legHole(242, 482, -2), ...legHole(132, 486, 4), ...legHole(50, 486, 10, .9)] },
+  back: { under: jaggedHorn({ b1: [176, 62], b2: [204, 62], tip: [192, 12], bend: 4 }),
+    over: [...blade([170, 262], [138, 330], 24), ...blade([190, 262], [222, 330], 24), ...legHole(129, 472, 3), ...legHole(238, 472, -3)] }
+};
+
+// Zebra: paski (linie przycięte do kształtu ciała), krótki irokez wzdłuż karku i ogon z kitką.
 // Irokez: grzebień wzdłuż linii pts (od potylicy do kłębu), kolce na zewnątrz (side: 1 = w lewo od kierunku linii, -1 = w prawo)
 function mohawk(pts, side = 1, w = [7, 17], n = 9) {
   const at = k => { // łamana → punkt i kierunek
@@ -187,7 +224,8 @@ const RACE_TURN = {
   alicornPost: { add: ALICORN },
   alicornGen2: { add: ALICORN },
   zebra: { add: ZEBRA },
-  bat: { add: BAT }
+  bat: { add: BAT },
+  changeling: { add: CHANGELING }
 };
 
 export const hasRaceArt = key => key in RACE_TURN;

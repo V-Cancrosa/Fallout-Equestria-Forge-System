@@ -588,6 +588,8 @@ body[data-foe-crt="off"] .foe-card::after { display: none; }
 .foe-rpg .cr-race-turn .fl { fill: color-mix(in srgb, var(--pip) 16%, #030604); }
 .foe-rpg .cr-race-turn .far { fill: color-mix(in srgb, var(--pip) 7%, #020302); }
 .foe-rpg .cr-race-turn .ol { fill: var(--pip); }
+.foe-rpg .cr-race-turn .wx { fill: color-mix(in srgb, var(--pip) 14%, transparent); }
+.foe-rpg .cr-race-turn .hole { fill: var(--pip-bg, #030604); }
 .foe-rpg .cr-race-turn .st { fill: color-mix(in srgb, var(--pip) 55%, #030604); }
 .foe-rpg .cr-race-turn .st-lines { fill: none; stroke: color-mix(in srgb, var(--pip) 55%, #030604); stroke-linecap: round; stroke-linejoin: round; }
 .foe-rpg .cr-race-turn .flst { fill: none; stroke: color-mix(in srgb, var(--pip) 16%, #030604); stroke-linecap: round; }
