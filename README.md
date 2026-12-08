@@ -329,8 +329,9 @@ z nazwy przedmiotu), rurka Strain i kompas. Druga strona: bęben szczęścia (kl
 zmień liczbę kart; kręci się, gdy ubywa kart, i przy krytyku tej postaci na czacie: złoty błysk przy sukcesie, czerwony
 przy porażce), pokrętła BARWA (kolor ekranu) i EFEKT (linie CRT) oraz szczelina na holotaśmy. Kliknięcie w tarczę RADS,
 kryształy albo rurkę Strain otwiera okienko do zmiany wartości; tarcza TAINT przełącza na zakładkę WALKA z suwakiem
-skażenia. Zasoby nie zajmują wtedy ekranu. Zakładki — okrągłe mosiężne przyciski na listwie pod ekranem (STAT, WALKA,
-EKW., MAGIA, DANE, USTAW.); aktywny świeci bursztynowo i błyska przy przełączeniu. Ekran włącza się przy otwarciu
+skażenia. Zasoby nie zajmują wtedy ekranu. Zakładki — klawisze na listwie pod ekranem (STAT, WALKA,
+EKW., MAGIA, DANE, USTAW.) — duże prostokątne klawisze pod kopyto na całą szerokość ekranu; wciśnięty ma zapaloną
+bursztynową lampkę i błyska przy przełączeniu. Ekran włącza się przy otwarciu
 (igły tarcz wędrują od zera) i gaśnie przy zamknięciu; zwinięta dwuklikiem karta to metalowa listwa z diodą (animacje
 wyłącza „efekty karty” albo systemowe „ogranicz ruch”). Lewa albo prawa noga — ustawienie gracza („PipBuck na lewej czy
 prawej nodze”).
