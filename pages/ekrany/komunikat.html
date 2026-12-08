@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stable-Tec · Komunikat</title>
+<meta name="robots" content="noindex">
+<!--
+  Ekran do okna „Ekran PipBucka” w Foundry: komunikat na monitorze Stajni, wypisywany jak na terminalu.
+  Wszystko z adresu, np. komunikat.html?t=UWAGA&m=Drzwi%20zamkniete%0AZostancie%20w%20kwaterach&c=amber
+    t — nagłówek, m — treść (%0A = nowa linia), c — kolor: green, amber, blue, white, red (jak kolory PipBucka w systemie),
+    s — nadawca w stopce (domyślnie „STABLE-TEC”).
+  Adres najwygodniej złożyć w Reaktorze na stronie systemu.
+-->
+<style>
+@font-face { font-family: "FoE VT323"; src: url("../fonts/VT323-Regular.ttf") format("truetype"); font-display: swap; }
+:root { --c: #4dff8a; }
+html[data-c="amber"] { --c: #ffb547; } html[data-c="blue"] { --c: #5fd8ff; } html[data-c="white"] { --c: #e4f2e8; } html[data-c="red"] { --c: #ff5a48; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; justify-content: center; padding: 5vmin 7vmin; color: var(--c); font: 400 clamp(18px, 4.6vmin, 54px)/1.25 "FoE VT323", "VT323", monospace;
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--c) 14%, #000) 0, #000 85%); text-shadow: 0 0 2px var(--c), 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); overflow: hidden; }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #0000 0 2px, #0007 2px 4px), radial-gradient(ellipse at center, #0000 60%, #000c 100%); }
+.head { margin: 0 0 .6em; font-size: 1.5em; letter-spacing: .12em; text-transform: uppercase; border-bottom: .08em solid var(--c); padding-bottom: .2em; }
+.msg { margin: 0; white-space: pre-wrap; letter-spacing: .04em; min-height: 3em; }
+.msg::after { content: "▌"; animation: blink 1s steps(2) infinite; }
+.foot { margin-top: 1em; font-size: .6em; letter-spacing: .2em; opacity: .7; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .msg::after { animation: none; } }
+</style>
+</head>
+<body>
+<h1 class="head" id="t"></h1>
+<p class="msg" id="m" aria-live="polite"></p>
+<p class="foot" id="s"></p>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var c = q.get("c"); if (/^(green|amber|blue|white|red)$/.test(c || "")) document.documentElement.dataset.c = c;
+  document.getElementById("t").textContent = q.get("t") || "STABLE-TEC";
+  document.getElementById("s").textContent = "— " + (q.get("s") || "STABLE-TEC") + " —";
+  var text = q.get("m") || "", el = document.getElementById("m"), i = 0;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = text; return; }
+  var tick = setInterval(function () { i++; el.textContent = text.slice(0, i); if (i >= text.length) clearInterval(tick); }, 45);
+})();
+</script>
+</body>
+</html>
