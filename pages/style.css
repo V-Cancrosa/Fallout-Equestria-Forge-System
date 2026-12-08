@@ -613,3 +613,49 @@ body:not([data-scene="gate"]) .langs { margin-left: 0; }
 .r-out button { align-self: flex-start; font: .9rem var(--crt); letter-spacing: .08em; text-transform: uppercase; color: #1b1e22; background: #e8c25a; border: 0; padding: .2rem .6rem; cursor: pointer; }
 .r-out button.done { background: #4dff8a; }
 @media (max-width: 720px) { .r-out-grid { grid-template-columns: 1fr; } }
+/* Telefon (wąski, pionowy ekran): wycinek krajobrazu obejmuje tylko środek, więc bomba i wybuch
+   spadają tuż obok wrót, w kadrze, a błysk zaczyna się w tym samym miejscu */
+@media (max-aspect-ratio: 4/5) {
+  .strike { transform: translateX(410px); }
+  .flash { background: radial-gradient(circle at 20% 49%, #f2fff5, #3cff7a 30%, #0d4220 75%); }
+}
+
+/* ---------- przedsionek na telefonie: dwa monitory wiszące na pałąkach ----------
+   Budka w ścianie nie mieści się w wąskim korytarzu, więc ochrona mówi z małego monitora
+   (obraz z kamery w budce), a pod nim, na tych samych pałąkach, wisi terminal Stable-Bucka. */
+@media (max-width: 760px) {
+  #terminal .back { overflow-x: hidden; padding-top: 1.6rem; }
+  .vest .v-stage { gap: 1.4rem; }
+  .booth { width: 100%; perspective: none; display: grid; grid-template-columns: 40% 1fr; grid-template-rows: auto 1fr; gap: 0 .5rem;
+    padding: .4rem; background: #10161c; border: 10px solid #4a525c; border-radius: 12px; box-shadow: 0 0 0 3px var(--trim), 0 10px 20px #0008; }
+  .booth::before, .v-screen::before { content: ""; position: absolute; left: 16%; right: 16%; bottom: 100%; height: 100vh; pointer-events: none;
+    border-left: 6px solid #5c6672; border-right: 6px solid #5c6672; box-shadow: inset 3px 0 0 #2b3138, 3px 0 0 #8a929c; }
+  .booth::before { margin-bottom: 13px; }
+  .v-screen { position: relative; }
+  .v-screen::before { height: calc(1.4rem + 13px); margin-bottom: 12px; }
+  .booth-sign { grid-column: 1 / -1; margin: 0 0 .35rem; width: auto; text-align: center; font-size: 1rem; transform: none; }
+  .booth-win { grid-row: 2; transform: none; border-width: 0; border-radius: 4px; box-shadow: inset 0 0 0 2px #1b1e22; }
+  .booth-win::after { content: "● CAM 01"; position: absolute; left: 6px; top: 4px; font: .75rem var(--crt); letter-spacing: .1em; color: #ff5a48; animation: blink 1.4s steps(2) infinite; }
+  .booth-ledge { display: none; }
+  .booth .bubble { position: static; grid-row: 2; align-self: center; width: auto; font-size: .82rem; border-width: 2px; }
+  .booth .bubble::after { left: -16px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-right-color: var(--trim); }
+  .booth .bubble:empty { display: block; visibility: hidden; }
+}
+
+/* ---------- korytarz na telefonie: klatka schodowa w dół ---------- */
+.c-stairs { display: none; }
+.corridor.stairs .c-stage, .corridor.stairs .c-walk, .corridor.stairs .c-hint, .corridor.stairs .c-nav { display: none; }
+.corridor.stairs .c-stairs { display: block; position: absolute; inset: 2.6rem 0 var(--foot, 2.4rem); overflow-y: auto; overscroll-behavior: contain; padding: .6rem 1rem 2rem;
+  background: linear-gradient(90deg, #2b3138 0 10px, #0000 10px calc(100% - 10px), #2b3138 calc(100% - 10px)),
+    repeating-linear-gradient(0deg, #0000 0 158px, #2b313880 158px 160px), linear-gradient(#3a4350, #262b31); }
+.st-head { margin: 0 0 .4rem; text-align: center; font: 1.1rem var(--crt); letter-spacing: .12em; text-transform: uppercase; color: #ffd46a; }
+.st-flight { height: 96px; margin: 0 -1rem; }
+.st-flight svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.st-flight.st-r svg { transform: scaleX(-1); }
+.st-mass { fill: #1b1e22; }
+.st-edge { fill: none; stroke: #e8c25a; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.st-rail { stroke: #8a929c; stroke-width: 4; vector-effect: non-scaling-stroke; }
+.st-landing { position: relative; padding: .9rem 0 .6rem; border-bottom: 8px solid #1b1e22; box-shadow: 0 3px 0 #e8c25a; scroll-margin-top: .4rem; }
+.st-lvl { position: absolute; right: -.4rem; top: -.2rem; z-index: 1; font: 1.4rem var(--crt); color: #1b1e22; background: #e8c25a; padding: 0 .45rem; border: 2px solid #1b1e22; border-radius: 3px; }
+.st-landing .poster { margin: 0 .3rem; }
+.st-door { display: block; margin: .6rem auto 0; width: max-content; padding: .5rem 1rem; font: 1.3rem var(--crt); letter-spacing: .1em; text-transform: uppercase; color: #1b1e22; background: #e8c25a; border: 3px solid #1b1e22; border-radius: 6px; text-decoration: none; }

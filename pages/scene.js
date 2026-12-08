@@ -163,6 +163,7 @@
     var L = 4200, P = 900, START = 450, GAP = 520, FIRST = 1100;
     var cam = 0, target = 0, raf = 0, running = false, wall = [], btns = [];
     var depth = function (i) { return FIRST + i * GAP; };
+    L = Math.max(L, depth(src.length - 1) + 700);
 
     src.forEach(function (art, i) {
       var w = document.createElement("div");
@@ -179,6 +180,42 @@
       b.addEventListener("click", function () { visit(i); });
       nav.appendChild(b); btns.push(b);
     });
+
+    // telefon / wąski ekran: zamiast korytarza 3D (zbyt ściśnięty, migał) klatka schodowa w dół,
+    // przewijana zwykłym palcem; plakaty wiszą płasko na podestach, czytelne bez przybliżania
+    var narrowQ = window.matchMedia ? matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5)") : { matches: false };
+    var stairs = document.createElement("div"), landings = [];
+    stairs.className = "c-stairs";
+    var NS = "http://www.w3.org/2000/svg";
+    function flight(k) {
+      var f = document.createElement("div"); f.className = "st-flight" + (k % 2 ? " st-r" : ""); f.setAttribute("aria-hidden", "true");
+      var d = "M0 0", n = 9, i;
+      for (i = 0; i < n; i++) d += " h" + (300 / n).toFixed(2) + " v" + (110 / n).toFixed(2);
+      var posts = ""; for (i = 1; i < n; i += 2) { var x = (i + 0.5) * 300 / n, y = (i + 1) * 110 / n; posts += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + (y - 30).toFixed(1) + '"/>'; }
+      f.innerHTML = '<svg xmlns="' + NS + '" viewBox="0 -34 300 146" preserveAspectRatio="none"><path class="st-mass" d="' + d + ' L300 112 L0 112 Z"/><path class="st-edge" d="' + d + '"/><g class="st-rail">' + posts + '<line x1="0" y1="-30" x2="300" y2="80"/></g></svg>';
+      return f;
+    }
+    var head = document.createElement("p"); head.className = "st-head";
+    head.innerHTML = '<span data-l="en">Stairwell B · down to the Hall of Founders</span><span data-l="pl">Klatka schodowa B · w dół do Galerii Założycieli</span>';
+    stairs.appendChild(head);
+    src.forEach(function (art, i) {
+      stairs.appendChild(flight(i));
+      var land = document.createElement("section"); land.className = "st-landing";
+      var lvl = document.createElement("span"); lvl.className = "st-lvl"; lvl.textContent = "−" + (i + 1);
+      land.appendChild(lvl); land.appendChild(art.cloneNode(true));
+      stairs.appendChild(land); landings.push(land);
+    });
+    stairs.appendChild(flight(src.length));
+    var exit = sec.querySelector(".c-door").cloneNode(true); exit.className = "st-door"; exit.removeAttribute("tabindex");
+    stairs.appendChild(exit);
+    sec.appendChild(stairs);
+    function stairMode() { return narrowQ.matches; }
+    function setMode() {
+      sec.classList.toggle("stairs", stairMode());
+      if (running) { if (stairMode()) { if (raf) cancelAnimationFrame(raf); raf = 0; } else if (!still && !raf) raf = requestAnimationFrame(tick); }
+    }
+    if (narrowQ.addEventListener) narrowQ.addEventListener("change", setMode); else if (narrowQ.addListener) narrowQ.addListener(setMode);
+    setMode();
 
     function layout() {
       var W = innerWidth, H = sec.clientHeight || innerHeight;
@@ -210,6 +247,7 @@
     }
     function walk(dz) { target += dz; clamp(); if (still) { cam = target; apply(); } }
     function visit(i) {
+      if (stairMode()) { landings[i].scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" }); return; }
       target = depth(i) - P * 0.75; clamp();
       if (still) { cam = target; apply(); }
       setTimeout(function () { closeup(true, i); }, still ? 0 : 650);
@@ -222,19 +260,19 @@
     }
     box.addEventListener("click", function (e) { if (e.target === box || e.target.closest(".closeup-x")) closeup(false); });
     sec.querySelectorAll("[data-walk]").forEach(function (b) { b.addEventListener("click", function () { walk(+b.dataset.walk * 450); }); });
-    sec.addEventListener("wheel", function (e) { if (!box.hidden) return; e.preventDefault(); walk(e.deltaY * (e.deltaMode ? 40 : 1.4)); }, { passive: false });
+    sec.addEventListener("wheel", function (e) { if (!box.hidden || stairMode()) return; e.preventDefault(); walk(e.deltaY * (e.deltaMode ? 40 : 1.4)); }, { passive: false });
     var ty = null;
     sec.addEventListener("touchstart", function (e) { ty = e.touches[0].clientY; }, { passive: true });
-    sec.addEventListener("touchmove", function (e) { if (ty === null || !box.hidden) return; var y = e.touches[0].clientY; walk((ty - y) * 3); ty = y; }, { passive: true });
+    sec.addEventListener("touchmove", function (e) { if (ty === null || !box.hidden || stairMode()) return; var y = e.touches[0].clientY; walk((ty - y) * 3); ty = y; }, { passive: true });
     document.addEventListener("keydown", function (e) {
-      if (!running || !box.hidden) return;
+      if (!running || !box.hidden || stairMode()) return;
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "PageDown") { walk(350); e.preventDefault(); }
       if (e.key === "ArrowDown" || e.key === "s" || e.key === "PageUp") { walk(-350); e.preventDefault(); }
     });
 
     return {
       layout: layout,
-      start: function () { if (running) return; running = true; layout(); if (cam < START) { cam = still ? START : 0; target = START; } apply(); if (!still) raf = requestAnimationFrame(tick); },
+      start: function () { if (running) return; running = true; layout(); if (cam < START) { cam = still ? START : 0; target = START; } apply(); if (!still && !stairMode()) raf = requestAnimationFrame(tick); },
       stop: function () { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; closeup(false); },
       closeup: closeup,
       closeupOpen: function () { return !box.hidden; }
