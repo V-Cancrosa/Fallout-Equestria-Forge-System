@@ -79,6 +79,30 @@ const ALICORN = {
     ...edgePair(WING_EDGE_BACK, 178).map(p => ({ ...p, t: `${p.t ?? ""} translate(178,290) scale(1.15) translate(-178,-290)`.trim() }))] }
 };
 
+// Kucyk nietoperzowy / thestral: złożone skrzydło błoniaste (kości palców, zatoki brzegu, pazurek) i kitki na uszach.
+const BAT_SIDE = "M214,300 C190,289 150,287 124,290 L108,280 L117,297 C112,314 121,331 138,345 Q149,330 167,347 Q178,333 197,337 "
+  + "Q205,326 217,325 C223,316 222,306 214,300 Z";
+const BAT_LINES = ["M124,293 L138,343", "M126,294 L166,345", "M130,295 L196,335"];
+const batAt = (ax, ay, sx = 1, sy = 1, rot = 0) => {
+  const t = `translate(${ax},${ay}) rotate(${rot}) scale(${sx},${sy}) translate(-214,-300)`;
+  return [{ c: "fl", d: BAT_SIDE, t }, ...BAT_LINES.map(d => ({ c: "ln", d, t, w: 3 / Math.abs(sx) })), { c: "ln", d: BAT_SIDE, t, w: 5.3 / Math.abs(sx) }];
+};
+const BAT_EDGE_FRONT = "M122,270 C104,270 90,282 84,298 L76,290 L80,306 C80,318 86,326 92,330 Q96,320 102,322 Q102,334 112,338 Q114,328 120,326 L134,300 Z";
+const BAT_EDGE_BACK = "M152,262 C130,256 110,262 100,276 L91,268 L94,286 C92,300 96,310 102,316 Q106,306 112,307 Q112,320 122,324 Q124,314 130,312 L152,302 Z";
+// kitka na czubku ucha (tx,ty), lekko odchylona o kąt a
+const tuft = (tx, ty, a = 0) => {
+  const d = `M-8,12 L-6,-6 L-2,3 L1,-12 L4,2 L8,-5 L8,12 Z`;
+  const t = `translate(${tx},${ty}) rotate(${a})`;
+  return [{ c: "fl", d, t }, { c: "ln", d: "M-8,12 L-6,-6 L-2,3 L1,-12 L4,2 L8,-5 L8,12", t, w: 4 }];
+};
+const BAT = {
+  front: { under: edgePair(BAT_EDGE_FRONT, 181), over: [...tuft(99, 17, -14), ...tuft(272, 20, 14)] },
+  qfront: { over: [...batAt(190, 282, .74, 1, 6), ...tuft(184, 18, -8), ...tuft(258, 15, 6)] },
+  side: { over: [...batAt(204, 293), ...tuft(181, 14, -4)] },
+  qback: { over: [...batAt(224, 311, .92, 1, -3), ...tuft(226, 44, -6), ...tuft(312, 43, 8)] },
+  back: { under: edgePair(BAT_EDGE_BACK, 178), over: [...tuft(108, 34, -10), ...tuft(262, 37, 10)] }
+};
+
 // Zebra: paski (linie przycięte do kształtu ciała), krótki irokez wzdłuż karku i ogon z kitką.
 const r1 = n => Math.round(n * 10) / 10;
 // Irokez: grzebień wzdłuż linii pts (od potylicy do kłębu), kolce na zewnątrz (side: 1 = w lewo od kierunku linii, -1 = w prawo)
@@ -162,7 +186,8 @@ const RACE_TURN = {
   alicornUnity: { add: ALICORN },
   alicornPost: { add: ALICORN },
   alicornGen2: { add: ALICORN },
-  zebra: { add: ZEBRA }
+  zebra: { add: ZEBRA },
+  bat: { add: BAT }
 };
 
 export const hasRaceArt = key => key in RACE_TURN;
