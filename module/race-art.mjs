@@ -162,6 +162,38 @@ const DONKEY = {
   back: { over: [...longEar([86, 118], [138, 80], [96, -40], 14), ...longEar([230, 80], [284, 118], [272, -38], 14), ...zebraTail([182, 300], [182, 346], [182, 386], 30)] }
 };
 
+// Kryształowe kucyki: mozaika ścianek (siatka trójkątów z deterministycznym rozrzutem) przycięta do ciała + iskry.
+const FACETS = (() => {
+  const step = 50, rows = 15, cols = 9, pts = [];
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - .5;
+  for (let r = 0; r <= rows; r++) { pts.push([]); for (let c = 0; c <= cols; c++) pts[r].push([-20 + c * step + (r % 2) * step / 2 + rnd() * 30, -90 + r * step * .85 + rnd() * 26]); }
+  const f = p => `${r1(p[0])},${r1(p[1])}`, tri = (a, b, c) => `M${f(a)} L${f(b)} L${f(c)} Z`;
+  const lines = [], lit = [], dim = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const a = pts[r][c], b = pts[r][c + 1], d = pts[r + 1][c], e = pts[r + 1][c + 1];
+    const t1 = r % 2 ? [a, b, d] : [a, b, e], t2 = r % 2 ? [b, d, e] : [a, d, e];
+    lines.push(tri(...t1), tri(...t2));
+    for (const t of [t1, t2]) { const k = rnd(); if (k > .28) lit.push(tri(...t)); else if (k < -.3) dim.push(tri(...t)); }
+  }
+  return [{ d: lit.join(" "), w: 0, c: "fc-lit" }, { d: dim.join(" "), w: 0, c: "fc-dim" }, { d: lines.join(" "), w: 1.6, c: "fc-lines" }];
+})();
+const sparkle = (x, y, r = 9) => {
+  const d = `M${x},${y - r} Q${x + r * .18},${y - r * .18} ${x + r},${y} Q${x + r * .18},${y + r * .18} ${x},${y + r} Q${x - r * .18},${y + r * .18} ${x - r},${y} Q${x - r * .18},${y - r * .18} ${x},${y - r} Z`;
+  return [{ c: "spark", d }];
+};
+const CRYSTAL = {
+  front: { stripes: FACETS, over: [...sparkle(80, 300), ...sparkle(290, 220, 7), ...sparkle(250, 420, 6)] },
+  qfront: { stripes: FACETS, over: [...sparkle(60, 280), ...sparkle(300, 120, 7), ...sparkle(250, 400, 6)] },
+  side: { stripes: FACETS, over: [...sparkle(30, 260), ...sparkle(330, 90, 7), ...sparkle(300, 380, 6)] },
+  qback: { stripes: FACETS, over: [...sparkle(60, 260), ...sparkle(330, 120, 7), ...sparkle(300, 380, 6)] },
+  back: { stripes: FACETS, over: [...sparkle(80, 260), ...sparkle(290, 200, 7), ...sparkle(280, 400, 6)] }
+};
+// Złożenie dodatków kilku ras (np. kryształ + róg)
+const mergeAdd = (...adds) => Object.fromEntries(["front", "qfront", "side", "qback", "back"].map(v => [v, {
+  under: adds.flatMap(a => a[v]?.under ?? []), over: adds.flatMap(a => a[v]?.over ?? []), stripes: adds.flatMap(a => a[v]?.stripes ?? [])
+}]));
+
 // Zebra: paski (linie przycięte do kształtu ciała), krótki irokez wzdłuż karku i ogon z kitką.
 // Irokez: grzebień wzdłuż linii pts (od potylicy do kłębu), kolce na zewnątrz (side: 1 = w lewo od kierunku linii, -1 = w prawo)
 function mohawk(pts, side = 1, w = [7, 17], n = 9) {
@@ -247,7 +279,10 @@ const RACE_TURN = {
   zebra: { add: ZEBRA },
   bat: { add: BAT },
   changeling: { add: CHANGELING },
-  donkey: { add: DONKEY }
+  donkey: { add: DONKEY },
+  crystal: { add: CRYSTAL },
+  crystalUnicorn: { add: mergeAdd(CRYSTAL, UNICORN) },
+  crystalPegasus: { add: mergeAdd(CRYSTAL, PEGASUS) }
 };
 
 export const hasRaceArt = key => key in RACE_TURN;
@@ -259,13 +294,13 @@ export function viewSvg(view, mirror, race = {}) {
   const v = TURN_VIEWS[view], add = race.add?.[view];
   let body = `<g transform="${v.tf}">${pathsSvg(v.ps)}</g>`;
   if (add?.stripes?.length) { // paski po każdym wypełnieniu, przycięte do niego — kolejne kształty i obrysy kryją je jak trzeba
-    const lines = add.stripes.map(s => `<path d="${s.d}" stroke-width="${s.w}"/>`).join("");
+    const lines = add.stripes.map(s => `<path class="${s.c ?? "st-lines"}" d="${s.d}" stroke-width="${s.w}"/>`).join("");
     body = v.ps.map((p, i) => {
       const one = pathsSvg([p]);
       if (p.c !== "fl" && p.c !== "far") return `<g transform="${v.tf}">${one}</g>`;
       const id = `foe-rt-${view}-${i}`;
       return `<g transform="${v.tf}">${one}</g><clipPath id="${id}"><path d="${p.d}" transform="${v.tf}${p.t ? " " + p.t : ""}"/></clipPath>`
-        + `<g class="st-lines" clip-path="url(#${id})">${lines}</g>`;
+        + `<g clip-path="url(#${id})">${lines}</g>`;
     }).join("");
   }
   const flip = mirror ? ` transform="translate(${TURN_BOX.w},0) scale(-1,1)"` : "";
