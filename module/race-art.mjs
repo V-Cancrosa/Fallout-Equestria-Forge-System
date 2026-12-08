@@ -45,8 +45,8 @@ const WING_SIDE = "M214,300 C200,288 170,286 140,292 C118,296 100,302 86,312 C98
   + "C107,341 117,339 125,341 C121,347 119,353 119,359 C133,353 145,349 157,349 C181,350 206,342 216,328 C222,318 222,306 214,300 Z";
 const WING_SIDE_LINES = ["M111,320 C130,318 152,318 172,323", "M125,341 C142,337 160,337 182,339", "M206,304 C198,312 196,322 200,332"];
 const WING_FAR = "M198,288 C180,272 150,266 122,272 C138,278 160,283 178,292 Z";
-const wingAt = (ax, ay, sx = 1, sy = 1, far = false) => {
-  const t = `translate(${ax},${ay}) scale(${sx},${sy}) translate(-214,-300)`;
+const wingAt = (ax, ay, sx = 1, sy = 1, far = false, rot = 0) => {
+  const t = `translate(${ax},${ay}) rotate(${rot}) scale(${sx},${sy}) translate(-214,-300)`;
   if (far) return [{ c: "far", d: WING_FAR, t }, { c: "ln", d: WING_FAR, t, w: 5.3 / Math.abs(sx) }];
   return [{ c: "fl", d: WING_SIDE, t }, { c: "ln", d: WING_SIDE, t, w: 5.3 / Math.abs(sx) },
     ...WING_SIDE_LINES.map(d => ({ c: "ln", d, t, w: 3.4 / Math.abs(sx) }))];
@@ -60,9 +60,9 @@ const edgePair = (d, cx) => {
 };
 const PEGASUS = {
   front: { under: edgePair(WING_EDGE_FRONT, 181) },
-  qfront: { under: wingAt(190, 270, .72, 1, true), over: wingAt(240, 304, .74, 1) },
-  side: { under: wingAt(206, 286, 1, 1, true), over: wingAt(212, 296) },
-  qback: { over: wingAt(262, 316, .82, 1) },
+  qfront: { over: wingAt(190, 282, .74, 1, false, 6) },
+  side: { under: wingAt(196, 284, 1, 1, true), over: wingAt(204, 293) },
+  qback: { over: wingAt(224, 311, .92, 1, false, -3) },
   back: { under: edgePair(WING_EDGE_BACK, 178) }
 };
 
