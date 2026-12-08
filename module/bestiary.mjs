@@ -124,8 +124,9 @@ export function buildNpc(e, { catalog = {}, spells = [], maneuvers = [], spellIt
   const items = [];
   const flags = { [F]: { bestiary: e.name, bestiaryKind: e.kind ?? "" } };
   const type = bestiaryType(e);
-  const art = e.icon ? { img: e.icon } : {};
-  const tex = e.icon ? { texture: { src: e.icon } } : {};
+  const pic = e.token ?? e.icon;   // token — obrazek stworzenia (assets/tokens), icon — rysunek z tools/build-item-icons
+  const art = pic ? { img: pic } : {};
+  const tex = pic ? { texture: { src: pic } } : {};
   if (!has) return { actor: { name: e.name, type, ...art, system, flags, prototypeToken: { disposition: -1, actorLink: false, ...tex } }, items };
 
   const level = Math.max(1, firstNum(e.lvl) || 1);

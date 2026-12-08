@@ -117,7 +117,7 @@ function rowOf(tab, e, i, actor = null) {
     const areas = (e.ar ?? []).map(([l, dt]) => `${l} ${dt}`).join(", ");
     return {
       i, name: e.name, notes: e.desc, search: `${e.name} ${e.group ?? ""}`.toLowerCase(), kind: `${e.kind}${e.a ? " S" : ""}`,
-      img: e.icon || "systems/foe-rpg/icons/creature.svg", qty: 0, noBuy: true,
+      img: e.token || e.icon || "systems/foe-rpg/icons/creature.svg", qty: 0, noBuy: true,
       cols: [BESTIARY_KINDS[e.kind] ?? e.kind, e.lvl ?? "—", areas ? (areas.length > 60 ? `${areas.slice(0, 58)}…` : areas) : "—", e.dw ?? "—", e.a ? "✓" : t("description only")]
     };
   }
