@@ -2131,9 +2131,8 @@ body:not([data-foe-crt="off"]) .foe-rpg .term-screen.grade-scrap .term-roll {
   clip-path: polygon(0 0, 22% 0, 22% 2px, 2px 2px, 2px 22%, 0 22%, 0 78%, 2px 78%, 2px calc(100% - 2px), 22% calc(100% - 2px), 22% 100%, 78% 100%, 78% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 78%, 100% 78%, 100% 22%, calc(100% - 2px) 22%, calc(100% - 2px) 2px, 78% 2px, 78% 0, 100% 0, 100% 100%, 0 100%);
 }
 /* logo terminala (assets/terminals/*.svg, terminal-crests.mjs) — pełnokolorowe, z własnym tłem i ramką */
-.foe-rpg .term-crest { display: block; width: 96px; height: 96px; margin: 0 auto .3rem; border: 0; border-radius: 6px; object-fit: contain; user-select: none; }
-/* odsłanianie wiązką z góry na dół (zamiast dawnego rysowania linii) */
-body:not([data-foe-crt="off"]) .foe-rpg .term-crest:not(.damaged) { animation: term-draw 1.4s ease-out both; }
+/* rysowanie wiązką — w skrypcie (drawCrest): linia po linii, potem wypełnienia i napisy */
+.foe-rpg .term-crest { display: block; width: 96px; height: 96px; margin: 0 auto .3rem; border: 0; border-radius: 6px; overflow: hidden; user-select: none; }
 /* złom: przygaszony, wyblakły, poszarpany poziomymi przerwami i migoczący */
 .foe-rpg .term-screen .term-crest.damaged {
   width: 72px; height: 72px; opacity: .7; filter: saturate(.35) contrast(1.15) brightness(.9);
@@ -2142,11 +2141,6 @@ body:not([data-foe-crt="off"]) .foe-rpg .term-crest:not(.damaged) { animation: t
 }
 body:not([data-foe-crt="off"]) .foe-rpg .term-screen .term-crest.damaged { animation: term-flick 3.1s steps(1) infinite; }
 @keyframes term-flick { 0%, 100% { opacity: .7; } 47% { opacity: .25; } 48% { opacity: .7; } 73% { opacity: .45; } 74% { opacity: .7; } }
-@keyframes term-draw {
-  0% { clip-path: inset(0 0 100% 0); filter: brightness(2.2); }
-  70% { clip-path: inset(0 0 0 0); filter: brightness(1.4); }
-  100% { clip-path: inset(0 0 0 0); filter: none; }
-}
 @media (prefers-reduced-motion: reduce) {
   .foe-rpg .term-screen :is(.term-head, .term-body, .term-noise, .term-roll, .term-crest) { animation: none !important; }
   .foe-rpg .term-screen.grade-scrap :is(.term-noise, .term-roll) { display: none !important; }
