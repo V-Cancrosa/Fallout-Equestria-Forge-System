@@ -8,10 +8,12 @@
         {{#each attrs}}
           <tr>
             <td class="l"><a class="rollable" data-action="rollAttr" data-key="{{key}}" title="{{t "Roll: {label} ×10" label=label}}"><span class="special-letter">{{letter}}</span>{{rest}}</a>{{#if rollLabel}} <span class="fxb" title="{{t "Attribute rolls:"}}
-{{rollTip}}">{{rollLabel}}</span>{{/if}}</td>
+{{rollTip}}">{{rollLabel}}</span>{{/if}}{{#if sitFx}} <span class="fxb sit" title="{{t "Situational (tick in the roll window):"}}
+{{sitTip}}">{{sitFx}}</span>{{/if}}</td>
             <td class="nw"><input type="number" name="system.attributes.{{key}}.value" value="{{value}}">{{#if fxLabel}}<span class="fxb" title="{{t "From features:"}}
 {{fxTip}}">{{fxLabel}}</span>{{/if}}{{#if tempLabel}}<span class="fxb temp" title="{{t "Temporary change (armor, layers) — counts toward the target number and derived values, gives skills ±5 per point:"}}
-{{tempTip}}">{{tempLabel}}</span>{{/if}}</td>
+{{tempTip}}">{{tempLabel}}</span>{{/if}}{{#if sitPts}}<span class="fxb sit" title="{{t "Situational attribute change (tick in the roll window): ×10 to the attribute roll, ±5 per point to its skills:"}}
+{{sitPtsTip}}">{{sitPts}}</span>{{/if}}</td>
             <td><input type="number" name="system.attributes.{{key}}.mod" value="{{mod}}"></td>
             <td class="tn{{#if tnZero}} warn{{/if}}" {{#if tnZero}}title="{{t "Target number 0 or less: only a critical success passes"}}"{{/if}}>{{tn}}</td><td class="q">{{q3}}</td><td class="q">{{q2}}</td><td class="q">{{q1}}</td>
           </tr>

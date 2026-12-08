@@ -702,6 +702,8 @@ export default {
   "Rank from features:": "Ranga z cech:",
   "Rolls from features:": "Rzuty z cech:",
   "Situational (tick in the roll window):": "Sytuacyjne (zaznacz w oknie rzutu):",
+  "Situational attribute change (tick in the roll window): ×10 to the attribute roll, ±5 per point to its skills:": "Sytuacyjna zmiana atrybutu (zaznacz w oknie rzutu): ×10 do rzutu atrybutu, ±5 za punkt do jego umiejętności:",
+  "roll": "rzut",
   "Racial skills in italics. Click a name (▸) to roll. The small numbers next to rank and modifier are effects of traits, hindrances and perks (hover to see the source); MFD 1 already includes them.": "Kursywą umiejętności rasowe. Kliknij nazwę (▸), by rzucić. Małe liczby obok rangi i modyfikatora to efekty cech, wad i perków (najedź, by zobaczyć źródło); MFD 1 już je uwzględnia.",
   // ---- templates/actor/combat.hbs
   "Action Points in SATS: 40 + 5×AGI; +5 per round in combat": "Action Points w SATS: 40 + 5×AGI; w walce +5 na rundę",
