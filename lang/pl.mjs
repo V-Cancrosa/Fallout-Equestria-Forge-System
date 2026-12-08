@@ -1,5 +1,5 @@
 /*
- * Fallout: Equestria RPG — tłumaczenie polskie.
+ * Fallout: Equestria Role-Playing Game — tłumaczenie polskie.
  * Klucz: angielski tekst dokładnie tak, jak stoi w kodzie (t("…"), {{t "…"}}), wartość: tekst polski.
  * {nazwa} — wstawki (muszą być te same po obu stronach). Klucz z przedrostkiem, np. "bj|Hit", to to samo angielskie
  * słowo w innym znaczeniu. Liczba mnoga: klucz "jedna|wiele" (np. "{n} cap|{n} caps") i trzy formy polskie

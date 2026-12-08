@@ -29,7 +29,7 @@
     if (!current) return;
     var l = root.dataset.lang === "pl" ? "pl" : "en";
     loc.textContent = current.dataset["name" + (l === "pl" ? "Pl" : "En")] || "";
-    document.title = (current.id === "gate" ? "" : loc.textContent + " · ") + "Fallout: Equestria RPG for Foundry VTT";
+    document.title = (current.id === "gate" ? "" : loc.textContent + " · ") + "Fallout: Equestria Role-Playing Game for Foundry VTT";
   }
 
   function idFromHash() {
