@@ -45,6 +45,62 @@
     if (navigator.clipboard) navigator.clipboard.writeText(out.textContent).then(function () { b.classList.add("done"); setTimeout(function () { b.classList.remove("done"); }, 1500); });
   });
 
+  // lista zapisanych ekranów — w localStorage tej przeglądarki; makro przenosi ją do listy Ekranu PipBucka w Foundry
+  var LIST = "foe-reactor-screens";
+  var items = sec.querySelector(".r-items"), empty = sec.querySelector(".r-empty"), tools = sec.querySelector(".r-tools");
+  var COLORS = { green: "#4dff8a", amber: "#ffb547", blue: "#5fd8ff", white: "#e4f2e8", red: "#ff5a48" };
+  function load() { try { var v = JSON.parse(localStorage.getItem(LIST) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function store(list) { try { localStorage.setItem(LIST, JSON.stringify(list)); } catch (e) {} render(); }
+  function pl() { return document.documentElement.lang === "pl"; }
+  function flash(b) { b.classList.add("done"); setTimeout(function () { b.classList.remove("done"); }, 1500); }
+  function copy(text, b) { if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { flash(b); }); }
+  function btn(cls, en, plText) { var b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = pl() ? plText : en; return b; }
+  function render() {
+    var list = load();
+    items.textContent = "";
+    empty.hidden = list.length > 0; tools.hidden = list.length === 0;
+    list.forEach(function (it, i) {
+      var li = document.createElement("li"), nm = document.createElement("span");
+      var c = new URL(it.url).searchParams.get("c") || "green";
+      li.style.setProperty("--c", COLORS[c] || COLORS.green);
+      nm.className = "nm"; nm.textContent = it.title; nm.title = it.url; li.appendChild(nm);
+      var ed = btn("edit", "Edit", "Edytuj"), cp = btn("cp", "Copy", "Kopiuj"), del = btn("del", "Delete", "Usuń");
+      ed.addEventListener("click", function () { fill(it.url); });
+      cp.addEventListener("click", function () { copy(it.url, cp); });
+      del.addEventListener("click", function () { var l = load(); l.splice(i, 1); store(l); });
+      li.appendChild(ed); li.appendChild(cp); li.appendChild(del);
+      items.appendChild(li);
+    });
+  }
+  // wczytaj zapisany ekran z powrotem do formularza
+  function fill(url) {
+    var q = new URL(url).searchParams, f = function (n) { return panel.querySelector('[name="' + n + '"]'); };
+    f("t").value = q.get("t") || ""; f("m").value = q.get("m") || ""; f("s").value = q.get("s") || "";
+    var c = panel.querySelector('[name="c"][value="' + (q.get("c") || "green") + '"]'); if (c) c.checked = true;
+    var it = load().filter(function (x) { return x.url === url; })[0]; f("n").value = it ? it.title : "";
+    build(); panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  sec.querySelector(".r-add").addEventListener("click", function (e) {
+    var b = e.currentTarget, url = out.textContent, f = function (n) { return panel.querySelector('[name="' + n + '"]').value.trim(); };
+    var title = f("n") || [f("t") || "STABLE-TEC", f("m").split("\n")[0].slice(0, 40)].filter(Boolean).join(" · ");
+    var list = load().filter(function (x) { return x.url !== url && x.title !== title; });
+    list.push({ title: title, url: url });
+    store(list); flash(b);
+  });
+  sec.querySelector(".r-macro").addEventListener("click", function (e) {
+    var add = load().map(function (x) { return { url: x.url, title: x.title }; });
+    var code = "// Reaktor → Ekran PipBucka: dopisuje zapisane ekrany do listy świata (foe-rpg.webScreens)\n" +
+      "const add = " + JSON.stringify(add, null, 1) + ";\n" +
+      "if (!game.user.isGM) return ui.notifications.warn(\"Tylko MG / GM only\");\n" +
+      "const cur = game.settings.get(\"foe-rpg\", \"webScreens\") ?? [];\n" +
+      "const list = cur.filter(s => !add.some(a => a.url === s.url)).concat(add);\n" +
+      "await game.settings.set(\"foe-rpg\", \"webScreens\", list);\n" +
+      "ui.notifications.info(`Ekran PipBucka: ${add.length} ekranów na liście / screens on the list`);\n";
+    copy(code, e.currentTarget);
+  });
+  render();
+  new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+
   // po odplombowaniu reaktor zostaje otwarty do zamknięcia karty
   var was = false; try { was = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
   open(was);

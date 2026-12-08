@@ -567,10 +567,20 @@
             <label><input type="radio" name="c" value="red"><i style="--c:#ff5a48"></i></label>
           </div>
           <div class="copy"><code class="r-url"></code><button type="button" class="r-copy"><span data-l="en">Copy</span><span data-l="pl">Kopiuj</span></button></div>
+          <div class="r-save"><input name="n" maxlength="60" aria-label="Name on the list / Nazwa na liście" placeholder="Name on the list / Nazwa na liście"><button type="button" class="r-add"><span data-l="en">Save to list</span><span data-l="pl">Zapisz na liście</span></button></div>
         </div>
         <div class="r-panel r-view">
           <h3><span data-l="en">Preview</span><span data-l="pl">Podgląd</span></h3>
           <iframe class="r-frame-view" title="Preview / Podgląd" loading="lazy"></iframe>
+        </div>
+      </div>
+      <div class="r-panel r-saved">
+        <h3><span data-l="en">Saved screens</span><span data-l="pl">Zapisane ekrany</span></h3>
+        <p class="r-empty"><span data-l="en">Nothing saved yet. Fill in a screen above and press “Save to list”. The list stays in this browser.</span><span data-l="pl">Na razie pusto. Wypełnij ekran wyżej i naciśnij „Zapisz na liście”. Lista zostaje w tej przeglądarce.</span></p>
+        <ol class="r-items"></ol>
+        <div class="r-tools" hidden>
+          <button type="button" class="r-macro"><span data-l="en">Copy as Foundry macro</span><span data-l="pl">Kopiuj jako makro Foundry</span></button>
+          <small><span data-l="en">Paste it into a new Script macro in Foundry and run it once: the screens appear in the PipBuck screen's saved list.</span><span data-l="pl">Wklej w nowe makro typu Skrypt w Foundry i uruchom raz: ekrany pojawią się na liście zapisanych w Ekranie PipBucka.</span></small>
         </div>
       </div>
       <ul class="r-list">
