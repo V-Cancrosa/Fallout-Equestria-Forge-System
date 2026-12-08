@@ -1314,7 +1314,7 @@ body[data-foe-crt="off"] .foe-rpg .term-boot::after { display: none; }
 .foe-rules .rules-content tr:nth-child(even) td { background: rgba(0, 0, 0, .25); }
 .foe-rules .rules-content blockquote { margin: .8rem 0; padding: .4rem .7rem; border: 1px solid var(--pip-dim); border-left: 4px solid var(--pip); background: var(--pip-faint); color: var(--pip); }
 .foe-rules .rules-content strong { color: var(--pip-bright, var(--pip)); }
-.foe-rules .rules-content a.content-link { color: var(--pip-bright, var(--pip)); background: none; border: 0; border-bottom: 1px dotted var(--pip); }
+.foe-rules .rules-content :is(a.content-link, a.rules-link) { color: var(--pip-bright, var(--pip)); background: none; border: 0; border-bottom: 1px dotted var(--pip); cursor: pointer; }
 .foe-rules .rules-pager { display: flex; justify-content: space-between; margin-top: 1.4rem; padding-top: .5rem; border-top: 1px solid var(--pip-line); }
 .foe-rules .rules-pager a { color: var(--pip-mid); cursor: pointer; }
 .foe-rules .rules-pager a:hover { color: var(--pip); }

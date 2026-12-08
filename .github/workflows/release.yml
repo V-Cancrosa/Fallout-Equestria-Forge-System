@@ -33,7 +33,7 @@ jobs:
             # to nikt nie podbił wersji (np. dwa PR-y z tym samym numerem) i zmiany nie dotrą
             # do graczy — przebieg ma być czerwony, a nie cicho pominięty.
             git fetch --quiet --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
-            PATHS="README.md module templates styles lang fonts icons data assets packs-src tools/build-packs.mjs"
+            PATHS="README.md module templates styles lang fonts icons data assets packs-src tools/build-rules.mjs"
             CHANGED=$(git diff --name-only "$TAG" HEAD -- $PATHS)
             # system.json bez pól, które zmienia sam workflow albo podbicie wersji
             STRIP='del(.version, .download, .manifest)'
@@ -65,15 +65,15 @@ jobs:
         if: steps.check.outputs.exists != 'true'
         run: node tools/boot-check.mjs
 
-      - name: Zbuduj kompendium zasad
+      - name: Zbuduj treść okna zasad
         if: steps.check.outputs.exists != 'true'
         run: |
           npm ci --no-audit --no-fund
-          node tools/build-packs.mjs
+          node tools/build-rules.mjs
 
       - name: Spakuj system
         if: steps.check.outputs.exists != 'true'
-        run: zip -r foe-rpg.zip system.json README.md module templates styles lang fonts icons data assets packs
+        run: zip -r foe-rpg.zip system.json README.md module templates styles lang fonts icons data assets rules
 
       - name: Utwórz wydanie
         if: steps.check.outputs.exists != 'true'

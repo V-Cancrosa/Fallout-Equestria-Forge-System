@@ -3465,9 +3465,9 @@ export default {
   "Trap name on the card": "Nazwa pułapki na karcie",
   "Explosion — every exposed location": "Wybuch — każda odsłonięta lokacja",
   // ---- module/rules.mjs
-  "Rules: open this page of the rules compendium": "Zasady: otwórz tę stronę kompendium zasad",
+  "Rules: open this page of the rules": "Zasady: otwórz tę stronę w oknie zasad",
   "Rules": "Zasady",
-  "The rules compendium is missing. After updating the system, restart the world (Return to Setup → Launch World).": "Brak kompendium zasad. Po aktualizacji systemu uruchom świat ponownie („Wróć do konfiguracji” → „Uruchom świat”).",
+  "The rules are missing from this copy of the system (rules/pl.json). Install the system from a release, or build them: npm ci && node tools/build-rules.mjs.": "W tej kopii systemu brakuje zasad (rules/pl.json). Zainstaluj system z wydania albo zbuduj je: npm ci && node tools/build-rules.mjs.",
   // ---- module/load.mjs
   "can't move: over twice the carry limit — drop {d} lb to drag along at 5 ft": "nie rusza się: ładunek ponad dwa razy większy niż udźwig — odłóż {d} lb, żeby wlec się po 5 ft",
   "overloaded: ¾ speed — drop {d} lb to walk normally": "przeciążenie: ¾ prędkości — odłóż {d} lb, żeby iść normalnie",
@@ -3964,13 +3964,10 @@ export default {
   // ---- module/rules-reader.mjs (okno zasad)
   "Fallout: Equestria rules": "Zasady Fallout: Equestria",
   "Fallout: Equestria — rules": "Fallout: Equestria — zasady",
-  "Open as a journal": "Otwórz jako dziennik",
   "RULES": "ZASADY",
   "Results: {n}": "Wyniki: {n}",
-  "Rules compendium (PipBuck window)": "Kompendium zasad (okno PipBucka)",
-  "Rules: PipBuck window": "Zasady: okno PipBucka",
+  "Rules compendium (PipBuck window)": "Zasady (okno PipBucka)",
   "Search the rules…": "Szukaj w zasadach…",
-  "The “?” links and the RULES button open the rules in a PipBuck-style window (chapters, search, back). Off — the ordinary journal.": "Linki „?” i przycisk ZASADY otwierają zasady w oknie w stylu PipBucka (rozdziały, wyszukiwarka, wstecz). Wyłączone — zwykły dziennik.",
   // ---- module/skins.mjs, sheets.mjs (wygląd karty)
   "ENCLAVE": "ENKLAWA",
   "NOTEBOOK": "NOTES",
