@@ -66,15 +66,31 @@ const PEGASUS = {
   back: { under: edgePair(WING_EDGE_BACK, 178) }
 };
 
+// Alikorn: dłuższy róg i większe skrzydła (rasa „Large”).
+const longer = (h, k = 1.25) => ({ ...h, tip: [h.b1[0] + (h.b2[0] - h.b1[0]) / 2 + (h.tip[0] - (h.b1[0] + h.b2[0]) / 2) * k,
+  h.b1[1] + (h.b2[1] - h.b1[1]) / 2 + (h.tip[1] - (h.b1[1] + h.b2[1]) / 2) * k] });
+const ALICORN = {
+  front: { under: edgePair(WING_EDGE_FRONT, 181).map(p => ({ ...p, t: `${p.t ?? ""} translate(181,300) scale(1.15) translate(-181,-300)`.trim() })),
+    over: hornPaths(longer({ b1: [169, 54], b2: [201, 54], tip: [185, -22] })) },
+  qfront: { over: [...wingAt(186, 280, .86, 1.15, false, 6), ...hornPaths(longer({ b1: [262, 64], b2: [292, 74], tip: [305, -8], bend: -2 }))] },
+  side: { under: wingAt(194, 282, 1.15, 1.15, true), over: [...wingAt(204, 292, 1.15, 1.15), ...hornPaths(longer({ b1: [262, 50], b2: [294, 62], tip: [309, -16], bend: -2 }))] },
+  qback: { under: hornPaths(longer({ b1: [250, 84], b2: [278, 86], tip: [280, 6], bend: -3 })), over: wingAt(226, 309, 1.06, 1.15, false, -3) },
+  back: { under: [...hornPaths(longer({ b1: [176, 62], b2: [204, 62], tip: [190, 8] })),
+    ...edgePair(WING_EDGE_BACK, 178).map(p => ({ ...p, t: `${p.t ?? ""} translate(178,290) scale(1.15) translate(-178,-290)`.trim() }))] }
+};
+
 // Zapas nad głową na róg (ta sama ramka dla wszystkich ras, żeby kucyk nie zmieniał rozmiaru)
-const TOP = 40;
+const TOP = 60;
 
 const RACE_TURN = {
   earth: {},
   unicorn: { add: UNICORN },
   pegGround: { add: PEGASUS },
   pegDash: { add: PEGASUS },
-  pegEnclave: { add: PEGASUS }
+  pegEnclave: { add: PEGASUS },
+  alicornUnity: { add: ALICORN },
+  alicornPost: { add: ALICORN },
+  alicornGen2: { add: ALICORN }
 };
 
 export const hasRaceArt = key => key in RACE_TURN;
