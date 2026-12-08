@@ -1314,7 +1314,7 @@ body[data-foe-crt="off"] .foe-rpg .term-boot::after { display: none; }
 .foe-rules .rules-content tr:nth-child(even) td { background: rgba(0, 0, 0, .25); }
 .foe-rules .rules-content blockquote { margin: .8rem 0; padding: .4rem .7rem; border: 1px solid var(--pip-dim); border-left: 4px solid var(--pip); background: var(--pip-faint); color: var(--pip); }
 .foe-rules .rules-content strong { color: var(--pip-bright, var(--pip)); }
-.foe-rules .rules-content a.content-link { color: var(--pip-bright, var(--pip)); background: none; border: 0; border-bottom: 1px dotted var(--pip); }
+.foe-rules .rules-content :is(a.content-link, a.rules-link) { color: var(--pip-bright, var(--pip)); background: none; border: 0; border-bottom: 1px dotted var(--pip); cursor: pointer; }
 .foe-rules .rules-pager { display: flex; justify-content: space-between; margin-top: 1.4rem; padding-top: .5rem; border-top: 1px solid var(--pip-line); }
 .foe-rules .rules-pager a { color: var(--pip-mid); cursor: pointer; }
 .foe-rules .rules-pager a:hover { color: var(--pip); }
@@ -1355,6 +1355,13 @@ body[data-foe-crt="off"] .foe-rpg .term-boot::after { display: none; }
 :is(.foe-rules .rules-content, .journal-page-content) .r-example { border-left: 4px solid #ffb547; background: rgba(255, 181, 71, .07); }
 :is(.foe-rules .rules-content, .journal-page-content) .r-example > b:first-child { color: #ffcf80; }
 :is(.foe-rules .rules-content, .journal-page-content) .r-note { border-left: 4px solid var(--r-pip); background: var(--r-faint); }
+:is(.foe-rules .rules-content, .journal-page-content) .r-house { border-left-color: #7fb7ff; background: rgba(127, 183, 255, .07); }
+:is(.foe-rules .rules-content, .journal-page-content) :is(.r-note, .r-example, .r-ed) > p { margin: .15rem 0; }
+/* ramki edycji: ta, w którą gra świat (ustawienie MG „Protokół zasad”), świeci; druga jest przygaszona */
+:is(.foe-rules .rules-content, .journal-page-content) .r-ed { margin: .7rem 0; padding: .45rem .7rem; border: 1px dashed var(--r-dim); border-left: 4px solid var(--r-mid); }
+.foe-rules .rules-content[data-ed="1.23"] .r-ed[data-ed="1.23"], .foe-rules .rules-content[data-ed="1.22"] .r-ed[data-ed="1.22"] { border-style: solid; border-left-color: var(--r-bright); background: var(--r-faint); }
+.foe-rules .rules-content[data-ed="1.23"] .r-ed[data-ed="1.22"], .foe-rules .rules-content[data-ed="1.22"] .r-ed[data-ed="1.23"] { opacity: .55; }
+:is(.foe-rules .rules-content, .journal-page-content) h3 .r-pg { vertical-align: .15em; text-transform: none; letter-spacing: 0; text-shadow: none; }
 
 /* ---------- Suwak skażenia (taint.mjs) ---------- */
 .foe-rpg .taint-box { display: flex; flex-direction: column; gap: .25rem; padding: .2rem 0 .5rem; }

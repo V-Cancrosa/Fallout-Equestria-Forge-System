@@ -6,12 +6,16 @@ Walka toczy się w rundach po około **6 sekund**. Każdy, kto działa w rundzie
 
 ### Inicjatywa (s. 436–437, 471)
 
+<div class="r-formula"><span class="r-f-label">Inicjatywa</span><span class="r-f-eq">k100 ± do ¼ progu <var>AGI</var></span><span class="r-f-ex">niższy wynik działa pierwszy · AGI 6 → do ±15</span></div>
+
 - Na początku walki każdy rzuca **k100**. **Niższy wynik działa wcześniej.**
 - Po rzucie możesz dodać albo odjąć dowolną liczbę do wartości swojego progu **AGI ¼** (AGI 6 → do ±15). Decydujesz, zanim ogłosisz wynik.
 - Perki i chemia (Quick Witted, Dash) przesuwają wynik. Tymczasowa kara do AGI zmniejsza zakres o 5 za punkt.
 - Remis: pierwsza działa postać z wyższym AGI, a przy równym AGI — obie jednocześnie.
 - Zasada opcjonalna: postacie z tą samą cyfrą dziesiątek (40–49, 70–79…) działają jednocześnie i mogą sobie przerywać.
 - Przerzut inicjatywy kartą szczęścia tylko powtarza rzut — nie ma tu krytyków.
+
+> **1.23:** tymczasowa kara do AGI zmniejsza zakres inicjatywy (AGI ¼) o **1 za każdy punkt kary**, a premie go nie podnoszą. (s. 444)
 
 ### Zaskoczenie (s. 436–437)
 
@@ -47,9 +51,14 @@ Gdy atakowani nie wiedzą o wrogu (ukryty snajper, zasadzka), zaczyna się **run
 - **Przeciążenie:** zob. niżej. Lotnik: kara do Flight równa ciężarowi ponad 100 lb; ponad udźwig nie wystartuje. Kopacz z nadwagą nie kopie szybciej, niż chodzi. (s. 150, 440)
 - **Okaleczona noga:** −5 ft na akcję za każdą; z co najwyżej jedną sprawną nogą — bez pomocy tylko czołganie, 5 ft na akcję. (s. 16, 444)
 
+> **1.23:** z co najwyżej jedną sprawną nogą czołganie to **5 ft na dwie akcje**. (s. 15)
+
 ### Przeciążenie (zasada domowa)
 
-Udźwig to 100 + 10 × STR lb (amunicja i kapsle nic nie ważą). Nadwaga spowalnia stopniami:
+<div class="r-formula"><span class="r-f-label">Udźwig</span><span class="r-f-eq">100 + 10 × <var>STR</var> lb</span><span class="r-f-ex">amunicja i kapsle nic nie ważą · s. 150</span></div>
+
+> **Zasada domowa:** nadwaga spowalnia stopniami (opcja świata „Przeciążenie”).
+
 
 | Ładunek | Ruch na akcję |
 |---|---|
@@ -69,12 +78,19 @@ Podręcznik podaje dwie inne wersje: −5 ft za każde rozpoczęte 10 lb ponad u
 
 Stable-Tec Assisted Targeting Spell — zaklęcie celownicze PipBucka i pancerzy wspomaganych. (s. 441–442)
 
+<div class="r-formulas">
+<div class="r-formula"><span class="r-f-label">Pula AP</span><span class="r-f-eq">40 + 5 × <var>AGI</var></span><span class="r-f-ex">AGI 6 → 70 AP</span></div>
+<div class="r-formula"><span class="r-f-label">Odnowa</span><span class="r-f-eq">5 AP / rundę</span><span class="r-f-ex">szybciej z Dash, Rainboom i perkami</span></div>
+</div>
+
 - Włączenie SATS kosztuje **1 akcję**. Pula AP = **40 + 5 × AGI**, odnawia się o **5 AP na rundę** (szybciej z Dash, Rainboom i perkami).
 - W SATS kolejkujesz kilka działań naraz — strzały, zaklęcia, chemię, podanie przedmiotu. Każde kosztuje tyle AP, ile podaje broń lub zaklęcie, a całość mieści się w jednej akcji.
 - SATS **znosi kary otoczenia i pośpiechu**: dym, mgłę, przeszkody bez DT, strzał z broni dystansowej w zwarciu, zasłonięcie celu za osłoną. **Nie znosi** kar za odległość ani za strzał celowany. Sam nie daje premii — dają je perki.
 - W SATS nie przejdziesz więcej niż 5 ft i nie zrobisz uniku (blok — tak).
 - Krytyk bronią do walki wręcz albo Unarmed w SATS ma **podwójny** mnożnik krytyczny; część broni białej ma specjalne ataki tylko w SATS.
 - Przeładowanie w SATS zawsze ładuje do pełna. (s. 451)
+
+> **1.23:** premia do rzutów AGI zmienia pulę SATS o **5 AP na każde pełne 5 punktów** premii (kara — w dół). (s. 15–17)
 
 > **Na karcie:** zaznacz *SATS* w oknie ataku — koszt AP odejmie się sam, kary otoczenia znikną. W walce SATS odnawia się o 5 AP co rundę, a *Nowa sesja* (górny pasek karty) napełnia pulę.
 
@@ -150,6 +166,8 @@ Zamiast zawsze trafiać w tułów, trafienie bez strzału celowanego idzie w lok
 
 ### Kolejność (s. 462)
 
+<div class="r-flow"><div class="r-node">Rzut obrażeń<small>kości broni</small></div><i>+</i><div class="r-node">Premie<small>STR · ranga/10 · perki</small></div><i>×</i><div class="r-node">Mnożniki<small>dodane do siebie</small></div><i>−</i><div class="r-node">DT<small>najmocniejsza warstwa</small></div><i>÷</i><div class="r-node">Obr. na ranę<small>w dół</small></div><i>=</i><div class="r-node r-hot">Rany<small>w trafioną lokację</small></div></div>
+
 1. **Rzut obrażeń broni** + premie: STR za Melee i Unarmed (zob. [[tests/skills]]), ranga / 10 za broń palną, energetyczną i ciężką, perki.
 2. **Mnożniki — dodajesz je do siebie**, nie mnożysz: krytyk broni, głowa × 1,5, serce × 2… Krytyk × 3 w głowę to razem × 4,5. Najwięcej × 7,5 (z bronią nazwaną × 10).
 3. Odejmujesz **DT** pancerza na trafionej lokacji. Liczy się tylko najmocniejsza warstwa pancerza. (s. 16)
@@ -173,6 +191,12 @@ Wybuch trafia każdą odsłoniętą lokację osobno i pancerz każdej lokacji li
 
 ## Rany, okaleczenia i śmierć {#wounds}
 
+<div class="r-formulas">
+<div class="r-formula"><span class="r-f-label">Okaleczenie</span><span class="r-f-eq">½ <var>END</var> ran</span><span class="r-f-ex">w jednej lokacji</span></div>
+<div class="r-formula"><span class="r-f-label">Utrata / śmierć</span><span class="r-f-eq"><var>END</var> ran</span><span class="r-f-ex">kończyna przepada; głowa i tułów — śmierć</span></div>
+<div class="r-formula"><span class="r-f-label">Omdlenie</span><span class="r-f-eq">4 × <var>END</var> ran</span><span class="r-f-ex">suma ze wszystkich lokacji → END ¾ przy każdej akcji</span></div>
+</div>
+
 | Rany w jednej lokacji | Skutek |
 |---|---|
 | połowa END | **okaleczenie** — działania tą częścią ciała 1 krok trudniej |
@@ -187,6 +211,8 @@ Wybuch trafia każdą odsłoniętą lokację osobno i pancerz każdej lokacji li
 - Nieprzytomny, który krwawi albo płonie, umiera w ciągu 30 minut bez pomocy. (s. 463)
 - Nowa postać po śmierci zaczyna z 50–100% PD poprzedniej — decyduje MG. (s. 465)
 
+> **1.23:** okaleczenie to zawsze **1 krok MFD** (1.22 na s. 16 podaje −25). Premia do rzutów END przesuwa progi: okaleczenia o 1 ranę na każde 10 pkt, zmasakrowania (utraty, śmierci) o 1 ranę na każde 5 pkt. (s. 15)
+
 ### Leczenie w skrócie (s. 59, 179–186)
 
 Mikstura lecznicza zdejmuje rany według rangi Medicine tego, kto ją podaje:
@@ -200,7 +226,7 @@ Mikstura lecznicza zdejmuje rany według rangi Medicine tego, kto ją podaje:
 | 75–99 | 3 + 1k10 |
 | 100 | 4 + 1k12 |
 
-Okaleczoną lokację trzeba najpierw nastawić (Medicine ¾), inaczej mikstura jej nie wyleczy.
+Okaleczoną lokację trzeba najpierw nastawić (Medicine ¾), inaczej mikstura jej nie wyleczy. Bandaże, talizmany, odpoczynek i autodoc — zob. [[gear/healing]].
 
 > **Na karcie:** sylwetka V.A.T.S. w zakładce *Walka* — klik dodaje ranę, prawy klik (albo Shift + klik) odejmuje; kolor pokazuje stan części ciała. Pasek *Rany x / y* na górze zakładki pokazuje próg utraty przytomności; po jego przekroczeniu system sam rzuca END ¾ przed każdą akcją (okno rzutu, przeładowanie, gaszenie się) i przy porażce oznacza postać jako nieprzytomną.
 

@@ -166,6 +166,8 @@ Zasada opcjonalna „Live by Luck”, zalecana przez podręcznik. (s. 53–57)
 
 <div class="r-note"><b>Zmiana tymczasowa</b> (pancerz, chemia, choroba) daje powiązanym umiejętnościom <b>±5 za każdy punkt</b> atrybutu. Atrybut nigdy nie przekracza 12, a spadek do 0 ma poważne skutki — zobacz dolne linie kart wyżej. <span class="r-pg">s. 17, 50–52</span></div>
 
+> **1.23:** zmiana tymczasowa to już nie punkty atrybutu, tylko **premia do rzutu ×5** (+1 → +5, −1 → −5), taka sama dla atrybutu i jego umiejętności. Nie zmienia samego atrybutu: nie spełnia wymagań perków, kara ich nie odbiera, próg ×10 zostaje. Wartości pochodne: SATS ±5 AP na 5 pkt premii AGI, ruch ±5 ft na 10, skradanie ±5 ft na 20, lot i kopanie ±5 ft na 5; udźwig ± wartość premii STR; END — próg okaleczenia ±1 rana na 10 pkt, zmasakrowania ±1 na 5. Więcej: [[tests/editions]]. (s. 13–18, 68, 150)
+
 Nadwaga i jej stopnie — [[combat/actions]]. Umiejętności i ich rangi — [[skills]].
 
 ## Umiejętności {#skills}
@@ -250,3 +252,31 @@ Najwyższy poziom to 30. MG może prowadzić grę bez PD i podnosić poziom cał
 | 15 | 105 000 | 16 450 | 30 | 436 000 | 66 700 |
 
 > **Na karcie:** przycisk *Awans* w nagłówku (podświetla się, gdy PD wystarczą), przycisk *PD* dla MG, strzałka cofa ostatni awans. Tabelę (wolna, szybka albo gra bez PD) wybiera MG w ustawieniach świata.
+
+## Edycje zasad: 1.23 i 1.22 {#editions}
+
+Podstawą systemu jest podręcznik **1.23** (Core I + Core II). Edycja **1.22** zostaje jako *Legacy* dla drużyn, które zaczęły kampanię na starszych zasadach. Numery stron w tym oknie są z 1.22, chyba że ramka 1.23 podaje inne. Edycję świata wybiera MG w oknie *Protokół zasad*; ramki „1.23” i „1.22” na stronach tego okna świecą dla edycji świata, druga jest przygaszona.
+
+<div class="r-flow"><div class="r-node">1.22<small>+1 do atrybutu</small></div><i>→</i><div class="r-node">× 5<small>przeliczenie w locie</small></div><i>=</i><div class="r-node r-hot">1.23<small>+5 do rzutu</small></div></div>
+
+### Co się zmienia w 1.23
+
+| Obszar | 1.22 (Legacy) | 1.23 |
+|---|---|---|
+| Zmiany tymczasowe (chemia, jedzenie, alkohol, ubrania, pancerze, perki, wady, zaklęcia) | punkty atrybutu (+1, −2) | premie do rzutu ×5 (+5, −10); kilka wyjątków ×10 |
+| Okaleczona lokacja | kara −25 (s. 16) | 1 krok MFD (s. 15) |
+| Okaleczone nogi | 5 ft na akcję | 5 ft na dwie akcje (s. 15) |
+| Kucyk ziemski | — | wzmocnione atrybuty: END i jeden wybrany, premia do rzutu = poziom postaci (s. 22–24) |
+| Osioł | — | rzuty CHA i INT (i ich umiejętności) dwa razy, lepszy wynik; siła woli — cztery rzuty (s. 37) |
+| Zaklęcia poziomu 0 | jak inne zaklęcia | uczy się ich każdy jednorożec, bez perka (s. 249) |
+| Talizmany lecznicze | 50 ładunków | 60 ładunków (s. 180–181) |
+| Autodoc | 60 s na ranę | 1 rana na minutę, okaleczenie podwaja czas (s. 182) |
+| Ulepszanie pancerza | +1 do atrybutu, +5 do umiejętności | +5 do rzutu (maks. +5), +3 do umiejętności (s. 210) |
+| Lot na oślep | −50 | 2 kroki MFD, także do celowania (s. 393) |
+| Imbue Attribute (zebry) | +2 do atrybutu | +10 do rzutu, po działaniu −10 (s. 346) |
+
+Core II (rozdziały o handlu, karmie, przetrwaniu, zagrożeniach i przewodniku MG) jest w 1.23 oznaczony jako niedokończony — tam, gdzie go brakuje, system zostaje przy tekście 1.22.
+
+> **Na karcie:** dane przedmiotów i perków zostają w punktach z 1.22, a w świecie 1.23 system przelicza je przy rzucie. Karta pokazuje premię do rzutu przy atrybucie i umiejętnościach.
+
+> **Zasady i moduły:** to są zasady podręcznika Fallout: Equestria RPG (Alex i współautorzy). Mechaniki spoza podręcznika (zasady domowe, moduły MG) są oznaczone na stronach jako *zasada domowa* albo *zasada systemu* i zwykle mają własną opcję świata.

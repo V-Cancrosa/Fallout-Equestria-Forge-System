@@ -85,9 +85,10 @@ zostają po angielsku w obu językach. Wiadomości na czacie i utworzone dokumen
 w języku tego, kto je utworzył — np. tabele FoE zaimportowane po polsku zostaną po polsku, dopóki MG nie zaimportuje ich
 ponownie po angielsku. Tłumaczenie jest w pliku `lang/pl.mjs` (angielski tekst → polski).
 
-## Kompendium zasad
-Najważniejsze zasady systemu, własnymi słowami i z numerami stron podręcznika v1.22 — dla MG i dla graczy (na razie po polsku):
-zakładka **Kompendia** (ikona książek) → **„Zasady Fallout: Equestria (PL)”**. Pięć dzienników:
+## Zasady w oknie PipBucka
+Najważniejsze zasady systemu, własnymi słowami i z numerami stron podręcznika — dla MG i dla graczy (na razie po polsku):
+zakładka **Dzienniki** → przycisk **„Zasady Fallout: Equestria”**. Ramki „1.23” i „1.22” pokazują różnice edycji — świeci ta,
+w którą gra świat. Sześć rozdziałów:
 - **1. Testy i umiejętności** — test d100 i próg, MFD i kroki, krytyki, rzuty przeciwstawne, skradanie i światło, pomoc,
   karty szczęścia, S.P.E.C.I.A.L. i wartości pochodne, umiejętności, awans i tabela PD;
 - **2. Walka** — runda i inicjatywa, zaskoczenie, akcje i ruch, SATS, atak i zasięg, przeładowanie, strzał celowany i lokacje,
@@ -96,22 +97,25 @@ zakładka **Kompendia** (ikona książek) → **„Zasady Fallout: Equestria (PL
   magia jednorożców i alikornów, magia zebr, lot i manewry;
 - **4. Przetrwanie i pustkowia** — jedzenie i głód, picie i odwodnienie, promieniowanie, skażenie, sen, podróż,
   przeskok czasu (s. 477–487);
-- **5. Otoczenie i sprzęt** — zamki i wytrychy, terminale, bariery i osłona z Threshold, pogoda, kalendarz.
+- **5. Otoczenie i sprzęt** — zamki i wytrychy, terminale, bariery i osłona z Threshold, pogoda, kalendarz;
+- **6. Sprzęt, chemia i leczenie** — leczenie (mikstury, bandaże, talizmany, odpoczynek), chemia i uzależnienia, handel
+  i ceny, rzut przedmiotem i telekineza, naprawa, degradacja i warsztat, książki i magazyny.
+
+Rozdział 1 kończy strona **Edycje zasad: 1.23 i 1.22** — tabela różnic.
 
 **Okno zasad PipBucka:** przycisk **ZASADY** na górnym pasku karty postaci albo „Zasady Fallout: Equestria” w zakładce
-dzienników otwiera kompendium w osobnym oknie w stylu PipBucka — spis rozdziałów po lewej, wyszukiwarka, przycisk wstecz,
+dzienników otwiera zasady w osobnym oknie w stylu PipBucka — spis rozdziałów po lewej, wyszukiwarka, przycisk wstecz,
 strzałki do poprzedniej i następnej strony, linki między stronami w tym samym oknie; okno pamięta ostatnio czytaną stronę.
-Ikonki **?** też otwierają to okno (opcja gracza „Zasady: okno PipBucka”; wyłączona — zwykły dziennik).
+Zasady nie są kompendium (pakietem dzienników) — nie ma ich w zakładce Kompendium, okno czyta je wprost z systemu.
 
 Na każdej stronie ramka „Na karcie” mówi, gdzie dana zasada działa w systemie, a podkreślone nazwy prowadzą do innych stron.
 **Szybki skok do zasad:** mała ikonka **?** przy nagłówkach karty postaci (S.P.E.C.I.A.L., umiejętności, krytyki, inicjatywa,
 SATS, szczęście, strain, awans, broń, stany, rany, lot, zaklęcia, receptury zebr), w kreatorze postaci, w oknie rzutu (MFD)
-i w oknie ataku (SATS, odległość, lokacje) otwiera właściwą stronę. Kompendium jest tylko do odczytu; MG może je
-zaimportować do świata (prawy przycisk na dzienniku → „Importuj”), jeśli chce dopisać własne zasady domowe.
-Kompendium pojawia się po aktualizacji systemu i ponownym uruchomieniu świata.
+i w oknie ataku (SATS, odległość, lokacje) otwiera właściwą stronę.
 
-Dla twórców: treść jest w plikach Markdown `packs-src/rules/pl/*.md` (`# Dziennik {#klucz}`, `## Strona {#klucz}`,
-linki `[[walka/sats]]`). Paczkę `packs/rules` buduje `npm ci && node tools/build-packs.mjs` — przy wydaniu robi to GitHub sam.
+Dla twórców: treść jest w plikach Markdown `packs-src/rules/pl/*.md` (`# Rozdział {#klucz}`, `## Strona {#klucz}`,
+linki `[[walka/sats]]`, bloki HTML z klasami `r-…` — wzory, karty, schematy, ramki). Plik `rules/pl.json`, który czyta okno,
+buduje `npm ci && node tools/build-rules.mjs` — przy wydaniu robi to GitHub sam.
 Przed spakowaniem wydanie sprawdza też, czy system w ogóle startuje (`node tools/boot-check.mjs`: wczytanie modułów
 i rejestracja kart) — jeśli nie, wydanie nie powstaje.
 
