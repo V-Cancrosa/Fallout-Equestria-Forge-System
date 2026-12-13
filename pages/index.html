@@ -49,95 +49,281 @@
 <!-- ======================= 1. WROTA ======================= -->
 <section class="scene gate-scene" id="gate" data-name-en="The door" data-name-pl="Wrota" aria-labelledby="gate-title">
   <svg class="land" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g class="stars" fill="currentColor">
-      <circle cx="120" cy="80" r="1.6"/><circle cx="260" cy="150" r="1.2"/><circle cx="390" cy="60" r="1.8"/><circle cx="530" cy="120" r="1.1"/><circle cx="700" cy="40" r="1.5"/><circle cx="880" cy="95" r="1.2"/><circle cx="1010" cy="50" r="1.7"/><circle cx="1150" cy="130" r="1.2"/><circle cx="1290" cy="70" r="1.6"/><circle cx="1450" cy="140" r="1.3"/><circle cx="1540" cy="60" r="1.1"/><circle cx="60" cy="210" r="1.1"/><circle cx="1350" cy="220" r="1.2"/><circle cx="600" cy="230" r="1"/>
-    </g>
-    <!-- zniszczone miasto na horyzoncie -->
-    <g class="far" fill="none" stroke="currentColor" stroke-width="1.6">
-      <path d="M40 470 v-60 h30 v-25 h18 v85 M110 470 v-110 l20 -14 v124 M150 470 v-70 h40 v70 M205 470 v-140 h12 v-20 h6 v20 h12 v140 M250 470 v-55 l30 -20 v75 M300 470 v-90 h26 l-6 18 v72"/>
-      <path d="M1230 470 v-80 h22 v80 M1265 470 v-130 h30 v20 l-8 10 v100 M1310 470 v-60 h40 v60 M1365 470 v-150 l8 -18 l8 18 v150 M1395 470 v-70 h36 v-14 h10 v84 M1450 470 v-100 h24 v100 M1490 470 v-50 h50 v50"/>
-      <path d="M140 432 h20 M140 448 h20 M212 360 h10 M212 380 h10 M212 400 h10 M1272 370 h16 M1272 395 h16 M1272 420 h16 M1458 400 h8 M1458 420 h8" stroke-width="1"/>
-    </g>
-    <!-- wzgórza -->
-    <g fill="#010603" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M0 470 C120 440 220 455 340 430 C460 405 520 440 620 420 L980 420 C1080 440 1150 400 1260 430 C1380 455 1480 440 1600 460 V900 H0 Z"/>
-    </g>
-    <!-- grzbiet skalny ze Stajnią -->
-    <g class="rock" fill="#010603" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
-      <path d="M420 640 C460 520 520 440 600 380 C650 340 700 300 760 290 C800 282 830 300 870 290 C940 276 1000 330 1060 380 C1130 440 1170 520 1200 640 Z"/>
-    </g>
-    <g class="rock-lines" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55">
-      <path d="M520 470 l40 -20 30 10 M560 520 l50 -30 M1060 450 l40 20 M1020 410 l50 10 30 30 M700 320 l30 -10 40 8 M880 300 l40 10"/>
-    </g>
-    <!-- droga do wrót -->
-    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
-      <path d="M760 640 C740 700 640 780 520 900 M840 640 C860 700 960 780 1080 900"/>
-      <path d="M800 660 v18 M800 700 v24 M800 750 v34 M800 815 v50" stroke-width="3" opacity=".7"/>
-    </g>
-    <!-- drogowskaz -->
-    <g fill="#010603" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M1150 760 v-120 M1162 760 v-120"/>
-      <path d="M1100 620 h120 l14 18 -14 18 h-120 Z"/>
-      <text x="1162" y="644" class="sign-t" text-anchor="middle">STABLE</text>
-    </g>
-    <!-- suche drzewo -->
-    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-      <path d="M330 740 C335 680 330 640 345 590 M343 610 l-34 -30 M340 640 l40 -36 l14 -24 M345 590 l-10 -40 M336 680 l-30 -12"/>
-    </g>
-    <!-- krzaki i kamienie -->
-    <g fill="none" stroke="currentColor" stroke-width="1.8">
-      <path d="M200 820 c10 -20 30 -20 40 0 c10 -16 30 -10 34 6 M1300 860 c12 -24 36 -24 48 0 M600 700 c6 -10 20 -10 26 0 M980 720 c8 -14 24 -14 32 0"/>
-    </g>
-    <!-- rama wrót wpuszczona w skałę -->
-    <g fill="#010603" stroke="currentColor" stroke-width="3">
-      <circle cx="800" cy="520" r="136"/>
-      <circle cx="800" cy="520" r="122" stroke-width="1.4" opacity=".6"/>
-      <path d="M664 520 h-36 M936 520 h36 M800 384 v-30" stroke-width="5"/>
-    </g>
-    <!-- tunel za wrotami (widać, gdy się odtoczą) -->
-    <g class="tunnel">
-      <circle cx="800" cy="520" r="118" fill="url(#tunnelglow)"/>
-      <g fill="none" stroke="currentColor" stroke-width="1.6" opacity=".8">
-        <circle cx="800" cy="520" r="80"/><circle cx="800" cy="520" r="52"/><circle cx="800" cy="520" r="32"/>
-        <path d="M716 436 L778 498 M884 436 L822 498 M716 604 L778 542 M884 604 L822 542"/>
-      </g>
-    </g>
     <defs>
-      <radialGradient id="tunnelglow"><stop offset="0" stop-color="#c9ffd9"/><stop offset=".35" stop-color="#3cff7a" stop-opacity=".55"/><stop offset="1" stop-color="#010603"/></radialGradient>
-      <radialGradient id="boom"><stop offset="0" stop-color="#eafff0"/><stop offset=".3" stop-color="#3cff7a"/><stop offset="1" stop-color="#3cff7a" stop-opacity="0"/></radialGradient>
+      <!-- Główna poświata fosforowa (CRT Bloom) -->
+      <filter id="crt-glow" x="-25%" y="-25%" width="150%" height="150%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="blur-tight" />
+        <feGaussianBlur in="SourceGraphic" stdDeviation="11" result="blur-wide" />
+        <feMerge>
+          <feMergeNode in="blur-wide" />
+          <feMergeNode in="blur-tight" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+
+      <!-- Subtelniejsza poświata dla średniego planu -->
+      <filter id="crt-glow-soft" x="-15%" y="-15%" width="130%" height="130%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+
+      <!-- Poświata tunelu za wrotami -->
+      <radialGradient id="tunnelglow">
+        <stop offset="0" stop-color="#c9ffd9" />
+        <stop offset=".35" stop-color="#3cff7a" stop-opacity=".55" />
+        <stop offset="1" stop-color="#010603" />
+      </radialGradient>
+
+      <!-- Błysk / wybuch balefire na horyzoncie -->
+      <radialGradient id="boom">
+        <stop offset="0" stop-color="#eafff0" />
+        <stop offset=".3" stop-color="#3cff7a" />
+        <stop offset="1" stop-color="#3cff7a" stop-opacity="0" />
+      </radialGradient>
+
+      <!-- Wzór scanline'ów CRT -->
+      <pattern id="crt-scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="4" y2="0" stroke="#000000" stroke-width="1.6" opacity="0.35" />
+      </pattern>
+
+      <!-- Pojedynczy ząb przekładni wokół wrót (w układzie lokalnym środka wrót 800, 520) -->
+      <path id="gear-tooth" d="M-14 -146 L-10 -158 L10 -158 L14 -146" />
     </defs>
-    <!-- wybuch na horyzoncie -->
-    <g class="strike">
-    <g class="blast"><ellipse cx="260" cy="440" rx="240" ry="190" fill="url(#boom)"/></g>
-    <use class="bomb" href="#balefire" x="230" y="-200" width="60" height="150" color="#3cff7a"/>
+
+    <!-- Tło ekranu -->
+    <rect width="1600" height="900" fill="#030704" />
+
+    <!-- 1. NIEBO I GWIAZDY -->
+    <g class="stars" fill="#35e87e">
+      <circle cx="120" cy="80" r="1.6" opacity="0.6" />
+      <circle cx="260" cy="150" r="1.2" opacity="0.4" />
+      <circle cx="390" cy="60" r="1.8" opacity="0.7" />
+      <circle cx="530" cy="120" r="1.1" opacity="0.35" />
+      <circle cx="700" cy="40" r="1.5" opacity="0.55" />
+      <circle cx="880" cy="95" r="1.2" opacity="0.4" />
+      <circle cx="1010" cy="50" r="1.7" opacity="0.65" />
+      <circle cx="1150" cy="130" r="1.2" opacity="0.4" />
+      <circle cx="1290" cy="70" r="1.6" opacity="0.6" />
+      <circle cx="1450" cy="140" r="1.3" opacity="0.45" />
+      <circle cx="1540" cy="60" r="1.1" opacity="0.35" />
+      <circle cx="60" cy="210" r="1.1" opacity="0.3" />
+      <circle cx="1350" cy="220" r="1.2" opacity="0.35" />
+      <circle cx="600" cy="230" r="1" opacity="0.3" />
     </g>
-    <!-- same wrota: przycisk -->
-    <a class="door" href="#terminal" aria-labelledby="door-label">
-      <title id="door-label">Open the Stable door / Otwórz wrota Stajni</title>
-      <g class="door-leaf">
-        <g fill="#021208" stroke="currentColor" stroke-width="3.2">
-          <path d="M800 402 l14 2 4 -14 h-36 l4 14 Z" transform="rotate(0 800 520)"/>
-          <path d="M800 402 l14 2 4 -14 h-36 l4 14 Z" transform="rotate(36 800 520)"/>
-          <path d="M800 402 l14 2 4 -14 h-36 l4 14 Z" transform="rotate(72 800 520)"/>
-          <path d="M800 402 l14 2 4 -14 h-36 l4 14 Z" transform="rotate(108 800 520)"/>
-          <path d="M800 402 l14 2 4 -14 h-36 l4 14 Z" transform="rotate(144 800 520)"/>
-          <path d="M800 402 l14 2 4 -14 h-36 l4 14 Z" transform="rotate(180 800 520)"/>
-          <path d="M800 402 l14 2 4 -14 h-36 l4 14 Z" transform="rotate(216 800 520)"/>
-          <path d="M800 402 l14 2 4 -14 h-36 l4 14 Z" transform="rotate(252 800 520)"/>
-          <path d="M800 402 l14 2 4 -14 h-36 l4 14 Z" transform="rotate(288 800 520)"/>
-          <path d="M800 402 l14 2 4 -14 h-36 l4 14 Z" transform="rotate(324 800 520)"/>
-          <circle cx="800" cy="520" r="118"/>
-        </g>
-        <g fill="none" stroke="currentColor">
-          <circle cx="800" cy="520" r="100" stroke-width="1.6"/>
-          <circle cx="800" cy="520" r="92" stroke-width="1" stroke-dasharray="3 7"/>
-          <path d="M712 520 h-14 M888 520 h14 M800 432 v-14 M800 608 v14" stroke-width="3"/>
-        </g>
-        <use href="#stabletec" x="742" y="448" width="116" height="116" color="#3cff7a"/>
-        <text class="door-t" x="800" y="590" text-anchor="middle">STABLE-TEC</text>
+
+    <!-- 2. DALEKI PLAN: HORYZONT I RUINY MIAST -->
+    <g class="far-horizon" stroke="#2ee578" fill="none" stroke-width="1.3" opacity="0.42">
+      <path d="M0 465 Q280 400 560 425 M1040 425 Q1320 400 1600 460" />
+
+      <!-- Lewa panorama ruin -->
+      <g class="city-left">
+        <path d="M40 458 L40 405 L70 405 L70 452" />
+        <path d="M70 452 L70 375 L88 375 L88 450" />
+        <path d="M110 447 L110 345 L130 330 L130 444" />
+        <path d="M148 442 L148 392 L188 392 L188 438" />
+        <path d="M206 436 L206 312 L234 312 L234 433" />
+        <path d="M216 312 L216 290 L224 290 L224 312" />
+        <line x1="220" y1="290" x2="220" y2="274" />
+        <rect x="213" y="328" width="6" height="8" />
+        <rect x="223" y="346" width="6" height="8" />
+        <rect x="213" y="368" width="6" height="8" />
+        <path d="M250 432 L250 405 L280 388 L280 429" />
+        <path d="M300 427 L300 372 L326 372 L320 395 L320 425" />
       </g>
-    </a>
+
+      <!-- Prawa panorama ruin -->
+      <g class="city-right">
+        <path d="M1230 422 L1230 382 L1252 382 L1252 424" />
+        <path d="M1266 425 L1266 325 L1292 325 L1286 355 L1286 427" />
+        <path d="M1310 429 L1310 392 L1348 392 L1348 433" />
+        <path d="M1364 434 L1367 302 L1374 282 L1381 302 L1384 436" />
+        <line x1="1374" y1="322" x2="1374" y2="395" stroke-dasharray="4 6" />
+        <path d="M1398 438 L1398 394 L1436 394 L1436 376 L1444 376 L1444 442" />
+        <path d="M1452 443 L1452 358 L1476 358 L1476 446" />
+        <path d="M1492 448 L1492 412 L1524 412 L1524 452" />
+      </g>
+    </g>
+
+    <!-- UDERZENIE / BALEFIRE NA HORYZONCIE -->
+    <g class="strike">
+      <g class="blast">
+        <ellipse cx="260" cy="440" rx="240" ry="190" fill="url(#boom)" />
+      </g>
+      <use class="bomb" href="#balefire" x="230" y="-200" width="60" height="150" color="#3cff7a" />
+    </g>
+
+    <!-- 3. ŚREDNI PLAN: WZGÓRZE / KOPIEC STAJNI -->
+    <g class="stable-mound" filter="url(#crt-glow-soft)">
+      <path
+        d="M420 665 C485 480, 620 295, 760 268 C788 263, 818 275, 845 268 C975 245, 1125 435, 1195 665 Z"
+        fill="#030704"
+        stroke="#2ee578"
+        stroke-width="2"
+      />
+      <g stroke="#2ee578" fill="none" stroke-width="1.2" opacity="0.45">
+        <path d="M725 292 Q755 296 772 302" />
+        <path d="M885 282 Q912 287 930 294" />
+        <path d="M610 495 Q590 505 572 518" />
+        <path d="M1015 405 Q1045 412 1072 422" />
+        <path d="M510 585 Q540 578 565 588" />
+        <path d="M1085 555 Q1115 562 1142 575" />
+      </g>
+    </g>
+
+    <!-- 4. DROGA DO WRÓT -->
+    <g class="road" stroke="#2ee578" fill="none">
+      <path d="M735 678 Q685 775 585 865" stroke-width="1.8" opacity="0.75" />
+      <path d="M865 678 Q915 775 1015 865" stroke-width="1.8" opacity="0.75" />
+      <line x1="800" y1="695" x2="800" y2="855" stroke-width="1.8" stroke-dasharray="18 22" opacity="0.6" />
+      <path d="M695 795 L718 804 L710 818" stroke-width="1" opacity="0.35" />
+      <path d="M895 765 L876 774" stroke-width="1" opacity="0.35" />
+    </g>
+
+    <!-- 5. ELEMENTY PIERWSZEGO PLANU (DRZEWO, KAMIENIE, DROGOWSKAZ) -->
+    <g class="foreground-props" stroke="#2ee578" fill="none" filter="url(#crt-glow-soft)">
+      <g class="dead-tree" stroke-width="1.8" opacity="0.8">
+        <path d="M330 780 L335 665 L344 595 L335 550" />
+        <path d="M336 660 L385 620 L394 598" />
+        <path d="M342 612 L308 582" />
+        <path d="M334 712 L305 702" />
+      </g>
+
+      <path d="M202 864 Q216 846 230 864" stroke-width="1.4" opacity="0.55" />
+      <path d="M242 864 Q252 854 262 864" stroke-width="1.4" opacity="0.55" />
+      <path d="M600 735 Q614 718 628 735" stroke-width="1.5" opacity="0.65" />
+      <path d="M980 755 Q996 736 1012 755" stroke-width="1.5" opacity="0.65" />
+
+      <g class="stable-sign" transform="translate(1105, 642)">
+        <line x1="48" y1="44" x2="48" y2="158" stroke-width="1.8" opacity="0.8" />
+        <line x1="60" y1="44" x2="60" y2="158" stroke-width="1.8" opacity="0.8" />
+        <polygon
+          points="0,0 116,0 136,21 116,42 0,42"
+          fill="#030704"
+          stroke="#2ee578"
+          stroke-width="2"
+        />
+        <text
+          x="62"
+          y="26"
+          class="sign-t"
+          fill="#35e87e"
+          stroke="none"
+          font-family="'Share Tech Mono', 'Courier New', monospace"
+          font-size="16"
+          letter-spacing="3"
+          text-anchor="middle"
+        >STABLE</text>
+      </g>
+    </g>
+
+    <!-- 6. GŁÓWNY OBIEKT: WROTA STABLE-TEC + TUNEL ZA WROTAMI -->
+    <g class="stable-door" transform="translate(800, 528)" filter="url(#crt-glow)">
+      <!-- Tło wycinające linie za drzwiami -->
+      <circle r="154" fill="#030704" />
+
+      <!-- Zewnętrzna rama wpuszczona w skałę -->
+      <g class="door-frame" stroke="#35e87e" fill="#030704">
+        <circle r="154" stroke-width="2.6" />
+        <circle r="138" stroke-width="1.4" opacity="0.6" />
+        <line x1="0" y1="-156" x2="0" y2="-186" stroke-width="3" />
+        <line x1="-156" y1="0" x2="-186" y2="0" stroke-width="3" />
+        <line x1="156" y1="0" x2="186" y2="0" stroke-width="3" />
+        <line x1="-122" y1="-122" x2="-130" y2="-130" stroke-width="1.4" opacity="0.6" />
+        <line x1="122" y1="-122" x2="130" y2="-130" stroke-width="1.4" opacity="0.6" />
+        <line x1="-122" y1="122" x2="-130" y2="130" stroke-width="1.4" opacity="0.6" />
+        <line x1="122" y1="122" x2="130" y2="130" stroke-width="1.4" opacity="0.6" />
+      </g>
+
+      <!-- Tunel za wrotami (widoczny, gdy skrzydło się odtoczy) -->
+      <g class="tunnel">
+        <circle r="130" fill="url(#tunnelglow)" />
+        <g fill="none" stroke="#35e87e" stroke-width="1.6" opacity="0.82">
+          <circle r="106" opacity="0.45" />
+          <circle r="84" />
+          <circle r="56" />
+          <circle r="34" />
+          <circle r="16" opacity="0.6" />
+          <path d="M-84 -84 L-24 -24 M84 -84 L24 -24 M-84 84 L-24 24 M84 84 L24 24" />
+        </g>
+      </g>
+
+      <!-- Ruchome skrzydło wrót (przycisk wejścia do terminala) -->
+      <a class="door" href="#terminal" aria-labelledby="door-label">
+        <title id="door-label">Open the Stable door / Otwórz wrota Stajni</title>
+        <g class="door-leaf">
+          <g class="door-gear-ring" fill="#021208" stroke="#35e87e" stroke-width="2.6">
+            <circle r="146" stroke-width="1.8" />
+            <circle r="130" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.65" />
+
+            <!-- 12 symetrycznych zębów -->
+            <g stroke-width="2" fill="none">
+              <use href="#gear-tooth" transform="rotate(0)" />
+              <use href="#gear-tooth" transform="rotate(30)" />
+              <use href="#gear-tooth" transform="rotate(60)" />
+              <use href="#gear-tooth" transform="rotate(90)" />
+              <use href="#gear-tooth" transform="rotate(120)" />
+              <use href="#gear-tooth" transform="rotate(150)" />
+              <use href="#gear-tooth" transform="rotate(180)" />
+              <use href="#gear-tooth" transform="rotate(210)" />
+              <use href="#gear-tooth" transform="rotate(240)" />
+              <use href="#gear-tooth" transform="rotate(270)" />
+              <use href="#gear-tooth" transform="rotate(300)" />
+              <use href="#gear-tooth" transform="rotate(330)" />
+            </g>
+          </g>
+
+          <g class="door-core" stroke="#35e87e" fill="none">
+            <circle r="112" stroke-width="2" />
+            <circle r="98" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.75" />
+
+            <!-- Podkowa z kołem zębatym Stable-Tec -->
+            <g class="stable-emblem" transform="translate(0, -14)">
+              <path
+                d="M-34 26 L-34 4 A34 34 0 1 1 34 4 L34 26 L22 26 L22 4 A22 22 0 1 0 -22 4 L-22 26 Z"
+                stroke-width="2.4"
+              />
+              <circle cx="-28" cy="18" r="1.4" fill="#35e87e" />
+              <circle cx="-28" cy="6" r="1.4" fill="#35e87e" />
+              <circle cx="28" cy="18" r="1.4" fill="#35e87e" />
+              <circle cx="28" cy="6" r="1.4" fill="#35e87e" />
+
+              <g transform="translate(0, 4)">
+                <circle r="14" stroke-width="2.2" />
+                <circle r="6" stroke-width="1.8" />
+                <line x1="0" y1="-14" x2="0" y2="-20" stroke-width="2.4" />
+                <line x1="0" y1="14" x2="0" y2="20" stroke-width="2.4" />
+                <line x1="-14" y1="0" x2="-20" y2="0" stroke-width="2.4" />
+                <line x1="14" y1="0" x2="20" y2="0" stroke-width="2.4" />
+                <line x1="-10" y1="-10" x2="-14" y2="-14" stroke-width="2.4" />
+                <line x1="10" y1="-10" x2="14" y2="-14" stroke-width="2.4" />
+                <line x1="-10" y1="10" x2="-14" y2="14" stroke-width="2.4" />
+                <line x1="10" y1="10" x2="14" y2="14" stroke-width="2.4" />
+              </g>
+            </g>
+
+            <text
+              x="0"
+              y="78"
+              class="door-t"
+              fill="#35e87e"
+              stroke="none"
+              font-family="'Share Tech Mono', 'Courier New', monospace"
+              font-size="13"
+              letter-spacing="3.5"
+              text-anchor="middle"
+            >STABLE-TEC</text>
+          </g>
+        </g>
+      </a>
+    </g>
+
+    <!-- 7. NAKŁADKA SCANLINES CRT NA CAŁĄ SCENĘ -->
+    <rect width="1600" height="900" fill="url(#crt-scanlines)" pointer-events="none" />
   </svg>
+
   <div class="gate-text">
     <p class="kicker"><span data-l="en">Foundry VTT · fan system</span><span data-l="pl">Foundry VTT · system fanowski</span></p>
     <h1 id="gate-title">Fallout: Equestria <span>RPG</span></h1>
@@ -146,7 +332,6 @@
   <a class="gate-skip" href="#map"><span data-l="en">Skip to the map</span><span data-l="pl">Od razu do mapy</span> ▸</a>
   <div class="flash" aria-hidden="true"></div>
 </section>
-
 <!-- ======================= 2. MAPA ======================= -->
 <section class="scene map-scene" id="map" data-name-en="Stable map" data-name-pl="Mapa Stajni" aria-label="Stable map / Mapa Stajni">
   <h2 class="map-title"><svg aria-hidden="true"><use href="#stabletec"/></svg> <span data-l="en">Stable directory</span><span data-l="pl">Plan Stajni</span></h2>
