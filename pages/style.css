@@ -53,42 +53,109 @@ body[data-scene="map"] .lbl-map { display: none; } body[data-scene="map"] .lbl-g
 .sign-t { font: 22px var(--crt); fill: currentColor; stroke: none; letter-spacing: 3px; }
 .door-t { font: 17px var(--crt); fill: currentColor; letter-spacing: 4px; }
 .stars circle { animation: twinkle 3s ease-in-out infinite; }
-.stars circle:nth-child(3n) { animation-delay: -1s; } .stars circle:nth-child(3n+1) { animation-delay: -2s; }
+.stars circle:nth-child(3n) { animation-delay: -1s; }
+.stars circle:nth-child(3n+1) { animation-delay: -2s; }
 @keyframes twinkle { 50% { opacity: .3; } }
+
 .door { cursor: pointer; outline: none; }
-.door-leaf { transform-box: view-box; transform-origin: 800px 520px; transition: transform .5s cubic-bezier(.3,.7,.4,1); }
-.door:hover .door-leaf, .door:focus-visible .door-leaf { transform: translateX(26px) rotate(14deg); }
+.door-leaf {
+  transform-box: view-box;
+  transform-origin: 800px 520px;
+  transition: transform .5s cubic-bezier(.3,.7,.4,1);
+}
+.door:hover .door-leaf,
+.door:focus-visible .door-leaf { transform: translateX(26px) rotate(14deg); }
 .door:focus-visible circle { stroke-dasharray: 6 4; }
 .door:active .door-leaf { transform: translateX(34px) rotate(20deg); }
-.tunnel { opacity: .15; transition: opacity .6s; }
-.door:hover ~ .tunnel, .gate-scene:has(.door:hover) .tunnel { opacity: .6; }
+
+.tunnel { opacity: .15; transition: opacity .6s ease; }
+.gate-scene:has(.door:hover) .tunnel,
+.gate-scene:has(.door:focus-visible) .tunnel { opacity: .6; }
+
 .blast { opacity: 0; transform-box: view-box; transform-origin: 260px 440px; }
 .bomb { transform-box: view-box; transform-origin: 260px -125px; opacity: 0; }
+
 .gate-text { position: absolute; top: max(3.2rem, 7vh); left: 0; right: 0; text-align: center; pointer-events: none; text-shadow: var(--glow); }
 .kicker { margin: 0; font: clamp(1rem, 2.6vw, 1.3rem) var(--crt); letter-spacing: .2em; text-transform: uppercase; color: var(--g-mid); }
 .gate-text h1 { margin: .1rem 0 0; padding: 0 .5rem; font: clamp(1.9rem, 8vw, 5rem)/.95 var(--crt); letter-spacing: .06em; text-transform: uppercase; }
 .gate-text h1 span { color: var(--g-mid); }
-.gate-hint { position: absolute; left: 0; right: 0; bottom: calc(3.4rem + 6vh); margin: 0; text-align: center; font: clamp(1.1rem, 2.6vw, 1.5rem) var(--crt); letter-spacing: .2em; text-transform: uppercase; text-shadow: var(--glow); animation: blink 1.4s steps(2) infinite; pointer-events: none; }
+
+.gate-hint {
+  position: absolute; left: 0; right: 0; bottom: calc(3.4rem + 6vh); margin: 0;
+  text-align: center; font: clamp(1.1rem, 2.6vw, 1.5rem) var(--crt); letter-spacing: .2em;
+  text-transform: uppercase; text-shadow: var(--glow); animation: blink 1.4s steps(2) infinite;
+  pointer-events: none;
+}
 @keyframes blink { 50% { opacity: .25; } }
-.gate-skip { position: absolute; right: .8rem; bottom: 2.6rem; font: 1rem var(--crt); letter-spacing: .1em; text-transform: uppercase; color: var(--g-dim); text-decoration: none; }
+
+.gate-skip {
+  position: absolute; right: .8rem; bottom: 2.6rem; font: 1rem var(--crt);
+  letter-spacing: .1em; text-transform: uppercase; color: var(--g-dim); text-decoration: none;
+}
 .gate-skip:hover { color: var(--g); }
-.flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 16% 49%, #f2fff5, #3cff7a 30%, #0d4220 75%); mix-blend-mode: screen; }
+
+.flash {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 16% 49%, #f2fff5, #3cff7a 30%, #0d4220 75%);
+  mix-blend-mode: screen;
+}
 
 /* animacja otwarcia: bomba spada, błysk, wrota się odtaczają, kamera wjeżdża w tunel */
-.gate-scene.opening .gate-hint, .gate-scene.opening .gate-skip { opacity: 0; animation: none; }
+.gate-scene.opening .gate-hint,
+.gate-scene.opening .gate-skip { opacity: 0; animation: none; pointer-events: none; }
+.gate-scene.opening .door { pointer-events: none; }
+.gate-scene.opening .door-leaf { transition: none; animation: roll 1s 1.25s cubic-bezier(.5,0,.3,1) forwards; }
 .gate-scene.opening .bomb { animation: fall .9s cubic-bezier(.5,0,1,.6) forwards; }
 .gate-scene.opening .blast { animation: blast 1.4s .85s ease-out forwards; }
 .gate-scene.opening .flash { animation: flash 1s .85s ease-out forwards; }
-.gate-scene.opening .door-leaf { animation: roll 1s 1.25s cubic-bezier(.5,0,.3,1) forwards; }
 .gate-scene.opening .tunnel { opacity: 1; transition-delay: 1.3s; }
 .gate-scene.opening .land { animation: shake .5s .9s linear, dive 1s 2.15s cubic-bezier(.6,0,.9,.4) forwards; }
 .gate-scene.opening .gate-text { transition: opacity .4s 2s; opacity: 0; }
-@keyframes fall { 0% { opacity: 1; transform: translateY(0) rotate(-8deg); } 96% { opacity: 1; } 100% { opacity: 0; transform: translateY(640px) rotate(4deg) scale(.7); } }
-@keyframes blast { 0% { opacity: 0; transform: scale(.1); } 25% { opacity: 1; } 100% { opacity: .0; transform: scale(1.6); } }
-@keyframes flash { 0% { opacity: 0; } 12% { opacity: .9; } 100% { opacity: 0; } }
-@keyframes roll { to { transform: translateX(280px) rotate(150deg); } }
-@keyframes shake { 20% { translate: -6px 3px; } 40% { translate: 5px -4px; } 60% { translate: -3px 2px; } 80% { translate: 2px -1px; } }
-@keyframes dive { to { transform: scale(9); opacity: 0; } }
+
+@keyframes fall {
+  0% { opacity: 1; transform: translateY(0) rotate(-8deg); }
+  96% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(640px) rotate(4deg) scale(.7); }
+}
+@keyframes blast {
+  0% { opacity: 0; transform: scale(.1); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+@keyframes flash {
+  0% { opacity: 0; }
+  12% { opacity: .9; }
+  100% { opacity: 0; }
+}
+@keyframes roll {
+  to { transform: translateX(280px) rotate(150deg); }
+}
+@keyframes shake {
+  20% { translate: -6px 3px; }
+  40% { translate: 5px -4px; }
+  60% { translate: -3px 2px; }
+  80% { translate: 2px -1px; }
+}
+@keyframes dive {
+  to { transform: scale(9); opacity: 0; }
+}
+
+/* „ogranicz ruch” — natychmiastowe przejścia bez animacji */
+@media (prefers-reduced-motion: reduce) {
+  .gate-scene,
+  .gate-scene *,
+  .gate-scene *::before,
+  .gate-scene *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .gate-scene.opening .tunnel { opacity: 1; }
+  .gate-scene.opening .door-leaf { transform: translateX(280px) rotate(150deg); }
+  .gate-scene.opening .gate-text,
+  .gate-scene.opening .gate-hint,
+  .gate-scene.opening .gate-skip { opacity: 0; }
+}
 
 /* ---------- 2. mapa ---------- */
 .map-scene { display: flex; flex-direction: column; align-items: center; padding: 3rem .6rem 2.6rem; }
