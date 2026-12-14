@@ -10,6 +10,7 @@ import { registerCyberSettings, registerCyberHooks } from "./cyber.mjs";
 import { registerPermissionSettings, registerPermissionHooks } from "./permissions.mjs";
 import { registerShadowHooks } from "./shadow.mjs";
 import { registerMagicHooks } from "./magic.mjs";
+import { registerHotbar, runAction } from "./hotbar.mjs";
 import { FoeActorSheet, FoeCreatureSheet, FoeItemSheet } from "./sheets.mjs";
 import { registerCombatHooks } from "./attack.mjs";
 import { openCreator } from "./creator.mjs";
@@ -96,6 +97,7 @@ Hooks.once("init", () => {
   registerCombatHooks();
   registerTrackerHooks();
   registerMagicHooks();
+  registerHotbar();
   registerTrackerSettings();
   registerWeatherSettings();
   registerCalendarSettings();
@@ -165,7 +167,7 @@ Hooks.once("init", () => {
   registerFxStatusSettings();
   registerFxStatusHooks();
   registerVersionCheck();
-  game.foe = { openCatalog, setWeather, applyCalendar, openScreen, shareScreen, closeScreen: closeShared, screenPicker };
+  game.foe = { runAction, openCatalog, setWeather, applyCalendar, openScreen, shareScreen, closeScreen: closeShared, screenPicker };
 });
 
 /** Tłumaczenia Foundry wczytane: ustawienia, typy i etykiety kart w języku gracza. */

@@ -49,6 +49,7 @@ import { t, tn, N_, tmap, isPL } from "./i18n.mjs";
 import { onPortrait } from "./portrait.mjs";
 import { magicHex, customMagic } from "./fx-data.mjs";
 import { rollLockpick } from "./doors.mjs";
+import { enableHotbarDrag } from "./hotbar.mjs";
 import { spendLuckDialog } from "./luck.mjs";
 import { eatItem, eatLabel, survivalNote, survivalRows } from "./survival.mjs";
 import { openWaterDialog, waterLabel } from "./water.mjs";
@@ -847,6 +848,8 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     applyAccent(this.element, this.document, skin);
     // obudowa PipBucka zamiast zwykłego okna (tylko z założonym PipBuckiem)
     applyCasing(this, this.document);
+    // pasek makr: broń, zaklęcia, przedmioty, umiejętności i atrybuty można przeciągnąć (hotbar.mjs)
+    enableHotbarDrag(this.element, this.document);
     this.element.querySelector("[data-foe-skin-editor]")?.addEventListener("click", ev => { ev.preventDefault(); openSkinEditor(); });
     this.element.querySelector("input[data-foe-sheetfx]")?.addEventListener("change", ev => {
       ev.stopPropagation();
