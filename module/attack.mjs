@@ -1,7 +1,7 @@
 import { rulesOn } from "./almanac.mjs";
 import { SKILLS } from "./data.mjs";
 import { heldByTK, tkOf, knowsTK } from "./tk.mjs";
-import { tkVolley, tkSpells, throwActions } from "./tk-data.mjs";
+import { tkVolley, tkSpells, throwActions, tkThrowClass, TK_HEAVY_STRAIN } from "./tk-data.mjs";
 import { rollContext } from "./effects.mjs";
 import { promptMfd, rollTest, rollDamage, locationName, stepIndex } from "./rolls.mjs";
 import { areasOf, areaLabels } from "./bestiary.mjs";
@@ -113,10 +113,12 @@ export async function attackWithWeapon(actor, item, { spell = null, volley = nul
   // broń biała trzymana telekinezą: przełącznik Melee ↔ rzut telekinezą (Explosives) w tym samym oknie
   const tkMode = !spell && !volley && !vehicle && !w.consumable && isClose({ skill: w.skill }) && (tkThrow || heldByTK(actor, item));
   const tkThr = tkMode ? tkOf(actor) : null;
-  const throwNo = tkMode && !tkThrow ? (!tkThr.canThrow ? t("INT below 4") : (Number(w.weight) || 0) < tkThr.throwLimit ? "" : t("too heavy (under {l} lb)", { l: Math.round(tkThr.throwLimit * 10) / 10 })) : "";
+  const thrClass = tkMode ? tkThrowClass(w.weight, tkThr, tkHeavyOn()) : null;
+  const throwNo = tkMode && !tkThrow ? (!tkThr.canThrow ? t("INT below 4") : thrClass ? "" : tkHeavyOn() ? t("too heavy (up to {l} lb)", { l: Math.round(tkThr.lift * 10) / 10 }) : t("too heavy (under {l} lb)", { l: Math.round(tkThr.throwLimit * 10) / 10 })) : "";
+  const heavyNote = thrClass === "heavy" ? ` (+${TK_HEAVY_STRAIN} ${t("strain")})` : "";
   const modeHtml = tkMode ? `<label class="atk-row">${t("Attack")} <select name="tkmode">
       <option value="melee" ${tkThrow ? "" : "selected"}>${esc(SKILLS[w.skill]?.label ?? w.skill)}</option>
-      <option value="throw" ${tkThrow ? "selected" : ""} ${throwNo ? "disabled" : ""}>${t("Throw with telekinesis (Explosives)")}${throwNo ? ` — ${esc(throwNo)}` : ""}</option>
+      <option value="throw" ${tkThrow ? "selected" : ""} ${throwNo ? "disabled" : ""}>${t("Throw with telekinesis (Explosives)")}${throwNo ? ` — ${esc(throwNo)}` : heavyNote}</option>
     </select></label>` : "";
   let switchMode = false;
   const extraHtml = `
@@ -471,6 +473,8 @@ export async function fireTKVolley(actor) {
 }
 
 /** Zasada rzutu telekinezą (ustawienie świata): "single" — strain + Explosives, "book" — najpierw Magic, potem Explosives. */
+/** Zasada domowa: rzut telekinezą rzeczy od ¼ do całego udźwigu za +1 strain (ustawienie świata). */
+const tkHeavyOn = () => { try { return game.settings.get("foe-rpg", "tkHeavyThrow") === true; } catch { return false; } };
 const tkThrowRule = () => { try { return game.settings.get("foe-rpg", "tkThrowRule") === "book" ? "book" : "single"; } catch { return "single"; } };
 
 /**
@@ -484,7 +488,11 @@ export async function throwWeaponTK(actor, item) {
   const p = tkOf(actor);
   if (!p.canThrow) return warn(t("{name}: INT below 4 — telekinesis can't throw anything.", { name: actor.name }));
   const wt = Number(item.system.weight) || 0;
-  if (!(wt < p.throwLimit)) return warn(t("{name}: too heavy to throw with telekinesis — under {l} lb only (¼ of the lift).", { name: item.name, l: Math.round(p.throwLimit * 10) / 10 }));
+  const cls = tkThrowClass(wt, p, tkHeavyOn());
+  if (!cls) return tkHeavyOn()
+    ? warn(t("{name}: too heavy to throw with telekinesis — up to {l} lb (the whole lift).", { name: item.name, l: Math.round(p.lift * 10) / 10 }))
+    : warn(t("{name}: too heavy to throw with telekinesis — under {l} lb only (¼ of the lift).", { name: item.name, l: Math.round(p.throwLimit * 10) / 10 }));
+  const extra = cls === "heavy" ? TK_HEAVY_STRAIN : 0;
   const spell = actor.items.find(i => i.type === "spell" && /^(telekinesis|telekineza)\b/i.test(i.name))
     ?? actor.items.find(i => i.type === "spell" && /telekine/i.test(i.name));
   const cost = Math.max(1, Number(spell?.system?.cost) || 1);
@@ -496,15 +504,19 @@ export async function throwWeaponTK(actor, item) {
     if (!cast) return null;
     const ok = cast.getFlag?.("foe-rpg", "spell")?.fx?.cast ?? cast.flags?.["foe-rpg"]?.spell?.fx?.cast;
     if (!ok) return ui.notifications.info(t("{name}: the telekinesis failed — nothing is thrown.", { name: actor.name }));
-    return finishThrow(actor, item, target, null);
+    return finishThrow(actor, item, target, extra ? payStrain(actor, extra) : null);
   }
-  const pay = async () => {
+  return finishThrow(actor, item, target, payStrain(actor, cost + extra));
+}
+
+/** Zapłata strainu przy zatwierdzeniu rzutu telekinezą; brak — ostrzeżenie i nic się nie dzieje. */
+function payStrain(actor, cost) {
+  return async () => {
     const pool = Number(actor.system.resources?.strain?.value) || 0;
     if (pool < cost) { warn(t("{name}: not enough strain for telekinesis ({p}/{c}). Cast Telekinesis from the Magic tab instead.", { name: actor.name, p: pool, c: cost })); return false; }
     await actor.update({ "system.resources.strain.value": pool - cost });
     return true;
   };
-  return finishThrow(actor, item, target, pay);
 }
 
 async function finishThrow(actor, item, target, onConfirm) {

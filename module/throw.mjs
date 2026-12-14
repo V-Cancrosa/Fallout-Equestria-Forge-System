@@ -38,6 +38,7 @@ export function throwInfo(actor, item, qty = 1, tk = false) {
   const weight = item ? (Number(item.system?.weight) || 0) * (stacks(item) ? Math.max(1, Number(qty) || 1) : 1) : 0;
   return throwProfile({
     str: a.str?.total ?? 0, int: a.int?.total ?? 0, weight, tk: !!tk && knowsTK(actor), lift: tk ? tkOf(actor).lift : null,
+    heavyOk: (() => { try { return game.settings.get(F, "tkHeavyThrow") === true; } catch { return false; } })(),
     heave: hasFeature(actor, /^heave,?\s*ho/i), oops: hasFeature(actor, /^oops/i)
   });
 }
@@ -66,6 +67,7 @@ export async function throwItem(source, { item = null, caps = 0, qty = 1, target
   const extraHtml = `
     <div class="atk-info">
       <div>${esc(label)} → <b>${esc(target.name)}</b> · ${target.dist} ft · ${t("range increment {n} ft", { n: prof.inc })}${tk ? ` (${t("telekinesis")})` : ""}</div>
+      ${prof.heavy ? `<div>${t("Heavy telekinesis throw (house rule): +{n} strain.", { n: 1 })}</div>` : ""}
       <div>${t("Success — the target catches it; failure — it falls next to the target, 5 ft further for each missing MFD step.")}</div>
     </div>
     <label class="atk-row">${t("Distance")} <select name="range">${bands.map(b => `<option value="${b.steps}" ${-b.steps === steps ? "selected" : ""}>${b.label}${b.steps ? ` (${b.steps} ${t("st.")})` : ""}</option>`).join("")}</select></label>`;
@@ -79,6 +81,11 @@ export async function throwItem(source, { item = null, caps = 0, qty = 1, target
     }
   });
   if (!r) return null;
+  if (prof.heavy) {
+    const pool = Number(source.system.resources?.strain?.value) || 0;
+    if (pool < 1) return warn(t("{name}: not enough strain for a heavy telekinesis throw ({p}/{c}).", { name: source.name, p: pool, c: 1 }));
+    await source.update({ "system.resources.strain.value": pool - 1 });
+  }
   const { extra, ...roll } = r;
   const throwing = {
     id: foundry.utils.randomID(), from: source.uuid, to: target.uuid, token: target.token, toName: target.name,
