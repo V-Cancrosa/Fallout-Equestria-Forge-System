@@ -28,6 +28,7 @@ export const ALMANAC_RULES = {
   pipbuckGadgets: false,             // SATS i licznik Geigera tylko z PipBuckiem — zasada domowa
   overloadRule: "book",              // przeciążenie stopniami — zasada domowa; podręcznik: −5 ft na każde 10 lb (s. 438)
   tkThrowRule: "book",               // rzut telekinezą jednym rzutem — zasada domowa; podręcznik: Magic, potem Explosives (s. 252)
+  tkHeavyThrow: false,               // rzut telekinezą rzeczy od ¼ do całego udźwigu za +1 strain — zasada domowa
   powerArmorUntrainedAgi: 0,         // dodatkowa kara AGI bez szkolenia — zasada domowa
   terminalMinigame: false,           // minigra hakowania jak w grach Fallout
   pinkCorrode: false, pinkFuse: false, pinkVariable: false, pinkResist: false, pinkScream: false, pinkAlicorns: false   // Project Horizons

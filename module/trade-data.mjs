@@ -61,11 +61,12 @@ export function isAdjacent(a, b, grid, elevation = [0, 0]) {
  * Rzut przedmiotem: { ok, inc, max, limit, light, reason }.
  *   str / int — atrybuty rzucającego, weight — waga rzucanej rzeczy (razem z ilością),
  *   heave — Heave, Ho! (+5 ft), oops — Oops! (−5 ft), tk — rzut telekinezą (jednorożec), lift — udźwig telekinezy
- *   (domyślnie 2×INT; Mighty Telekinesis więcej — tk-data.mjs).
+ *   (domyślnie 2×INT; Mighty Telekinesis więcej — tk-data.mjs), heavyOk — zasada domowa: telekinezą też rzeczy od ¼
+ *   do całego udźwigu (zwykły przedział, +1 strain — wynik ma wtedy heavy: true).
  */
-export function throwProfile({ str = 0, int = 0, weight = 0, heave = false, oops = false, tk = false, lift = null } = {}) {
+export function throwProfile({ str = 0, int = 0, weight = 0, heave = false, oops = false, tk = false, lift = null, heavyOk = false } = {}) {
   const w = Math.max(0, Number(weight) || 0);
-  let inc, limit, light;
+  let inc, limit, light, heavy = false;
   if (tk) {
     // udźwig telekinezy: 2×INT, z Mighty Telekinesis więcej (tk-data.mjs)
     const cap = lift ?? 2 * (Number(int) || 0);
@@ -73,6 +74,7 @@ export function throwProfile({ str = 0, int = 0, weight = 0, heave = false, oops
     light = w < cap / 8;
     inc = Math.floor((Number(int) || 0) / 4) * 5 * (light ? 2 : 1);
     if (!inc) return { ok: false, inc: 0, max: 0, limit, light, reason: t("telekinesis too weak (INT below 4) — you can't throw anything with it") };
+    if (heavyOk && !(w < limit) && w <= cap) { heavy = true; limit = Infinity; }
   } else {
     const s = Number(str) || 0;
     limit = Math.floor(s / 2);
@@ -84,7 +86,7 @@ export function throwProfile({ str = 0, int = 0, weight = 0, heave = false, oops
   }
   if (heave) inc += 5;
   if (oops) inc = Math.max(5, inc - 5);
-  return { ok: true, inc, max: 4 * inc, limit, light, reason: "" };
+  return { ok: true, inc, max: 4 * inc, limit, light, heavy, reason: "" };
 }
 
 const fmt = n => (isPL() ? String(Math.round(n * 100) / 100).replace(".", ",") : String(Math.round(n * 100) / 100));

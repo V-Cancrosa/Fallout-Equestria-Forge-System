@@ -325,6 +325,11 @@ function registerCombatSettings() {
     scope: "world", config: true, type: String, default: "single",
     choices: { single: "One roll: strain + Explosives", book: "Rulebook: Magic, then Explosives" }
   });
+  game.settings.register("foe-rpg", "tkHeavyThrow", {
+    name: "Heavy telekinesis throw",
+    hint: "House rule: with telekinesis you can also throw something from ¼ of the lift up to the whole lift (2×INT, more with Mighty Telekinesis) for 1 extra strain, at the normal range increment. Rulebook (p. 252): only things under ¼ of the lift.",
+    scope: "world", config: true, type: Boolean, default: true
+  });
   game.settings.register("foe-rpg", "overloadRule", {
     name: "Overloading",
     hint: "House rule (default): up to 125% of the carry limit — ¾ speed, up to 150% — ½ speed, up to twice the limit — dragging along at 5 ft per action, over twice the limit — the character can't move (players can't move the token until they drop or hand over something; the GM can). Rulebook (pp. 19, 150): −5 ft per action for every started 10 lb over the limit.",

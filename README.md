@@ -41,7 +41,7 @@ częściach (Ustawienia Fallout: Equestria → kategoria „Wanderer's Almanac�
   strona z poradnika Ditzy Doo dla stworów, efekty na kartach, animacje walki i stanów, dźwięki, kolory kości 3D,
   celownik S.A.T.S., ramki Tokenizera, animacja terminali. Wyłączony — karty wyglądają jak karta postaci z podręcznika,
   a stwory mają zwykłą kartę NPC.
-- **Nasze zasady** — SATS i Geiger tylko z PipBuckiem, stopnie przeciążenia, rzut telekinezą jednym rzutem, dodatkowa
+- **Nasze zasady** — SATS i Geiger tylko z PipBuckiem, stopnie przeciążenia, rzut telekinezą jednym rzutem, ciężki rzut telekinezą (do całego udźwigu za +1 strain), dodatkowa
   kara AGI pancerza wspomaganego bez szkolenia, minigra hakowania, opcje różowej chmury z Project Horizons i jej poziomy
   1, 2, 3 i 5, pojazdy, statystyki Timberwolfa, oznaczenie „Porażony” broni Shock. Wyłączone —
   zasady podręcznika (przeciążenie −5 ft na 10 lb, rzut telekinezą: Magic, potem Explosives, tylko duszący poziom chmury).
@@ -257,7 +257,8 @@ poziom, prekursory, obrażenia) w zakładce „Zaklęcia” katalogu, zakładka 
   limit ciężaru to udźwig telekinezy. **Salwa telekinezą**: kilka broni jedną akcją, każda dodatkowa −1 krok MFD i +10 AP
   SATS. **Rzut bronią telekinezą**: w oknie ataku broni białej trzymanej telekinezą przełącznik „Atak” — Melee albo rzut
   telekinezą (Explosives; okno przelicza się od razu), obrażenia z INT, broń zostaje na ziemi przy celu; ustawienie świata „Rzut telekinezą” — jeden rzut (strain + Explosives) albo jak w podręczniku (Magic, potem
-  Explosives). Znajomość Telekinezy znosi karę −10 „kopyt” do Lockpicking, Telekinetic Precision daje +3 do Repair
+  Explosives); zasada domowa „Ciężki rzut telekinezą” — rzecz od ¼ do całego udźwigu za +1 strain, ze zwykłym
+  przedziałem (podręcznik: tylko poniżej ¼). Znajomość Telekinezy znosi karę −10 „kopyt” do Lockpicking, Telekinetic Precision daje +3 do Repair
   i Lockpicking. Przekroczony udźwig — na razie tylko ostrzeżenie.
 - Zaklęcia, manewry lotu i receptury zebr mają rozwijany opis: strzałka ▸ przy nazwie pokazuje pełny tekst pod wierszem.
 - **Formuły obrażeń** w karcie przedmiotu: pod polem „Obrażenia” klocki — kości (k4…k20), działania, atrybuty (STR PER END

@@ -38,6 +38,20 @@ export function tkInfo({ int = 0, mighty = 0, long = false } = {}) {
   };
 }
 
+/**
+ * Czy telekineza rzuci rzecz o tej wadze: "light" (poniżej ⅛ udźwigu — przedział ×2), "normal" (poniżej ¼),
+ * "heavy" (zasada domowa: od ¼ do całego udźwigu za +1 strain, zwykły przedział), null — za ciężka albo INT poniżej 4.
+ */
+export function tkThrowClass(weight, p, heavyOk = false) {
+  const w = Math.max(0, Number(weight) || 0);
+  if (!p?.canThrow) return null;
+  if (w < p.lightLimit) return "light";
+  if (w < p.throwLimit) return "normal";
+  return heavyOk && w <= p.lift ? "heavy" : null;
+}
+/** Dodatkowy strain za ciężki rzut (zasada domowa). */
+export const TK_HEAVY_STRAIN = 1;
+
 /** Ile akcji zajmuje rzut rzeczą o tej wadze: 1 + po jednej za każde pełne 100 lb. */
 export const throwActions = weight => 1 + Math.floor(Math.max(0, Number(weight) || 0) / 100);
 

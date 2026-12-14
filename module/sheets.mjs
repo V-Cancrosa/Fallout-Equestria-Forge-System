@@ -391,6 +391,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     ctx.tk = tkp.usable ? {
       lift: lbs(tkp.lift), range: tkp.range, throwLimit: lbs(tkp.throwLimit), lightLimit: lbs(tkp.lightLimit),
       throwInc: tkp.throwInc, throwIncLight: tkp.throwIncLight, canThrow: tkp.canThrow, int: tkp.int,
+      heavy: (() => { try { return game.settings.get("foe-rpg", "tkHeavyThrow") === true; } catch { return false; } })(),
       liftMult: [2, 6, 18, 250, 250][tkp.mighty], rangeMult: tkp.long ? 50 : 5,
       source: [tkp.mighty ? `Mighty Telekinesis ${["", "I", "II", "III", "IV"][tkp.mighty]}` : "", tkp.long ? "Long Ranged Telekinesis" : ""].filter(Boolean).join(", "),
       tooHeavy: this.document.items.filter(i => heldByTK(this.document, i) && (Number(i.system.weight) || 0) > tkp.lift).map(i => i.name).join(", ")

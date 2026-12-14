@@ -4810,5 +4810,13 @@ export default {
   "Saddle Arabian": "siodłoarabski",
   "Swazebree": "swazebree",
   "Thestran": "thestrański",
-  "Ursine": "niedźwiedzi"
+  "Ursine": "niedźwiedzi",
+  "too heavy (up to {l} lb)": "za ciężka (najwyżej {l} lb)",
+  "strain": "strain",
+  "{name}: too heavy to throw with telekinesis — up to {l} lb (the whole lift).": "{name}: za ciężkie do rzutu telekinezą — najwyżej {l} lb (cały udźwig).",
+  "Heavy telekinesis throw": "Ciężki rzut telekinezą",
+  "House rule: with telekinesis you can also throw something from ¼ of the lift up to the whole lift (2×INT, more with Mighty Telekinesis) for 1 extra strain, at the normal range increment. Rulebook (p. 252): only things under ¼ of the lift.": "Zasada domowa: telekinezą można rzucić też rzecz od ¼ udźwigu do całego udźwigu (2×INT, z Mighty Telekinesis więcej) za 1 dodatkowy strain, ze zwykłym przedziałem zasięgu. Podręcznik (s. 252): tylko rzeczy poniżej ¼ udźwigu.",
+  "Heavy telekinesis throw (house rule): +{n} strain.": "Ciężki rzut telekinezą (zasada domowa): +{n} strain.",
+  "{name}: not enough strain for a heavy telekinesis throw ({p}/{c}).": "{name}: za mało strainu na ciężki rzut telekinezą ({p}/{c}).",
+  "; up to {lift} lb for +1 strain (house rule)": "; do {lift} lb za +1 strain (zasada domowa)"
 };

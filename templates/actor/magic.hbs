@@ -82,7 +82,7 @@
     <span class="cs"><i class="fa-solid fa-hand-sparkles"></i> {{t "Telekinesis"}}{{#if tk.source}} <small>({{tk.source}})</small>{{/if}}</span>
     <span class="cs">{{t "Lift"}} <b>{{tk.lift}} lb</b></span>
     <span class="cs">{{t "Reach"}} <b>{{tk.range}} ft</b></span>
-    {{#if tk.canThrow}}<span class="cs">{{t "Throw: up to {w} lb, increment {inc} ft (×2 = {inc2} ft up to {light} lb)" w=tk.throwLimit inc=tk.throwInc inc2=tk.throwIncLight light=tk.lightLimit}}</span>
+    {{#if tk.canThrow}}<span class="cs">{{t "Throw: up to {w} lb, increment {inc} ft (×2 = {inc2} ft up to {light} lb)" w=tk.throwLimit inc=tk.throwInc inc2=tk.throwIncLight light=tk.lightLimit}}{{#if tk.heavy}}{{t "; up to {lift} lb for +1 strain (house rule)" lift=tk.lift}}{{/if}}</span>
     {{else}}<span class="cs">{{t "Throw: INT below 4 — you can't throw with telekinesis"}}</span>{{/if}}
     {{#if tk.tooHeavy}}<span class="cs alert">{{t "Too heavy for telekinesis: {list}" list=tk.tooHeavy}}</span>{{/if}}
   </div>
