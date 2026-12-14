@@ -330,6 +330,8 @@ function onChatCrit(msg) {
 export function resourceFields(key, sys) {
   const base = [[`system.resources.${key}.value`, t("Value")]];
   if (key === "strain" && !sys?.caster) base.push(["system.resources.strain.max", t("Max strain")]);
+  // karty spalone na zawsze (zasada domowa) — poprawia tylko MG
+  if (key === "luck" && globalThis.game?.user?.isGM) base.push(["system.resources.luck.burned", t("Burned cards (GM)")]);
   return base;
 }
 

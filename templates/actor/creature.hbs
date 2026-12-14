@@ -15,7 +15,7 @@
           <span>{{t "Damage per wound"}} <b>{{system.dmgPerWound}}</b></span>
           <span title="{{t "Action Points in SATS: 40 + 5×AGI; +5 per round in combat"}}">AP <b>{{system.resources.sats.value}}/{{system.resources.sats.max}}</b></span>
           <a class="cr-act" data-action="rollInitiative" title="{{t "Join the combat on this scene and roll initiative (d100 ± AGI ¼; lower = faster)"}}"><i class="fa-solid fa-dice-d20"></i> {{t "Initiative"}}</a>
-          {{#if system.dead}}<span class="cr-alert">{{t "DEAD"}}</span>{{/if}}
+          {{#if system.dead}}<span class="cr-alert">{{t "DEAD"}}</span>{{#if isGM}} <a data-action="spareDeath" title="{{t "GM's decision: the character survives — head and torso wounds drop to one below the limit, the KIA status is removed"}}"><i class="fa-solid fa-heart-pulse"></i></a>{{/if}}{{/if}}{{#if canUndoDamage}} <a data-action="undoLastDamage" title="{{t "Undo the last applied damage in full: wounds, armor wear, rads and states return to what they were before the hit"}}"><i class="fa-solid fa-rotate-left"></i></a>{{/if}}
         </div>
       </div>
     </header>

@@ -31,6 +31,103 @@ export async function toggleStatus(actor, id, active) {
   await actor.toggleStatusEffect?.(id, { active, overlay: id === "dead" });
 }
 
+/**
+ * Wola MG: postać jednak żyje. Rany głowy i tułowia, które zabijały, spadają do jednej poniżej progu (ciężko ranna,
+ * ale żywa), znika stan „martwy” i oznaczenie pokonanego w walce. Pozostałe rany i stany zostają.
+ */
+export async function spareFromDeath(actor) {
+  if (!game.user.isGM) return null;
+  const upd = {};
+  for (const k of ["head", "torso"]) {
+    const L = actor.system.locations?.[k];
+    if (L?.lethal) upd[`system.locations.${k}.wounds`] = Math.max(0, (Number(L.limit) || 1) - 1);
+  }
+  if (Object.keys(upd).length) await actor.update(upd);
+  await toggleStatus(actor, "dead", false);
+  for (const c of game.combats?.contents ?? []) {
+    for (const cb of c.combatants.filter(x => x.actor === actor || x.actorId === actor.id)) if (cb.defeated) await cb.update({ defeated: false });
+  }
+  return ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id),
+    content: `<p>${t("GM's decision: {name} survives. Head and torso wounds drop to one below the lethal limit; the KIA status is removed.", { name: esc(actor.name) })}</p>`
+  });
+}
+
+/** Stany, które może nałożyć „Nanieś obrażenia” — do cofnięcia. */
+const UNDO_STATUSES = ["dead", "unconscious", "prone", "burning", "shock", "poison", "paralysis"];
+
+/** Migawka celu tuż przed naniesieniem obrażeń: rany lokacji, zużycie pancerza, rady, stany i znaki. */
+export function damageSnapshot(actor) {
+  const sys = actor.system ?? {};
+  return {
+    actor: actor.uuid,
+    wounds: Object.fromEntries(Object.entries(sys.locations ?? {}).map(([k, L]) => [k, Number(L?.wounds) || 0])),
+    wear: [...(actor.items ?? [])].filter(i => i.type === "armor").map(i => ({ _id: i.id, wear: foundry.utils.deepClone(i.system?.wear ?? {}) })),
+    rads: Number(sys.resources?.rads?.value) || 0,
+    statuses: UNDO_STATUSES.filter(id => actor.statuses?.has?.(id)),
+    conditions: foundry.utils.deepClone(actor.getFlag?.("foe-rpg", "conditions") ?? {})
+  };
+}
+
+/** Przywróć migawkę: postać wraca do stanu sprzed obrażeń (także martwa → żywa). */
+export async function restoreSnapshot(actor, snap) {
+  const upd = { "system.resources.rads.value": snap.rads };
+  for (const [k, n] of Object.entries(snap.wounds ?? {})) upd[`system.locations.${k}.wounds`] = n;
+  await actor.update(upd);
+  const wear = (snap.wear ?? []).filter(w => actor.items.get(w._id)).map(w => ({ _id: w._id, "system.wear": w.wear }));
+  if (wear.length) await actor.updateEmbeddedDocuments("Item", wear);
+  for (const key of Object.keys(CONDITIONS)) {
+    const old = snap.conditions?.[key];
+    if (old) await actor.setFlag("foe-rpg", `conditions.${key}`, old);
+    else if (actor.getFlag("foe-rpg", `conditions.${key}`)) await clearFlag(actor, `conditions.${key}`);
+  }
+  for (const id of UNDO_STATUSES) await toggleStatus(actor, id, snap.statuses?.includes(id) ?? false);
+  if (!snap.statuses?.includes("dead")) {
+    for (const c of game.combats?.contents ?? []) {
+      for (const cb of c.combatants.filter(x => x.actor === actor || x.actorId === actor.id)) if (cb.defeated) await cb.update({ defeated: false });
+    }
+  }
+}
+
+/**
+ * MG: cofnij obrażenia z karty ran w całości (wszystkie cele albo tylko jeden — actorUuid). Karta dostaje znacznik
+ * „cofnięte”, więc drugie kliknięcie nic nie robi.
+ */
+export async function undoDamage(message, actorUuid = null) {
+  if (!game.user.isGM) return null;
+  const w = message?.getFlag?.("foe-rpg", "wounds");
+  const done = new Set(w?.undone ?? []);
+  const snaps = (w?.undo ?? []).filter(s => !done.has(s.actor) && (!actorUuid || s.actor === actorUuid));
+  if (!snaps.length) return ui.notifications.warn(t("Nothing to undo on this card."));
+  const names = [];
+  for (const snap of snaps) {
+    const doc = await fromUuid(snap.actor).catch(() => null);
+    const actor = doc?.actor ?? doc;
+    if (!actor) continue;
+    await restoreSnapshot(actor, snap);
+    names.push(actor.name);
+    done.add(snap.actor);
+  }
+  await message.setFlag("foe-rpg", "wounds.undone", [...done]);
+  return ChatMessage.create({
+    speaker: message.speaker,
+    whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id),
+    content: `<p>${t("GM: damage undone for {list} — wounds, armor, rads and states are back as they were before the hit.", { list: names.map(esc).join(", ") })}</p>`
+  });
+}
+
+/** Ostatnia karta ran tej postaci, której MG jeszcze nie cofnął. */
+export function lastDamageFor(actor) {
+  const msgs = game.messages?.contents ?? [];
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    const w = msgs[i].getFlag?.("foe-rpg", "wounds");
+    const snap = w?.undo?.find(s => s.actor === actor.uuid);
+    if (snap) return (w.undone ?? []).includes(snap.actor) ? null : { message: msgs[i], uuid: snap.actor };
+  }
+  return null;
+}
+
 export const conditionsOf = actor => Object.fromEntries(Object.entries(actor?.getFlag?.("foe-rpg", "conditions") ?? {}).filter(([, v]) => v));
 
 export async function setCondition(actor, key, data) {

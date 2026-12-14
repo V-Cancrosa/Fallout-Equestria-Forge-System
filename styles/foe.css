@@ -227,6 +227,8 @@ body[data-foe-crt="off"] .foe-card::after { display: none; }
 /* koniczynka: wydanie karty szczęścia — przy liczbie kart, nie w osobnej linii */
 .foe-rpg .res-val .luck-spend { margin-right: .4rem; color: var(--pip); cursor: pointer; }
 .foe-rpg .res-val .luck-spend:hover { color: var(--pip-bright, var(--pip)); text-shadow: 0 0 6px var(--pip-glow); }
+.foe-rpg .res-val .luck-burned { margin-left: .3rem; font-size: .8em; color: var(--pip-alert); white-space: nowrap; }
+.foe-rpg .res-val a.luck-burned[data-action] { cursor: pointer; }
 
 /* ---------- Zakładki ---------- */
 .foe-rpg nav.tabs {
@@ -514,7 +516,7 @@ body[data-foe-crt="off"] .foe-card::after { display: none; }
 }
 .foe-card .fc-meta { margin-top: .2rem; color: var(--pip-dim); font-size: 11px; text-shadow: none; }
 .foe-card .fc-meta div + div { margin-top: .1rem; }
-.foe-card button.foe-luck {
+.foe-card :is(button.foe-luck, button.foe-undo-dmg) {
   position: relative; z-index: 1;
   width: 100%;
   margin-top: .4rem;
@@ -527,8 +529,9 @@ body[data-foe-crt="off"] .foe-card::after { display: none; }
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-.foe-card button.foe-luck:hover:not(:disabled) { color: var(--pip-ink); background: var(--pip); box-shadow: 0 0 8px var(--pip-glow); }
-.foe-card button.foe-luck:disabled { opacity: .45; }
+.foe-card :is(button.foe-luck, button.foe-undo-dmg):hover:not(:disabled) { color: var(--pip-ink); background: var(--pip); box-shadow: 0 0 8px var(--pip-glow); }
+.foe-card :is(button.foe-luck, button.foe-undo-dmg):disabled { opacity: .45; }
+.foe-card button.foe-undo-dmg { color: var(--pip-alert); border-color: var(--pip-alert); font-size: .95rem; }
 /* karta inicjatywy: wybór ± AGI ¼ po rzucie */
 .foe-card .fc-init-pick { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; margin-top: .4rem; }
 .foe-card .fc-init-pick button { margin: 0; color: var(--pip); background: transparent; border: 1px solid var(--pip-mid); border-radius: 0;
@@ -1513,6 +1516,8 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
   background: none; box-shadow: none; pointer-events: none;
 }
 .foe-rpg.application.pb-casing:not(.minimized) > * { pointer-events: auto; }
+/* nakładka stanu (KIA, BRAK SYGNAŁU, rady…) leży nad całym oknem — nie może łapać kliknięć, inaczej karta zamarza */
+.foe-rpg.application.pb-casing:not(.minimized) > .foe-ov { pointer-events: none; }
 /* sylwetka: korpus, panel boczny i skórzane paski wychodzące nad i pod urządzenie (bez klikania) */
 .foe-rpg.application.pb-casing:not(.minimized) > .pb-shell { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .foe-rpg .pb-shell :is(.pb-body, .pb-hump) {

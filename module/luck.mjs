@@ -170,6 +170,10 @@ export async function spendLuckDialog(actor) {
         <label class="atk-row atk-check"><input type="radio" name="kind" value="story"> <span>${t("Story improvement")}</span>
           <small>${t("with the GM's consent, change what has just happened (1 card)")}</small></label>
       </div>
+      <div class="luck-opt">
+        <label class="atk-row atk-check"><input type="radio" name="kind" value="burn"> <span>${t("Burn a card for good")}</span>
+          <small>${t("house rule, with the GM's consent: Lady Luck saves the character (e.g. from certain death); 1 card, and the maximum drops by 1 for good")}</small></label>
+      </div>
       ${others.length ? `<div class="luck-opt">
         <label class="atk-row atk-check"><input type="radio" name="kind" value="give" ${have < GIVE_COST ? "disabled" : ""}> <span>${t("Give a card to another player")}</span>
           <small>${t("costs two of your cards (p. 57)")}</small></label>
@@ -203,7 +207,7 @@ export async function spendLuckDialog(actor) {
       callback: (ev, btn) => { const el = btn.form.elements; return { kind: el.kind.value, n: Number(el.n.value) || 1, to: el.to?.value ?? null, what: el.what.value.trim() }; } }]
   });
   if (!res) return null;
-  const cost = res.kind === "give" ? GIVE_COST : res.kind === "story" ? 1 : Math.max(1, Math.min(3, Math.trunc(res.n)));
+  const cost = res.kind === "give" ? GIVE_COST : res.kind === "story" || res.kind === "burn" ? 1 : Math.max(1, Math.min(3, Math.trunc(res.n)));
   if (res.kind === "give") {
     const to = res.to ? await fromUuid(res.to).catch(() => null) : null;
     if (!to) return warn(t("Pick a character."));
@@ -212,6 +216,11 @@ export async function spendLuckDialog(actor) {
     else if (game.users.activeGM) game.socket.emit(SOCKET, { kind: "luck-give", to: to.uuid, from: actor.uuid, user: game.user.id });
     else { await actor.update({ "system.resources.luck.value": luckCards(actor) + cost }); return warn(t("Giving a card needs the GM logged in.")); }
     return card(actor, t("gives a Luck card to {name} (for two of their own)", { name: to.name }), res.what);
+  }
+  if (res.kind === "burn") {
+    if (!(await spend(actor, 1))) return null;
+    await actor.update({ "system.resources.luck.burned": (Number(actor.system.resources.luck.burned) || 0) + 1 });
+    return card(actor, t("Lady Luck's favour — a Luck card burned for good (maximum −1)"), res.what);
   }
   if (!(await spend(actor, cost))) return null;
   return card(actor, res.kind === "story" ? t("Story improvement — 1 Luck card (the GM decides)")
@@ -276,4 +285,11 @@ export function registerLuckHooks() {
       if (to?.type === "character") await to.update({ "system.resources.luck.value": luckCards(to) + 1 });
     });
   });
+}
+
+/** MG: przywróć jedną spaloną kartę (maksimum +1). */
+export async function unburnLuck(actor) {
+  const burned = Number(actor?.system?.resources?.luck?.burned) || 0;
+  if (!game.user.isGM || !burned) return null;
+  return actor.update({ "system.resources.luck.burned": burned - 1 });
 }

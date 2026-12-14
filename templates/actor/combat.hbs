@@ -9,7 +9,7 @@
     {{#if system.flier}}<span class="cs" title="{{t "Flight: 5×AGI ft per action"}}">{{t "fx|Flight"}} <b>{{#if system.canFly}}{{system.flySpeed}} ft{{else}}{{system.flyNote}}{{/if}}</b>{{#if system.altitude}} · {{t "alt. {a} ft" a=system.altitude}}{{/if}}</span>{{/if}}
     <span class="cs" title="{{t "Weather (set by the GM in the combat tab): {s}" s=weather.summary}}"><i class="fa-solid fa-cloud-sun-rain"></i> {{weather.label}}</span>
     <a class="cs act" data-action="rollFall" title="{{t "Falling damage: 1d20 per 10 ft, ignores armor DT"}}"><i class="fa-solid fa-person-falling"></i> {{t "Fall"}}</a>
-    {{#if system.dead}}<span class="cs alert">{{t "DEAD"}}</span>{{else if system.unconsciousRisk}}<span class="cs alert">{{t "LOSING CONSCIOUSNESS — END ¾ roll on every action"}}</span>{{/if}}
+    {{#if system.dead}}<span class="cs alert">{{t "DEAD"}}</span>{{#if isGM}} <a class="cs act" data-action="spareDeath" title="{{t "GM's decision: the character survives — head and torso wounds drop to one below the limit, the KIA status is removed"}}"><i class="fa-solid fa-heart-pulse"></i> {{t "Spare (GM)"}}</a>{{/if}}{{else if system.unconsciousRisk}}<span class="cs alert">{{t "LOSING CONSCIOUSNESS — END ¾ roll on every action"}}</span>{{/if}}{{#if canUndoDamage}} <a class="cs act" data-action="undoLastDamage" title="{{t "Undo the last applied damage in full: wounds, armor wear, rads and states return to what they were before the hit"}}"><i class="fa-solid fa-rotate-left"></i> {{t "Undo last damage (GM)"}}</a>{{/if}}
   </div>
 
   <h3>{{t "sec|Weapons"}} {{rule "combat/attack"}}

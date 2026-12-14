@@ -216,6 +216,12 @@ Walka:
     kolejna rana mniej, krytyk zdejmuje wszystkie rany z tego trafienia; jeśli rany już nie zabijają, znika znacznik śmierci,
   - koniczynka przy liczbie kart Szczęścia na karcie postaci: coś niesamowitego (1–3 karty) i poprawa fabuły (1 karta) — kartka
     na czacie, decyduje MG — albo oddanie karty innemu graczowi za dwie swoje (s. 57).
+  - spalenie karty na zawsze (zasada domowa, za zgodą MG; podręcznik jej nie ma) — w tym samym okienku: Pani Fortuna
+    ratuje postać, np. przed pewną śmiercią; kosztuje 1 kartę, a maksimum kart spada na stałe o 1 (przy liczbie kart
+    płomyk z liczbą spalonych; MG klikiem przywraca jedną, a na obudowie PipBucka poprawia ją w okienku kart).
+- Cofnięcie obrażeń (MG): przycisk „Cofnij te obrażenia (MG)” na karcie ran albo „Cofnij ostatnie obrażenia (MG)” na karcie
+  postaci przywraca rany, zużycie pancerza, rady, stany (także śmierć) i znaki sprzed trafienia; karty szczęścia wydane
+  po drodze nie wracają. „Ocal (MG)” przy martwej postaci zostawia obrażenia, ale obniża rany głowy i tułowia tuż pod próg.
 - W ustawieniach świata: losowe lokacje trafień i degradacja pancerza (zasady opcjonalne).
 
 Efekty specjalne broni (s. 200–202) — broń z katalogu ma je ustawione z przypisów podręcznika, własną broń zaznaczasz w jej karcie:
