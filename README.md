@@ -96,6 +96,13 @@ Po aktualizacji systemu (Foundry, The Forge) **uruchom świat ponownie**: zakła
 startu świata, więc nowe typy aktorów i nowe style nie działają, a przy tworzeniu takiego aktora pojawia
 się błąd „… is not a valid type”. Od wersji 0.35.2 MG dostaje wtedy przy wejściu do gry komunikat z tą instrukcją.
 
+## Pasek makr
+
+Z karty postaci (i karty stwora) można przeciągnąć na pasek makr: broń (atak), zaklęcie, manewr lotu, przedmiot do
+użycia (chemia, leki, jedzenie, woda, mikstury, talizmany), umiejętność i atrybut. Makro robi to samo, co kliknięcie na
+karcie, także przy zamkniętej karcie. Przeciągasz tę samą rzecz, którą się klika (nazwę zaklęcia, kostkę ataku,
+umiejętność). Jeśli postać straci przedmiot, makro tylko ostrzeże — przeciągnij go jeszcze raz.
+
 ## Język / Language
 System jest po angielsku, jak podręcznik; polskie tłumaczenie włącza każdy gracz u siebie:
 *Konfiguracja → Ustawienia systemu → „Language (Fallout: Equestria)”* — „Same as Foundry” (język z ustawień Foundry),
