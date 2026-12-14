@@ -107,7 +107,7 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
       speedBonus: num(0),      // np. High Ho Silver, Away!
       resources: new F.SchemaField({
         sats: new F.SchemaField({ value: num(65), max: num(65) }),
-        luck: new F.SchemaField({ value: num(5), max: num(5) }),
+        luck: new F.SchemaField({ value: num(5), max: num(5), burned: num(0, { min: 0 }) }),   // burned — karty spalone na zawsze (zasada domowa)
         strain: new F.SchemaField({ value: num(0), max: num(0) }),
         rads: new F.SchemaField({ value: num(0, { min: 0 }), max: num(1000) })
       }),
@@ -250,7 +250,7 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
     // 1.23: premia AGI — SATS ±5 na każde 5 pkt (s. 15)
     this.resources.sats.max = 40 + agi * 5 + this.fx.sats + DERIVED_123.sats(tb("agi"));
     this.satsRegen = 5 + this.fx.satsRegen;   // AP na rundę walki (Cooler Under Fire +10)
-    this.resources.luck.max = Math.max(0, Math.max(3, Math.ceil(a.luck.total / 2) + 2) + this.fx.luckCards);
+    this.resources.luck.max = Math.max(0, Math.max(3, Math.ceil(a.luck.total / 2) + 2) + this.fx.luckCards - (this.resources.luck.burned || 0));
     this.strainBonus = this.fx.strain;
     // Magia jednorożców (s. 242): pula strain = END + INT + 2 (alikorny + 5) + cechy; zebry używają składników
     const race = String(this.race ?? "");

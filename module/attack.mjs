@@ -12,7 +12,7 @@ import {
   rangeIncrement, rangeBands, wieldPenalty, burst, isAoe, isClose, reloadInfo, effectiveDT, woundsFrom,
   POISONS, disintegrates, radsFrom, isMetalArmor
 } from "./combat.mjs";
-import { setCondition, toggleStatus, poisonCheck, endOfRound, JOLT_ROUNDS, stayConscious } from "./conditions.mjs";
+import { setCondition, toggleStatus, poisonCheck, endOfRound, JOLT_ROUNDS, stayConscious, damageSnapshot, undoDamage } from "./conditions.mjs";
 import { dodged } from "./luck.mjs";
 import { hitStepsAgainst, evasiveActive, AREA_STATUS } from "./vehicle-data.mjs";
 import { implantReserve } from "./cyber.mjs";
@@ -764,9 +764,11 @@ export async function applyDamage(message) {
   }
 
   const lines = [];
+  const undo = [];   // migawki celów sprzed obrażeń — MG może je cofnąć (conditions.mjs → undoDamage)
   const anim = [];   // animacja na mapie (fx.mjs): co spotkało każdy cel
   for (const { r, input } of result.hits) {
     const actor = r.tok.actor;
+    undo.push(damageSnapshot(actor));
     const sys = actor.system;
     const res = computeHit(sys, input);
     const update = {};
@@ -834,8 +836,9 @@ export async function applyDamage(message) {
       ${robotRoll ? `<div class="fc-meta">${t("Electricity against a machine: +6d12 = {n}", { n: robotRoll.total })}</div>` : ""}
       <div class="fc-tag"><span>PIPBUCK // ${t("WOUNDS")}</span><span>${esc(d.itemName)}</span></div>
       ${lines.join("")}
+      <button type="button" class="foe-undo-dmg" data-action="foeUndoDamage"><i class="fa-solid fa-rotate-left"></i> ${t("Undo this damage (GM)")}</button>
     </div>`,
-    flags: { "foe-rpg": { wounds: { fx: anim, kind: d.fx ?? null, attackMsg: d.attackMsg ?? null } } }
+    flags: { "foe-rpg": { wounds: { fx: anim, kind: d.fx ?? null, attackMsg: d.attackMsg ?? null, undo } } }
   });
 }
 
@@ -955,6 +958,18 @@ async function applySpecials(actor, res, special, d, endT) {
 // ======================================================================
 
 export function registerCombatHooks() {
+  // karta postaci u MG: link „Cofnij ostatnie obrażenia” pojawia się i znika razem z kartą ran
+  const refreshUndo = message => {
+    if (!game.user.isGM) return;
+    for (const snap of message.flags?.["foe-rpg"]?.wounds?.undo ?? []) {
+      const doc = fromUuidSync?.(snap.actor);
+      const sheet = (doc?.actor ?? doc)?.sheet;
+      if (sheet?.rendered) sheet.render();
+    }
+  };
+  Hooks.on("createChatMessage", refreshUndo);
+  Hooks.on("updateChatMessage", refreshUndo);
+  Hooks.on("deleteChatMessage", refreshUndo);
   Hooks.on("renderChatMessageHTML", (message, html) => {
     html.querySelector("[data-action=foeDamage]")?.addEventListener("click", async ev => {
       ev.preventDefault();
@@ -968,6 +983,24 @@ export function registerCombatHooks() {
       // id karty trafienia: unik kartą szczęścia (luck.mjs) zdejmuje cel przy nanoszeniu obrażeń
       await rollDamage(shooter ?? item.parent ?? item.actor, item, { crit, attack: test.attack ? { ...test.attack, msgId: message.id } : null });
     });
+
+    // cofnięcie obrażeń: tylko MG i tylko póki nie cofnięto wszystkich celów
+    const undoBtn = html.querySelector("[data-action=foeUndoDamage]");
+    if (undoBtn) {
+      const w = message.getFlag("foe-rpg", "wounds");
+      const left = (w?.undo ?? []).some(s => !(w.undone ?? []).includes(s.actor));
+      if (!game.user.isGM || !left) undoBtn.remove();
+      else undoBtn.addEventListener("click", async ev => {
+        ev.preventDefault();
+        undoBtn.disabled = true;
+        const ok = await foundry.applications.api.DialogV2.confirm({
+          window: { title: t("Undo this damage (GM)") },
+          content: `<p>${t("Restore every target on this card to its state from before the hit (wounds, armor wear, rads, states)? Luck cards spent on it are not returned.")}</p>`,
+          rejectClose: false
+        });
+        if (ok) await undoDamage(message); else undoBtn.disabled = false;
+      });
+    }
 
     html.querySelector("[data-action=foeApply]")?.addEventListener("click", ev => {
       ev.preventDefault();

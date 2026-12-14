@@ -4823,5 +4823,18 @@ export default {
   "{name} no longer has this item — drag it to the hotbar again.": "{name} nie ma już tego przedmiotu — przeciągnij go na pasek jeszcze raz.",
   "GM's decision: {name} survives. Head and torso wounds drop to one below the lethal limit; the KIA status is removed.": "Decyzja MG: {name} przeżywa. Rany głowy i tułowia spadają do jednej poniżej progu śmierci; status KIA zdjęty.",
   "GM's decision: the character survives — head and torso wounds drop to one below the limit, the KIA status is removed": "Decyzja MG: postać przeżywa — rany głowy i tułowia spadają do jednej poniżej progu, status KIA znika",
-  "Spare (GM)": "Ocal (MG)"
+  "Spare (GM)": "Ocal (MG)",
+  "Undo this damage (GM)": "Cofnij te obrażenia (MG)",
+  "Restore every target on this card to its state from before the hit (wounds, armor wear, rads, states)? Luck cards spent on it are not returned.": "Przywrócić wszystkie cele z tej karty do stanu sprzed trafienia (rany, zużycie pancerza, rady, stany)? Wydane na to karty szczęścia nie wracają.",
+  "Nothing to undo on this card.": "Nie ma czego cofnąć.",
+  "GM: damage undone for {list} — wounds, armor, rads and states are back as they were before the hit.": "MG: cofnięto obrażenia — {list}. Rany, pancerz, rady i stany wróciły do stanu sprzed trafienia.",
+  "Burn a card for good": "Spal kartę na zawsze",
+  "house rule, with the GM's consent: Lady Luck saves the character (e.g. from certain death); 1 card, and the maximum drops by 1 for good": "zasada domowa, za zgodą MG: Pani Fortuna ratuje postać (np. przed pewną śmiercią); 1 karta, a maksimum spada na stałe o 1",
+  "Lady Luck's favour — a Luck card burned for good (maximum −1)": "Łaska Pani Fortuny — karta szczęścia spalona na zawsze (maksimum −1)",
+  "Burned cards (GM)": "Spalone karty (MG)",
+  "Undo last damage (GM)": "Cofnij ostatnie obrażenia (MG)",
+  "Restore {name} to the state from before the last applied damage (wounds, armor wear, rads, states)? Luck cards spent on it are not returned.": "Przywrócić {name} do stanu sprzed ostatnich naniesionych obrażeń (rany, zużycie pancerza, rady, stany)? Wydane na to karty szczęścia nie wracają.",
+  "Undo the last applied damage in full: wounds, armor wear, rads and states return to what they were before the hit": "Cofnij w całości ostatnie naniesione obrażenia: rany, zużycie pancerza, rady i stany wracają do stanu sprzed trafienia",
+  "Burned Luck cards: {n} (the maximum is lower for good)": "Spalone karty szczęścia: {n} (maksimum jest na stałe niższe)",
+  "click: restore one (GM)": "kliknij: przywróć jedną (MG)"
 };

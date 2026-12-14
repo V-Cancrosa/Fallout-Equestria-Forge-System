@@ -9,7 +9,7 @@ import { openCreator } from "./creator.mjs";
 import { openCatalog } from "./catalog.mjs";
 import { WEAPON_KINDS } from "./catalog-data.mjs";
 import { LAYER_CATEGORIES, reloadInfo, rangeIncrement, SPECIALS, POISONS, specialList } from "./combat.mjs";
-import { conditionRows, clearCondition, extinguish, resistParalysis, endOfRound } from "./conditions.mjs";
+import { conditionRows, clearCondition, extinguish, resistParalysis, endOfRound, lastDamageFor, undoDamage } from "./conditions.mjs";
 import { castSpell, endMaintained, spellLimits, COST_LABELS } from "./magic.mjs";
 import { RARITY, MODES, modesOf, ingredientStock, prepareRecipe, castRitual, useProduct, searchIngredients, startingRecipes } from "./zebra.mjs";
 import { performManeuver, rollFall, grantStartingManeuvers, maneuverLimits, maneuverCounts, isWeatherManeuver, MFD_LABEL, RANK_FOR_LEVEL } from "./flight.mjs";
@@ -50,7 +50,7 @@ import { onPortrait } from "./portrait.mjs";
 import { magicHex, customMagic } from "./fx-data.mjs";
 import { rollLockpick } from "./doors.mjs";
 import { enableHotbarDrag } from "./hotbar.mjs";
-import { spendLuckDialog } from "./luck.mjs";
+import { spendLuckDialog, unburnLuck } from "./luck.mjs";
 import { eatItem, eatLabel, survivalNote, survivalRows } from "./survival.mjs";
 import { openWaterDialog, waterLabel } from "./water.mjs";
 import { waterCapacity, waterWeight } from "./water-data.mjs";
@@ -112,6 +112,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       portrait: onPortrait,
       rollAttr: FoeActorSheet.#onRollAttr,
       spareDeath: FoeActorSheet.#onSpareDeath,
+      undoLastDamage: FoeActorSheet.#onUndoLastDamage,
       rollSkill: FoeActorSheet.#onRollSkill,
       rollWeapon: FoeActorSheet.#onRollWeapon,
       rollDamage: FoeActorSheet.#onRollDamage,
@@ -121,6 +122,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       deleteItem: FoeActorSheet.#onDeleteItem,
       newSession: FoeActorSheet.#onNewSession,
       spendLuck: FoeActorSheet.#onSpendLuck,
+      unburnLuck: FoeActorSheet.#onUnburnLuck,
       openCreator: FoeActorSheet.#onOpenCreator,
       searchBody: FoeActorSheet.#onSearchBody,
       cutieMark: FoeActorSheet.#onCutieMark,
@@ -247,6 +249,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     for (const tab of Object.values(ctx.tabs ?? {})) if (tab?.label) tab.label = t(tab.label);
     ctx.isNpc = this.document.type !== "character";
     ctx.isGM = game.user.isGM;
+    ctx.canUndoDamage = ctx.isGM && !!lastDamageFor(this.document);
     // wygląd karty: drabinka warunków (skins.mjs); gracz wybiera z dostępnych, MG może wymusić dowolny
     const ladder = skinLadder(this.document);
     const sf = this.document.flags?.["foe-rpg"]?.skin ?? {};
@@ -592,6 +595,17 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #onSpareDeath() {
     const { spareFromDeath } = await import("./conditions.mjs");
     await spareFromDeath(this.document);
+  }
+
+  static async #onUndoLastDamage() {
+    const last = lastDamageFor(this.document);
+    if (!last) return ui.notifications.warn(t("Nothing to undo on this card."));
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: t("Undo last damage (GM)") },
+      content: `<p>${t("Restore {name} to the state from before the last applied damage (wounds, armor wear, rads, states)? Luck cards spent on it are not returned.", { name: foundry.utils.escapeHTML(this.document.name) })}</p>`,
+      rejectClose: false
+    });
+    if (ok) await undoDamage(last.message, last.uuid);
   }
 
   static async #onRollAttr(event, target) {
@@ -968,6 +982,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static #onSpendLuck() { return spendLuckDialog(this.document); }
+  static #onUnburnLuck() { return unburnLuck(this.document); }
 
   static async #onNewSession() {
     const sys = this.document.system;
