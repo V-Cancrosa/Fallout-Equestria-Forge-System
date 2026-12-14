@@ -1513,6 +1513,8 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
   background: none; box-shadow: none; pointer-events: none;
 }
 .foe-rpg.application.pb-casing:not(.minimized) > * { pointer-events: auto; }
+/* nakładka stanu (KIA, BRAK SYGNAŁU, rady…) leży nad całym oknem — nie może łapać kliknięć, inaczej karta zamarza */
+.foe-rpg.application.pb-casing:not(.minimized) > .foe-ov { pointer-events: none; }
 /* sylwetka: korpus, panel boczny i skórzane paski wychodzące nad i pod urządzenie (bez klikania) */
 .foe-rpg.application.pb-casing:not(.minimized) > .pb-shell { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .foe-rpg .pb-shell :is(.pb-body, .pb-hump) {
