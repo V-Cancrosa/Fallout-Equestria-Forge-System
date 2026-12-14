@@ -31,6 +31,29 @@ export async function toggleStatus(actor, id, active) {
   await actor.toggleStatusEffect?.(id, { active, overlay: id === "dead" });
 }
 
+/**
+ * Wola MG: postać jednak żyje. Rany głowy i tułowia, które zabijały, spadają do jednej poniżej progu (ciężko ranna,
+ * ale żywa), znika stan „martwy” i oznaczenie pokonanego w walce. Pozostałe rany i stany zostają.
+ */
+export async function spareFromDeath(actor) {
+  if (!game.user.isGM) return null;
+  const upd = {};
+  for (const k of ["head", "torso"]) {
+    const L = actor.system.locations?.[k];
+    if (L?.lethal) upd[`system.locations.${k}.wounds`] = Math.max(0, (Number(L.limit) || 1) - 1);
+  }
+  if (Object.keys(upd).length) await actor.update(upd);
+  await toggleStatus(actor, "dead", false);
+  for (const c of game.combats?.contents ?? []) {
+    for (const cb of c.combatants.filter(x => x.actor === actor || x.actorId === actor.id)) if (cb.defeated) await cb.update({ defeated: false });
+  }
+  return ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id),
+    content: `<p>${t("GM's decision: {name} survives. Head and torso wounds drop to one below the lethal limit; the KIA status is removed.", { name: esc(actor.name) })}</p>`
+  });
+}
+
 export const conditionsOf = actor => Object.fromEntries(Object.entries(actor?.getFlag?.("foe-rpg", "conditions") ?? {}).filter(([, v]) => v));
 
 export async function setCondition(actor, key, data) {

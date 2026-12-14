@@ -4820,5 +4820,8 @@ export default {
   "{name}: not enough strain for a heavy telekinesis throw ({p}/{c}).": "{name}: za mało strainu na ciężki rzut telekinezą ({p}/{c}).",
   "; up to {lift} lb for +1 strain (house rule)": "; do {lift} lb za +1 strain (zasada domowa)",
   "The character for this macro no longer exists.": "Postać z tego makra już nie istnieje.",
-  "{name} no longer has this item — drag it to the hotbar again.": "{name} nie ma już tego przedmiotu — przeciągnij go na pasek jeszcze raz."
+  "{name} no longer has this item — drag it to the hotbar again.": "{name} nie ma już tego przedmiotu — przeciągnij go na pasek jeszcze raz.",
+  "GM's decision: {name} survives. Head and torso wounds drop to one below the lethal limit; the KIA status is removed.": "Decyzja MG: {name} przeżywa. Rany głowy i tułowia spadają do jednej poniżej progu śmierci; status KIA zdjęty.",
+  "GM's decision: the character survives — head and torso wounds drop to one below the limit, the KIA status is removed": "Decyzja MG: postać przeżywa — rany głowy i tułowia spadają do jednej poniżej progu, status KIA znika",
+  "Spare (GM)": "Ocal (MG)"
 };

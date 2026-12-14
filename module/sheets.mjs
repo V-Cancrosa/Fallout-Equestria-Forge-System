@@ -111,6 +111,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     actions: {
       portrait: onPortrait,
       rollAttr: FoeActorSheet.#onRollAttr,
+      spareDeath: FoeActorSheet.#onSpareDeath,
       rollSkill: FoeActorSheet.#onRollSkill,
       rollWeapon: FoeActorSheet.#onRollWeapon,
       rollDamage: FoeActorSheet.#onRollDamage,
@@ -588,6 +589,11 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   // ---- akcje ----
+  static async #onSpareDeath() {
+    const { spareFromDeath } = await import("./conditions.mjs");
+    await spareFromDeath(this.document);
+  }
+
   static async #onRollAttr(event, target) {
     const k = target.dataset.key;
     const a = this.document.system.attributes[k];
