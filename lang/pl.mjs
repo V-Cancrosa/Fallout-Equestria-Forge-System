@@ -2696,6 +2696,7 @@ export default {
   "Next turn when actions run out": "Następna tura po wyczerpaniu akcji",
   "When the acting combatant (PC or NPC) has used all actions of the round, the combat tracker moves to the next one by itself. A surprised combatant's turn (0 actions) is skipped too.": "Gdy działający walczący (postać gracza albo NPC) wyda wszystkie akcje rundy, tracker sam przechodzi do następnego. Tura zaskoczonego (0 akcji) też jest pomijana.",
   "Moved this round": "Przebyta droga w tej rundzie",
+  "{name}: initiative roll failed — see the console (F12).": "{name}: rzut inicjatywy się nie udał — szczegóły w konsoli (F12).",
   // ---- module/movement.mjs
   "out of reach": "poza zasięgiem",
   "no extra action": "bez dodatkowej akcji",

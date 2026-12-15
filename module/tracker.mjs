@@ -140,38 +140,68 @@ export class FoeCombat extends Combat {
   }
 
   /**
-   * Rzut inicjatywy: d100, potem gracz wybiera ± AGI ¼ (MG za swoich NPC i przy „rzuć wszystkim” — odejmowanie).
+   * „Rzuć wszystkim” / „Rzuć za NPC” z trackera (i z Carousel): własna lista walczących bez inicjatywy.
+   * Sprawdzamy „brak liczby”, a nie tylko null — inicjatywa po resecie bywa też undefined.
    */
-  async rollInitiative(ids, { updateTurn = true, messageOptions = {} } = {}) {
+  async rollAll(options = {}) {
+    const ids = this.combatants.filter(c => c.isOwner && !Number.isNumeric(c.initiative)).map(c => c.id);
+    return this.rollInitiative(ids, options);
+  }
+
+  async rollNPC(options = {}) {
+    const ids = this.combatants.filter(c => c.isOwner && !Number.isNumeric(c.initiative)
+      && (c.isNPC ?? !c.actor?.hasPlayerOwner)).map(c => c.id);
+    return this.rollInitiative(ids, options);
+  }
+
+  /**
+   * Rzut inicjatywy: d100, potem gracz wybiera ± AGI ¼ (MG za swoich NPC i przy „rzuć wszystkim” — odejmowanie).
+   * Błąd przy jednym walczącym nie zatrzymuje reszty (wcześniej jeden wyjątek przerywał całe „Rzuć wszystkim”).
+   */
+  async rollInitiative(ids, { updateTurn = true, messageOptions = {}, messageMode = null } = {}) {
     ids = typeof ids === "string" ? [ids] : Array.from(ids ?? []);
     const currentId = this.combatant?.id;
     const ask = ids.length === 1 || !game.user.isGM;
+    // tryb wiadomości (v13: messageOptions.rollMode, v14: messageMode) — nie jako pole wiadomości
+    const { rollMode, messageMode: msgMode, ...extra } = messageOptions ?? {};
+    const mode = messageMode ?? msgMode ?? rollMode ?? null;
     const updates = [];
     for (const id of ids) {
       const c = this.combatants.get(id);
       if (!c?.isOwner) continue;
-      const sys = c.actor?.system;
-      const q = sys?.initAgi ?? 0;
-      const fx = sys?.initFx ?? 0;
-      const roll = await new Roll("1d100").evaluate();
-      const player = c.actor?.hasPlayerOwner;
-      // wybór na karcie czatu: gracz zawsze; MG — przy rzucie jednej postaci. „Rzuć wszystkim” u MG — od razu −¼.
-      const pick = !!q && ask && (player || !game.user.isGM);
-      const data = { combat: this.id, combatant: id, name: c.name, d100: roll.total, q, fx, mod: pick ? null : -q };
-      updates.push({ _id: id, initiative: roll.total - q - fx });
-      await ChatMessage.create({
-        speaker: ChatMessage.getSpeaker({ actor: c.actor, token: c.token, alias: c.name }),
-        rolls: [roll],
-        sound: CONFIG.sounds.dice,
-        flavor: "",
-        content: initCardHtml(data),
-        flags: { [F]: { init: data } },
-        ...messageOptions
-      });
+      try {
+        const sys = c.actor?.system;
+        const q = Number(sys?.initAgi) || 0;
+        const fx = Number(sys?.initFx) || 0;
+        const roll = await new Roll("1d100").evaluate();
+        const player = !!c.actor?.hasPlayerOwner;
+        // wybór na karcie czatu: gracz zawsze; MG — przy rzucie jednej postaci. „Rzuć wszystkim” u MG — od razu −¼.
+        const pick = !!q && ask && (player || !game.user.isGM);
+        const data = { combat: this.id, combatant: id, name: c.name, d100: roll.total, q, fx, mod: pick ? null : -q };
+        updates.push({ _id: id, initiative: roll.total - q - fx });
+        const msg = {
+          speaker: ChatMessage.getSpeaker({ actor: c.actor, token: c.token, alias: c.name }),
+          rolls: [roll],
+          sound: CONFIG.sounds.dice,
+          flavor: "",
+          content: initCardHtml(data),
+          flags: { [F]: { init: data } },
+          ...extra
+        };
+        if (mode && typeof ChatMessage.applyMode === "function") ChatMessage.applyMode(msg, mode);
+        else if (mode && typeof ChatMessage.applyRollMode === "function") ChatMessage.applyRollMode(msg, mode);
+        await ChatMessage.create(msg);
+      } catch (err) {
+        console.error(`${F} | initiative ${c.name}`, err);
+        ui.notifications.error(t("{name}: initiative roll failed — see the console (F12).", { name: c.name }));
+      }
     }
     if (!updates.length) return this;
     await this.updateEmbeddedDocuments("Combatant", updates);
-    if (updateTurn && currentId) await this.update({ turn: this.turns.findIndex(tr => tr.id === currentId) });
+    if (updateTurn && currentId) {
+      const turn = this.turns.findIndex(tr => tr.id === currentId);
+      if (turn >= 0) await this.update({ turn });
+    }
     return this;
   }
 }
