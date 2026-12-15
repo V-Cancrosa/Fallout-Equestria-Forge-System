@@ -2279,3 +2279,7 @@ body:not([data-foe-crt="off"]) .foe-rpg .term-boot.grade-scrap pre { animation: 
   display: inline-block; font-size: .65rem; line-height: 1.1; padding: 0 4px; margin: 1px 4px 1px 0;
   background: transparent; border: 1px solid currentColor; border-radius: 2px; opacity: .75; text-transform: uppercase;
 }
+
+/* rzut telekinezą otwarty, bo cel jest poza zasięgiem broni białej — wyraźny baner */
+.foe-rpg .dlg-attack .atk-reach { border: 1px solid var(--foe-warn, #ff6a00); color: var(--foe-warn, #ff6a00); padding: .35rem .5rem; margin-bottom: .4rem; }
+.foe-rpg .dlg-attack .atk-reach b { letter-spacing: .06em; }

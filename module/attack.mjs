@@ -10,7 +10,7 @@ import { MFD_STEPS } from "./data.mjs";
 import {
   CALLED_SHOTS, HIT_TABLES, hitTableFor, tableLocations, locationMultiplier, combineMultipliers,
   rangeIncrement, rangeBands, wieldPenalty, burst, isAoe, isClose, reloadInfo, effectiveDT, woundsFrom,
-  POISONS, disintegrates, radsFrom, isMetalArmor
+  POISONS, disintegrates, radsFrom, isMetalArmor, meleeReach, meleeDistance
 } from "./combat.mjs";
 import { setCondition, toggleStatus, poisonCheck, endOfRound, JOLT_ROUNDS, stayConscious, damageSnapshot, undoDamage } from "./conditions.mjs";
 import { dodged } from "./luck.mjs";
@@ -25,7 +25,7 @@ import { weaponFx, customMagic, magicColorOf } from "./fx-data.mjs";
 import { coverInfo, hitBarriers, blastWalls, selectedBarriers } from "./cover.mjs";
 import { PCT_CHOICES, nearestPct } from "./cover-data.mjs";
 import { dehydrationLevel, thirstSats } from "./body.mjs";
-import { needsPipbuck } from "./skin-apply.mjs";
+import { noSats } from "./skin-apply.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -42,7 +42,7 @@ const elementOf = x => (x instanceof HTMLElement ? x : x?.element instanceof HTM
  * Atak: okno z SATS, warunkami, odległością, celem (strzał celowany / losowa lokacja), ciężarem broni;
  * zużywa amunicję (seria) albo sztukę granatu i AP w SATS, potem rzut d100 z kartą ataku.
  */
-export async function attackWithWeapon(actor, item, { spell = null, volley = null, vehicle = null, tkThrow = false, onConfirm = null } = {}) {
+export async function attackWithWeapon(actor, item, { spell = null, volley = null, vehicle = null, tkThrow = false, onConfirm = null, outOfReach = null } = {}) {
   const sys = actor.system;
   const w = item.system;
   // rzut bronią telekinezą (s. 252): test Explosives, przedział z telekinezy, obrażenia z INT
@@ -71,7 +71,7 @@ export async function attackWithWeapon(actor, item, { spell = null, volley = nul
   // odwodnienie (tabela XXXIII): etap 4 — SATS droższy o 10 AP, etap 8 — o 20
   const followUp = volley?.index > 0;
   const cost = (volley ? volley.satsCost : Number(w.satsCost) || 0) + (followUp ? 0 : thirstSats(dehydrationLevel(actor)));
-  const noPip = needsPipbuck(actor);   // opcja świata: SATS tylko z PipBuckiem
+  const noPip = noSats(actor);   // SATS tylko z PipBuckiem albo pancerzem wspomaganym (s. 469)
   const canSats = !noPip && sats.value >= cost;
   const tkp = tkThrow ? tkOf(actor) : null;
   const inc = tkp ? ((Number(w.weight) || 0) < tkp.lightLimit ? tkp.throwIncLight : tkp.throwInc) : close ? 0 : rangeIncrement(w, str);
@@ -97,6 +97,17 @@ export async function attackWithWeapon(actor, item, { spell = null, volley = nul
   // osłona z barier Threshold na linii strzału (tylko broń dystansowa; cover.mjs)
   const shooterTok = (canvas?.tokens?.controlled ?? []).find(tk => tk.actor === (vehicle ?? actor))?.document
     ?? (vehicle ?? actor).getActiveTokens?.(false, true)?.[0] ?? null;
+  // broń biała sięga tylko sąsiedniego pola (albo tyle, ile wpisano w zasięg broni); dalej — tylko rzut telekinezą
+  if (close && !spell && !volley && !vehicle) {
+    const far = outOfMeleeReach(shooterTok, targets[0]?.document, w);
+    if (far) {
+      if (canThrowTK(actor, item)) {
+        ui.notifications.warn(t("{target} is {d} ft away — beyond the reach of {weapon} ({r} ft). This opens a TELEKINETIC THROW: it costs strain and the weapon lands by the target. Close the window if you don't want it.", { target: targets[0].name, d: far.d, weapon: item.name, r: far.r }), { permanent: false });
+        return throwWeaponTK(actor, item, { outOfReach: far });
+      }
+      return warn(t("{target} is {d} ft away — beyond the reach of {weapon} ({r} ft). Get closer first.", { target: targets[0].name, d: far.d, weapon: item.name, r: far.r }));
+    }
+  }
   const cov = !close && !spell ? coverInfo(shooterTok, targets.map(tk => tk.document).filter(Boolean)) : null;
   const cov1 = cov?.first ?? null;
 
@@ -117,17 +128,18 @@ export async function attackWithWeapon(actor, item, { spell = null, volley = nul
   const throwNo = tkMode && !tkThrow ? (!tkThr.canThrow ? t("INT below 4") : thrClass ? "" : tkHeavyOn() ? t("too heavy (up to {l} lb)", { l: Math.round(tkThr.lift * 10) / 10 }) : t("too heavy (under {l} lb)", { l: Math.round(tkThr.throwLimit * 10) / 10 })) : "";
   const heavyNote = thrClass === "heavy" ? ` (+${TK_HEAVY_STRAIN} ${t("strain")})` : "";
   const modeHtml = tkMode ? `<label class="atk-row">${t("Attack")} <select name="tkmode">
-      <option value="melee" ${tkThrow ? "" : "selected"}>${esc(SKILLS[w.skill]?.label ?? w.skill)}</option>
+      <option value="melee" ${tkThrow ? "" : "selected"} ${outOfReach ? "disabled" : ""}>${esc(SKILLS[w.skill]?.label ?? w.skill)}${outOfReach ? ` — ${t("out of reach")}` : ""}</option>
       <option value="throw" ${tkThrow ? "selected" : ""} ${throwNo ? "disabled" : ""}>${t("Throw with telekinesis (Explosives)")}${throwNo ? ` — ${esc(throwNo)}` : heavyNote}</option>
     </select></label>` : "";
   let switchMode = false;
   const extraHtml = `
     <div class="dlg-attack">
+      ${outOfReach ? `<div class="atk-info warn atk-reach"><b>${t("TELEKINETIC THROW")}</b> — ${t("the target is {d} ft away, beyond melee reach ({r} ft). Throwing costs strain and the weapon stays by the target until someone picks it up. Close this window to give up.", { d: outOfReach.d, r: outOfReach.r })}</div>` : ""}
       ${modeHtml}
       <div class="atk-info">${info}</div>
       ${followUp ? `<div class="atk-info"><div>${volley.kind === "tk" ? (volley.sats ? t("Telekinesis volley: in SATS (AP already paid).") : t("Telekinesis volley: the same action.")) : volley.sats ? t("Saddle volley: in SATS (AP already paid).") : t("Saddle volley: the same action.")}</div></div>` : ""}
       ${spell || followUp ? "" : `<label class="atk-row atk-check"><input type="checkbox" name="sats" ${canSats ? "" : "disabled"}>
-        <span>SATS ${ruleLink("combat/sats")}</span><small>${noPip ? t("needs a PipBuck worn") : canSats ? t("−{c} AP ({left} left) · no environment and haste penalties", { c: cost, left: sats.value - cost }) : t("not enough AP: {v}/{c}", { v: sats.value, c: cost })}</small></label>`}
+        <span>SATS ${ruleLink("combat/sats")}</span><small>${noPip ? t("needs a PipBuck or power armor") : canSats ? t("−{c} AP ({left} left) · no environment and haste penalties", { c: cost, left: sats.value - cost }) : t("not enough AP: {v}/{c}", { v: sats.value, c: cost })}</small></label>`}
       <label class="atk-row">${t("Environment and haste")} <select name="env">
         <option value="0">${t("no penalties")}</option>
         <option value="-1">${t("−1 step (smoke, fog, darkness, point-blank shot)")}</option>
@@ -372,7 +384,7 @@ export async function reloadWeapon(actor, item) {
   const buttons = [
     ...(auto ? [{ action: "auto", label: t("Loader (no action)"), icon: "fa-solid fa-gears", default: true }] : []),
     { action: "action", label: extraActions ? t("With actions ({n})", { n: 1 + extraActions }) : t("With an action"), icon: "fa-solid fa-rotate", default: !auto },
-    { action: "sats", label: `SATS −${ri.ap} AP`, icon: "fa-solid fa-crosshairs", disabled: sats.value < ri.ap }
+    { action: "sats", label: `SATS −${ri.ap} AP`, icon: "fa-solid fa-crosshairs", disabled: sats.value < ri.ap || noSats(actor) }
   ];
   const choice = await DialogV2.wait({
     window: { title: t("Reload: {name}", { name: item.name }) }, classes: ["foe-rpg", "foe-roll-dialog"], position: { width: 440 },
@@ -383,6 +395,7 @@ export async function reloadWeapon(actor, item) {
   let amount = missing;
   let note = "";
   if (choice === "sats") {
+    if (noSats(actor)) return warn(t("needs a PipBuck or power armor"));
     const cur = actor.system.resources.sats.value;
     if (cur < ri.ap) return warn(t("Not enough AP in SATS ({v}/{c}).", { v: cur, c: ri.ap }));
     await actor.update({ "system.resources.sats.value": cur - ri.ap });
@@ -496,6 +509,23 @@ export async function fireTKVolley(actor) {
 
 /** Zasada rzutu telekinezą (ustawienie świata): "single" — strain + Explosives, "book" — najpierw Magic, potem Explosives. */
 /** Zasada domowa: rzut telekinezą rzeczy od ¼ do całego udźwigu za +1 strain (ustawienie świata). */
+/** Cel poza zasięgiem broni białej: { d, r } (ft) albo null (w zasięgu, brak tokenów albo inne sceny). */
+function outOfMeleeReach(shooterTok, targetDoc, w) {
+  if (!shooterTok || !targetDoc || shooterTok.parent !== targetDoc.parent) return null;
+  const scene = targetDoc.parent;
+  const grid = { size: scene?.grid?.size ?? 100, distance: scene?.grid?.distance ?? 5 };
+  const d = meleeDistance(shooterTok, targetDoc, grid);
+  const r = meleeReach(w);
+  return d > r ? { d, r } : null;
+}
+
+/** Czy tę broń białą da się teraz rzucić telekinezą (trzymana telekinezą, INT ≥ 4, nie za ciężka). */
+function canThrowTK(actor, item) {
+  if (!heldByTK(actor, item) || !knowsTK(actor)) return false;
+  const p = tkOf(actor);
+  return !!p.canThrow && !!tkThrowClass(Number(item.system.weight) || 0, p, tkHeavyOn());
+}
+
 const tkHeavyOn = () => { try { return game.settings.get("foe-rpg", "tkHeavyThrow") === true; } catch { return false; } };
 const tkThrowRule = () => { try { return game.settings.get("foe-rpg", "tkThrowRule") === "book" ? "book" : "single"; } catch { return "single"; } };
 
@@ -505,7 +535,7 @@ const tkThrowRule = () => { try { return game.settings.get("foe-rpg", "tkThrowRu
  * świata płacisz koszt zaklęcia (jeden rzut) albo najpierw rzucasz Telekinezę (Magic), a po sukcesie rzucasz bronią.
  * Broń zostaje na ziemi przy celu.
  */
-export async function throwWeaponTK(actor, item) {
+export async function throwWeaponTK(actor, item, { outOfReach = null } = {}) {
   if (!knowsTK(actor)) return warn(t("{name} doesn't know Telekinesis (or has magical burnout).", { name: actor.name }));
   const p = tkOf(actor);
   if (!p.canThrow) return warn(t("{name}: INT below 4 — telekinesis can't throw anything.", { name: actor.name }));
@@ -526,9 +556,9 @@ export async function throwWeaponTK(actor, item) {
     if (!cast) return null;
     const ok = cast.getFlag?.("foe-rpg", "spell")?.fx?.cast ?? cast.flags?.["foe-rpg"]?.spell?.fx?.cast;
     if (!ok) return ui.notifications.info(t("{name}: the telekinesis failed — nothing is thrown.", { name: actor.name }));
-    return finishThrow(actor, item, target, extra ? payStrain(actor, extra) : null);
+    return finishThrow(actor, item, target, extra ? payStrain(actor, extra) : null, outOfReach);
   }
-  return finishThrow(actor, item, target, payStrain(actor, cost + extra));
+  return finishThrow(actor, item, target, payStrain(actor, cost + extra), outOfReach);
 }
 
 /** Zapłata strainu przy zatwierdzeniu rzutu telekinezą; brak — ostrzeżenie i nic się nie dzieje. */
@@ -541,8 +571,8 @@ function payStrain(actor, cost) {
   };
 }
 
-async function finishThrow(actor, item, target, onConfirm) {
-  const msg = await attackWithWeapon(actor, item, { tkThrow: true, onConfirm });
+async function finishThrow(actor, item, target, onConfirm, outOfReach = null) {
+  const msg = await attackWithWeapon(actor, item, { tkThrow: true, onConfirm, outOfReach });
   if (!msg) return null;
   const { dropAt } = await import("./throw.mjs");
   await dropAt(actor, item, target?.uuid ?? null);
@@ -1055,7 +1085,12 @@ export function registerCombatHooks() {
       await actor.update({ "system.resources.luck.value": cards - 1 });
       btn.disabled = true;
       // prevId: animacja rykoszetu startuje z miejsca, w które trafiła poprzednia kula
-      await rollTest(actor, { ...test, luckSave: undefined, rerolls: (test.rerolls ?? 0) + 1, prevId: message.id });
+      const again = await rollTest(actor, { ...test, luckSave: undefined, rerolls: (test.rerolls ?? 0) + 1, prevId: message.id });
+      // NPC MG: przerzut, który trafił, od razu rzuca obrażenia (jak pierwszy rzut; broń obszarowa — „Wybuch na mapie”)
+      if (test.attack && !test.attack.aoe && test.itemUuid) {
+        const item = await fromUuid(test.itemUuid).catch(() => null);
+        if (item) await npcDamageNow(actor, item, again);
+      }
     });
   });
 

@@ -99,6 +99,30 @@ export const isClose = w => CLOSE_SKILLS.includes(w?.skill);
 export const isAoe = w => !!(w?.aoe?.enabled || w?.kind === "explosive" || w?.kind === "bigGunsAoe");
 
 /**
+ * Zasięg broni białej w stopach: 5 ft (sąsiednie pole), chyba że w polu „zasięg” broni wpisano liczbę (np. „10'”).
+ * Podręcznik 1.23 nie daje broni białej dłuższego zasięgu; liczba w polu — dla broni MG albo zasady domowej.
+ */
+export function meleeReach(w) {
+  const m = String(w?.range ?? "").trim().match(/^(\d+)/);
+  return m ? Math.max(5, Number(m[1])) : 5;
+}
+
+/**
+ * Odległość między dwoma tokenami do walki wręcz, w stopach: sąsiednie pola (także po skosie) = 1 pole,
+ * każde wolne pole między krawędziami +1. Duże tokeny liczą się od krawędzi. Różnica wysokości (elevation, ft)
+ * też się liczy — wyższa z dwóch. a, b: { x, y, width, height, elevation } (px, pola, ft); grid: { size, distance }.
+ */
+export function meleeDistance(a, b, grid) {
+  const size = grid?.size || 100, dist = grid?.distance || 5;
+  const gap = (p1, l1, p2, l2) => Math.max(0, Math.round((Math.max(p1, p2) - Math.min(p1 + l1 * size, p2 + l2 * size)) / size));
+  const gx = gap(a.x, a.width ?? 1, b.x, b.width ?? 1);
+  const gy = gap(a.y, a.height ?? 1, b.y, b.height ?? 1);
+  const flat = (Math.max(gx, gy) + 1) * dist;
+  const up = Math.abs((Number(a.elevation) || 0) - (Number(b.elevation) || 0));
+  return Math.max(flat, up);
+}
+
+/**
  * Przedział zasięgu w stopach. Dla broni rzucanej liczony z STR, np. „(STR/2)×5 ft” (min. 5 ft, s. 187).
  * 0 = broń do walki wręcz.
  */

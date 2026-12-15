@@ -112,7 +112,7 @@ export function registerProtocol() {
   });
   game.settings.register(F, "waRules", {
     name: "Wanderer's Almanac: our rules",
-    hint: "Our rules beyond the 1.22 rulebook: house rules (SATS and Geiger only with a PipBuck, overloading levels, one-roll telekinetic throws, extra power armor AGI penalty), Project Horizons options for the pink cloud and its levels 1, 2, 3 and 5, the hacking minigame, changelings, vehicles, Timberwolf statistics, the Shock weapon's Jolted mark. Off — the rulebook's rules.",
+    hint: "Our rules beyond the 1.22 rulebook: house rules (Geiger only with a PipBuck, overloading levels, one-roll telekinetic throws, extra power armor AGI penalty), Project Horizons options for the pink cloud and its levels 1, 2, 3 and 5, the hacking minigame, changelings, vehicles, Timberwolf statistics, the Shock weapon's Jolted mark. Off — the rulebook's rules.",
     scope: "world", config: true, type: Boolean, default: false, onChange: reload
   });
   game.settings.register(F, "protocolSet", { scope: "world", config: false, type: Boolean, default: false });
