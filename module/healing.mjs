@@ -9,7 +9,7 @@
  *   - naturalnie: 1 rana na lokację za 8 h odpoczynku (maks. 3 na dobę, pod opieką medyka 75+ — ×2);
  *     okaleczona lokacja — 1 na dobę.
  */
-import { tint } from "./dice3d.mjs";
+import { tint, afterDice } from "./dice3d.mjs";
 import { LOCATIONS } from "./data.mjs";
 import { rollTest } from "./rolls.mjs";
 import { clearCondition, conditionsOf } from "./conditions.mjs";
@@ -73,7 +73,7 @@ async function promptDistribution(actor, n, opts) {
   if (!rows) return {};
   return DialogV2.wait({
     window: { title: t("Healing: {name}", { name: actor.name }) }, classes: ["foe-rpg", "foe-roll-dialog"], position: { width: 420 }, rejectClose: false,
-    content: `<div class="foe-dialog"><p>${tn(n, "To heal: {n} wound. Distribute it among locations:", "To heal: {n} wounds. Distribute them among locations:", { n: `<b>${n}</b>` })}</p>
+    content: `<div class="foe-dialog">${opts.rolled ? `<p class="hint">${t("Roll: {formula} → {result}", { formula: esc(opts.rolled.formula), result: `<b>${esc(opts.rolled.result)} = ${n}</b>` })}</p>` : ""}<p>${tn(n, "To heal: {n} wound. Distribute it among locations:", "To heal: {n} wounds. Distribute them among locations:", { n: `<b>${n}</b>` })}</p>
       <table class="foe-table"><thead><tr><th class="l">${t("Location")}</th><th>${t("Wounds")}</th><th>${t("Heals")}</th></tr></thead><tbody>${rows}</tbody></table>
       ${opts.mends ? "" : `<p class="hint">${t("A potion won't heal a crippled location until the limb is set (Medicine ¾).")}</p>`}
       ${game.combat?.started ? `<p class="hint">${t("In combat: max. 5 wounds per location per round — the excess in the next round.")}</p>` : ""}</div>`,
@@ -85,11 +85,11 @@ async function promptDistribution(actor, n, opts) {
 /**
  * Leczy n ran postaci. quiet — bez okna (plan automatyczny). Zwraca { healed, text } albo null.
  */
-export async function healWounds(actor, n, { source = "", quiet = false, mends = false } = {}) {
+export async function healWounds(actor, n, { source = "", quiet = false, mends = false, rolled = null } = {}) {
   const sys = actor.system;
   if (n <= 0) return { healed: 0, text: "" };
   const perLocation = game.combat?.started ? 5 : Infinity;
-  const plan = quiet ? planHealing(sys, n, { mends, perLocation }).plan : await promptDistribution(actor, n, { mends });
+  const plan = quiet ? planHealing(sys, n, { mends, perLocation }).plan : await promptDistribution(actor, n, { mends, rolled });
   if (!plan) return null;
   const update = {};
   const parts = [];
@@ -180,24 +180,38 @@ export async function useHealItem(actor, item) {
     const { hydrate } = await import("./survival.mjs");
     lines.push(...(await hydrate(target, 1, { potion: true })).map(l => esc(l)));
   }
+  // najpierw rzut na czacie (z animacją kości), dopiero potem okno rozdziału ran z wyrzuconą liczbą
   const roll = tint(await new Roll(formula).evaluate(), "heal");
-  const healed = await healWounds(target, roll.total, { source: item.name, mends: !!kind.mends });
-  if (!healed) return null;
+  const head = `<div class="foe-card spell success"><div class="fc-tag"><span>PIPBUCK // ${t("HEALING")}</span><span>${esc(formula)}</span></div>
+      <h3>${esc(item.name)}</h3>`;
+  const msg = await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll], sound: CONFIG.sounds.dice,
+    content: `${head}<div class="fc-calc">${tn(roll.total, "To heal: {n} wound", "To heal: {n} wounds", { n: roll.total })}</div>
+      ${lines.map(l => `<div class="fc-meta">${l}</div>`).join("")}
+      <div class="fc-meta">${t("Distributing among locations…")}</div></div>`
+  });
+  await afterDice(msg);
+  const healed = await healWounds(target, roll.total, { source: item.name, mends: !!kind.mends, rolled: { formula, result: roll.result } });
+  if (!healed) {
+    await msg.update({ content: `${head}<div class="fc-calc">${tn(roll.total, "To heal: {n} wound", "To heal: {n} wounds", { n: roll.total })}</div>
+      ${lines.map(l => `<div class="fc-meta">${l}</div>`).join("")}
+      <div class="fc-meta">${t("Healing cancelled — no wounds were distributed.")}</div></div>` });
+    return null;
+  }
   if (talisman && kind.rads) {
     const cur = target.system.resources.rads.value || 0;
     await target.update({ "system.resources.rads.value": Math.max(0, cur - kind.rads) });
     lines.push(t("Removes {n} rads.", { n: Math.min(cur, kind.rads) }));
   }
-  return ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
-    content: `<div class="foe-card spell success"><div class="fc-tag"><span>PIPBUCK // ${t("HEALING")}</span><span>${esc(formula)}</span></div>
-      <h3>${esc(item.name)}</h3>
+  await msg.update({
+    content: `${head}
       <div class="fc-calc">${t("Healed {a} of {b}", { a: healed.healed, b: roll.total })}</div>
       ${lines.map(l => `<div class="fc-meta">${l}</div>`).join("")}
       <div class="fc-meta">${esc(healed.text)}${talisman ? ` · ${t("charges: {n}", { n: item.system.charges })}` : ""}</div>
       ${talisman ? "" : `<div class="fc-meta">${kind.mends ? t("Works only on wounds from the “golden hour”; heals crippling too.") : t("Works only on wounds from the “golden hour”; crippling must be set first (Medicine ¾).")}</div>`}
     </div>`
   });
+  return msg;
 }
 
 /** Odpoczynek: naturalne leczenie (s. 181). */
