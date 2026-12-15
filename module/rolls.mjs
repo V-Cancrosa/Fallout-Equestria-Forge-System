@@ -292,6 +292,7 @@ export async function rollTest(actor, data) {
       <div>${meta}</div>
       ${luckLines.map(l => `<div><i class="fa-solid fa-clover"></i> ${esc(l)}</div>`).join("")}
     </div>
+    ${data.itemUuid && atk?.aoe ? `<button type="button" class="foe-luck" data-action="foeBlast"><i class="fa-solid fa-bomb"></i> ${t("Explosion on the map")}</button>` : ""}
     ${data.itemUuid && !failed ? `<button type="button" class="foe-luck" data-action="foeDamage"><i class="fa-solid fa-burst"></i> ${cls === "crit-success" ? t("Critical damage") : t("Roll damage")}</button>` : ""}
     ${canReroll ? `<button type="button" class="foe-luck" data-action="foeLuckReroll"><i class="fa-solid fa-clover"></i> ${t("Reroll with a Luck card")}</button>` : ""}
   </div>`;
@@ -436,6 +437,7 @@ export async function rollDamage(actor, item, { crit = false, attack = null } = 
   });
   const locLine = hit?.loc ? `${t("Location:")} <b>${esc(hit.area ?? (hit.called ? CALLED_SHOTS[hit.called]?.label ?? locationName(hit.loc) : attack?.areaLabels?.[hit.loc] ?? locationName(hit.loc, attack?.table)))}</b>`
     : aoe ? t("Explosion: each exposed location separately (DT counted for each)") : t("Location: choose it when applying (torso by default)");
+  const blastLine = attack?.blast ? `${t("Explosion on the map:")} <b>${esc(attack.blast.label)}</b>` : "";
 
   const content = `
   <div class="foe-card damage ${crit ? "crit-success" : ""}">
@@ -447,7 +449,7 @@ export async function rollDamage(actor, item, { crit = false, attack = null } = 
       <div class="fc-sum">${dice ? `<div class="fc-dice">${dice}</div>` : esc(roll.formula)}</div>
     </div>
     <div class="fc-calc">${esc(calc)}</div>
-    <div class="fc-hit"><div>${locLine}</div></div>
+    <div class="fc-hit"><div>${locLine}</div>${blastLine ? `<div>${blastLine}</div>` : ""}</div>
     ${crit ? `<div class="fc-crit">${t("Critical:")} ${esc(critNote)}</div>` : ""}
     ${spLine.length ? `<div class="fc-special">${spLine.map(l => `<span>${esc(l)}</span>`).join("")}</div>` : ""}
     <div class="fc-meta">
@@ -475,7 +477,9 @@ export async function rollDamage(actor, item, { crit = false, attack = null } = 
           fx: attack?.fx?.k ?? null,   // rodzaj broni do animacji (np. kolor dezintegracji)
           attackMsg: attack?.msgId ?? null,   // karta trafienia (unik kartą szczęścia)
           cover: attack?.cover ?? null,        // bariery Threshold na linii strzału (DT osłony, zatrzymanie pocisku)
-          radius: item.type === "weapon" ? radiusFt(w.aoe?.radius) : 0,   // wybuch: przeszkody w promieniu
+          // wybuch: przeszkody w promieniu (wybuch na mapie: tylko pierwsza karta pierścienia, od epicentrum)
+          radius: item.type === "weapon" && (!attack?.blast || attack.blast.walls) ? radiusFt(w.aoe?.radius) : 0,
+          center: attack?.blast?.center ?? null,
           ...(w.armorless ? { ignoreArmor: true, noDegrade: true } : {})
         }
       }

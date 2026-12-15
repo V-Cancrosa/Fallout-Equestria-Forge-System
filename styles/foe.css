@@ -641,6 +641,10 @@ body[data-foe-crt="off"] .foe-card::after { display: none; }
 .foe-rpg .cr-row { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center; margin: .3rem 0; }
 .foe-rpg .cr-row label, .foe-rpg .cr-line { display: flex; gap: .4rem; align-items: center; text-transform: uppercase; font-size: 12px; }
 .foe-rpg .cr-row input[type=text] { width: 14rem; }
+.foe-rpg .cr-check { display: flex; gap: .4rem; align-items: center; margin: .4rem 0; font-size: 12px; }
+.foe-rpg .cr-gear { display: grid; grid-template-columns: max-content 1fr; gap: .15rem .8rem; margin: .2rem 0 .6rem; font-size: 12px; }
+.foe-rpg .cr-gear dt { text-transform: uppercase; opacity: .75; }
+.foe-rpg .cr-gear dd { margin: 0; }
 .foe-rpg .cr-row select { max-width: 22rem; }
 .foe-rpg .cr-line { margin: .4rem 0; text-transform: none; font-size: 13px; color: var(--pip); }
 .foe-rpg .cr-radio { text-transform: none !important; font-size: 13px !important; color: var(--pip) !important; }

@@ -18,7 +18,7 @@ const F = "foe-rpg";
 const ICON = id => `systems/${F}/icons/status/${id}.svg`;
 // CONST.TOKEN_DISPLAY_MODES / TOKEN_DISPOSITIONS (liczby, żeby dało się to sprawdzić poza Foundry)
 const OWNER_HOVER = 20, HOVER = 30, OWNER = 40;
-const HOSTILE = -1, FRIENDLY = 1;
+const SECRET = -2, HOSTILE = -1, FRIENDLY = 1;
 
 // ---------- Domyślne ustawienia tokenów ----------
 const BARS = { bar1: { attribute: "resources.sats" }, bar2: { attribute: "vitals" } };
@@ -238,6 +238,11 @@ export async function applyToExisting() {
 }
 
 export function registerTokenSettings() {
+  game.settings.register(F, "secretToHostile", {
+    name: "Secret tokens in combat become hostile",
+    hint: "Foundry doesn't let players hover or target a token with the Secret disposition, so they can't shoot it. When such a token (not owned by a player) joins combat, the system switches it to Hostile. Turn off if you use Secret enemies on purpose.",
+    scope: "world", config: true, type: Boolean, default: true
+  });
   const Base = foundry.applications.api.ApplicationV2;
   // przycisk w ustawieniach: zamiast okna od razu pytanie i zmiany
   class TokenDefaultsMenu extends Base {
@@ -280,4 +285,21 @@ export function registerTokenHooks() {
   // ciężar zmienia się z przedmiotami
   for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, item => { if (item.parent instanceof Actor) syncStatuses(item.parent); });
   Hooks.on("renderTokenHUD", decorateHud);
+  // „Tajny” token w walce: gracze nie mogą go namierzyć (T / podwójny prawy klik) — zamieniamy na wrogi
+  Hooks.on("createCombatant", combatant => { if (game.user.isGM) revealSecret([combatant]); });
+  Hooks.on("combatStart", combat => { if (game.user.isGM) revealSecret(combat.combatants.contents); });
+}
+
+/** Tokeny NPC o nastawieniu „Tajny” w walce → „Wrogi” (ustawienie świata secretToHostile). */
+export function secretCombatants(combatants) {
+  return combatants.map(c => c.token).filter(td => td && Number(td.disposition) === SECRET && !td.actor?.hasPlayerOwner);
+}
+async function revealSecret(combatants) {
+  let on = true;
+  try { on = game.settings.get(F, "secretToHostile"); } catch { /* brak ustawienia */ }
+  if (!on) return;
+  const docs = secretCombatants(combatants);
+  if (!docs.length) return;
+  for (const td of docs) await td.update({ disposition: HOSTILE });
+  ui.notifications.info(t("Secret tokens switched to Hostile so players can target them: {list}", { list: docs.map(d => d.name).join(", ") }));
 }

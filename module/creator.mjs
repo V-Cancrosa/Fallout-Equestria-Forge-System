@@ -5,8 +5,11 @@ import { CREATION, RACES, HINDRANCES, TRAITS, EARTH_PERKS, NPC_ARCHETYPES } from
 const HOUSE_RACES = new Set();
 import { defaultPcState, computePc, buildPcUpdate, computeNpc, buildNpcUpdate, archetypeFits, EARTH_BOOST_ATTRS } from "./creator-logic.mjs";
 import { FX_TYPES, describeFx } from "./effects.mjs";
-import { grantStartingSpells } from "./magic.mjs";
-import { grantStartingManeuvers } from "./flight.mjs";
+import { grantStartingSpells, loadSpells, spellItemData } from "./magic.mjs";
+import { grantStartingManeuvers, loadManeuvers, maneuverItemData } from "./flight.mjs";
+import { loadCatalog } from "./catalog.mjs";
+import { weaponItem, armorItem } from "./catalog-data.mjs";
+import { npcLoadout } from "./npc-gear-data.mjs";
 import { t, N_ } from "./i18n.mjs";
 import { is123 } from "./edition.mjs";
 import { raceTurnHTML, bindRaceTurn } from "./race-art.mjs";
@@ -367,7 +370,44 @@ export class NpcCreator extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor(actor, options = {}) {
     super(options);
     this.actor = actor;
-    this.wiz = { name: actor.name, race: "earth", archetype: "raider", level: 1, ...readFlag(actor, "npcCreation") };
+    this.wiz = { name: actor.name, race: "earth", archetype: "raider", level: 1, gear: true, ...readFlag(actor, "npcCreation") };
+  }
+
+  /** Plan wyposażenia (broń, pancerz, zaklęcia, manewry) i dane z katalogu do jego zbudowania. */
+  static async loadout(st, r) {
+    const [catalog, spells, maneuvers] = await Promise.all([
+      loadCatalog().catch(() => ({})), loadSpells().catch(() => []), loadManeuvers().catch(() => [])
+    ]);
+    const known = k => r.skills[k]?.known && !r.race.manual;
+    const zebraish = /^(zebra|bat|giraffe|dragon)/.test(st.race);   // zebry: przepisy, Księga 2: magia cieni i Canto
+    const plan = npcLoadout({
+      archetype: st.archetype, level: r.level, attrs: r.attrs,
+      magicRank: r.skills.magic?.rank ?? 0, flightRank: r.skills.flight?.rank ?? 0,
+      caster: known("magic") && !zebraish, flier: known("flight"),
+      natural: st.race === "griffin" ? ["Claws (Griffin/SD)"] : []
+    }, {
+      spellLevels: new Map(spells.map(e => [e.name, e.level])),
+      maneuverLevels: new Map(maneuvers.map(e => [e.name, e.level]))
+    });
+    const find = (list, n) => (list ?? []).find(e => e.name === n) ?? null;
+    return {
+      plan,
+      weapons: plan.weapons.map(n => find(catalog.weapons, n)).filter(Boolean),
+      armor: plan.armor.map(n => find(catalog.armor, n)).filter(Boolean),
+      spells: plan.spells.map(n => find(spells, n)).filter(Boolean),
+      maneuvers: plan.maneuvers.map(n => find(maneuvers, n)).filter(Boolean)
+    };
+  }
+
+  /** Przedmioty z planu: oznaczone jako z kreatora, więc ponowne uruchomienie je wymienia. */
+  static gearItems(lo) {
+    const mark = d => { d.flags = { ...(d.flags ?? {}), "foe-rpg": { ...(d.flags?.["foe-rpg"] ?? {}), creator: true } }; return d; };
+    const items = [];
+    for (const e of lo.weapons) { const d = weaponItem(e); if (d.system.consumable) d.system.qty = 2; items.push(mark(d)); }
+    for (const e of lo.armor) { const d = armorItem(e); d.system.equipped = true; items.push(mark(d)); }
+    for (const e of lo.spells) items.push(mark(spellItemData(e)));
+    for (const e of lo.maneuvers) { const d = maneuverItemData(e); d.system.learned = true; items.push(mark(d)); }
+    return items;
   }
 
   static DEFAULT_OPTIONS = {
@@ -394,8 +434,13 @@ export class NpcCreator extends HandlebarsApplicationMixin(ApplicationV2) {
     const st = this.wiz;
     this.#fitArchetype();
     const r = computeNpc(st);
+    const lo = st.gear ? await NpcCreator.loadout(st, r) : null;
     return {
       st, r,
+      gear: lo && {
+        weapons: lo.weapons.map(e => e.name).join(", "), armor: lo.armor.map(e => e.name).join(", "),
+        spells: lo.spells.map(e => e.name).join(", "), maneuvers: lo.maneuvers.map(e => e.name).join(", ")
+      },
       races: Object.entries(RACES).filter(([k]) => rulesOn() || !HOUSE_RACES.has(k) || k === st.race).map(([k, v]) => ({ k, label: v.label, sel: k === st.race })),
       archetypes: Object.entries(NPC_ARCHETYPES).filter(([k]) => archetypeFits(st.race, k)).map(([k, v]) => ({ k, label: v.label, sel: k === st.archetype })),
       attrs: Object.entries(r.attrs).map(([k, v]) => ({ k, label: ATTRS[k], short: k.toUpperCase(), v, racial: r.raceAttrs.includes(k), mfd: v * 10 })),
@@ -409,6 +454,7 @@ export class NpcCreator extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.addEventListener("change", ev => {
       const { name, value } = ev.target;
       if (!name) return;
+      if (name === "gear") { this.wiz.gear = ev.target.checked; this.render(); return; }
       this.wiz[name] = name === "level" ? Math.max(1, Math.min(30, Number(value) || 1)) : value;
       const old = this.#fitArchetype();
       if (old) ui.notifications.info(t("{old} needs a race that knows its racial skill — switched to {now}.", { old, now: NPC_ARCHETYPES[this.wiz.archetype].label }));
@@ -421,11 +467,12 @@ export class NpcCreator extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.actor.getFlag("foe-rpg", "created")) {
       const ok = await DialogV2.confirm({
         window: { title: t("Overwrite the NPC?") },
-        content: `<p>${t("The creator will overwrite this NPC's attributes and skills.")}</p>`
+        content: `<p>${t("The creator will overwrite this NPC's attributes and skills.")}</p>${this.wiz.gear ? `<p>${t("The equipment it gave last time (weapons, armor, spells, maneuvers) will be replaced; items you added yourself stay.")}</p>` : ""}`
       });
       if (!ok) return;
     }
     const { update, items } = buildNpcUpdate(this.wiz, r);
+    if (this.wiz.gear) items.push(...NpcCreator.gearItems(await NpcCreator.loadout(this.wiz, r)));
     await applyToActor(this.actor, update, items, this.wiz.race);
     ui.notifications.info(t("{name}: NPC ready.", { name: this.actor.name }));
     this.close();
