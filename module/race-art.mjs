@@ -424,3 +424,10 @@ export function bindRaceTurn(root, onTurn) {
 }
 // podgląd poza Foundry (narzędzia)
 export const viewSvgRace = (v, key) => viewSvg(v, false, RACE_TURN[key]);
+
+/** Jedna nieruchoma poza (wydruk karty): pełne <svg> albo "" dla rasy bez rysunku. Kąt jak w obrocie (2 = bok). */
+export function raceStillSvg(key, angle = 2) {
+  if (!hasRaceArt(key)) return "";
+  const [v, m] = ANGLES[((angle % 8) + 8) % 8];
+  return `<svg viewBox="${-PAD} ${-TOP} ${TURN_BOX.w + 2 * PAD} ${TURN_BOX.h + TOP}" role="img">${viewSvg(v, m, RACE_TURN[key])}</svg>`;
+}
