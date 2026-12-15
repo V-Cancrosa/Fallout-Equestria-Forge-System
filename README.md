@@ -158,7 +158,12 @@ tworzy ją tym samym kliknięciem. Można też rzucać ikoną kostki w trackerze
 MG rzucający za NPC i „rzuć wszystkim” odejmuje automatycznie. W trackerze każdy walczący ma 2 kropki akcji
 (atak, przeładowanie i gaszenie odhaczają je same, kliknięcie odhacza ręcznie, nowa runda je odnawia).
 Przycisk „Zaskoczenie” w trackerze: zaskoczeni nie działają, atakujący mają 1 akcję, po tej rundzie wszyscy rzucają od nowa.
-Zasada opcjonalna w ustawieniach: ten sam rząd dziesiątek inicjatywy = akcje jednoczesne (tracker je oznacza).
+Zasada opcjonalna w ustawieniach: ten sam rząd dziesiątek inicjatywy = akcje jednoczesne — tracker i Carousel Combat Tracker
+oznaczają każdą grupę własnym kolorem i podświetlają całą grupę, gdy działa.
+Ruch w walce (s. 445): przy przeciąganiu tokena w jego turze linijka koloruje pola — zielone do prędkości z karty
+(z karami za rany i ciężar; 1 akcja), żółte do 3× (bieg, 2 akcje), czerwone poza zasięgiem — i podpisuje koszt w akcjach;
+po upuszczeniu koszt odhacza się w trackerze, a przy walczącym widać przebyte w tej rundzie stopy. Kto już strzelał, ma na ruch
+tylko jedną akcję. Gdy działający wyda wszystkie akcje, tracker sam przechodzi do następnego (opcja „Następna tura po wyczerpaniu akcji”).
 
 Katalog przedmiotów: 182 bronie, 288 ubrań, pancerzy, hełmów i akcesoriów oraz 722 przedmioty z podręcznika
 (amunicja, leki i używki, jedzenie, książki, PipBucki, siodła bojowe…). Przycisk KATALOG na karcie postaci (zakładki

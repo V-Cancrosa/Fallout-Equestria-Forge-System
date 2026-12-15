@@ -937,6 +937,30 @@ body[data-foe-pip="red"] :is(.foe-rpg, .foe-card) img[src*="foe-rpg/icons/"] { f
 .foe-ct-tag { padding: 0 4px; border: 1px solid rgba(77, 255, 138, .5); color: #8dffb4; line-height: 1.4; white-space: nowrap; }
 .foe-ct-tag.surprised { border-color: #ff6a4d; color: #ff8a70; }
 button.foe-surprise { flex: 0 0 auto; width: auto; margin: 2px 0; font-size: 12px; }
+.foe-ct-tag.move { border-color: rgba(242, 194, 48, .55); color: #ffd866; }
+.foe-ct-tag.sim { border-color: var(--foe-sim, #4dd2ff); color: var(--foe-sim, #4dd2ff); font-weight: 600; }
+/* akcje jednoczesne (ta sama dziesiątka): pasek w kolorze grupy, grupa działająca teraz — podświetlona cała */
+.combat-tracker li.foe-sim, #combat-tracker li.foe-sim { box-shadow: inset 4px 0 0 var(--foe-sim); }
+.combat-tracker li.foe-sim.foe-sim-now, #combat-tracker li.foe-sim.foe-sim-now {
+  box-shadow: inset 4px 0 0 var(--foe-sim), inset 0 0 0 1px var(--foe-sim);
+  background: color-mix(in srgb, var(--foe-sim) 16%, transparent);
+}
+/* Carousel Combat Tracker */
+#combat-dock .combatant-portrait .foe-dock {
+  position: absolute; top: 2px; left: 2px; right: 2px; z-index: 5; pointer-events: none;
+  display: flex; justify-content: space-between; align-items: center; gap: 3px; font-size: 10px; line-height: 1;
+}
+#combat-dock .foe-dock-pips { display: inline-flex; gap: 3px; }
+#combat-dock .foe-dock-pips i { width: 9px; height: 9px; border: 1px solid #4dff8a; border-radius: 2px; background: #4dff8a; box-shadow: 0 0 4px rgba(77, 255, 138, .7); }
+#combat-dock .foe-dock-pips i.used { background: rgba(0, 0, 0, .5); box-shadow: none; opacity: .6; }
+#combat-dock .foe-dock-sim { margin-left: auto; padding: 1px 3px; border-radius: 2px; background: var(--foe-sim); color: #111; font-weight: 700; pointer-events: auto; }
+#combat-dock .combatant-portrait.foe-sim { outline: 2px solid var(--foe-sim); outline-offset: -2px; }
+#combat-dock .combatant-portrait.foe-sim-now { outline-width: 3px; box-shadow: 0 0 12px 2px var(--foe-sim); }
+/* linijka tokena w walce: napis z kosztem w kolorze pasma */
+.waypoint-label.foe-move-green { --foe-move: #33dd66; }
+.waypoint-label.foe-move-yellow { --foe-move: #f2c230; }
+.waypoint-label.foe-move-red { --foe-move: #e04a3a; }
+.waypoint-label[class*="foe-move-"] { outline: 1px solid var(--foe-move); }
 
 /* v0.8 — magia */
 .foe-rpg .status-bar a.cs.act { cursor: pointer; color: var(--pip); }

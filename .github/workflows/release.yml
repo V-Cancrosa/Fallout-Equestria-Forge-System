@@ -69,6 +69,10 @@ jobs:
         if: steps.check.outputs.exists != 'true'
         run: node tools/edition-check.mjs
 
+      - name: Sprawdź koszt ruchu w walce
+        if: steps.check.outputs.exists != 'true'
+        run: node tools/movement-check.mjs
+
       - name: Zbuduj treść okna zasad
         if: steps.check.outputs.exists != 'true'
         run: |

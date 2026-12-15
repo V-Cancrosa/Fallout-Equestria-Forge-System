@@ -1,7 +1,7 @@
 /**
  * Współpraca z modułami — każda część działa tylko z włączonym modułem, bez niego nic się nie dzieje:
- *   - Carousel Combat Tracker (combat-tracker-dock): wartości FoE przy portretach (SATS, karty szczęścia, rany, ruch)
- *     i podpis pod imieniem (rasa · poziom, NPC, pojazd),
+ *   - Carousel Combat Tracker (combat-tracker-dock): wartości FoE przy portretach (SATS, karty szczęścia, rany, ruch),
+ *     podpis pod imieniem (rasa · poziom, NPC, pojazd), kropki akcji w rundzie i kolorowe grupy akcji jednoczesnych,
  *   - Dice Tray (dice-calculator): tacka pod FoE — d100 na wierzchu, potem kości obrażeń z podręcznika,
  *   - Monk's Active Tile Triggers (monks-active-tiles): akcje kafelków „FoE: promieniowanie” i „FoE: pułapka” (obrażenia
  *     z kartą „Nanieś obrażenia”) — wbudowane „Hurt/Heal” odejmowałoby SATS (główny pasek tokena), a nie zadawało ran.
@@ -16,6 +16,7 @@ import { t } from "./i18n.mjs";
 import { tint } from "./dice3d.mjs";
 import { radLevel } from "./body.mjs";
 import { activeTokenizer, tkSetting, TK1, TK2 } from "./tokenizer.mjs";
+import { decoratePortrait } from "./tracker.mjs";
 
 const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -55,6 +56,12 @@ function registerCarousel() {
     config.CombatantPortrait = class FoeCombatantPortrait extends Base {
       getDescription() {
         try { return carouselDescription(this.actor) ?? super.getDescription(); } catch { return super.getDescription(); }
+      }
+      // kropki akcji w rundzie i grupa akcji jednoczesnych (ta sama dziesiątka) przy portrecie
+      async renderInner(...args) {
+        const out = await super.renderInner(...args);
+        try { decoratePortrait(this.element, this.combatant); } catch (err) { console.warn(`${F} | carousel portrait`, err); }
+        return out;
       }
     };
   });

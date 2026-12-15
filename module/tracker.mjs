@@ -9,6 +9,7 @@
 const { DialogV2 } = foundry.applications.api;
 import { clearFlag } from "./flags.mjs";
 import { t } from "./i18n.mjs";
+import { tensGroups, groupOf } from "./movement-data.mjs";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const signed = n => (n > 0 ? `+${n}` : `${n}`).replace("-", "−");
@@ -20,6 +21,26 @@ export function maxActions(combat, combatant) {
   return 2;
 }
 const usedActions = c => Number(c.getFlag(F, "used")) || 0;
+const tensOn = () => { try { return !!game.settings.get(F, "simultaneousTens"); } catch { return false; } };
+const autoNext = () => { try { return game.settings.get(F, "autoNextTurn") !== false; } catch { return true; } };
+
+/** Grupy jednoczesnych akcji w walce (pusta mapa, gdy opcja „ta sama dziesiątka” jest wyłączona). */
+export function combatGroups(combat) {
+  if (!combat || !tensOn()) return new Map();
+  return tensGroups(combat.combatants.contents.map(c => ({ initiative: Number.isNumeric(c.initiative) ? Number(c.initiative) : NaN })));
+}
+
+/** Czy walczący działa teraz: jego tura albo (akcje jednoczesne) ta sama dziesiątka co bieżący. */
+export function actsNow(combat, c, groups = combatGroups(combat)) {
+  const cur = combat?.combatant;
+  if (!cur || !c) return false;
+  if (cur.id === c.id) return true;
+  const a = groupOf(groups, Number(cur.initiative));
+  return !!a && a === groupOf(groups, Number(c.initiative));
+}
+
+/** Kolory grup jednoczesnych (kolejne grupy w kolejności inicjatywy). */
+export const GROUP_COLORS = ["#4dd2ff", "#ff9f43", "#c77dff", "#ff6b9a", "#7bed9f"];
 
 const SOCKET = `system.${F}`;
 
@@ -183,7 +204,7 @@ async function startSurprise(combat) {
   });
   if (!picked) return;
   await combat.updateEmbeddedDocuments("Combatant", combat.combatants.contents.map(c => ({
-    _id: c.id, [`flags.${F}.surprised`]: picked.includes(c.id), [`flags.${F}.used`]: 0,
+    _id: c.id, [`flags.${F}.surprised`]: picked.includes(c.id), [`flags.${F}.used`]: 0, [`flags.${F}.moved`]: 0, [`flags.${F}.moveSpent`]: 0,
     ...(picked.includes(c.id) ? { initiative: null } : {})
   })));
   await combat.setFlag(F, "surprise", true);
@@ -214,7 +235,8 @@ export function registerTrackerHooks() {
     if (!forward) return;
     const endSurprise = combat.getFlag(F, "surprise") && changed.round > 1;
     await combat.updateEmbeddedDocuments("Combatant", combat.combatants.contents.map(c => ({
-      _id: c.id, [`flags.${F}.used`]: 0, ...(endSurprise ? { [`flags.${F}.surprised`]: false } : {})
+      _id: c.id, [`flags.${F}.used`]: 0, [`flags.${F}.moved`]: 0, [`flags.${F}.moveSpent`]: 0,
+      ...(endSurprise ? { [`flags.${F}.surprised`]: false } : {})
     })));
     if (endSurprise) {
       await clearFlag(combat, "surprise");
@@ -222,20 +244,27 @@ export function registerTrackerHooks() {
       ChatMessage.create({ content: `<div class="foe-card test"><div class="fc-tag"><span>${t("PIPBUCK // SURPRISE OVER")}</span><span>${t("round {n}", { n: changed.round })}</span></div>
         <div class="fc-meta">${t("Everyone rolls initiative again (the dice icon next to the name in the tracker).")}</div></div>` });
     }
+    if (!endSurprise && combat.combatant) queueAutoNext(combat, combat.combatant.id);
+  });
+
+  // Koniec akcji → następna tura (u aktywnego MG). Też: tura zaskoczonego (0 akcji) przechodzi od razu.
+  Hooks.on("updateCombatant", (c, changed) => {
+    if (!foundry.utils.hasProperty(changed, `flags.${F}.used`)) return;
+    queueAutoNext(c.combat, c.id);
+  });
+  Hooks.on("updateCombat", (combat, changed) => {
+    if (!("turn" in changed || "round" in changed)) return;
+    refreshDockGroups(combat);
+    // nowa runda — dopiero po wyzerowaniu liczników (niżej, w obsłudze rundy)
+    const c = combat.combatant;
+    if (c && !("round" in changed)) queueAutoNext(combat, c.id);
   });
 
   Hooks.on("renderCombatTracker", (app, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];
     const combat = app.viewed ?? game.combat;
     if (!root || !combat) return;
-    const tens = game.settings.get(F, "simultaneousTens");
-    const groups = new Map();
-    if (tens) for (const c of combat.combatants) {
-      if (!Number.isNumeric(c.initiative)) continue;
-      const g = Math.floor(c.initiative / 10);
-      groups.set(g, (groups.get(g) ?? 0) + 1);
-    }
-
+    const groups = combatGroups(combat);
     for (const li of root.querySelectorAll("[data-combatant-id]")) {
       const c = combat.combatants.get(li.dataset.combatantId);
       if (!c || li.querySelector(".foe-ct")) continue;
@@ -249,9 +278,15 @@ export function registerTrackerHooks() {
         html += `<span class="foe-ct-pips" title="${t("Actions this round (click to tick off)")}">${Array.from({ length: max }, (_, i) =>
           `<a class="foe-pip ${i < used ? "used" : ""}" data-i="${i}"></a>`).join("")}</span>`;
       }
-      if (tens && Number.isNumeric(c.initiative)) {
-        const g = Math.floor(c.initiative / 10);
-        if ((groups.get(g) ?? 0) > 1) html += `<span class="foe-ct-tag" title="${t("Same tens — simultaneous actions")}">⇄ ${g * 10}–${g * 10 + 9}</span>`;
+      const moved = Number(c.getFlag(F, "moved")) || 0;
+      if (combat.started && moved > 0) html += `<span class="foe-ct-tag move" title="${t("Moved this round")}"><i class="fa-solid fa-shoe-prints"></i> ${Math.round(moved)} ft</span>`;
+      const grp = Number.isNumeric(c.initiative) ? groupOf(groups, Number(c.initiative)) : null;
+      if (grp) {
+        const color = GROUP_COLORS[grp.index % GROUP_COLORS.length];
+        li.classList.add("foe-sim");
+        li.style.setProperty("--foe-sim", color);
+        if (combat.started && actsNow(combat, c, groups)) li.classList.add("foe-sim-now");
+        html += `<span class="foe-ct-tag sim" title="${t("Same tens — simultaneous actions")}">⇄ ${grp.from}–${grp.to} · ${grp.size}</span>`;
       }
       if (!html) continue;
       box.innerHTML = html;
@@ -280,14 +315,83 @@ export function registerTrackerHooks() {
   });
 }
 
+const pendingNext = new Map();
+/**
+ * Automatyczne przejście tury: bieżący walczący nie ma już akcji (wydał obie albo jest zaskoczony).
+ * Tylko u aktywnego MG, z krótką zwłoką (żeby było widać ostatnią kropkę) i ponownym sprawdzeniem.
+ */
+function queueAutoNext(combat, combatantId) {
+  if (!combat?.started || !autoNext() || !game.users.activeGM?.isSelf) return;
+  if (pendingNext.has(combat.id)) return;
+  const check = () => {
+    const c = combat.combatant;
+    return c && c.id === combatantId && !c.isDefeated && usedActions(c) >= maxActions(combat, c);
+  };
+  if (!check()) return;
+  const round = combat.round, turn = combat.turn;
+  pendingNext.set(combat.id, setTimeout(async () => {
+    pendingNext.delete(combat.id);
+    if (!game.combats.has(combat.id) || combat.round !== round || combat.turn !== turn || !check()) return;
+    try { await combat.nextTurn(); } catch (err) { console.warn(`${F} | auto next turn`, err); }
+  }, 900));
+}
+
+/**
+ * Carousel Combat Tracker: wyróżnienie grupy, która działa teraz (zmiana tury nie przerysowuje portretów).
+ * Same oznaczenia grup i kropki akcji dopisuje portret (integrations.mjs → decoratePortrait).
+ */
+export function refreshDockGroups(combat = game.combat) {
+  const dock = document.querySelector("#combat-dock");
+  if (!dock || !combat) return;
+  const groups = combatGroups(combat);
+  for (const el of dock.querySelectorAll(".combatant-portrait[data-combatant-id]")) {
+    const c = combat.combatants.get(el.dataset.combatantId);
+    el.classList.toggle("foe-sim-now", !!c && combat.started && !!groupOf(groups, Number(c.initiative)) && actsNow(combat, c, groups));
+  }
+}
+
+/** Oznaczenia FoE na portrecie Carousel: akcje w rundzie, przebyte stopy, grupa jednoczesnych akcji. */
+export function decoratePortrait(el, combatant) {
+  const combat = combatant?.combat;
+  if (!el || !combat) return;
+  el.querySelector(".foe-dock")?.remove();
+  el.classList.remove("foe-sim", "foe-sim-now");
+  const groups = combatGroups(combat);
+  const grp = Number.isNumeric(combatant.initiative) ? groupOf(groups, Number(combatant.initiative)) : null;
+  const box = document.createElement("div");
+  box.className = "foe-dock";
+  let html = "";
+  if (combat.started) {
+    const max = maxActions(combat, combatant), used = usedActions(combatant);
+    html += `<span class="foe-dock-pips">${Array.from({ length: max }, (_, i) => `<i class="${i < used ? "used" : ""}"></i>`).join("")}</span>`;
+  }
+  if (grp) {
+    el.classList.add("foe-sim");
+    el.style.setProperty("--foe-sim", GROUP_COLORS[grp.index % GROUP_COLORS.length]);
+    if (combat.started && actsNow(combat, combatant, groups)) el.classList.add("foe-sim-now");
+    html += `<span class="foe-dock-sim" data-tooltip="${t("Same tens — simultaneous actions")}">⇄ ${grp.from}</span>`;
+  }
+  if (!html) return;
+  box.innerHTML = html;
+  el.append(box);
+}
+
 export function registerTrackerSettings() {
+  game.settings.register(F, "autoNextTurn", {
+    name: "Next turn when actions run out",
+    hint: "When the acting combatant (PC or NPC) has used all actions of the round, the combat tracker moves to the next one by itself. A surprised combatant's turn (0 actions) is skipped too.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
   game.settings.register(F, "simultaneousTens", {
     name: "Simultaneous actions (same tens)",
-    hint: "Optional rule (p. 436): combatants with initiative in the same tens (e.g. 40–49) act simultaneously — the tracker marks them.",
+    hint: "Optional rule (p. 444): combatants with initiative in the same tens (e.g. 40–49) act simultaneously — the tracker and the Carousel mark each group with its own color and highlight the whole group while it acts; moving any of them costs actions.",
     scope: "world",
     config: true,
     type: Boolean,
     default: false,
-    onChange: () => ui.combat?.render()
+    onChange: () => { ui.combat?.render(); ui.combatDock?.updateCombatants?.(); }
   });
 }

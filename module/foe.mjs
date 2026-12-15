@@ -17,6 +17,7 @@ import { openCreator } from "./creator.mjs";
 import { openCatalog, registerCatalogButton, loadCatalog } from "./catalog.mjs";
 import { specialsFrom, iconUpdates, iconMap } from "./catalog-data.mjs";
 import { FoeCombat, registerTrackerHooks, registerTrackerSettings } from "./tracker.mjs";
+import { registerMovement } from "./movement.mjs";
 import { registerWeatherSettings, registerWeatherHooks, setWeather } from "./weather.mjs";
 import { registerCalendarSettings, registerCalendarHooks, promptApply as applyCalendar } from "./calendar.mjs";
 import { registerPerkSettings } from "./perks.mjs";
@@ -99,6 +100,8 @@ Hooks.once("init", () => {
   registerMagicHooks();
   registerHotbar();
   registerTrackerSettings();
+  // ruch w walce: kolory zasięgu na linijce tokena i koszt w akcjach (s. 445)
+  registerMovement();
   registerWeatherSettings();
   registerCalendarSettings();
   registerPerkSettings();
