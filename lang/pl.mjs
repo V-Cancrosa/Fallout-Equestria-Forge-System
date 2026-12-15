@@ -3098,6 +3098,8 @@ export default {
   "Overwrite the NPC?": "Nadpisać NPC?",
   "The creator will overwrite this NPC's attributes and skills.": "Kreator nadpisze atrybuty i umiejętności tego NPC.",
   "{name}: NPC ready.": "{name}: NPC gotowy.",
+  "Equip the NPC: weapons, armor, spells (unicorns) and flight maneuvers (pegasi, griffins) for the archetype and level": "Wyposaż NPC: broń, pancerz, zaklęcia (jednorożce) i manewry lotu (pegazy, gryfy) według archetypu i poziomu",
+  "The equipment it gave last time (weapons, armor, spells, maneuvers) will be replaced; items you added yourself stay.": "Wyposażenie, które kreator dał poprzednio (broń, pancerz, zaklęcia, manewry), zostanie wymienione; przedmioty dodane przez ciebie zostają.",
   "The creator couldn't open: {msg}": "Kreator nie mógł się otworzyć: {msg}",
   // ---- templates/creator/pc.hbs
   "CREATION POINTS": "PUNKTY TWORZENIA",
@@ -3498,6 +3500,9 @@ export default {
   "For all characters and NPCs (their prototype tokens and tokens on every scene) I'll set: names — characters on hover for everyone, NPCs only for the GM; bars SATS and “To death” visible to the owner and the GM; vision on; bat ponies see 60 ft in the dark. Links to actors and dispositions stay as they are.": "Dla wszystkich postaci i NPC (ich prototypów tokenów i tokenów na każdej scenie) ustawię: imiona — postacie po najechaniu dla wszystkich, NPC tylko dla MG; paski SATS i „Do śmierci” widoczne dla właściciela i MG; widzenie włączone; kucyki-nietoperze widzą w ciemności na 60 ft. Połączenie z aktorem i nastawienie zostają bez zmian.",
   "Token settings applied: {a} actors, {n} tokens on scenes.": "Ustawienia tokenów zastosowane: aktorzy — {a}, tokeny na scenach — {n}.",
   "Token settings for existing actors": "Ustawienia tokenów dla istniejących aktorów",
+  "Secret tokens in combat become hostile": "Tajne tokeny w walce stają się wrogie",
+  "Foundry doesn't let players hover or target a token with the Secret disposition, so they can't shoot it. When such a token (not owned by a player) joins combat, the system switches it to Hostile. Turn off if you use Secret enemies on purpose.": "Foundry nie pozwala graczom najechać ani namierzyć tokena o nastawieniu „Tajny”, więc nie mogą do niego strzelać. Gdy taki token (nie należący do gracza) wchodzi do walki, system zmienia go na „Wrogi”. Wyłącz, jeśli celowo używasz tajnych przeciwników.",
+  "Secret tokens switched to Hostile so players can target them: {list}": "Tajne tokeny zmienione na wrogie, żeby gracze mogli je namierzyć: {list}",
   "Apply FoE token settings": "Zastosuj ustawienia tokenów FoE",
   "New characters and NPCs get them by themselves. This button sets names, bars (SATS, “To death”) and vision on all existing actors and on tokens on every scene, once.": "Nowe postacie i NPC dostają je same. Ten przycisk jednorazowo ustawia imiona, paski (SATS, „Do śmierci”) i widzenie wszystkim istniejącym aktorom i tokenom na każdej scenie.",
   // ---- module/throw.mjs

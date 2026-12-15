@@ -10,6 +10,16 @@
       <label>{{t "Race"}} <select name="race">{{#each races}}<option value="{{k}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
     </div>
 
+    <label class="cr-check"><input type="checkbox" name="gear" {{#if st.gear}}checked{{/if}}> {{t "Equip the NPC: weapons, armor, spells (unicorns) and flight maneuvers (pegasi, griffins) for the archetype and level"}}</label>
+    {{#if gear}}
+    <dl class="cr-gear">
+      {{#if gear.weapons}}<dt>{{t "Weapons"}}</dt><dd>{{gear.weapons}}</dd>{{/if}}
+      {{#if gear.armor}}<dt>{{t "Armor"}}</dt><dd>{{gear.armor}}</dd>{{/if}}
+      {{#if gear.spells}}<dt>{{t "Spells"}}</dt><dd>{{gear.spells}}</dd>{{/if}}
+      {{#if gear.maneuvers}}<dt>{{t "Flight maneuvers"}}</dt><dd>{{gear.maneuvers}}</dd>{{/if}}
+    </dl>
+    {{/if}}
+
     <h3>S.P.E.C.I.A.L.</h3>
     <div class="cr-special">
       {{#each attrs}}<div class="{{#if racial}}racial{{/if}}" title="{{label}}{{#if racial}} {{t "(with the racial bonus)"}}{{/if}}"><span>{{short}}</span><b>{{v}}</b><small>{{mfd}}</small></div>{{/each}}
