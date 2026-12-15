@@ -138,7 +138,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     } : null;
     ctx.earthPerks = race.earthPerk ? Object.entries(EARTH_PERKS).map(([k, p]) => ({ k, ...p, sel: k === st.earthPerk })) : null;
     // 1.23 (s. 24): drugi wzmocniony atrybut (obok END) — premia do rzutu równa poziomowi
-    ctx.earthBoost = race.earthPerk && is123() ? EARTH_BOOST_ATTRS.map(k => ({ k, label: ATTRS[k], sel: k === (st.earthBoost ?? "str") })) : null;
+    ctx.earthBoost = race.earthPerk && is123() ? EARTH_BOOST_ATTRS.map(k => ({ k, label: ATTRS[k], sel: k === st.earthBoost })) : null;
     ctx.autoTraits = (race.traits ?? []).map(tr => TRAITS[tr.key]?.label ?? tr.label).join(", ");
     ctx.autoHindrances = (race.hindrances ?? []).map(h => HINDRANCES[h.key]?.label + (h.points === false ? ` (${t("no point")})` : "")).join(", ");
     ctx.hindRule = race.hindrancePoints === "half" ? t("1 point for every 2 hindrances")

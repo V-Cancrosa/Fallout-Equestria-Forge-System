@@ -94,8 +94,10 @@ export function actorEffects(actor, { state = true } = {}) {
   if (state) for (const e of actor?.system?.stateFx ?? []) out.push(e);
   // kucyk ziemski w 1.23 bez efektu na cesze rasy (postać sprzed 1.23): END zawsze, drugi atrybut z flagi „earthBoost”
   if (is123() && ["character", "npc"].includes(actor?.type) && isEarthPony(actor?.system?.race) && !out.some(e => e.type === "levelRoll")) {
-    const extra = actor?.flags?.["foe-rpg"]?.earthBoost;
-    out.push({ type: "levelRoll", target: ["end", ...(extra && extra !== "end" ? [extra] : [])].join(","), value: 1, when: "", source: "Earth Pony Dedication", id: "race.earth" });
+    const fl = actor?.flags?.["foe-rpg"] ?? {};
+    let extra = fl.earthBoost;
+    if (!extra) try { extra = JSON.parse(fl.creation || "{}").earthBoost; } catch { /* stary zapis kreatora */ }
+    out.push({ type: "levelRoll", target: ["end", ...(extra && extra !== "end" ? [extra] : [])].join(","), value: 1, when: "", source: extra && extra !== "end" ? "Earth Pony Dedication" : t("Earth Pony Dedication (second attribute not chosen — pick it in the character creator)"), id: "race.earth" });
   }
   // „premia równa poziomowi” (kucyk ziemski w 1.23, s. 24) — w 1.22 nie działa
   const level = Math.max(1, Number(actor?.system?.level) || 1);

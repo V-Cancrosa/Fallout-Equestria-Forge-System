@@ -10,8 +10,9 @@ export const EARTH_BOOST_ATTRS = ["str", "per", "cha", "int", "agi", "luck"];
 /** 1.23: wzmocnione atrybuty kucyka ziemskiego — premia do rzutu równa poziomowi (efekt „levelRoll” na cesze rasy). */
 export function earthFx(race, state = {}) {
   if (!race?.earthPerk || !is123()) return [];
-  const pick = EARTH_BOOST_ATTRS.includes(state.earthBoost) ? state.earthBoost : "str";
-  return [{ type: "levelRoll", target: `end,${pick}`, value: 1, when: "" }];
+  // bez wyboru tylko END — drugiego atrybutu nie zgadujemy (kreator wymaga wyboru)
+  const pick = EARTH_BOOST_ATTRS.includes(state.earthBoost) ? state.earthBoost : null;
+  return [{ type: "levelRoll", target: ["end", pick].filter(Boolean).join(","), value: 1, when: "" }];
 }
 
 const ATTR_KEYS = Object.keys(ATTRS);
@@ -32,7 +33,7 @@ export function defaultPcState(name = "") {
     zebraSplit: [],
     magicAttr: "int",
     earthPerk: "strongBack",
-    earthBoost: "str",       // 1.23: drugi wzmocniony atrybut kucyka ziemskiego (obok END)
+    earthBoost: "",          // 1.23: drugi wzmocniony atrybut kucyka ziemskiego (obok END) — gracz musi wybrać
     hindrances: [],
     traits: {},              // klucz → wybrany koszt (dla cech z zakresem kosztu)
     choices: {},             // „h:klucz” / „t:klucz” → { idWyboru: wartość | [wartości] }
@@ -172,6 +173,8 @@ export function computePc(state, pool = CREATION.pool) {
 
   // --- rasowe atrybuty ---
   const raceAttrs = state.raceAttrs.filter(k => race.attrs.from.includes(k)).slice(0, race.attrs.pick);
+  // 1.23 (s. 24): kucyk ziemski musi wybrać drugi wzmocniony atrybut (nie END)
+  if (race.earthPerk && is123() && !EARTH_BOOST_ATTRS.includes(state.earthBoost)) errors.push(t("Earth Pony Dedication: choose the second boosted attribute (Race step)."));
   if (raceAttrs.length < race.attrs.pick) errors.push(race.attrs.pick === 2 ? t("Choose two attributes with the racial bonus (Race step).") : t("Choose an attribute with the racial bonus (Race step)."));
 
   const attrs = {};
@@ -430,7 +433,9 @@ export function computeNpc({ race: raceKey = "earth", archetype = "raider", leve
     return [k, { key: k, label: def.label, attr, attrLabel: attr.toUpperCase(), known: known[k], tag: tags.includes(k), bonus: bonus[k] ?? 0, points: points[k] ?? 0, rank, tn: rank + Math.floor(attrs[attr] * 5) }];
   }));
 
-  return { race, arch, level: lvl, attrs, raceAttrs, skills, tags, magicAttr, perLevel, unspent: pool };
+  // 1.23: kucyk ziemski NPC — drugi wzmocniony atrybut to najwyższy poza END
+  const earthBoost = race.earthPerk ? [...EARTH_BOOST_ATTRS].sort((a, b) => attrs[b] - attrs[a])[0] : null;
+  return { race, arch, level: lvl, attrs, raceAttrs, skills, tags, magicAttr, perLevel, unspent: pool, earthBoost };
 }
 
 /** Zmiany dla aktora NPC. */
@@ -462,7 +467,7 @@ export function buildNpcUpdate(opts, r) {
   }
   // rasa i jej darmowe cechy (np. Large) jako przedmioty z efektami
   const feats = [];
-  if (!r.race.manual) feats.push({ kind: "other", key: "race", label: t("Race: {name}", { name: r.race.label }), desc: [r.race.desc, ...(r.race.notes ?? [])].join(" "), fx: [...(r.race.fx ?? []), ...earthFx(r.race, r.state ?? {})], auto: true });
+  if (!r.race.manual) feats.push({ kind: "other", key: "race", label: t("Race: {name}", { name: r.race.label }), desc: [r.race.desc, ...(r.race.notes ?? [])].join(" "), fx: [...(r.race.fx ?? []), ...earthFx(r.race, { earthBoost: r.earthBoost })], auto: true });
   for (const tr of r.race.traits ?? []) {
     if (TRAITS[tr.key]) feats.push(resolveFeature("trait", tr.key, TRAITS[tr.key], tr.choices, { auto: true }));
   }
