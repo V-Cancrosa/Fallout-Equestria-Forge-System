@@ -88,6 +88,7 @@ export async function useChem(actor, item) {
   const now = worldTime();
   const before = activeChems(actor, now);
   const lines = [];
+  const rolls = [];   // rzut leczenia widoczny na karcie (kości na czacie / Dice So Nice)
   await item.update({ "system.qty": item.system.qty - 1 });
 
   // efekty natychmiastowe
@@ -109,6 +110,7 @@ export async function useChem(actor, item) {
   }
   if (chem.heal) {
     const r = tint(await new Roll(chem.heal).evaluate(), "heal");
+    rolls.push(r);
     const healed = await healWounds(actor, r.total, { source: item.name, quiet: true });
     lines.push(tn(r.total, "heals {n} wound", "heals {n} wounds") + (healed?.text ? ` (${healed.text})` : ""));
   }
@@ -162,7 +164,7 @@ export async function useChem(actor, item) {
   }
 
   return ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
+    speaker: ChatMessage.getSpeaker({ actor }), ...(rolls.length ? { rolls } : {}),
     content: `
     <div class="foe-card spell success">
       <div class="fc-tag"><span>PIPBUCK // ${chem.addictive ? t("CHEMS") : t("MEDICINE")}</span><span>${esc(chem.durationText || "")}</span></div>
