@@ -120,38 +120,53 @@ export async function explodeOnMap(message) {
 
   const nameOf = id => esc(scene.tokens.get(id)?.name ?? "?");
   const order = ["direct", ...rings.map(r => r.ring)].filter(k => byRing.has(k));
-  const lines = order.map(k => {
-    const r = k === "direct" ? null : rings[k];
-    const label = r ? t("{a}–{b} ft ({f})", { a: r.from, b: r.to, f: r.formula || "—" }) : t("direct hit ({f})", { f: w.damage });
-    return `<div><b>${label}:</b> ${byRing.get(k).map(nameOf).join(", ")}</div>`;
-  });
+  const ringLabel = k => (k === "direct" ? t("direct hit") : t("ring {a}–{b} ft", { a: rings[k].from, b: rings[k].to }));
+  const maxR = rings.length ? rings[rings.length - 1].to : radius;
+
+  // obrażenia: jeden rzut na pierścień (procent z rangi Explosives i premie liczy rollDamage), wszystko w jednej karcie
+  const noDamage = !parseDice(w.damage) && !parseDice(w.aoe?.splash);
+  const results = new Map();
+  if (!noDamage) for (const k of order) {
+    const formula = k === "direct" ? w.damage : rings[k].formula;
+    if (!formula) continue;
+    const r = await rollDamage(shooter, item, { dry: true, attack: { ...atk, msgId: message.id, formula, targets: [], cover } });
+    if (r) results.set(k, r);
+  }
+  const preBy = {}, ringBy = {}, targets = [];
+  for (const k of order) for (const id of byRing.get(k)) {
+    const uuid = scene.tokens.get(id)?.uuid;
+    if (!uuid) continue;
+    targets.push(uuid);
+    ringBy[uuid] = ringLabel(k);
+    preBy[uuid] = results.get(k)?.pre ?? 0;
+  }
+  const rowsHtml = order.map(k => {
+    const res = results.get(k);
+    const f = k === "direct" ? w.damage : rings[k].formula;
+    return `<li><span class="nm">${ringLabel(k)}<small>${esc(f || "—")}${res ? ` · ${esc(res.calc)}` : ""}</small></span>
+      <b class="qty">${res ? res.pre : "—"}</b>
+      <span class="who">${byRing.get(k).map(nameOf).join(", ")}</span></li>`;
+  }).join("");
+  const first = results.values().next().value ?? null;
+  const flag = first ? {
+    ...first.flag, aoe: true, crit: false, critMult: 1, pre: Math.max(0, ...Object.values(preBy)), total: Math.max(0, ...Object.values(preBy)),
+    targets, preBy, ringBy, cover, center, radius: maxR, attackMsg: message.id
+  } : null;
+
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: shooter }),
-    rolls,
-    content: `<div class="foe-card damage">
+    rolls: [...rolls, ...[...results.values()].flatMap(r => r.rolls)],
+    sound: CONFIG.sounds.dice,
+    content: `<div class="foe-card damage foe-blast">
       <div class="fc-tag"><span>PIPBUCK // ${t("EXPLOSION")}</span><span>${esc(item.name)}</span></div>
       <h3>${missed ? t("Off target") : t("On target")}</h3>
       ${scatterLine ? `<div class="fc-calc">${esc(scatterLine)}</div>` : ""}
-      <div class="fc-hit">${lines.length ? lines.join("") : `<div>${t("Nobody within the blast radius.")}</div>`}</div>
-      <div class="fc-meta">${t("Radius {r} ft; every 5 ft from the epicenter the damage drops (AOE Inc.). Friends in range get hit too. A damage card for each ring follows.", { r: rings.length ? rings[rings.length - 1].to : radius })}</div>
-    </div>`
+      ${order.length ? `<ul class="foe-loot-list foe-blast-list">${rowsHtml}</ul>` : `<div class="fc-hit"><div>${t("Nobody within the blast radius.")}</div></div>`}
+      ${first?.specials?.length ? `<div class="fc-special">${first.specials.map(l => `<span>${esc(l)}</span>`).join("")}</div>` : ""}
+      <div class="fc-meta">${t("Radius {r} ft; every 5 ft from the epicenter the damage drops (AOE Inc.). Friends in range get hit too. One “Apply damage” for everyone: each target with its own ring's damage.", { r: maxR })}</div>
+      ${flag && targets.length ? `<button type="button" class="foe-luck" data-action="foeApply"><i class="fa-solid fa-heart-crack"></i> ${t("Apply damage")}</button>` : ""}
+    </div>`,
+    flags: flag ? { [F]: { damage: flag } } : {}
   });
-
-  // karty obrażeń: osobno dla każdego pierścienia (procent z rangi Explosives liczy rollDamage)
-  const noDamage = !parseDice(w.damage) && !parseDice(w.aoe?.splash);
-  if (noDamage) return null;
-  let first = true;
-  for (const k of order) {
-    const ids = byRing.get(k);
-    const r = k === "direct" ? null : rings[k];
-    const formula = r ? r.formula : w.damage;
-    if (!formula) continue;
-    await rollDamage(shooter, item, {
-      crit: false,
-      attack: { ...atk, msgId: message.id, formula, targets: ids.map(id => scene.tokens.get(id)?.uuid).filter(Boolean), cover,
-        blast: { center, walls: first, label: r ? t("ring {a}–{b} ft", { a: r.from, b: r.to }) : t("direct hit") } }
-    });
-    first = false;
-  }
   return null;
 }

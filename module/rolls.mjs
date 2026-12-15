@@ -351,7 +351,7 @@ export function potionWeapon(s, actor) {
  * Kolejność z podręcznika (s. 462): obrażenia z premiami → mnożniki (sumowane) → DT → rany.
  * DT i rany liczy dopiero przycisk „Nanieś obrażenia”.
  */
-export async function rollDamage(actor, item, { crit = false, attack = null } = {}) {
+export async function rollDamage(actor, item, { crit = false, attack = null, into = null, dry = false } = {}) {
   const w = item.type === "spell" ? spellWeapon(item.system, actor, attack?.overglow ?? 0)
     : item.type === "gear" ? potionWeapon(item.system, actor) : item.system;
   const sys = actor.system;
@@ -461,14 +461,7 @@ export async function rollDamage(actor, item, { crit = false, attack = null } = 
     <button type="button" class="foe-luck" data-action="foeApply"><i class="fa-solid fa-heart-crack"></i> ${t("Apply damage")}</button>
   </div>`;
 
-  return ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content,
-    rolls: [roll, ...extraRolls, ...ammoRolls],
-    sound: CONFIG.sounds.dice,
-    flags: {
-      "foe-rpg": {
-        damage: {
+  const damageFlag = {
           ammo: ammoV ? { key: ammoV.key, machineBonus } : null,
           specials: sp, shockWounds,
           actorUuid: actor.uuid, itemUuid: item.uuid ?? null, itemName: item.name, total, pre, critMult, crit: !!crit, aoe,
@@ -481,8 +474,24 @@ export async function rollDamage(actor, item, { crit = false, attack = null } = 
           radius: item.type === "weapon" && (!attack?.blast || attack.blast.walls) ? radiusFt(w.aoe?.radius) : 0,
           center: attack?.blast?.center ?? null,
           ...(w.armorless ? { ignoreArmor: true, noDegrade: true } : {})
-        }
-      }
-    }
+  };
+  // wybuch na mapie: sam wynik pierścienia, kartę zbiorczą składa blast.mjs
+  if (dry) return { roll, rolls: [roll, ...extraRolls, ...ammoRolls], rolled, pre, calc, flag: damageFlag, specials: spLine };
+  // NPC MG: obrażenia dopisane do karty trafienia (jedno okienko), bez przycisku „Rzuć obrażenia”
+  if (into) {
+    const base = String(into.content ?? "").replace(/<button[^>]*data-action="foeDamage"[\s\S]*?<\/button>/, "");
+    await into.update({
+      content: `${base}${content}`,
+      rolls: [...(into.rolls ?? []), roll, ...extraRolls, ...ammoRolls].map(r => r.toJSON()),
+      flags: { "foe-rpg": { damage: damageFlag } }
+    });
+    return into;
+  }
+  return ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content,
+    rolls: [roll, ...extraRolls, ...ammoRolls],
+    sound: CONFIG.sounds.dice,
+    flags: { "foe-rpg": { damage: damageFlag } }
   });
 }
