@@ -346,6 +346,11 @@ function registerCombatSettings() {
   game.settings.register("foe-rpg", "shockMigrated", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register("foe-rpg", "listIconsMigrated", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register("foe-rpg", "armorFireMigrated", { scope: "world", config: false, type: Boolean, default: false });
+  game.settings.register("foe-rpg", "npcQuickDamage", {
+    name: "NPC attacks: damage right away",
+    hint: "When the GM attacks with an NPC and hits, the damage is rolled at once in the same chat card as the hit. Players still roll hit and damage separately.",
+    scope: "world", config: true, type: Boolean, default: true
+  });
   game.settings.register("foe-rpg", "randomHitLocations", {
     name: "Random hit locations",
     hint: "Optional rule (pp. 449–450): the attack dialog defaults to a hit location rolled on a d20 for the target's race instead of the torso. Called shots always work.",

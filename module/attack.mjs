@@ -250,13 +250,35 @@ export async function attackWithWeapon(actor, item, { spell = null, volley = nul
     ...(vehicle ? { vehicle: vehicle.uuid, gunnerUuid: actor.uuid } : {}),
     ...(tkThrow ? { tkThrow: true } : {})
   };
-  if (spell) return rollTest(actor, { label: t("Aiming: {name} (Magic)", { name: item.name }), baseTn: sk.tn, magic: true, ...roll, itemUuid: item.uuid, attack });
+  if (spell) {
+    const sm = await rollTest(actor, { label: t("Aiming: {name} (Magic)", { name: item.name }), baseTn: sk.tn, magic: true, ...roll, itemUuid: item.uuid, attack });
+    await npcDamageNow(actor, item, sm);
+    return sm;
+  }
   const msg = await rollTest(actor, { label: tkThrow ? t("Telekinetic throw: {name} ({skill})", { name: item.name, skill: SKILLS.explosives.label })
     : t("Attack: {name} ({skill})", { name: item.name, skill: SKILLS[w.skill]?.label ?? w.skill }), baseTn: sk.tn, ...roll, itemUuid: item.uuid, attack });
   // degradacja broni do walki wręcz: liczą się trafienia
   const res = msg?.getFlag?.("foe-rpg", "test")?.result ?? msg?.flags?.["foe-rpg"]?.test?.result;
   if (degradationOn() && close && (res === "success" || res === "crit-success")) await wearWeapon(item, 1);
+  if (!aoe) await npcDamageNow(actor, item, msg);
   return msg;
+}
+
+/**
+ * NPC prowadzony przez MG: po trafieniu obrażenia od razu w tej samej karcie czatu (ustawienie świata npcQuickDamage).
+ * Gracze rzucają obrażenia osobno, jak dotąd. Broń obszarowa ma swój „Wybuch na mapie”.
+ */
+export const npcQuick = actor => {
+  let on = true;
+  try { on = game.settings.get("foe-rpg", "npcQuickDamage"); } catch { /* brak ustawienia */ }
+  return on && !!game.user?.isGM && !!actor && actor.type !== "character" && !actor.hasPlayerOwner;
+};
+async function npcDamageNow(actor, item, msg) {
+  if (!msg || !npcQuick(actor)) return;
+  const test = msg.getFlag?.("foe-rpg", "test") ?? msg.flags?.["foe-rpg"]?.test;
+  if (!test || !["success", "crit-success"].includes(test.result)) return;
+  const shooter = test.attack?.gunnerUuid ? await fromUuid(test.attack.gunnerUuid).catch(() => null) : null;
+  await rollDamage(shooter ?? actor, item, { crit: test.result === "crit-success", attack: test.attack ? { ...test.attack, msgId: msg.id } : null, into: msg });
 }
 
 /** Zużycie broni: licznik i kroki degradacji (−1 kość za krok), powiadomienie przy utracie kroku. */
@@ -673,7 +695,7 @@ export async function applyDamage(message) {
       <div class="atk-info"><div>${esc(d.itemName)}: ${t("{n} damage before multipliers", { n: `<b>${d.pre}</b>` })}${d.crit ? ` ${t("(critical)")}` : ""}${d.ignoreDT ? ` · ${t("ignores {n} DT", { n: d.ignoreDT })}` : ""}</div>${ammo ? `<div>${t("Ammo {a}: {e}; {d}", { a: `<b>${esc(ammo.label)}</b>`, e: esc(ammo.effect), d: esc(ammo.downside) })}</div>` : ""}</div>
       ${rows.map(r => `
       <fieldset class="dmg-target" data-i="${r.i}">
-        <legend>${esc(r.tok.name)} <small>${t("{n} dmg = 1 wound", { n: r.sys.dmgPerWound })} · ${r.sys.isVehicle ? t("area durability {n}", { n: r.sys.structure }) : `END ${r.sys.attributes.end.total}`}</small></legend>
+        <legend>${esc(r.tok.name)}${d.ringBy?.[r.tok.uuid] ? ` <small>${esc(d.ringBy[r.tok.uuid])}: <b>${d.preBy?.[r.tok.uuid] ?? d.pre}</b></small>` : ""} <small>${t("{n} dmg = 1 wound", { n: r.sys.dmgPerWound })} · ${r.sys.isVehicle ? t("area durability {n}", { n: r.sys.structure }) : `END ${r.sys.attributes.end.total}`}</small></legend>
         <label>${t("Location")} <select name="loc-${r.i}">${r.opts.map(o => `<option value="${o.v}" ${o.v === r.sel ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>
         <label>${t("Multiplier")} <input type="number" name="mult-${r.i}" value="${defMult(r.sel)}" step="0.5" min="0"></label>
         <label class="dt-row">DT <input type="number" name="dt-${r.i}" value="${r.sel === "all" ? "" : dtOf(r.sys, r.sel)}" ${r.sel === "all" ? `disabled placeholder="${t("by location")}"` : ""}></label>
@@ -693,7 +715,7 @@ export async function applyDamage(message) {
     const el = form.elements;
     const where = el[`loc-${r.i}`].value;
     return {
-      pre: d.pre, where, locs: r.locs,
+      pre: d.preBy?.[r.tok.uuid] ?? d.pre, where, locs: r.locs,
       mult: Math.max(0, Number(el[`mult-${r.i}`].value) || 0),
       dt: el[`dt-${r.i}`].value,
       ignore: Math.max(0, Number(el[`ign-${r.i}`].value) || 0),

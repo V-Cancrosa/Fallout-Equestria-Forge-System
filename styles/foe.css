@@ -1212,6 +1212,13 @@ body[data-foe-crt="off"] .foe-rpg .term-screen::after { display: none; }
 .foe-card.foe-loot .foe-loot-list li.taken .nm { color: var(--pip-dim); text-decoration: line-through; }
 .foe-card.foe-loot .foe-loot-list em { color: var(--pip-mid); font-size: 11px; }
 .foe-card.foe-loot .foe-loot-list button.foe-luck { width: auto; margin: 0; padding: 0 .5rem; }
+.foe-card.foe-blast .foe-blast-list { list-style: none; margin: .25rem 0 0; padding: 0; }
+.foe-card.foe-blast .foe-blast-list li { display: grid; grid-template-columns: 1fr auto; gap: .1rem .4rem; align-items: center; padding: .25rem 0; border-top: 1px dashed var(--pip-line); }
+.foe-card.foe-blast .foe-blast-list li:first-child { border-top: 0; }
+.foe-card.foe-blast .foe-blast-list .nm { color: var(--pip-bright); }
+.foe-card.foe-blast .foe-blast-list .nm small { display: block; color: var(--pip-dim); font-size: 10px; }
+.foe-card.foe-blast .foe-blast-list .qty { font-size: 1.3em; color: var(--pip-bright); }
+.foe-card.foe-blast .foe-blast-list .who { grid-column: 1 / -1; color: var(--pip-mid); font-size: 11px; }
 .foe-card.foe-loot .foe-loot-all { margin-top: .4rem; }
 
 /* ==========================================================================
