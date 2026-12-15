@@ -401,7 +401,8 @@ export function bindRaceTurn(root, onTurn) {
   const show = i => {
     i = ((i % 8) + 8) % 8;
     fig.dataset.angle = i;
-    for (const g of fig.querySelectorAll(".rt-view")) g.hidden = Number(g.dataset.i) !== i;
+    // <g> w SVG nie ma właściwości .hidden (tylko HTMLElement) — trzeba ustawić sam atrybut
+    for (const g of fig.querySelectorAll(".rt-view")) g.toggleAttribute("hidden", Number(g.dataset.i) !== i);
     onTurn?.(i);
   };
   const cur = () => Number(fig.dataset.angle) || 0;
