@@ -823,7 +823,7 @@ export async function applyDamage(message) {
     const first = all[0];
     const blk = d.cover?.[first?.uuid]?.blocked?.at;
     const size = first?.parent?.grid?.size ?? 100;
-    const center = blk ?? (first ? { x: first.x + ((first.width ?? 1) * size) / 2, y: first.y + ((first.height ?? 1) * size) / 2 } : null);
+    const center = d.center ?? blk ?? (first ? { x: first.x + ((first.width ?? 1) * size) / 2, y: first.y + ((first.height ?? 1) * size) / 2 } : null);
     const walls = center ? blastWalls(first.parent, center, d.radius) : [];
     if (walls.length) await hitBarriers(walls, Number(d.pre) || 0, t("{item}: explosion", { item: d.itemName }));
   }
@@ -982,6 +982,15 @@ export function registerCombatHooks() {
       const shooter = test.attack?.gunnerUuid ? await fromUuid(test.attack.gunnerUuid).catch(() => null) : null;
       // id karty trafienia: unik kartą szczęścia (luck.mjs) zdejmuje cel przy nanoszeniu obrażeń
       await rollDamage(shooter ?? item.parent ?? item.actor, item, { crit, attack: test.attack ? { ...test.attack, msgId: message.id } : null });
+    });
+
+    // wybuch na mapie: epicentrum, rozrzut, pierścienie i karty obrażeń dla tokenów w zasięgu (blast.mjs)
+    html.querySelector("[data-action=foeBlast]")?.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const btn = ev.currentTarget;
+      btn.disabled = true;
+      try { const { explodeOnMap } = await import("./blast.mjs"); await explodeOnMap(message); }
+      finally { btn.disabled = false; }
     });
 
     // cofnięcie obrażeń: tylko MG i tylko póki nie cofnięto wszystkich celów
