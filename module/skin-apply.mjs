@@ -99,7 +99,13 @@ export function applyAccent(el, actor, skin) {
   paintIcons(el);
 }
 
-/** Opcja świata: SATS i licznik Geigera tylko z założonym PipBuckiem (NPC bez ograniczeń). */
+/** SATS (1.23 Core I: „Your Stable-Tec Assisted Targeting System and You”, hełmy pancerzy wspomaganych): czar PipBucka albo kompletnego pancerza wspomaganego — bez nich nikt, NPC też, go nie użyje. */
+export function noSats(actor) {
+  const d = devices(actor);
+  return !d.pipbuck && !d.armor;
+}
+
+/** Opcja świata: licznik Geigera tylko z założonym PipBuckiem (NPC bez ograniczeń). */
 export function needsPipbuck(actor) {
   let rule = false;
   try { rule = !!game.settings.get(F, "pipbuckGadgets"); } catch { /* przed init */ }
@@ -126,8 +132,8 @@ export function registerSkinSettings() {
     onChange: () => rerenderSheets()
   });
   game.settings.register(F, "pipbuckGadgets", {
-    name: "SATS and Geiger counter only with a PipBuck",
-    hint: "House rule: a player character uses SATS and sees and hears the Geiger counter only with a PipBuck worn (Inventory → PipBuck). NPCs and the GM are not limited.",
+    name: "Geiger counter only with a PipBuck",
+    hint: "House rule: a player character sees and hears the Geiger counter only with a PipBuck worn (Inventory → PipBuck). NPCs and the GM are not limited. SATS always needs a PipBuck or power armor (rulebook).",
     scope: "world", config: true, type: Boolean, default: false
   });
 }
