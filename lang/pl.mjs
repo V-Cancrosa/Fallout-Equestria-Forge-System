@@ -2692,7 +2692,18 @@ export default {
   "Surprise round (p. 436)": "Runda zaskoczenia (s. 436)",
   "Surprise": "Zaskoczenie",
   "Simultaneous actions (same tens)": "Akcje jednoczesne (ta sama dziesiątka)",
-  "Optional rule (p. 436): combatants with initiative in the same tens (e.g. 40–49) act simultaneously — the tracker marks them.": "Zasada opcjonalna (s. 436): walczący z inicjatywą z tego samego rzędu dziesiątek (np. 40–49) działają jednocześnie — tracker ich oznacza.",
+  "Optional rule (p. 444): combatants with initiative in the same tens (e.g. 40–49) act simultaneously — the tracker and the Carousel mark each group with its own color and highlight the whole group while it acts; moving any of them costs actions.": "Zasada opcjonalna (s. 444): walczący z inicjatywą z tej samej dziesiątki (np. 40–49) działają jednocześnie — tracker i Carousel oznaczają każdą grupę własnym kolorem i podświetlają całą grupę, gdy działa; ruch każdego z nich kosztuje akcje.",
+  "Next turn when actions run out": "Następna tura po wyczerpaniu akcji",
+  "When the acting combatant (PC or NPC) has used all actions of the round, the combat tracker moves to the next one by itself. A surprised combatant's turn (0 actions) is skipped too.": "Gdy działający walczący (postać gracza albo NPC) wyda wszystkie akcje rundy, tracker sam przechodzi do następnego. Tura zaskoczonego (0 akcji) też jest pomijana.",
+  "Moved this round": "Przebyta droga w tej rundzie",
+  // ---- module/movement.mjs
+  "out of reach": "poza zasięgiem",
+  "no extra action": "bez dodatkowej akcji",
+  "2 actions (run)": "2 akcje (bieg)",
+  "+1 action (run)": "+1 akcja (bieg)",
+  "{name}: moved {d} ft this round — over the reach of {limit} ft (run = 3× speed, both actions).": "{name}: w tej rundzie {d} ft — ponad zasięg {limit} ft (bieg = 3× prędkość, obie akcje).",
+  "Movement costs actions in combat": "Ruch w walce kosztuje akcje",
+  "While dragging a token in its turn: green squares — up to the speed from the sheet (1 action), yellow — run up to 3× (2 actions), red — out of reach. After the drop the cost is ticked off in the combat tracker (p. 445).": "Przy przeciąganiu tokena w jego turze: zielone pola — do prędkości z karty (1 akcja), żółte — bieg do 3× (2 akcje), czerwone — poza zasięgiem. Po upuszczeniu koszt odhacza się w trackerze walki (s. 445).",
   // ---- module/data.mjs
   "Armor layers ({n}) −{p}": "Warstwy pancerza ({n}) −{p}",
   // ---- module/tables-data.mjs
