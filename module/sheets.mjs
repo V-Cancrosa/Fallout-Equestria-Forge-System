@@ -47,6 +47,7 @@ import { loadedVariant } from "./ammo-data.mjs";
 import { castShadow, addSonicScreech, shapeshift, endDisguise, feedOnLove, detectDisguise, promptLove } from "./shadow.mjs";
 import { t, tn, N_, tmap, isPL } from "./i18n.mjs";
 import { onPortrait } from "./portrait.mjs";
+import { printCharacterSheet } from "./print-sheet.mjs";
 import { magicHex, customMagic } from "./fx-data.mjs";
 import { rollLockpick } from "./doors.mjs";
 import { enableHotbarDrag } from "./hotbar.mjs";
@@ -186,7 +187,8 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       selfRepair: FoeActorSheet.#onSelfRepair,
       chargeReservoir: FoeActorSheet.#onChargeReservoir,
       qty: FoeActorSheet.#onQty,
-      convertType: FoeActorSheet.#onConvertType
+      convertType: FoeActorSheet.#onConvertType,
+      printSheet: FoeActorSheet.#onPrintSheet
     }
   };
 
@@ -941,10 +943,31 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async #onConvertType() { await convertActorType(this.document); }
 
+  static async #onPrintSheet() { await printCharacterSheet(this.document); }
+
+  /** Widoczny przycisk z drukarką w pasku tytułu (obok menu ⋮). */
+  async _renderFrame(options) {
+    const frame = await super._renderFrame(options);
+    const header = this.window?.header;
+    if (header && !header.querySelector('[data-action="printSheet"]')) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "header-control icon fa-solid fa-print";
+      btn.dataset.action = "printSheet";
+      btn.dataset.tooltip = t("Print character sheet");
+      btn.setAttribute("aria-label", t("Print character sheet"));
+      const menu = this.window.controls ?? header.querySelector('[data-action="toggleControls"]');
+      menu ? menu.before(btn) : header.append(btn);
+    }
+    return frame;
+  }
+
   /** MG: przycisk w menu ⋮ — NPC ↔ Stwór (NPC tylko ze stworów bestiariusza i ghuli). */
   _getHeaderControls() {
     const controls = super._getHeaderControls();
     const a = this.document;
+    // wydruk karty jak w podręczniku — każdy, kto widzi kartę (print-sheet.mjs)
+    controls.unshift({ icon: "fa-solid fa-print", label: t("Print character sheet"), action: "printSheet" });
     if (!game.user.isGM) return controls;
     const toCreature = a.type === "npc" && (a.getFlag("foe-rpg", "bestiary") || canBecomeCreature({ kind: a.getFlag("foe-rpg", "bestiaryKind") ?? "", race: a.system?.race }));
     if (a.type === "creature" || toCreature) {
