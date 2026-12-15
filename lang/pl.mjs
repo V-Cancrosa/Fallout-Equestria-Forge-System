@@ -1822,6 +1822,7 @@ export default {
   "Skipped (no permission): {list}.": "Pominięto (brak uprawnień): {list}.",
   "Whole target — explosion (every location)": "Cały cel — wybuch (każda lokacja)",
   "{n} damage before multipliers": "{n} obrażeń przed mnożnikami",
+  "damage by blast ring — shown at each target": "obrażenia według pierścienia wybuchu — przy każdym celu",
   "(critical)": "(krytyk)",
   "ignores {n} DT": "ignoruje {n} DT",
   "Ammo {a}: {e}; {d}": "Amunicja {a}: {e}; {d}",

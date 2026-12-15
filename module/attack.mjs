@@ -692,7 +692,7 @@ export async function applyDamage(message) {
   const defMult = v => (d.aoe || d.flatMult || v === "all" ? 1 : combineMultipliers(d.critMult ?? 1, locationMultiplier(locOf(v), calledOf(v))));
   const content = `
     <div class="foe-dialog dmg-apply">
-      <div class="atk-info"><div>${esc(d.itemName)}: ${t("{n} damage before multipliers", { n: `<b>${d.pre}</b>` })}${d.crit ? ` ${t("(critical)")}` : ""}${d.ignoreDT ? ` · ${t("ignores {n} DT", { n: d.ignoreDT })}` : ""}</div>${ammo ? `<div>${t("Ammo {a}: {e}; {d}", { a: `<b>${esc(ammo.label)}</b>`, e: esc(ammo.effect), d: esc(ammo.downside) })}</div>` : ""}</div>
+      <div class="atk-info"><div>${esc(d.itemName)}: ${d.preBy ? t("damage by blast ring — shown at each target") : t("{n} damage before multipliers", { n: `<b>${d.pre}</b>` })}${d.crit ? ` ${t("(critical)")}` : ""}${d.ignoreDT ? ` · ${t("ignores {n} DT", { n: d.ignoreDT })}` : ""}</div>${ammo ? `<div>${t("Ammo {a}: {e}; {d}", { a: `<b>${esc(ammo.label)}</b>`, e: esc(ammo.effect), d: esc(ammo.downside) })}</div>` : ""}</div>
       ${rows.map(r => `
       <fieldset class="dmg-target" data-i="${r.i}">
         <legend>${esc(r.tok.name)}${d.ringBy?.[r.tok.uuid] ? ` <small>${esc(d.ringBy[r.tok.uuid])}: <b>${d.preBy?.[r.tok.uuid] ?? d.pre}</b></small>` : ""} <small>${t("{n} dmg = 1 wound", { n: r.sys.dmgPerWound })} · ${r.sys.isVehicle ? t("area durability {n}", { n: r.sys.structure }) : `END ${r.sys.attributes.end.total}`}</small></legend>
@@ -848,6 +848,12 @@ export async function applyDamage(message) {
     const center = d.center ?? blk ?? (first ? { x: first.x + ((first.width ?? 1) * size) / 2, y: first.y + ((first.height ?? 1) * size) / 2 } : null);
     const walls = center ? blastWalls(first.parent, center, d.radius) : [];
     if (walls.length) await hitBarriers(walls, Number(d.pre) || 0, t("{item}: explosion", { item: d.itemName }));
+  }
+
+  // granat: po naniesieniu obrażeń znika okrąg wybuchu z mapy (blast.mjs)
+  if (d.blastDoc) {
+    const tpl = await fromUuid(d.blastDoc).catch(() => null);
+    if (tpl?.isOwner) await tpl.delete().catch(err => console.warn("foe-rpg | blast template", err));
   }
 
   return ChatMessage.create({

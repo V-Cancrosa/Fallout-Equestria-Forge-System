@@ -854,6 +854,8 @@ body[data-foe-pip="red"] :is(.foe-rpg, .foe-card) img[src*="foe-rpg/icons/"] { f
 .foe-rpg .luck-dlg .luck-what input { width: 100%; box-sizing: border-box; text-transform: none; }
 .foe-rpg .foe-dialog .rl-opts { margin: 0; padding-left: 1.1rem; }
 .foe-rpg .foe-dialog .rl-opts b { color: var(--pip-bright); }
+/* okno obrażeń z wieloma celami (granat) — przewijane, przycisk „Nanieś” zawsze widoczny */
+.foe-rpg .dmg-apply { max-height: calc(100vh - 12rem); overflow-y: auto; padding-right: .3rem; }
 .foe-rpg .dmg-apply fieldset.dmg-target {
   display: grid; grid-template-columns: 1fr 1fr; gap: .25rem .8rem;
   margin: 0; padding: .3rem .5rem .4rem;
@@ -1242,6 +1244,7 @@ body[data-foe-crt="off"] .foe-rpg .term-screen::after { display: none; }
 .foe-card.foe-blast .foe-blast-list .nm { color: var(--pip-bright); }
 .foe-card.foe-blast .foe-blast-list .nm small { display: block; color: var(--pip-dim); font-size: 10px; }
 .foe-card.foe-blast .foe-blast-list .qty { font-size: 1.3em; color: var(--pip-bright); }
+.foe-card.foe-blast .foe-blast-list .fc-dice { grid-column: 1 / -1; font-size: 11px; }
 .foe-card.foe-blast .foe-blast-list .who { grid-column: 1 / -1; color: var(--pip-mid); font-size: 11px; }
 .foe-card.foe-loot .foe-loot-all { margin-top: .4rem; }
 

@@ -293,7 +293,7 @@ export async function rollTest(actor, data) {
       ${luckLines.map(l => `<div><i class="fa-solid fa-clover"></i> ${esc(l)}</div>`).join("")}
     </div>
     ${data.itemUuid && atk?.aoe ? `<button type="button" class="foe-luck" data-action="foeBlast"><i class="fa-solid fa-bomb"></i> ${t("Explosion on the map")}</button>` : ""}
-    ${data.itemUuid && !failed ? `<button type="button" class="foe-luck" data-action="foeDamage"><i class="fa-solid fa-burst"></i> ${cls === "crit-success" ? t("Critical damage") : t("Roll damage")}</button>` : ""}
+    ${data.itemUuid && !failed && !atk?.aoe ? `<button type="button" class="foe-luck" data-action="foeDamage"><i class="fa-solid fa-burst"></i> ${cls === "crit-success" ? t("Critical damage") : t("Roll damage")}</button>` : ""}
     ${canReroll ? `<button type="button" class="foe-luck" data-action="foeLuckReroll"><i class="fa-solid fa-clover"></i> ${t("Reroll with a Luck card")}</button>` : ""}
   </div>`;
 
@@ -476,7 +476,7 @@ export async function rollDamage(actor, item, { crit = false, attack = null, int
           ...(w.armorless ? { ignoreArmor: true, noDegrade: true } : {})
   };
   // wybuch na mapie: sam wynik pierścienia, kartę zbiorczą składa blast.mjs
-  if (dry) return { roll, rolls: [roll, ...extraRolls, ...ammoRolls], rolled, pre, calc, flag: damageFlag, specials: spLine };
+  if (dry) return { roll, rolls: [roll, ...extraRolls, ...ammoRolls], rolled, pre, calc, dice, flag: damageFlag, specials: spLine };
   // NPC MG: obrażenia dopisane do karty trafienia (jedno okienko), bez przycisku „Rzuć obrażenia”
   if (into) {
     const base = String(into.content ?? "").replace(/<button[^>]*data-action="foeDamage"[\s\S]*?<\/button>/, "");

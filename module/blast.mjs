@@ -76,7 +76,12 @@ export async function explodeOnMap(message) {
   if (!item.isOwner) return warn(t("You don't own this weapon."));
   if (message.getFlag(F, "blastDone") && !game.user.isGM) return warn(t("This explosion is already on the map."));
   const scene = canvas?.scene;
-  if (!scene) return warn(t("Open the scene with the fight first."));
+  if (!scene) {
+    // bez sceny: zwykły rzut obrażeń na cele z karty (dawny przycisk „Rzuć obrażenia”)
+    if (missedOf(message) > 0) return warn(t("Open the scene with the fight first."));
+    const gunner = atk.gunnerUuid ? await fromUuid(atk.gunnerUuid).catch(() => null) : null;
+    return rollDamage(gunner ?? item.parent ?? item.actor, item, { attack: { ...atk, msgId: message.id } });
+  }
   const grid = { size: scene.grid?.size ?? 100, distance: scene.grid?.distance ?? 5 };
   const units = String(scene.grid?.units ?? "").trim().toLowerCase();
   if (units && !/^(ft|feet|foot|stóp|stopy|')$/.test(units)) ui.notifications.warn(t("This scene measures the grid in “{u}”, not in feet — the explosion counts one grid unit as one foot. Set the grid units to ft in the scene settings.", { u: scene.grid.units }));
@@ -109,7 +114,7 @@ export async function explodeOnMap(message) {
   const direct = missed === 0 && targetDoc ? targetDoc.id : null;
   const docs = scene.tokens.contents.filter(td => td.actor);
   const byRing = assignRings(center, docs.map(td => ({ id: td.id, ...centerOf(td, grid.size) })), rings, grid, direct);
-  await drawBlast(scene, center, rings.length ? rings[rings.length - 1].to : radius, grid);
+  const tpl = await drawBlast(scene, center, rings.length ? rings[rings.length - 1].to : radius, grid);
   await message.setFlag(F, "blastDone", true).catch(() => null);
 
   // osłona: bariery Threshold między epicentrum a każdym celem (DT osłony doliczane w oknie obrażeń)
@@ -145,12 +150,13 @@ export async function explodeOnMap(message) {
     const f = k === "direct" ? w.damage : rings[k].formula;
     return `<li><span class="nm">${ringLabel(k)}<small>${esc(f || "—")}${res ? ` · ${esc(res.calc)}` : ""}</small></span>
       <b class="qty">${res ? res.pre : "—"}</b>
+      ${res?.dice ? `<div class="fc-dice">${res.dice}</div>` : ""}
       <span class="who">${byRing.get(k).map(nameOf).join(", ")}</span></li>`;
   }).join("");
   const first = results.values().next().value ?? null;
   const flag = first ? {
     ...first.flag, aoe: true, crit: false, critMult: 1, pre: Math.max(0, ...Object.values(preBy)), total: Math.max(0, ...Object.values(preBy)),
-    targets, preBy, ringBy, cover, center, radius: maxR, attackMsg: message.id
+    targets, preBy, ringBy, cover, center, radius: maxR, attackMsg: message.id, blastDoc: tpl?.uuid ?? null
   } : null;
 
   await ChatMessage.create({
