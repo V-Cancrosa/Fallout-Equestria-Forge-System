@@ -3,7 +3,8 @@
  *
  * Statystyki są w katalogu (data/catalog.json, tabela „Unarmed Weapons” podręcznika 1.23, s. 9606 tekstu):
  *   Hooves — STR, x1, SATS 15 · Horn(s) — 3d6+STR, x3, SATS 25 (szarża +3d6) ·
- *   Claws (Griffin/SD) — 2d10+STR, x3, SATS 25, ignoruje 10 DT · Claws (Hellhound) — 4d12+STR, x5, SATS 25, ignoruje 50 DT.
+ *   Claws (Griffin/SD) — 2d10+STR, x3, SATS 25, ignoruje 10 DT · Claws (Hellhound) — 4d12+STR, x5, SATS 25, ignoruje 50 DT ·
+ *   Wings — STR, x1, SATS 25 (umiejętność Unarmed: „hooves, horns, wings or claws”, s. 52) — rasy ze skrzydłami (Flight).
  * Podręcznik nie ma listy „rasa → broń”, więc przypisanie poniżej wynika z opisów ras (pazury gryfów, psów i piekielnych
  * ogarów, szarża rogiem bizona i minotaura) i z nazw w tabeli („Griffin/SD” = gryf / pies pustynny).
  */
@@ -12,20 +13,23 @@ export const HOOVES = "Hooves";
 export const HORN = "Horn(s)";
 export const CLAWS = "Claws (Griffin/SD)";
 export const HELL_CLAWS = "Claws (Hellhound)";
+export const WINGS = "Wings";
 
 const H = [HOOVES];
 const HH = [HOOVES, HORN];
+const HW = [HOOVES, WINGS];
+const HHW = [HOOVES, HORN, WINGS];
 
 /** Klucz rasy (RACES w creation-data.mjs) → nazwy broni z katalogu. Pusta lista = brak naturalnej broni. */
 export const RACE_NATURAL = {
-  earth: H, unicorn: HH, pegGround: H, pegDash: H, pegEnclave: H,
-  griffin: [CLAWS], zebra: H,
-  alicornUnity: HH, alicornPost: HH, alicornGen2: HH,
+  earth: H, unicorn: HH, pegGround: HW, pegDash: HW, pegEnclave: HW,
+  griffin: [CLAWS, WINGS], zebra: H,
+  alicornUnity: HHW, alicornPost: HHW, alicornGen2: HHW,
   hellhound: [HELL_CLAWS], sanddog: [CLAWS],
-  bat: H, changeling: H, buffalo: HH, donkey: H, minotaur: HH,
-  crystal: H, crystalUnicorn: HH, crystalPegasus: H,
+  bat: HW, changeling: HW, buffalo: HH, donkey: H, minotaur: HH,
+  crystal: H, crystalUnicorn: HH, crystalPegasus: HW,
   giraffe: H, brahmin: H, goat: H, horse: H,
-  // bez wiersza w tabeli podręcznika — do decyzji MG (dodaje się ręcznie z katalogu)
+  // rasy spoza Core 1.23 (Księga 2 / zasady domowe) bez potwierdzonej broni — MG dodaje ręcznie z katalogu
   dragon: [], yaoGuai: [], robot: [], seaPony: []
 };
 
@@ -36,10 +40,12 @@ export const RACE_NATURAL = {
 const TEXT_RULES = [
   [/hell ?hound|piekieln/i, [HELL_CLAWS]],
   [/sand ?dog|diamond ?dog|\bpies\b|\bpsy\b|\bpsów\b/i, [CLAWS]],
-  [/griff|gryf/i, [CLAWS]],
+  [/griff|gryf/i, [CLAWS, WINGS]],
   [/robot|sea ?pony|morsk|dragon|smok|yao ?guai/i, []],
-  [/alicorn|alikorn|unicorn|jednoro|minotaur|buffalo|bizon|baw[oó]ł/i, HH],
-  [/pony|kucyk|pega[sz]|thestral|\bbat\b|nietoperz|zebr|crystal|kryszta|changeling|podmie|donkey|osi[oe]ł|osł|giraf|żyraf|brahmin|bramin|goat|\bkoz|horse|\bkoń|\bkon\b/i, H]
+  [/alicorn|alikorn/i, HHW],
+  [/unicorn|jednoro|minotaur|buffalo|bizon|baw[oó]ł/i, HH],
+  [/pega[sz]|thestral|\bbat\b|nietoperz|changeling|podmie/i, HW],
+  [/pony|kucyk|zebr|crystal|kryszta|donkey|osi[oe]ł|osł|giraf|żyraf|brahmin|bramin|goat|\bkoz|horse|\bkoń|\bkon\b/i, H]
 ];
 
 export function naturalFromText(text) {

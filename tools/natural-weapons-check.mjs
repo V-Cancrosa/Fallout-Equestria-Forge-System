@@ -4,7 +4,7 @@
  * Użycie: node tools/natural-weapons-check.mjs
  */
 import fs from "node:fs";
-import { RACE_NATURAL, naturalWeaponsFor, naturalPlan, HOOVES, HORN, CLAWS, HELL_CLAWS } from "../module/natural-weapons-data.mjs";
+import { RACE_NATURAL, naturalWeaponsFor, naturalPlan, HOOVES, HORN, CLAWS, HELL_CLAWS, WINGS } from "../module/natural-weapons-data.mjs";
 
 let fail = 0;
 const eq = (name, got, want) => {
@@ -13,14 +13,16 @@ const eq = (name, got, want) => {
 
 // każda nazwa jest w katalogu
 const cat = JSON.parse(fs.readFileSync(new URL("../data/catalog.json", import.meta.url)));
-for (const n of [HOOVES, HORN, CLAWS, HELL_CLAWS]) eq(`catalog has ${n}`, cat.weapons.some(e => e.name === n), true);
+for (const n of [HOOVES, HORN, CLAWS, HELL_CLAWS, WINGS]) eq(`catalog has ${n}`, cat.weapons.some(e => e.name === n), true);
 // każda rasa z kreatora ma wpis (poza „other” — wtedy liczy się tekst)
 const src = fs.readFileSync(new URL("../module/creation-data.mjs", import.meta.url), "utf8");
 const block = src.slice(src.indexOf("export const RACES"), src.indexOf("}, [\"label\", \"desc\", \"notes\"]);", src.indexOf("export const RACES")));
 for (const [, k] of block.matchAll(/^  (\w+): \{$/gm)) if (k !== "other") eq(`race ${k}`, Object.hasOwn(RACE_NATURAL, k), true);
 
-eq("key wins", naturalWeaponsFor("griffin", "Earth Pony"), [CLAWS]);
-eq("other → text", naturalWeaponsFor("other", "half-griffin"), [CLAWS]);
+eq("key wins", naturalWeaponsFor("griffin", "Earth Pony"), [CLAWS, WINGS]);
+eq("other → text", naturalWeaponsFor("other", "half-griffin"), [CLAWS, WINGS]);
+eq("crystal pegasus pl", naturalWeaponsFor("", "Kryształowy kucyk (pegaz)"), [HOOVES, WINGS]);
+eq("alicorn pl", naturalWeaponsFor("", "Alikorn (Unity)"), [HOOVES, HORN, WINGS]);
 eq("text pl", naturalWeaponsFor("", "Jednorożec (Unicorn)"), [HOOVES, HORN]);
 eq("empty", naturalWeaponsFor("", ""), null);
 eq("unknown", naturalWeaponsFor("", "Xenomorph"), null);
