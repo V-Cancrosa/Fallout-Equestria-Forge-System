@@ -18,6 +18,7 @@ import { registerNaturalWeapons } from "./natural-weapons.mjs";
 import { openCatalog, registerCatalogButton, loadCatalog } from "./catalog.mjs";
 import { specialsFrom, iconUpdates, iconMap } from "./catalog-data.mjs";
 import { FoeCombat, registerTrackerHooks, registerTrackerSettings } from "./tracker.mjs";
+import { registerCardExpand } from "./rolls.mjs";
 import { registerMovement } from "./movement.mjs";
 import { registerWeatherSettings, registerWeatherHooks, setWeather } from "./weather.mjs";
 import { registerCalendarSettings, registerCalendarHooks, promptApply as applyCalendar } from "./calendar.mjs";
@@ -98,6 +99,7 @@ Hooks.once("init", () => {
 
   registerCombatHooks();
   registerTrackerHooks();
+  registerCardExpand();
   registerMagicHooks();
   registerHotbar();
   registerTrackerSettings();

@@ -26,6 +26,7 @@ export const stepIndex = key => Math.max(0, MFD_STEPS.findIndex(s => s.key === k
 // steps > 0 ułatwia (bliżej MFD 2), steps < 0 utrudnia (bliżej 1/10)
 export const shiftStep = (i, steps) => Math.max(0, Math.min(MFD_STEPS.length - 1, i - steps));
 const stepsLabel = v => tn(v, "{s} MFD step", "{s} MFD steps", { s: signed(v) });
+const levelsLabel = v => (v === 0 ? t("on target") : tn(v, "{s} level", "{s} levels", { s: signed(v) }));
 
 /** Nazwa lokacji (u dwunożnych przednie nogi to ramiona). */
 export function locationName(loc, table = null) {
@@ -147,6 +148,16 @@ function achievedStep(total, baseTn, mod) {
   let best = null;
   for (const s of MFD_STEPS) if (total <= threshold(baseTn, s, mod)) best = s;
   return best;
+}
+
+/**
+ * Ile poziomów MFD dzieli wynik od celu: +N — zaliczone N poziomów trudniejszych niż wymagany, −N — zabrakło N.
+ * Brak poziomu (porażka nawet przy MFD 2 albo krytyczna porażka) liczy się jak jeden poziom poniżej najłatwiejszego.
+ */
+export function levelDelta(step, ach) {
+  const i = MFD_STEPS.indexOf(step);
+  const j = ach ? MFD_STEPS.indexOf(ach) : -1;
+  return j - i;
 }
 
 /** Losowa lokacja trafienia (k20 wg tabeli rasy celu; u dwunożnych 20 = przerzut). */
@@ -271,6 +282,10 @@ export async function rollTest(actor, data) {
     atk.lacking ? t("partial burst: {f}", { f: atk.formula }) : ""
   ].filter(Boolean).join(" · ") : "";
 
+  // skrót karty: o ile poziomów MFD wynik jest nad (+) albo pod (−) wymaganym; rozwinięcie pokazuje całą drabinkę
+  const delta = levelDelta(step, ach);
+  const deltaLabel = levelsLabel(delta);
+
   const content = `
   <div class="foe-card test ${cls}">
     <div class="fc-tag"><span>PIPBUCK // ${atk ? (atk.sats ? "SATS" : t("ATTACK")) : t("TEST")}</span><span>d100</span></div>
@@ -280,12 +295,22 @@ export async function rollTest(actor, data) {
       <div class="fc-outcome">${outcome}</div>
       <div class="fc-sum">${r} ${r <= tn ? "≤" : ">"} ${tn}</div>
     </div>
-    <dl class="fc-mfd">
-      <dt>${t("Target")}</dt><dd><b>MFD ${step.name}</b><span class="t">≤ ${tn}</span><span class="d">${step.desc}</span></dd>
-      <dt>${t("Result")}</dt><dd>${ach ? `<b>MFD ${ach.name}</b><span class="t">≤ ${threshold(data.baseTn, ach, data.mod)}</span><span class="d">${ach.desc}</span>` : `<b>${t("none")}</b><span class="t"></span><span class="d">${t("no level")}</span>`}</dd>
-    </dl>
+    <div class="fc-mfd-line">
+      <span class="fc-mfd-cell" title="${esc(step.desc)}"><em>${t("Target")}</em> <b>MFD ${step.name}</b></span>
+      <span class="fc-mfd-cell" title="${esc(ach?.desc ?? t("no level"))}"><em>${t("Result")}</em> <b>${ach ? `MFD ${ach.name}` : t("none")}</b></span>
+      <span class="fc-delta ${delta > 0 ? "up" : delta < 0 ? "down" : "even"}" title="${esc(t("How many MFD levels the result is above (+) or below (−) the target"))}">${deltaLabel}</span>
+    </div>
     ${atkLines.length ? `<div class="fc-hit">${atkLines.map(l => `<div>${l}</div>`).join("")}</div>` : ""}
-    <table class="fc-ladder"><tbody>${ladder}</tbody></table>
+    <div class="fc-more">
+      <button type="button" class="fc-expand" data-action="foeExpand" aria-expanded="false"><span class="o">▸ ${t("Show all levels")}</span><span class="c">▾ ${t("Hide levels")}</span></button>
+      <div class="fc-more-body">
+        <dl class="fc-mfd">
+          <dt>${t("Target")}</dt><dd><b>MFD ${step.name}</b><span class="t">≤ ${tn}</span><span class="d">${step.desc}</span></dd>
+          <dt>${t("Result")}</dt><dd>${ach ? `<b>MFD ${ach.name}</b><span class="t">≤ ${threshold(data.baseTn, ach, data.mod)}</span><span class="d">${ach.desc}</span>` : `<b>${t("none")}</b><span class="t"></span><span class="d">${t("no level")}</span>`}</dd>
+        </dl>
+        <table class="fc-ladder"><tbody>${ladder}</tbody></table>
+      </div>
+    </div>
     <div class="fc-meta">
       ${data.notes?.length ? `<div>${t("Modifiers:")} ${data.notes.map(esc).join(" · ")}${data.mod ? ` ${t("(total {v})", { v: signed(data.mod) })}` : ""}</div>` : data.mod ? `<div>${t("Modifier {v}", { v: signed(data.mod) })}</div>` : ""}
       ${atkMeta ? `<div>${esc(atkMeta)}</div>` : ""}
@@ -493,5 +518,30 @@ export async function rollDamage(actor, item, { crit = false, attack = null, int
     rolls: [roll, ...extraRolls, ...ammoRolls],
     sound: CONFIG.sounds.dice,
     flags: { "foe-rpg": { damage: damageFlag } }
+  });
+}
+
+/**
+ * „Pokaż wszystkie poziomy” na skróconej karcie testu: rozwija drabinkę MFD z progami.
+ * Stan rozwinięcia pamiętany do odświeżenia strony (karta przerysowana po aktualizacji zostaje rozwinięta).
+ */
+const expanded = new Set();
+export function registerCardExpand() {
+  Hooks.on("renderChatMessageHTML", (message, html) => {
+    const root = html instanceof HTMLElement ? html : html?.[0];
+    const btn = root?.querySelector?.("[data-action=foeExpand]");
+    if (!btn) return;
+    const card = btn.closest(".foe-card");
+    const set = open => {
+      card?.classList.toggle("fc-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+    };
+    set(expanded.has(message.id));
+    btn.addEventListener("click", ev => {
+      ev.preventDefault();
+      const open = !card?.classList.contains("fc-open");
+      if (open) expanded.add(message.id); else expanded.delete(message.id);
+      set(open);
+    });
   });
 }

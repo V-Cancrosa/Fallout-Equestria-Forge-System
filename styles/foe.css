@@ -492,6 +492,39 @@ body[data-foe-crt="off"] .foe-card::after { display: none; }
 .foe-card .fc-mfd dt + dd + dt { margin-top: .15rem; }
 .foe-card .fc-crit { margin-top: .35rem; padding: .1rem .35rem; color: var(--pip-ink); background: var(--pip); text-shadow: none; font-weight: 700; }
 
+/* Skrót: cel, wynik i różnica poziomów w jednej linii; drabinka po rozwinięciu */
+.foe-card .fc-mfd-line {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .4rem;
+  margin: .45rem 0 0; padding: .2rem .3rem;
+  border: 1px solid var(--pip-line);
+}
+.foe-card .fc-mfd-line em {
+  font-style: normal; color: var(--pip-mid);
+  font-family: var(--foe-crt); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase;
+}
+.foe-card .fc-mfd-line b { color: var(--pip-bright); white-space: nowrap; }
+.foe-card .fc-mfd-cell { white-space: nowrap; }
+.foe-card .fc-delta {
+  margin-left: auto; padding: 0 .25rem;
+  border: 1px solid currentColor;
+  font-family: var(--foe-crt); font-size: .95rem; letter-spacing: .06em; white-space: nowrap;
+}
+.foe-card .fc-delta.up { color: var(--pip-ink); background: var(--pip); border-color: var(--pip); text-shadow: none; }
+.foe-card .fc-delta.even { color: var(--pip-bright); }
+.foe-card .fc-delta.down { color: var(--pip-mid); }
+.foe-card.crit-fail .fc-delta.down { color: var(--pip-alert); }
+.foe-card .fc-more { position: relative; z-index: 1; }
+.foe-card button.fc-expand {
+  display: block; width: auto; min-height: 0; height: auto; margin: .25rem 0 0; padding: 0 .2rem;
+  color: var(--pip-mid); background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  font-family: var(--foe-crt); font-size: 1rem; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; text-align: left;
+}
+.foe-card button.fc-expand:hover, .foe-card button.fc-expand:focus-visible { color: var(--pip-bright); background: transparent; text-shadow: 0 0 6px var(--pip-glow); }
+.foe-card button.fc-expand .c, .foe-card.fc-open button.fc-expand .o { display: none; }
+.foe-card.fc-open button.fc-expand .c { display: inline; }
+.foe-card .fc-more-body { display: none; }
+.foe-card.fc-open .fc-more-body { display: block; }
+
 /* Drabinka MFD */
 .foe-card .fc-ladder { width: 100%; margin: .45rem 0 .25rem; border-collapse: collapse; background: none; border: 0; font-size: 12px; }
 .foe-card .fc-ladder tr { background: none; }
@@ -532,15 +565,28 @@ body[data-foe-crt="off"] .foe-card::after { display: none; }
 .foe-card :is(button.foe-luck, button.foe-undo-dmg):hover:not(:disabled) { color: var(--pip-ink); background: var(--pip); box-shadow: 0 0 8px var(--pip-glow); }
 .foe-card :is(button.foe-luck, button.foe-undo-dmg):disabled { opacity: .45; }
 .foe-card button.foe-undo-dmg { color: var(--pip-alert); border-color: var(--pip-alert); font-size: .95rem; }
-/* karta inicjatywy: wybór ± AGI ¼ po rzucie */
-.foe-card .fc-init-pick { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; margin-top: .4rem; }
-.foe-card .fc-init-pick button { margin: 0; color: var(--pip); background: transparent; border: 1px solid var(--pip-mid); border-radius: 0;
+/* karta inicjatywy: jedna linia „−AGI | kość | +AGI”, pod nią własna wartość z zakresu ±AGI ¼ */
+.foe-card .fc-init-pick { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: .3rem; align-items: stretch; margin-top: .2rem; }
+.foe-card .fc-init-pick > button, .foe-card .fc-init-die {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: auto; min-height: 0; margin: 0; padding: .15rem .3rem;
+  border: 1px solid var(--pip-mid); border-radius: 0; background: transparent; color: var(--pip);
+  font-family: var(--foe-crt); line-height: 1; text-transform: uppercase; letter-spacing: .04em;
+}
+.foe-card .fc-init-pick .l { font-size: .95rem; color: var(--pip-mid); }
+.foe-card .fc-init-pick > button b { font-size: 1.9rem; font-weight: 400; color: var(--pip); }
+.foe-card .fc-init-pick small { font-size: .85rem; color: var(--pip-dim); }
+.foe-card .fc-init-die { min-width: 4.2em; border-width: 2px; border-color: var(--pip); box-shadow: 0 0 8px var(--pip-faint); }
+.foe-card .fc-init-die b { font-size: 2.6rem; font-weight: 400; color: var(--pip-bright); text-shadow: 0 0 10px var(--pip-glow); }
+.foe-card .fc-init-pick > button:hover:not(:disabled) { background: var(--pip); box-shadow: 0 0 8px var(--pip-glow); }
+.foe-card .fc-init-pick > button:hover:not(:disabled) :is(.l, b, small) { color: var(--pip-ink); text-shadow: none; }
+.foe-card .fc-init-pick button:disabled { opacity: .55; cursor: default; }
+.foe-card .fc-init-pick .fc-init-own { grid-column: 1 / -1; display: flex; align-items: center; gap: .3rem; }
+.foe-card .fc-init-pick .fc-init-own .l { flex: 1; font-family: var(--foe-mono); font-size: 11px; text-transform: none; letter-spacing: 0; }
+.foe-card .fc-init-pick .fc-init-own input { width: 4.5rem; flex: 0 0 auto; height: auto; background: rgba(0, 0, 0, .5); color: var(--pip-bright); border: 1px solid var(--pip-dim); border-radius: 0; text-align: center; }
+.foe-card .fc-init-pick .fc-init-own button { flex: 0 0 auto; width: auto; height: auto; margin: 0; padding: .05rem .5rem; color: var(--pip); background: transparent; border: 1px solid var(--pip-mid); border-radius: 0;
   font-family: var(--foe-crt); font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase; }
-.foe-card .fc-init-pick button:hover:not(:disabled) { color: var(--pip-ink); background: var(--pip); box-shadow: 0 0 8px var(--pip-glow); }
-.foe-card .fc-init-pick button:disabled { opacity: .45; }
-.foe-card .fc-init-pick .fc-init-own { grid-column: 1 / -1; display: flex; gap: .3rem; }
-.foe-card .fc-init-pick .fc-init-own input { width: 5rem; flex: 0 0 auto; background: rgba(0, 0, 0, .5); color: var(--pip-bright); border: 1px solid var(--pip-dim); text-align: center; }
-.foe-card .fc-init-pick .fc-init-own button { flex: 1; }
+.foe-card .fc-init-pick .fc-init-own button:hover:not(:disabled) { color: var(--pip-ink); background: var(--pip); }
 
 /* Wyniki */
 .foe-card.success .fc-outcome { color: var(--pip-bright); }

@@ -55,24 +55,26 @@ export function initCardHtml(data) {
   const mod = chosen ? data.mod : -q;
   const total = d100 + mod - fx;
   const sum = `d100 ${d100}${q || chosen ? ` ${mod < 0 ? "−" : "+"} ${Math.abs(mod)} (AGI ¼)` : ""}${fx ? ` ${signed(-fx)} (${t("traits")})` : ""}`;
-  const buttons = chosen || !q ? "" : `
+  // przed wyborem: jedna linia — „−AGI” | kość | „+AGI”, pod nią własna wartość z zakresu ±AGI ¼
+  const pick = !chosen && q ? `
     <div class="fc-init-pick">
-      <button type="button" data-init="sub"><i class="fa-solid fa-forward"></i> ${t("Subtract → {n}", { n: d100 - q - fx })}</button>
-      <button type="button" data-init="add"><i class="fa-solid fa-backward"></i> ${t("Add → {n}", { n: d100 + q - fx })}</button>
-      <span class="fc-init-own"><input type="number" name="init-own" value="${-q}" min="${-q}" max="${q}" step="1" title="${t("Custom value (from −{q} to +{q})", { q })}">
-      <button type="button" data-init="own"><i class="fa-solid fa-pen"></i> ${t("Custom")}</button></span>
+      <button type="button" data-init="sub" title="${t("Subtract → {n}", { n: d100 - q - fx })}"><span class="l">−${q} AGI</span><b>${d100 - q - fx}</b><small>${t("sooner")}</small></button>
+      <div class="fc-init-die"><span class="l">d100</span><b>${d100}</b>${fx ? `<small>${signed(-fx)} ${t("traits")}</small>` : ""}</div>
+      <button type="button" data-init="add" title="${t("Add → {n}", { n: d100 + q - fx })}"><span class="l">+${q} AGI</span><b>${d100 + q - fx}</b><small>${t("later")}</small></button>
+      <span class="fc-init-own"><span class="l">${t("Custom value (from −{q} to +{q})", { q })}</span>
+        <input type="number" name="init-own" value="0" min="${-q}" max="${q}" step="1">
+        <button type="button" data-init="own"><i class="fa-solid fa-pen"></i> ${t("Custom")}</button></span>
     </div>
-    <div class="fc-meta">${t("Choose before announcing: subtract up to AGI ¼ ({q}) to act sooner, add to wait (p. 436). Until then the tracker shows the fastest option.", { q })}</div>`;
+    <div class="fc-meta">${t("Choose before announcing: subtract up to AGI ¼ ({q}) to act sooner, add to wait (p. 436). Until then the tracker shows the fastest option.", { q })}</div>` : "";
   return `
-    <div class="foe-card test">
+    <div class="foe-card test foe-init">
       <div class="fc-tag"><span>${t("PIPBUCK // INITIATIVE")}</span><span>d100</span></div>
       <h3>${esc(name)}</h3>
-      <div class="fc-main">
+      ${pick || `<div class="fc-main">
         <div class="fc-roll">${total}<small>${t("INIT.")}</small></div>
-        <div class="fc-outcome">${!chosen && q ? t("Choose ± AGI") : mod < 0 ? t("Faster") : mod > 0 ? t("Waits") : t("Initiative")}</div>
+        <div class="fc-outcome">${mod < 0 ? t("Faster") : mod > 0 ? t("Waits") : t("Initiative")}</div>
         <div class="fc-sum">${sum}</div>
-      </div>
-      ${buttons}
+      </div>`}
       <div class="fc-meta">${t("Lower initiative acts earlier.")} ${t("Formula (p. 436): 1d100 ± AGI ¼, then trait and perk modifiers (Quick Witted…); each point of a temporary AGI penalty lowers the ¼ value by 5.")}</div>
     </div>`;
 }
@@ -98,7 +100,13 @@ function decorateInit(message, html) {
   if (!box) return;
   const c = game.combats?.get(data.combat)?.combatants.get(data.combatant);
   const may = game.user.isGM || !!c?.isOwner;
-  if (!may || data.mod !== null && data.mod !== undefined) { box.remove(); return; }
+  if (data.mod !== null && data.mod !== undefined) { box.remove(); return; }
+  // cudza postać: widać rzut i oba warianty, ale bez przycisków wyboru
+  if (!may) {
+    box.querySelectorAll("button").forEach(x => { x.disabled = true; });
+    box.querySelector(".fc-init-own")?.remove();
+    return;
+  }
   box.addEventListener("click", async ev => {
     const b = ev.target.closest("button[data-init]");
     if (!b) return;
