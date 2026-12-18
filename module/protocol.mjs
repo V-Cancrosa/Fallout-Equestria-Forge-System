@@ -18,24 +18,31 @@ export class FoeProtocol extends ApplicationV2 {
     classes: ["foe-rpg", "foe-protocol"],
     window: { title: "Rules protocol", icon: "fa-solid fa-book-atlas" },
     position: { width: 960, height: "auto" },
-    actions: { pick: FoeProtocol.#onPick, almanac: FoeProtocol.#onAlmanac, save: FoeProtocol.#onSave }
+    actions: { pick: FoeProtocol.#onPick, almanac: FoeProtocol.#onAlmanac, save: FoeProtocol.#onSave, unlock: FoeProtocol.#onUnlock }
   };
 
   get title() { return t("Rules protocol"); }
 
   pick = edition();
   wa = almanacOn() || rulesOn();
+  /** Edycja zapisana w świecie na stałe: drugą kartę odblokowuje dopiero potwierdzenie MG. */
+  unlocked = !editionLocked();
 
   async _renderHTML() {
+    const locked = !this.unlocked;
     const card = (id, img, ver, name, desc) => {
-      const open = EDITIONS_OPEN.includes(id);
+      const open = EDITIONS_OPEN.includes(id) && (!locked || id === edition());
       return `<a class="pc-card ${this.pick === id ? "sel" : ""} ${open ? "" : "locked"}" data-action="pick" data-ed="${id}" ${open ? "" : `aria-disabled="true"`}>
-        <span class="pc-radio"></span>${open ? "" : `<span class="pc-tag">${esc(t("SOON"))}</span>`}
+        <span class="pc-radio"></span>${open ? "" : `<span class="pc-tag">${esc(EDITIONS_OPEN.includes(id) ? t("LOCKED") : t("SOON"))}</span>`}
         <img class="pc-art" src="${IMG(`${img}.webp`)}" data-fallback="${IMG(`${img}.svg`)}" alt="">
         <span class="pc-body"><span class="pc-ver">${esc(ver)}</span><span class="pc-name">${esc(name)}</span><span class="pc-desc">${esc(desc)}</span>
         </span></a>`;
     };
-    return `<p class="pc-sub">${esc(t("The rules for this world (GM). You can change them later in the Fallout: Equestria settings."))}</p>
+    const lockLine = locked
+      ? `<p class="pc-lock"><i class="fa-solid fa-lock"></i> ${esc(t("This world plays edition {ed} — it is saved for good. Changing it recalculates every character.", { ed: edition() }))}
+          <button type="button" data-action="unlock">${esc(t("Change the edition…"))}</button></p>`
+      : "";
+    return `<p class="pc-sub">${esc(t("The rules for this world (GM). You can change them later in the Fallout: Equestria settings."))}</p>${lockLine}
       <div class="pc-cards">
         ${card("1.22", "legacy", "LEGACY · v1.22", "Stable-Tec: A Brighter Future", t("The pre-war promise. The classic rules of the 1.22 rulebook — a complete base, frozen in time before the megaspells fell."))}
         ${card("1.23", "core", "CORE · v1.23", "Equestrian Wasteland: 200 Years After", t("Reality strikes. The 1.23 rules — the system's main rule set: temporary attribute changes become roll bonuses (×5, they don't stack), earth ponies get a roll bonus equal to their level, donkeys roll twice on CHA and INT, and more."))}
@@ -60,16 +67,35 @@ export class FoeProtocol extends ApplicationV2 {
 
   static #onPick(ev, el) {
     if (!EDITIONS_OPEN.includes(el.dataset.ed)) return;
+    if (!this.unlocked && el.dataset.ed !== edition()) return;
     this.pick = el.dataset.ed;
     this.render();
   }
 
   static #onAlmanac() { this.wa = !this.wa; this.render(); }
 
+  /** Zmiana edycji zapisanej w świecie — tylko po świadomym potwierdzeniu MG. */
+  static async #onUnlock() {
+    if (!game.user.isGM) return;
+    const other = edition() === "1.23" ? "1.22" : "1.23";
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: t("Change the rulebook edition?") },
+      content: `<p>${esc(t("The world plays edition {from}. Switching to {to} changes how every character, NPC and creature is calculated: temporary attribute changes, derived values, earth ponies, donkeys and the catalog texts.", { from: edition(), to: other }))}</p>
+        <p>${esc(t("Characters themselves aren't rewritten — switching back restores the old calculation. Make a backup of the world first anyway."))}</p>`,
+      rejectClose: false
+    });
+    if (!ok) return;
+    this.unlocked = true;
+    this.pick = other;
+    this.render();
+  }
+
   static async #onSave() {
     if (!game.user.isGM) return;
-    const changed = this.pick !== edition() || this.wa !== almanacOn() || this.wa !== rulesOn();
+    const from = edition();
+    const changed = this.pick !== from || this.wa !== almanacOn() || this.wa !== rulesOn();
     await game.settings.set(F, "rulesEdition", this.pick);
+    await lockEdition(this.pick, this.pick !== from ? from : null);
     await game.settings.set(F, "waLooks", this.wa);
     await game.settings.set(F, "waRules", this.wa);
     await game.settings.set(F, "protocolSet", true);
@@ -98,11 +124,30 @@ export function openProtocol() {
   return open ? open.bringToFront?.() ?? open.render({ force: true }) : new FoeProtocol().render({ force: true });
 }
 
+/** Czy edycja jest już zapisana w świecie na stałe. */
+export const editionLocked = () => !!game.settings.get(F, "rulesEditionLocked");
+
+/**
+ * Zapisuje edycję na stałe i dopisuje zmianę do dziennika świata (kto, kiedy, z jakiej na jaką).
+ * from — poprzednia edycja (null przy pierwszym zapisie).
+ */
+export async function lockEdition(ed, from = null) {
+  const log = (() => { try { return JSON.parse(game.settings.get(F, "rulesEditionLog") || "[]"); } catch { return []; } })();
+  const first = !editionLocked();
+  if (first || from) log.push({ at: new Date().toISOString(), by: game.user?.name ?? "", from, to: ed });
+  await game.settings.set(F, "rulesEdition", ed);
+  await game.settings.set(F, "rulesEditionLocked", true);
+  if (first || from) await game.settings.set(F, "rulesEditionLog", JSON.stringify(log.slice(-50)));
+}
+
 /** Czy świat jest nowy: bez aktorów, scen i dzienników. */
 export const isFreshWorld = ({ actors = 0, scenes = 0, journal = 0 } = {}) => !actors && !scenes && !journal;
 
 export function registerProtocol() {
   game.settings.register(F, "rulesEdition", { scope: "world", config: false, type: String, default: "1.22" });
+  // edycja na stałe: zapisana przy pierwszym uruchomieniu (istniejące światy — to, czym grały) albo przy zapisie protokołu
+  game.settings.register(F, "rulesEditionLocked", { scope: "world", config: false, type: Boolean, default: false });
+  game.settings.register(F, "rulesEditionLog", { scope: "world", config: false, type: String, default: "[]" });
   // Wanderer's Almanac: nasz wygląd i nasze zasady — osobno, domyślnie wyłączone (bez nich czysty podręcznik)
   const reload = () => foundry.utils.debouncedReload?.();
   game.settings.register(F, "waLooks", {
@@ -133,10 +178,15 @@ export function registerProtocol() {
   });
   Hooks.once("ready", async () => {
     game.socket?.on?.(`system.${F}`, p => { if (p?.kind === "protocol-reload") window.location.reload(); });
-    // nowy świat (bez aktorów, scen i dzienników): od razu 1.23 i okno protokołu do potwierdzenia
-    if (!game.user.isGM || game.settings.get(F, "protocolSet")) return;
-    if (!isFreshWorld({ actors: game.actors?.size, scenes: game.scenes?.size, journal: game.journal?.size })) return;
-    await game.settings.set(F, "rulesEdition", EDITION_NEW_WORLD);
-    openProtocol();
+    if (!game.user.isGM) return;
+    const fresh = isFreshWorld({ actors: game.actors?.size, scenes: game.scenes?.size, journal: game.journal?.size });
+    // nowy świat (bez aktorów, scen i dzienników): od razu 1.23 i okno protokołu do potwierdzenia (zapis blokuje edycję)
+    if (!game.settings.get(F, "protocolSet") && fresh) {
+      await game.settings.set(F, "rulesEdition", EDITION_NEW_WORLD);
+      openProtocol();
+      return;
+    }
+    // istniejący świat bez zapisanej edycji: zostaje na stałe przy tej, którą gra (domyślnie 1.22) — nic nie przełącza się samo
+    if (!editionLocked()) await lockEdition(edition());
   });
 }

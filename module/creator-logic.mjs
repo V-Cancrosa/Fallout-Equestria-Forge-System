@@ -3,13 +3,13 @@ import { CREATION, RACES, HINDRANCES, TRAITS, EARTH_PERKS, NPC_ARCHETYPES, LANGU
 import { hits, CREATION_ONLY } from "./effects.mjs";
 import { evalLimit, GRANTS } from "./creation-limits.mjs";
 import { t, tn } from "./i18n.mjs";
-import { is123 } from "./edition.mjs";
+import { rules } from "./edition.mjs";
 
 /** Atrybuty, które kucyk ziemski może wzmocnić obok END (1.23, s. 24). */
 export const EARTH_BOOST_ATTRS = ["str", "per", "cha", "int", "agi", "luck"];
 /** 1.23: wzmocnione atrybuty kucyka ziemskiego — premia do rzutu równa poziomowi (efekt „levelRoll” na cesze rasy). */
 export function earthFx(race, state = {}) {
-  if (!race?.earthPerk || !is123()) return [];
+  if (!race?.earthPerk || !rules().earthPony.levelRoll) return [];
   // bez wyboru tylko END — drugiego atrybutu nie zgadujemy (kreator wymaga wyboru)
   const pick = EARTH_BOOST_ATTRS.includes(state.earthBoost) ? state.earthBoost : null;
   return [{ type: "levelRoll", target: ["end", pick].filter(Boolean).join(","), value: 1, when: "" }];
@@ -174,7 +174,7 @@ export function computePc(state, pool = CREATION.pool) {
   // --- rasowe atrybuty ---
   const raceAttrs = state.raceAttrs.filter(k => race.attrs.from.includes(k)).slice(0, race.attrs.pick);
   // 1.23 (s. 24): kucyk ziemski musi wybrać drugi wzmocniony atrybut (nie END)
-  if (race.earthPerk && is123() && !EARTH_BOOST_ATTRS.includes(state.earthBoost)) errors.push(t("Earth Pony Dedication: choose the second boosted attribute (Race step)."));
+  if (race.earthPerk && rules().earthPony.chooseBoost && !EARTH_BOOST_ATTRS.includes(state.earthBoost)) errors.push(t("Earth Pony Dedication: choose the second boosted attribute (Race step)."));
   if (raceAttrs.length < race.attrs.pick) errors.push(race.attrs.pick === 2 ? t("Choose two attributes with the racial bonus (Race step).") : t("Choose an attribute with the racial bonus (Race step)."));
 
   const attrs = {};
@@ -402,7 +402,7 @@ export function computeNpc({ race: raceKey = "earth", archetype = "raider", leve
   const rankOf = (k, pts) => Math.min(100, Math.max(5, baseRank(attrs[attrOf(k)], attrs.luck) + (bonus[k] ?? 0)) + (tags.includes(k) ? 15 : 0) + pts);
 
   // punkty z awansów: 10 + INT/2 na poziom (+1 kucyk ziemski), rozdzielone wg wag archetypu
-  const perLevel = (race.halfSkillPoints ? 5 : 10) + Math.floor(attrs.int / 2) + (race.earthPerk && !is123() ? 1 : 0);
+  const perLevel = (race.halfSkillPoints ? 5 : 10) + Math.floor(attrs.int / 2) + (race.earthPerk ? rules().earthPony.skillPointPerLevel : 0);
   let pool = (lvl - 1) * perLevel;
   const points = {};
   const focus = Object.entries(arch.focus).filter(([k]) => usable(k));

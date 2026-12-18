@@ -6,7 +6,7 @@ import { tkSpells } from "./tk-data.mjs";
 import { unpoweredLocs, powerState, isCyborg, LIMB_LOCS } from "./cyber-data.mjs";
 import { sizeRow, defaultStructure, defaultPilotSkill, vehicleSpeed, VEHICLE_LOCS, AREA_EFFECTS, AREA_STATUS } from "./vehicle-data.mjs";
 import { t, N_, tmap, tfields } from "./i18n.mjs";
-import { is123, tempBonus, netTemp, DERIVED_123, TEMP_MULT } from "./edition.mjs";
+import { rules } from "./edition.mjs";
 
 const F = foundry.data.fields;
 
@@ -144,9 +144,11 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
     this.armorLayers = { count: layers.length, names: layers.map(i => i.name), agi: pen.agi, str: pen.str };
 
     const a = this.attributes;
-    // edycja 1.23: tymczasowe zmiany atrybutów to premie do rzutu (×5), bez sumowania — edition.mjs
-    const ed123 = is123();
-    this.edition = ed123 ? "1.23" : "1.22";
+    // zasady edycji świata (editions/): 1.22 — tymczasowe zmiany to punkty atrybutu; 1.23 — premie do rzutu (×5), bez sumowania
+    const R = rules();
+    const ed123 = R.tempMode === "roll";
+    const D = R.derived;
+    this.edition = R.id;
     for (const [k, att] of Object.entries(a)) {
       att.fx = sum("attr", e => hits(e.target, k));
       att.fxSources = src("attr", e => hits(e.target, k));
@@ -157,14 +159,14 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
       if (ed123) {
         // 1.23 (s. 13, 68): premia do rzutu atrybutu i jego umiejętności; liczy się największa premia i największa kara
         const list = fx.filter(e => e.type === "tempAttr" && !e.when && hits(e.target, k) && Number(e.value))
-          .map(e => ({ v: tempBonus(e), source: e.source }));
-        if (layerPen) list.push({ v: -layerPen * TEMP_MULT, source: t("Armor layers ({n})", { n: layers.length }) });
-        const n = netTemp(list.map(x => x.v));
-        att.temp = 0;
-        att.tempBonus = n.net;
+          .map(e => ({ v: R.tempScale(e), source: e.source }));
+        if (layerPen) list.push({ v: R.tempScale({ value: -layerPen }), source: t("Armor layers ({n})", { n: layers.length }) });
+        const n = R.attrTemp(list);
+        n.net = n.tempBonus;
+        att.temp = n.temp;
+        att.tempBonus = n.tempBonus;
         att.tempSources = list.map(x => `${x.source} ${signed(x.v)}`);
-        att.tempNote = list.filter(x => x.v > 0).length > 1 || list.filter(x => x.v < 0).length > 1
-          ? t("temporary bonuses don't stack: the strongest bonus and the strongest penalty count") : "";
+        att.tempNote = n.stackNote ? t("temporary bonuses don't stack: the strongest bonus and the strongest penalty count") : "";
         att.total = att.base;
         if (n.net) {
           att.fxRoll += n.net;
@@ -173,8 +175,9 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
       } else {
         // 1.22: zmiany tymczasowe (pancerz, warstwy) liczą się do progu atrybutu i wartości pochodnych,
         // a umiejętnościom dają ±5 za punkt — ale nie zmieniają rang (s. 17)
-        att.temp = sum("tempAttr", e => hits(e.target, k)) - layerPen;
-        att.tempBonus = 0;
+        const n = R.attrTemp(fx.filter(e => e.type === "tempAttr" && hits(e.target, k)).map(e => ({ v: R.tempScale(e), source: e.source })));
+        att.temp = n.temp - layerPen;
+        att.tempBonus = n.tempBonus;
         att.tempSources = [...src("tempAttr", e => hits(e.target, k)), ...(layerPen ? [t("Armor layers ({n}) −{p}", { n: layers.length, p: layerPen })] : [])];
         att.total = Math.max(0, att.base + att.temp);
       }
@@ -248,7 +251,7 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
       dodgeSources: src("dodge")
     };
     // 1.23: premia AGI — SATS ±5 na każde 5 pkt (s. 15)
-    this.resources.sats.max = 40 + agi * 5 + this.fx.sats + DERIVED_123.sats(tb("agi"));
+    this.resources.sats.max = 40 + agi * 5 + this.fx.sats + D.sats(tb("agi"));
     this.satsRegen = 5 + this.fx.satsRegen;   // AP na rundę walki (Cooler Under Fire +10)
     this.resources.luck.max = Math.max(0, Math.max(3, Math.ceil(a.luck.total / 2) + 2) + this.fx.luckCards - (this.resources.luck.burned || 0));
     this.strainBonus = this.fx.strain;
@@ -258,7 +261,7 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
     this.zebraMage = this.skills.magic?.known !== false && /zebr|shaman|szaman/i.test(race);
     this.alicorn = /alikorn|alicorn/i.test(race);
     this.strainMax = this.caster
-      ? Math.max(0, a.end.total + a.int.total + (this.alicorn ? 5 : 2) + this.fx.strain + DERIVED_123.strain(tb("end")) + DERIVED_123.strain(tb("int")))
+      ? Math.max(0, a.end.total + a.int.total + (this.alicorn ? 5 : 2) + this.fx.strain + D.strain(tb("end")) + D.strain(tb("int")))
       : Math.max(0, this.resources.strain.max + this.fx.strain);
     const mflags = this.parent?.flags?.["foe-rpg"] ?? {};
     this.burnout = !!mflags.burnout;
@@ -266,7 +269,7 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
     this.dmgPerWound = Math.min(20, 10 + Math.floor(this.level / 3)) + this.woundBonus + this.fx.wound;
     // Inicjatywa: d100 ± próg AGI ¼ (gracz wybiera po rzucie) − premie z cech (s. 436)
     // 1.23 (s. 444): tymczasowe kary AGI zmniejszają wartość ¼ o 1 za punkt; premie jej nie podnoszą
-    this.initAgi = Math.max(0, Math.floor(a.agi.tn / 4) + DERIVED_123.initiative(tb("agi")));
+    this.initAgi = Math.max(0, Math.floor(a.agi.tn / 4) + D.initiative(tb("agi")));
     this.initFx = this.fx.initiative;
     this.initMod = this.initAgi + this.initFx;
     this.radResistTotal = this.radResist + this.fx.radResist;
@@ -275,7 +278,7 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
     // Obciążenie (s. 18): amunicja i pieniądze nic nie ważą
     // 1.23 (s. 150): tymczasowa premia STR podnosi udźwig o swoją wartość
     // Księga 2: brahmin (Pack Animal) — udźwig 200 + 20×STR
-    this.carry = (100 + 10 * a.str.total) * (/brahmin|bramin/i.test(race) ? 2 : 1) + (this.carryBonus ?? 0) + this.fx.carry + DERIVED_123.carry(tb("str"));
+    this.carry = (100 + 10 * a.str.total) * (/brahmin|bramin/i.test(race) ? 2 : 1) + (this.carryBonus ?? 0) + this.fx.carry + D.carry(tb("str"));
     const carried = items.reduce((t, i) => {
       if (!["weapon", "armor", "gear"].includes(i.type)) return t;
       if (i.type === "gear" && i.system?.category === "ammo") return t;
@@ -315,8 +318,8 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
       const mult = limb ? this.fx.limbMult : 1;
       const plus = limb ? sum("limbWounds", e => hits(e.target, k)) : 0;
       // 1.23 (s. 15): premia END — ±1 rana do zmasakrowania na 5 pkt, ±1 do okaleczenia na 10 pkt
-      const maimAt = Math.floor((this.woundLimits?.maim || endT) * mult) + plus + DERIVED_123.maim(tb("end"));
-      const crippleAt = (this.woundLimits?.cripple || endT / 2) * mult + plus + DERIVED_123.cripple(tb("end"));
+      const maimAt = Math.floor((this.woundLimits?.maim || endT) * mult) + plus + D.maim(tb("end"));
+      const crippleAt = (this.woundLimits?.cripple || endT / 2) * mult + plus + D.cripple(tb("end"));
       loc.lethal = loc.wounds > 0 && loc.wounds >= maimAt;
       loc.autoCrippled = loc.wounds > 0 && loc.wounds >= crippleAt;
       loc.offline = dead.has(k);
@@ -339,7 +342,7 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
     // stopnie przeciążenia albo −5 ft / 10 lb z podręcznika (ustawienie świata „overloadRule”)
     const badLegs = LEGS.filter(k => L[k].isCrippled).length;
     // 1.23 (s. 17): premia AGI — ruch ±5 ft na 10 pkt, skradanie ±5 ft na 20 pkt (osobno, nie z połowy ruchu), lot ±5 ft na 5 pkt
-    const speedTemp = DERIVED_123.speed(tb("agi"));
+    const speedTemp = D.speed(tb("agi"));
     let speed = Math.floor((2.5 * agi * (100 + pct("ground")) / 100) / 5) * 5 + (this.speedBonus ?? 0) + this.fx.speed + speedTemp;
     speed -= 5 * badLegs;
     const legless = LEGS.length - badLegs <= 1;
@@ -349,16 +352,14 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
     this.loadNote = loadNote(this.load);
     this.speed = this.load.speed;
     // skradanie (s. 17): połowa prędkości, w dół do 5 ft
-    this.sneakSpeed = ed123
-      ? Math.max(0, Math.floor(Math.max(0, this.speed - speedTemp) / 2 / 5) * 5 + (this.speed ? DERIVED_123.sneak(tb("agi")) : 0))
-      : Math.floor(this.speed / 2 / 5) * 5;
+    this.sneakSpeed = R.sneakSpeed(this.speed, speedTemp, tb("agi"));
     this.speedNotes = [
       badLegs ? t("crippled legs: −{n} ft", { n: 5 * badLegs }) : "",
-      legless ? (ed123 ? t("≤ 1 working leg: drags along at 5 ft per two actions") : t("≤ 1 working leg: can't walk without help")) : "",
+      legless ? (R.leglessDrag ? t("≤ 1 working leg: drags along at 5 ft per two actions") : t("≤ 1 working leg: can't walk without help")) : "",
       speedTemp ? t("temporary AGI {b}: {s} ft", { b: signed(tb("agi")), s: signed(speedTemp) }) : "",
       this.loadNote
     ].filter(Boolean);
-    this.flySpeed = Math.max(0, Math.floor((5 * agi * (100 + pct("fly")) / 100) / 5) * 5 + DERIVED_123.fly(tb("agi")));
+    this.flySpeed = Math.max(0, Math.floor((5 * agi * (100 + pct("fly")) / 100) / 5) * 5 + D.fly(tb("agi")));
     // przeciążony nie kopie szybciej, niż chodzi (s. 150); lotnik ponad udźwig nie startuje (niżej)
     if (this.overload > 0) this.flySpeed = Math.min(this.flySpeed, this.speed);
     // Lot (s. 379, 444): wymaga rasowej umiejętności Flight; przeciążenie uziemia, okaleczone skrzydła nie niosą

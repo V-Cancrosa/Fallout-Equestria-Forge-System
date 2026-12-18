@@ -8,7 +8,7 @@
  *   - Fixer znosi odstawienie, Mint-als zaostrzają je po każdym użyciu w uzależnieniu,
  *   - Dash + alkohol („krew ghula”): rzut END ½ albo zawał.
  */
-import { is123, patchChems123, TEMP_MULT, tempMod } from "./edition.mjs";
+import { rules, tempMod } from "./edition.mjs";
 import { tint } from "./dice3d.mjs";
 import { rollTest } from "./rolls.mjs";
 import { activeChems, addictionsOf, worldTime } from "./body.mjs";
@@ -29,7 +29,7 @@ export function loadChems() {
   cache ??= fetch(`systems/${game.system.id}/data/chems.json`)
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     // 1.23: opisy tymczasowych zmian atrybutów jako premie do rzutu (×5) — edition.mjs
-    .then(list => (is123() ? patchChems123(list) : list))
+    .then(list => rules().patchChems(list))
     .catch(err => { cache = null; throw err; });
   return cache;
 }
@@ -200,11 +200,11 @@ export function chemRows(actor) {
   const fixer = act.some(c => c.fixer);
   return {
     active: act.map(c => ({ id: c.id, name: c.name, left: c.until ? formatLeft(c.until - now) : "", note: c.note,
-      fx: (c.fx ?? []).map(e => ({ ...e, value: e.type === "tempAttr" && is123() ? e.value * TEMP_MULT : e.value })).map(e => `${e.value > 0 ? "+" : ""}${e.value} ${e.type === "tempAttr" ? e.target.toUpperCase() : { sats: "AP", initiative: t("initiative"), dt: "DT", damage: t("dmg"), accuracy: t("accuracy"), satsRegen: t("AP/round"), radResist: t("% rad res."), wound: t("dmg/wound"), speed: "ft", attrRoll: t("END (poisons)") }[e.type] ?? e.type}`).join(", ") })),
+      fx: (c.fx ?? []).map(e => ({ ...e, value: e.type === "tempAttr" ? rules().tempScale({ value: e.value }) : e.value })).map(e => `${e.value > 0 ? "+" : ""}${e.value} ${e.type === "tempAttr" ? e.target.toUpperCase() : { sats: "AP", initiative: t("initiative"), dt: "DT", damage: t("dmg"), accuracy: t("accuracy"), satsRegen: t("AP/round"), radResist: t("% rad res."), wound: t("dmg/wound"), speed: "ft", attrRoll: t("END (poisons)") }[e.type] ?? e.type}`).join(", ") })),
     addictions: addictionsOf(actor).map(a => {
       const on = !fixer && !act.some(c => (c.groups ?? []).includes(a.group));
       const days = Math.floor((now - (a.since ?? now)) / 86400);
-      return { group: a.group, on, withdrawal: a.withdrawal + (a.level ? ` ${t("(worse by {n})", { n: a.level * (is123() ? TEMP_MULT : 1) })}` : ""), long: days >= 30, days };
+      return { group: a.group, on, withdrawal: a.withdrawal + (a.level ? ` ${t("(worse by {n})", { n: rules().tempScale({ value: a.level }) })}` : ""), long: days >= 30, days };
     })
   };
 }
