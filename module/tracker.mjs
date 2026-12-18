@@ -75,13 +75,8 @@ export function initCardHtml(data) {
   const mod = chosen ? data.mod : -q;
   const total = d100 + mod - fx;
   const sum = `d100 ${d100}${q || chosen ? ` ${mod < 0 ? "−" : "+"} ${Math.abs(mod)} (AGI ¼)` : ""}${fx ? ` ${signed(-fx)} (${t("traits")})` : ""}`;
-  // 1) zasady — zwinięte, na górze; 2) zmienne po nazwie (już wliczone + sytuacyjne do pamiętania); 3) linia wyboru
-  const info = `
-    <div class="fc-more fc-info">
-      <button type="button" class="fc-expand" data-action="foeExpand" aria-expanded="false"><span class="o">▸ ${t("How initiative works")}</span><span class="c">▾ ${t("How initiative works")}</span></button>
-      <div class="fc-more-body fc-meta">${t("Lower initiative acts earlier.")} ${t("Formula (p. 436): 1d100 ± AGI ¼, then trait and perk modifiers (Quick Witted…); each point of a temporary AGI penalty lowers the ¼ value by 5.")}
-        ${!chosen && q ? `<div>${t("Choose before announcing: subtract up to AGI ¼ ({q}) to act sooner, add to wait (p. 436). Until then the tracker shows the fastest option.", { q })}</div>` : ""}</div>
-    </div>`;
+  // przed wyborem: 1) zasady zwinięte na górze, 2) kość jako baza, 3) zmienne po nazwie, 4) warianty z już wliczonymi cechami.
+  // po wyborze: zostaje wynik końcowy, reszta zwinięta w „Szczegóły”.
   const fxList = Array.isArray(data.fxList) ? data.fxList : [];
   const sitList = Array.isArray(data.sitList) ? data.sitList : [];
   const vars = [
@@ -92,30 +87,45 @@ export function initCardHtml(data) {
   ];
   const varsHtml = vars.length ? `
     <div class="fc-init-vars">
-      <span class="h">${fx || data.q0 !== undefined ? t("Already included below:") : t("Modifiers:")}</span>
+      <span class="h">${t("Perks and traits (included in the options):")}</span>
       <ul>${vars.join("")}</ul>
       ${sitList.length ? `<div class="fc-meta">${t("Marked “?” — situational, not included: ask the GM if it applies now.")}</div>` : ""}
     </div>` : "";
-  const pick = !chosen && q ? `
-    <div class="fc-init-pick">
-      <button type="button" data-init="sub" title="${t("Subtract → {n}", { n: d100 - q - fx })}"><span class="l">−${q} AGI</span><b>${d100 - q - fx}</b><small>${t("sooner")}</small></button>
-      <div class="fc-init-die"><span class="l">d100</span><b>${d100}</b></div>
-      <button type="button" data-init="add" title="${t("Add → {n}", { n: d100 + q - fx })}"><span class="l">+${q} AGI</span><b>${d100 + q - fx}</b><small>${t("later")}</small></button>
-      <span class="fc-init-own"><span class="l">${t("Custom value (from −{q} to +{q})", { q })}</span>
-        <input type="number" name="init-own" value="0" min="${-q}" max="${q}" step="1">
-        <button type="button" data-init="own"><i class="fa-solid fa-pen"></i> ${t("Custom")}</button></span>
-    </div>` : "";
+  const rules = `${t("Lower initiative acts earlier.")} ${t("Formula (p. 436): 1d100 ± AGI ¼, then trait and perk modifiers (Quick Witted…); each point of a temporary AGI penalty lowers the ¼ value by 5.")}`;
+  const fold = (label, body) => `
+    <div class="fc-more fc-info">
+      <button type="button" class="fc-expand" data-action="foeExpand" aria-expanded="false"><span class="o">▸ ${label}</span><span class="c">▾ ${label}</span></button>
+      <div class="fc-more-body">${body}</div>
+    </div>`;
+  const base = d100 - fx;   // kość z już wliczonymi cechami — środek linii wyboru (±0 AGI)
+  if (!chosen && q) {
+    return `
+    <div class="foe-card test foe-init">
+      <div class="fc-tag"><span>${t("PIPBUCK // INITIATIVE")}</span><span>d100</span></div>
+      <h3>${esc(name)}</h3>
+      ${fold(t("How initiative works"), `<div class="fc-meta">${rules} ${t("Choose before announcing: subtract up to AGI ¼ ({q}) to act sooner, add to wait (p. 436). Until then the tracker shows the fastest option.", { q })}</div>`)}
+      <div class="fc-init-base"><span>${t("Base — d100 roll")}</span><b>${d100}</b></div>
+      ${varsHtml}
+      <div class="fc-init-pick">
+        <button type="button" data-init="sub" title="${t("Subtract → {n}", { n: base - q })}"><span class="l">−${q} AGI</span><b>${base - q}</b><small>${t("sooner")}</small></button>
+        <button type="button" data-init="zero" class="mid"><span class="l">±0 AGI</span><b>${base}</b><small>${t("as rolled")}</small></button>
+        <button type="button" data-init="add" title="${t("Add → {n}", { n: base + q })}"><span class="l">+${q} AGI</span><b>${base + q}</b><small>${t("later")}</small></button>
+        <span class="fc-init-own"><span class="l">${t("Custom value (from −{q} to +{q})", { q })}</span>
+          <input type="number" name="init-own" value="0" min="${-q}" max="${q}" step="1">
+          <button type="button" data-init="own"><i class="fa-solid fa-pen"></i> ${t("Custom")}</button></span>
+      </div>
+    </div>`;
+  }
   return `
     <div class="foe-card test foe-init">
       <div class="fc-tag"><span>${t("PIPBUCK // INITIATIVE")}</span><span>d100</span></div>
       <h3>${esc(name)}</h3>
-      ${info}
-      ${varsHtml}
-      ${pick || `<div class="fc-main">
+      <div class="fc-main">
         <div class="fc-roll">${total}<small>${t("INIT.")}</small></div>
         <div class="fc-outcome">${mod < 0 ? t("Faster") : mod > 0 ? t("Waits") : t("Initiative")}</div>
         <div class="fc-sum">${sum}</div>
-      </div>`}
+      </div>
+      ${fold(t("Details"), `${varsHtml}<div class="fc-meta">${rules}</div>`)}
     </div>`;
 }
 
@@ -152,7 +162,7 @@ function decorateInit(message, html) {
     if (!b) return;
     ev.preventDefault();
     const q = Number(data.q) || 0;
-    const mod = b.dataset.init === "sub" ? -q : b.dataset.init === "add" ? q : Number(box.querySelector("input[name=init-own]")?.value);
+    const mod = b.dataset.init === "sub" ? -q : b.dataset.init === "add" ? q : b.dataset.init === "zero" ? 0 : Number(box.querySelector("input[name=init-own]")?.value);
     box.querySelectorAll("button").forEach(x => { x.disabled = true; });
     if (message.isOwner) await applyInitChoice(message, mod);
     else if (game.users.activeGM) game.socket.emit(SOCKET, { kind: "init-pick", msg: message.id, mod, user: game.user.id });
