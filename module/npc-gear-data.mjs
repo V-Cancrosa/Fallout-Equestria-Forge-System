@@ -109,7 +109,7 @@ const maxLevelFor = rank => [4, 3, 2, 1, 0].find(l => rank >= RANK_FOR[l]);
 
 /**
  * Plan wyposażenia: { weapons, armor, spells, maneuvers } — nazwy. Brakujące w danych pomija (find… zwraca null).
- * opts: { archetype, level, raceKey, attrs, magicRank, flightRank, caster, flier, natural }
+ * opts: { archetype, level, raceKey, attrs, magicRank, flightRank, caster, flier, natural } (naturalna broń rasy — zwykle natural-weapons.mjs)
  * spellLevels / maneuverLevels: Map nazwa → poziom (z data/), żeby nie dawać zaklęć ponad rangę.
  */
 export function npcLoadout(opts, { spellLevels = new Map(), maneuverLevels = new Map() } = {}) {

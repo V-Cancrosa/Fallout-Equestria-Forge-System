@@ -10,6 +10,7 @@ import { grantStartingManeuvers, loadManeuvers, maneuverItemData } from "./fligh
 import { loadCatalog } from "./catalog.mjs";
 import { weaponItem, armorItem } from "./catalog-data.mjs";
 import { npcLoadout } from "./npc-gear-data.mjs";
+import { syncNaturalWeapons } from "./natural-weapons.mjs";
 import { t, N_ } from "./i18n.mjs";
 import { is123 } from "./edition.mjs";
 import { raceTurnHTML, bindRaceTurn } from "./race-art.mjs";
@@ -54,8 +55,9 @@ function gmGrantedOf(actor) {
 async function applyToActor(actor, update, items, raceKey = "") {
   const old = actor.items.filter(i => i.getFlag("foe-rpg", "creator")).map(i => i.id);
   if (old.length) await actor.deleteEmbeddedDocuments("Item", old);
-  await actor.update(update);
+  await actor.update(update, { foeCreator: true });   // naturalną broń dodajemy niżej, z kluczem rasy
   if (items.length) await actor.createEmbeddedDocuments("Item", items);
+  await syncNaturalWeapons(actor, raceKey);
   await grantStartingSpells(actor, raceKey);
   await grantStartingManeuvers(actor);
 }
@@ -383,8 +385,7 @@ export class NpcCreator extends HandlebarsApplicationMixin(ApplicationV2) {
     const plan = npcLoadout({
       archetype: st.archetype, level: r.level, attrs: r.attrs,
       magicRank: r.skills.magic?.rank ?? 0, flightRank: r.skills.flight?.rank ?? 0,
-      caster: known("magic") && !zebraish, flier: known("flight"),
-      natural: st.race === "griffin" ? ["Claws (Griffin/SD)"] : []
+      caster: known("magic") && !zebraish, flier: known("flight")
     }, {
       spellLevels: new Map(spells.map(e => [e.name, e.level])),
       maneuverLevels: new Map(maneuvers.map(e => [e.name, e.level]))
