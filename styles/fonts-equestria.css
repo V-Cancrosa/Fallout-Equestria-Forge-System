@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Fonty Equestria — Pip-Matrix (PipBuck, terminale) i Stencil Pustkowi (inne wyglądy).
+   Włączone, gdy body[data-foe-font="equestria"] (ustawienie klienta „Fonty systemu”, module/fonts.mjs).
+   Pip-Matrix w Regular jest za cienki do drobnego tekstu, więc „400” wskazuje plik Bold.
+   size-adjust dopasowuje szerokość do dotychczasowych fontów (VT323 jest bardzo wąski).
+   ========================================================================== */
+@font-face { font-family: "FoE Pip-Matrix CRT"; src: url("../fonts/equestria/EquestriaPip-Matrix-Bold.woff2") format("woff2"); font-weight: 100 900; font-style: normal; size-adjust: 75%; font-display: swap; }
+@font-face { font-family: "FoE Pip-Matrix CRT"; src: url("../fonts/equestria/EquestriaPip-Matrix-BoldItalic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; size-adjust: 75%; font-display: swap; }
+@font-face { font-family: "FoE Pip-Matrix"; src: url("../fonts/equestria/EquestriaPip-Matrix-Bold.woff2") format("woff2"); font-weight: 100 900; font-style: normal; size-adjust: 94%; font-display: swap; }
+@font-face { font-family: "FoE Pip-Matrix"; src: url("../fonts/equestria/EquestriaPip-Matrix-BoldItalic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; size-adjust: 94%; font-display: swap; }
+@font-face { font-family: "FoE Pip-Matrix Negatyw"; src: url("../fonts/equestria/EquestriaPip-MatrixNegatyw-Bold.woff2") format("woff2"); font-weight: 100 900; size-adjust: 75%; font-display: swap; }
+@font-face { font-family: "FoE Stencil"; src: url("../fonts/equestria/EquestriaStencilPustkowi-Regular.woff2") format("woff2"); font-weight: 100 599; font-style: normal; size-adjust: 88%; font-display: swap; }
+@font-face { font-family: "FoE Stencil"; src: url("../fonts/equestria/EquestriaStencilPustkowi-Bold.woff2") format("woff2"); font-weight: 600 900; font-style: normal; size-adjust: 88%; font-display: swap; }
+@font-face { font-family: "FoE Stencil"; src: url("../fonts/equestria/EquestriaStencilPustkowi-Italic.woff2") format("woff2"); font-weight: 100 599; font-style: italic; size-adjust: 88%; font-display: swap; }
+@font-face { font-family: "FoE Stencil"; src: url("../fonts/equestria/EquestriaStencilPustkowi-BoldItalic.woff2") format("woff2"); font-weight: 600 900; font-style: italic; size-adjust: 88%; font-display: swap; }
+@font-face { font-family: "FoE Stencil Negatyw"; src: url("../fonts/equestria/EquestriaStencilPustkowiNegatyw-Bold.woff2") format("woff2"); font-weight: 100 900; size-adjust: 88%; font-display: swap; }
+
+/* ---------- Ekrany (PipBuck, terminale, Enklawa, pancerz): Pip-Matrix ---------- */
+body[data-foe-font="equestria"] :is(.foe-rpg, .foe-card, .foe-msg):not(.skin-rulebook) {
+  --foe-crt: "FoE Pip-Matrix CRT", "FoE VT323", monospace;
+  --foe-mono: "FoE Pip-Matrix", "FoE Plex Mono", monospace;
+}
+
+/* ---------- Inne wyglądy (papier, dzienniki, frakcje): Stencil Pustkowi ---------- */
+body[data-foe-font="equestria"] :is(.foe-rpg, .foe-card, .foe-msg):is(.skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff,
+  .skin-griffin, .skin-ledger, .skin-rangers, .skin-raider, .skin-changeling) {
+  --foe-crt: "FoE Stencil", "FoE Share Tech Mono", sans-serif;
+  --foe-mono: "FoE Stencil", "FoE Share Tech Mono", sans-serif;
+}
+
+/* ---------- Pasek nagłówka karty czatu w Negatywie (tylko wyglądy ekranowe) ----------
+   Litery wycięte z pełnego paska: kolor tekstu = kolor paska, tło przezroczyste.
+   Pierwszy napis wypełnia resztę szerokości blokami █ (spacji przeglądarka nie rysuje). */
+body[data-foe-font="equestria"] .foe-card:not(.skin-rulebook, .skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff,
+  .skin-griffin, .skin-ledger, .skin-rangers, .skin-raider, .skin-changeling) .fc-tag {
+  font-family: "FoE Pip-Matrix Negatyw", "FoE VT323", monospace;
+  background: transparent;
+  color: var(--pip);
+  letter-spacing: 0;
+  column-gap: 0;
+  padding: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  font-size: 1.3rem;
+  line-height: 1.15;
+}
+body[data-foe-font="equestria"] .foe-card:not(.skin-rulebook, .skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff,
+  .skin-griffin, .skin-ledger, .skin-rangers, .skin-raider, .skin-changeling) .fc-tag > span:first-child {
+  flex: 1 1 auto; min-width: 0; overflow: hidden;
+}
+body[data-foe-font="equestria"] .foe-card:not(.skin-rulebook, .skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff,
+  .skin-griffin, .skin-ledger, .skin-rangers, .skin-raider, .skin-changeling) .fc-tag > span:first-child::after {
+  content: "\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588\2588";
+}
+body[data-foe-font="equestria"] .foe-card:not(.skin-rulebook, .skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff,
+  .skin-griffin, .skin-ledger, .skin-rangers, .skin-raider, .skin-changeling) .fc-tag > span:last-child:not(:first-child) { margin-left: 0; }
+
+/* Pip-Matrix jest szerszy niż VT323: mniej rozstrzelone litery w dużych napisach */
+body[data-foe-font="equestria"] .foe-card :is(h3, .fc-outcome, .badge, button.foe-luck, button.foe-undo-dmg) { letter-spacing: .02em; }
+body[data-foe-font="equestria"] .foe-card .fc-tag { letter-spacing: .03em; }
+/* drobny tekst w kropkach potrzebuje więcej jasności niż w VT323/Plex */
+body[data-foe-font="equestria"] .foe-card:not(.skin-rulebook, .skin-paper, .skin-zebra, .skin-ghoul, .skin-wasteland, .skin-sheriff,
+  .skin-griffin, .skin-ledger, .skin-rangers, .skin-raider, .skin-changeling) :is(.fc-meta, .fc-ladder tr:not(.pass) td) { color: var(--pip-mid); }
