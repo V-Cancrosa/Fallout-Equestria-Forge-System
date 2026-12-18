@@ -181,7 +181,7 @@ body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-
 }
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) > .window-content :is(input, select, textarea):focus { border-color: var(--w-rust); box-shadow: 0 0 0 1px var(--w-rust); outline: none; }
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) > .window-content a:not(.button) { color: var(--w-rust-hi); }
-body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) :is(button[type=submit], button.bright, .form-footer button:last-child) {
+body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) :is(button[type=submit], button.bright) {
   background: var(--w-rust); border-color: var(--w-rust-hi); color: var(--w-on-rust);
 }
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) button:is(:hover, :focus-visible) { text-shadow: none; }
