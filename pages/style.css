@@ -745,3 +745,36 @@ body:not([data-scene="gate"]) .langs { margin-left: 0; }
   .hud-loc, body:not([data-scene="gate"]) .hud-loc { font-size: .95rem; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding: 0 .4rem; }
   .hud-back { white-space: nowrap; font-size: 1rem; padding: .1rem .4rem; }
 }
+
+/* ---------- Łącznościówka: tłumaczenia systemu (terminal jeszcze nieczynny) ---------- */
+@font-face { font-family: "FoE Pip-Matrix"; src: url("fonts/equestria/EquestriaPip-Matrix-Bold.woff2") format("woff2"); font-display: swap; }
+#lacznosc { --wall: #3f7474; --side: #2d5a5a; --ceil: #1d3434; --floor: #3a3f47; }
+.comms-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.tr-term { margin: 0; max-width: none; }
+.tr-screen { padding: .8rem 1rem; color: var(--g); background: radial-gradient(ellipse at 50% 30%, #0b2a15, #010603 80%); border-radius: 10px;
+  font: 700 clamp(.85rem, 1.6vw, 1.05rem)/1.45 "FoE Pip-Matrix", var(--mono); text-shadow: 0 0 6px #3cff7a88; position: relative; overflow: hidden; }
+.tr-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0 2px, #0004 2px 3px); }
+.tr-screen p { margin: 0 0 .35rem; }
+.tr-head { display: flex; justify-content: space-between; gap: .6rem; padding: .1rem .4rem; color: var(--g-ink); background: var(--g); text-shadow: none; }
+.tr-off { animation: tr-blink 1.4s steps(2) infinite; }
+.tr-k { color: var(--g-mid); font-size: .85em; }
+.tr-src { font-size: 1.25em; }
+.tr-in { padding: .15rem .4rem; border: 1px solid var(--g-dim); font-size: 1.25em; }
+.tr-cur { display: inline-block; width: .6em; height: 1em; margin-left: .15em; vertical-align: -.15em; background: var(--g); animation: tr-blink 1s steps(2) infinite; }
+.tr-btns { display: flex; flex-wrap: wrap; gap: .4rem 1rem; opacity: .55; }
+.tr-note { color: #ffd46a; text-shadow: 0 0 6px #ffd46a66; }
+@keyframes tr-blink { 50% { opacity: 0; } }
+.tr-board { padding: .7rem .9rem; color: var(--ink); background: linear-gradient(170deg, #fdf6dc, #ece0b8); border-left: 6px solid var(--blue); border-radius: 4px; box-shadow: 0 8px 16px #0008; }
+.tr-board .row-title { margin: 0 0 .4rem; color: var(--sblue); text-shadow: none; font: 700 1.05rem Georgia, "DejaVu Serif", serif; }
+.tr-langs { list-style: none; margin: 0; padding: 0; display: grid; gap: .28rem; }
+.tr-langs li { display: grid; grid-template-columns: 1fr 2.4em 5em 4em; align-items: center; gap: .5rem; font-size: .9rem; }
+.tr-langs code { font: .8rem var(--mono); color: #6b5a3a; }
+.tr-langs .bar { height: .55rem; background: #0002; border-radius: 3px; overflow: hidden; }
+.tr-langs .bar i { display: block; height: 100%; background: linear-gradient(90deg, #2f7a46, #3cff7a); }
+.tr-langs small { color: #6b5a3a; text-align: right; }
+.tr-langs .src b, .tr-langs .done b { color: var(--sblue); }
+.tr-steps { margin: 1.1rem auto 0; max-width: 760px; padding-left: 1.4rem; color: var(--cream); text-shadow: 0 1px 0 #0009; }
+.tr-steps li { margin: .2rem 0; }
+.tr-steps li::marker { color: #f2d48a; font-weight: 700; }
+@media (max-width: 760px) { .comms-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .tr-off, .tr-cur { animation: none; } }

@@ -33,6 +33,7 @@ jobs:
           mkdir -p _site/fonts
           cp -r pages/. _site/
           cp fonts/*.ttf fonts/OFL-*.txt _site/fonts/
+          cp -r fonts/equestria _site/fonts/
           mkdir -p _site/img && cp assets/frames/frame-pc.webp _site/img/
           # rasy do wydruku w przedsionku: prosto z danych kreatora postaci
           node tools/build-pages-races.mjs _site/races.json
