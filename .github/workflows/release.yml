@@ -73,6 +73,10 @@ jobs:
         if: steps.check.outputs.exists != 'true'
         run: node tools/movement-check.mjs
 
+      - name: Sprawdź naturalną broń ras
+        if: steps.check.outputs.exists != 'true'
+        run: node tools/natural-weapons-check.mjs
+
       - name: Zbuduj treść okna zasad
         if: steps.check.outputs.exists != 'true'
         run: |
