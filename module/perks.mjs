@@ -10,7 +10,7 @@ import { ATTRS, SKILLS } from "./data.mjs";
 import { shortFx } from "./effects.mjs";
 import { canLevelUp, canAwardXp } from "./permissions.mjs";
 import { t, N_, tfields } from "./i18n.mjs";
-import { is123 } from "./edition.mjs";
+import { rules } from "./edition.mjs";
 
 const F = "foe-rpg";
 const { DialogV2 } = foundry.applications.api;
@@ -317,7 +317,8 @@ export function skillPointsPerLevel(actor) {
   const parts = [[dragon ? "5 + INT/2" : "10 + INT/2", (dragon ? 5 : 10) + Math.floor(sys.attributes.int.base / 2)]];
   if (sys.fx?.skillPoints) parts.push([t("perks"), sys.fx.skillPoints - (dragon && has(/^egghead/i) ? 1 : 0)]);
   // 1.23 (s. 24): kucyk ziemski zamiast punktu dostaje premię do rzutów równą poziomowi (effects.mjs → levelRoll)
-  if (/ziemsk|earth/i.test(sys.race ?? "") && !is123()) parts.push(["Earth Pony Dedication", 1]);
+  const earthPt = rules().earthPony.skillPointPerLevel;
+  if (/ziemsk|earth/i.test(sys.race ?? "") && earthPt) parts.push(["Earth Pony Dedication", earthPt]);
   if (has(/touched by the sun/i)) parts.push(["Touched by the Sun", -1]);
   return { total: Math.max(0, parts.reduce((sum, [, v]) => sum + v, 0)), parts };
 }

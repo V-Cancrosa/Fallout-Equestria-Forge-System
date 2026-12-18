@@ -234,12 +234,19 @@ export const RACES = tfields({
   },
   donkey: {
     label: "Donkey",
-    desc: "A trader and negotiator. Sterner Stuff and one trait for free.",
+    // 1.23 (s. 37): Stubborn as a Mule — rzuty na CHA i INT (i ich umiejętności) dwa razy, lepszy wynik (rolls.mjs → donkeyDice)
+    get desc() {
+      return is123() ? t("A trader and negotiator. Sterner Stuff and one trait for free; rolls CHA and INT (and their skills) twice and keeps the better result.")
+        : t("A trader and negotiator. Sterner Stuff and one trait for free.");
+    },
     attrs: { pick: 2, from: ["per", "cha", "end", "luck"] },
     skills: { fixed: LP, picks: [{ n: 2, value: 5, from: ["mercantile", "speech", "sneak"] }] },
     traits: [{ key: "sternerStuff", free: true, choices: { variant: "body" } }],
     freeTraitPoints: 1,
-    notes: ["May take Tough Hide (a level 6 perk) as a 1-point trait."]
+    get notes() {
+      return [...(is123() ? [t("Stubborn as a Mule: every CHA or INT roll (also their skills, resistance, addiction and willpower) is rolled twice, the better result counts; with willpower explicitly involved — two rolls each for CHA and INT (four in total, resolve the willpower part at the table).")] : []),
+        t("May take Tough Hide (a level 6 perk) as a 1-point trait.")];
+    }
   },
   minotaur: {
     label: "Minotaur", // en=pl
@@ -433,7 +440,8 @@ export const HINDRANCES = tfields({
   fixation: { label: "Fixation", type: "M", desc: "An obsession with an object, a person or a goal." },
   flightless: { label: "Flightless", type: "P", desc: "Has the Flight skill but can't fly." },
   flightSchoolDropout: { label: "Flight School Dropout", type: "M", desc: "Half the aerial maneuvers at every level, no level 4 maneuvers." },
-  fourEyes: { label: "Four-Eyes", type: "P", desc: "−1 PER permanently; +2 PER temporarily while wearing glasses.",
+  fourEyes: { label: "Four-Eyes", type: "P",
+    get desc() { return is123() ? t("−1 PER permanently; a +10 PER roll bonus while wearing glasses.") : t("−1 PER permanently; +2 PER temporarily while wearing glasses."); },
     fx: [A("per", -1), fx("tempAttr", "per", 2, N_("Wearing glasses"))] },
   goodNatured: { label: "Good Natured", type: "M", desc: "−10 to combat skill ranks, +5 to Speechcraft, Repair, Science, Medicine, Mercantile.",
     fx: [RANK(COMBAT.join(","), -10), RANK("speech,repair,science,medicine,mercantile", 5)] },
@@ -447,7 +455,8 @@ export const HINDRANCES = tfields({
   hallucinations: { label: "Hallucinations", type: "M", desc: "Every session INT and PER ¾ — the nature of the hallucinations." },
   hardOfHearing: { label: "Hard of Hearing", type: "P", desc: "−10 Speechcraft/Mercantile in quiet conversation, −25 hearing Perception, −50 Sneak while talking.",
     fx: [ROLL("speech,mercantile", -10, N_("Conversation at normal volume or quieter")), AROLL("per", -25, N_("Hearing Perception")), ROLL("sneak", -50, N_("Talking while sneaking"))] },
-  hotBlooded: { label: "Hot Blooded", type: "P/M", desc: "With a crippled head or torso: +5 damage, −2 AGI and PER (temporarily).",
+  hotBlooded: { label: "Hot Blooded", type: "P/M",
+    get desc() { return is123() ? t("With a crippled head or torso: +5 damage, a −10 roll penalty to AGI and PER.") : t("With a crippled head or torso: +5 damage, −2 AGI and PER (temporarily)."); },
     fx: [fx("damage", "all", 5, N_("Crippled head or torso")), fx("tempAttr", "agi,per", -2, N_("Crippled head or torso"))] },
   illiterate: { label: "Illiterate", type: "M", desc: "Can't read; can't have Science as a tag or use terminals." },
   impatient: { label: "Impatient", type: "M", desc: "Hates waiting, usually to their own detriment." },
@@ -519,7 +528,8 @@ export const HINDRANCES = tfields({
   scavenger: { label: "Scavenger", type: "M", desc: "Must pick up everything that has any value at all." },
   shadowOfTheMoon: { label: "Shadow of the Moon", type: "M", desc: "Critical success on attacks at 1–10; weapons wear out 2× faster, offensive spells +2 strain.",
     fx: [fx("critSuccess", "attack", 5)] },
-  sickly: { label: "Sickly", type: "P", desc: "While the illness is active (a failed END ½ at the start of the session): −1 END and −1 to another attribute.",
+  sickly: { label: "Sickly", type: "P",
+    get desc() { return is123() ? t("While the illness is active (a failed END ½ at the start of the session): a −5 roll penalty to END and another attribute.") : t("While the illness is active (a failed END ½ at the start of the session): −1 END and −1 to another attribute."); },
     choices: [one("attr", N_("Second attribute"), attrOpts(["str", "agi"]))],
     resolve: ch => [fx("tempAttr", ["end", ch.attr].filter(Boolean).join(","), -1, N_("Illness active"))] },
   skinny: { label: "Skinny as a Rail", type: "P", desc: "−1 STR and END, +3 to dodge.",
@@ -600,7 +610,8 @@ export const TRAITS = tfields({
   dareingDo: { label: "D.A.R.E.-ing Do", cost: [1, 1], desc: "+20 to END or INT against addiction." },
   diseaseResistant: { label: "Disease Resistant", cost: [1, 1], desc: "+20 to END against diseases." },
   faith: { label: "Faith", cost: [1, 1], desc: "Once per session a personal critical success range; helps the party avoid mental hindrances." },
-  foalAtHeart: { label: "Foal at Heart", cost: [1, 1], desc: "Dialogue options with the young; temporarily +2 CHA with young NPCs.",
+  foalAtHeart: { label: "Foal at Heart", cost: [1, 1],
+    get desc() { return is123() ? t("Dialogue options with the young; a +10 CHA roll bonus with young NPCs.") : t("Dialogue options with the young; temporarily +2 CHA with young NPCs."); },
     fx: [fx("tempAttr", "cha", 2, N_("Talking with a young NPC"))] },
   empath: { label: "Empath", cost: [1, 1], desc: "Book 2 (draft): senses emotions within PER×5 ft and living creatures within PER×10 ft; +5 to Speechcraft, +2 MFD steps to tell a lie. Changeling or CHA 8.",
     fx: [ROLL("speech", 5, N_("Reading emotions (Empath)"))] },

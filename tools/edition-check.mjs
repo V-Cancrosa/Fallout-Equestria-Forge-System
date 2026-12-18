@@ -95,4 +95,36 @@ ok("opisy zaklęć z 1.23 (rules-1.23.json)", () => {
     assert.ok(lists[key].some(e => e.name === name), `${key}: ${name} jest w danych`);
 });
 
+ok("profile edycji: te same pola, rules() według ustawienia świata", () => {
+  const keys = o => Object.keys(o).sort();
+  assert.deepEqual(keys(E.LEGACY_122), keys(E.CORE_123));
+  assert.deepEqual(keys(E.LEGACY_122.derived), keys(E.CORE_123.derived));
+  assert.equal(E.rules().id, "1.23");
+  edition = "1.22"; assert.equal(E.rules().id, "1.22"); assert.equal(E.is123(), false); edition = "1.23";
+  edition = "9.99"; assert.equal(E.rules().id, "1.22"); edition = "1.23";   // nieznana edycja → Legacy
+});
+
+ok("1.22: punkty się sumują, sytuacyjne ×10 / ×5, pochodne bez premii", () => {
+  const L = E.LEGACY_122;
+  assert.deepEqual(L.attrTemp([{ v: 1 }, { v: 2 }, { v: -1 }]), { temp: 2, tempBonus: 0, stackNote: false });
+  assert.equal(L.situationalTemp({ value: 2 }, { onAttr: true }), 20);
+  assert.equal(L.situationalTemp({ value: 2 }, { onSkill: true }), 10);
+  assert.equal(L.derived.sats(10), 0);
+  assert.equal(L.sneakSpeed(25), 10);
+  assert.equal(L.earthPony.skillPointPerLevel, 1);
+  assert.equal(L.namedArmor.skillRoll, 5);
+  assert.equal(L.rollDice({ race: "Donkey", attr: "cha" }), 1);
+});
+
+ok("1.23: wypadkowa premii, sytuacyjne ×5, skradanie z premii AGI", () => {
+  const C = E.CORE_123;
+  assert.deepEqual(C.attrTemp([{ v: 5 }, { v: 10 }, { v: -5 }]), { temp: 0, tempBonus: 5, stackNote: true });
+  assert.equal(C.situationalTemp({ value: 2 }, { onAttr: true }), 10);
+  assert.equal(C.situationalTemp({ value: 2 }, { onSkill: true }), 10);
+  assert.equal(C.sneakSpeed(30, 5, 20), 15);   // (30 − 5) / 2 → 10, + 5 za 20 pkt AGI
+  assert.equal(C.earthPony.skillPointPerLevel, 0);
+  assert.equal(C.namedArmor.skillRoll, 3);
+  assert.equal(C.rollDice({ race: "Donkey", attr: "int" }), 2);
+});
+
 console.log(`edycja 1.23: ${n} sprawdzeń OK`);
