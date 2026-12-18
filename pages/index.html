@@ -741,14 +741,32 @@
     <div class="comms-grid">
       <div class="monitor tr-term">
         <div class="tr-screen">
-          <p class="tr-head"><span>TERMINAL TŁUMACZA</span><span class="tr-off">OFFLINE</span></p>
-          <p class="tr-k"><span data-l="en">Original (English):</span><span data-l="pl">Oryginał (angielski):</span></p>
-          <p class="tr-src">Roll damage</p>
-          <p class="tr-k"><span data-l="en">Your translation:</span><span data-l="pl">Twoje tłumaczenie:</span></p>
-          <p class="tr-in">Rzuć obrażenia<i class="tr-cur"></i></p>
-          <p class="tr-k"><span data-l="en">Where it appears: button on a chat card after a hit</span><span data-l="pl">Gdzie: przycisk na karcie czatu po trafieniu</span></p>
-          <p class="tr-btns"><span>[ <span data-l="en">SEND</span><span data-l="pl">WYŚLIJ</span> ]</span><span>[ +1 ]</span><span>[ <span data-l="en">SKIP</span><span data-l="pl">POMIŃ</span> ]</span></p>
-          <p class="tr-note"><span data-l="en">Under construction. The terminal will open soon.</span><span data-l="pl">W budowie. Terminal ruszy wkrótce.</span></p>
+          <p class="tr-head"><span>TERMINAL TŁUMACZA</span><span class="tr-off" id="tr-status">OFFLINE</span></p>
+          <div class="tr-pick" id="tr-pick">
+            <p class="tr-k"><span data-l="en">Pick your frequency on the board:</span><span data-l="pl">Wybierz częstotliwość na tablicy:</span></p>
+            <p class="tr-src">&gt; _</p>
+            <p class="tr-k"><span data-l="en">One text at a time, with a hint where it appears. Others can vote for your version.</span><span data-l="pl">Po jednym tekście, z podpowiedzią, gdzie się pojawia. Inni mogą głosować na Twoją wersję.</span></p>
+          </div>
+          <form class="tr-work" id="tr-work" hidden autocomplete="off">
+            <p class="tr-k"><span data-l="en">Original (English):</span><span data-l="pl">Oryginał (angielski):</span> <b class="tr-lang" id="tr-lang"></b></p>
+            <p class="tr-src" id="tr-src"></p>
+            <p class="tr-k tr-hint" id="tr-hint"></p>
+            <p class="tr-k tr-ref"><span data-l="en">Polish version, for reference:</span><span data-l="pl">Wersja polska, dla porównania:</span> <span id="tr-pl"></span></p>
+            <label class="tr-k" for="tr-in"><span data-l="en">Your translation:</span><span data-l="pl">Twoje tłumaczenie:</span></label>
+            <textarea class="tr-in" id="tr-in" rows="2" maxlength="1500" spellcheck="true"></textarea>
+            <input class="tr-hp" type="text" name="website" tabindex="-1" aria-hidden="true">
+            <div class="tr-others" id="tr-others" hidden>
+              <p class="tr-k"><span data-l="en">Already proposed (vote with +1):</span><span data-l="pl">Już zaproponowane (głosuj +1):</span></p>
+              <ul id="tr-list"></ul>
+            </div>
+            <div class="tr-ts" id="tr-ts"></div>
+            <p class="tr-btns">
+              <button type="submit">[ <span data-l="en">SEND</span><span data-l="pl">WYŚLIJ</span> ]</button>
+              <button type="button" data-tr="skip">[ <span data-l="en">SKIP</span><span data-l="pl">POMIŃ</span> ]</button>
+              <button type="button" data-tr="lang">[ <span data-l="en">LANGUAGE</span><span data-l="pl">JĘZYK</span> ]</button>
+            </p>
+            <p class="tr-msg" id="tr-msg" aria-live="polite"></p>
+          </form>
         </div>
       </div>
       <div class="tr-board">
@@ -756,17 +774,18 @@
         <ul class="tr-langs">
         <li class="src"><b lang="en">English</b><code>en</code><span class="bar"><i style="width:100%"></i></span><small><span data-l="en">source</span><span data-l="pl">źródło</span></small></li>
         <li class="done"><b lang="pl">Polski</b><code>pl</code><span class="bar"><i style="width:100%"></i></span><small>100%</small></li>
-        <li class="wait"><b lang="de">Deutsch</b><code>de</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
-        <li class="wait"><b lang="es">Español</b><code>es</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
-        <li class="wait"><b lang="fr">Français</b><code>fr</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
-        <li class="wait"><b lang="pt">Português</b><code>pt</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
-        <li class="wait"><b lang="cs">Čeština</b><code>cs</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
-        <li class="wait"><b lang="ru">Русский</b><code>ru</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
-        <li class="wait"><b lang="uk">Українська</b><code>uk</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
-        <li class="wait"><b lang="ja">日本語</b><code>ja</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
-        <li class="wait"><b lang="zh">中文</b><code>zh</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
-        <li class="wait"><b lang="ko">한국어</b><code>ko</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="de">Deutsch</b><code>de</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="es">Español</b><code>es</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="fr">Français</b><code>fr</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="pt">Português</b><code>pt</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="cs">Čeština</b><code>cs</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="ru">Русский</b><code>ru</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="uk">Українська</b><code>uk</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="ja">日本語</b><code>ja</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="zh">中文</b><code>zh</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="ko">한국어</b><code>ko</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
         </ul>
+        <p class="tr-priv"><span data-l="en">Translations you send are public and go into the system's repository under its licence, without your name. To stop spam, the server keeps only a salted hash of your address (never the address itself) and Cloudflare Turnstile checks that you are not a bot.</span><span data-l="pl">Wysłane tłumaczenia są publiczne i trafiają do repozytorium systemu na jego licencji, bez Twojego imienia. Przeciw spamowi serwer trzyma tylko solony skrót Twojego adresu (nigdy sam adres), a Cloudflare Turnstile sprawdza, czy nie jesteś botem.</span></p>
       </div>
     </div>
     <ol class="tr-steps">
@@ -790,5 +809,6 @@
 <script src="scene.js"></script>
 <script src="vestibule.js"></script>
 <script src="reactor.js"></script>
+<script src="comms.js"></script>
 </body>
 </html>
