@@ -41,8 +41,8 @@ export const CATEGORIES = [
     about: N_("Weather, the calendar, terminals, the stable, the wasteland radio and the radar. Affects roll modifiers and the map."),
     keys: ["weather", "weatherForging", "calendarStart", "calendarLastDay", "terminalMinigame", "terminalReach", "stableNumber", "stableName", "radioMode", "radioHost", "radioQuote", "radioImage", "breakWallMode", "efsColors", "tokenizerFrames", "tokenizerAuto"] },
   { id: "look", icon: "fa-solid fa-palette", label: N_("Look and sound (only for you)"),
-    about: N_("How the game looks and sounds on your computer: the PipBuck theme, colours, animations, dice. Doesn't change anything for other players."),
-    keys: ["uiTheme", "phoneMode", "phoneTouch", "pipbuckHand", "uiWelcome", "uiSounds", "pipColor", "crtEffect", "sheetEffects", "fxCombat", "fxEngine", "fxStatuses", "dice3dByRoll", "dice3dColors", "terminalBootAnim", "language"] },
+    about: N_("How the game looks and sounds on your computer: the interface look, colours, animations, dice. Doesn't change anything for other players."),
+    keys: ["uiLook", "phoneMode", "phoneTouch", "pipbuckHand", "uiWelcome", "uiSounds", "pipColor", "crtEffect", "sheetEffects", "fxCombat", "fxEngine", "fxStatuses", "dice3dByRoll", "dice3dColors", "terminalBootAnim", "language"] },
   { id: "tools", icon: "fa-solid fa-toolbox", label: N_("GM tools"), about: N_("One-off actions and editors."), keys: [] },
   { id: "other", icon: "fa-solid fa-ellipsis", label: N_("Other"), about: N_("Settings without a category."), keys: [] }
 ];
