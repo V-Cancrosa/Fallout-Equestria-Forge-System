@@ -52,6 +52,10 @@ export default {
   "Red": "Czerwony",
   "White": "Biały",
   "CRT effect (scan lines)": "Efekt kineskopu (linie skanowania)",
+  "System fonts": "Fonty systemu",
+  "Equestria: Pip-Matrix on PipBuck and terminal screens, Stencil on the other looks. Classic: the previous fonts (VT323 and IBM Plex Mono).": "Equestria: Pip-Matrix na ekranach PipBucka i terminali, Stencil na pozostałych wyglądach. Klasyczne: dotychczasowe fonty (VT323 i IBM Plex Mono).",
+  "Equestria (Pip-Matrix, Stencil)": "Equestria (Pip-Matrix, Stencil)",
+  "Classic (VT323, Plex Mono)": "Klasyczne (VT323, Plex Mono)",
   "Turn it off if the scan lines make reading harder.": "Wyłącz, jeśli linie skanowania przeszkadzają w czytaniu.",
   // ---- module/data.mjs
   "very easy": "bardzo łatwe",

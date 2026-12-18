@@ -14,6 +14,7 @@ import { registerHotbar, runAction } from "./hotbar.mjs";
 import { FoeActorSheet, FoeCreatureSheet, FoeItemSheet } from "./sheets.mjs";
 import { registerCombatHooks } from "./attack.mjs";
 import { openCreator } from "./creator.mjs";
+import { registerNaturalWeapons } from "./natural-weapons.mjs";
 import { openCatalog, registerCatalogButton, loadCatalog } from "./catalog.mjs";
 import { specialsFrom, iconUpdates, iconMap } from "./catalog-data.mjs";
 import { FoeCombat, registerTrackerHooks, registerTrackerSettings } from "./tracker.mjs";
@@ -170,6 +171,7 @@ Hooks.once("init", () => {
   registerFxStatusSettings();
   registerFxStatusHooks();
   registerVersionCheck();
+  registerNaturalWeapons();
   game.foe = { runAction, openCatalog, setWeather, applyCalendar, openScreen, shareScreen, closeScreen: closeShared, screenPicker };
 });
 
