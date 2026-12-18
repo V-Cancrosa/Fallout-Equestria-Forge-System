@@ -588,6 +588,19 @@ body[data-foe-crt="off"] .foe-card::after { display: none; }
   font-family: var(--foe-crt); font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase; }
 .foe-card .fc-init-pick .fc-init-own button:hover:not(:disabled) { color: var(--pip-ink); background: var(--pip); }
 
+.foe-card .fc-info { margin: -.15rem 0 .15rem; }
+.foe-card .fc-info button.fc-expand { margin-top: 0; }
+.foe-card .fc-info .fc-more-body { margin: .1rem 0 .2rem; padding: .2rem .35rem; border-left: 1px solid var(--pip-line); }
+.foe-card .fc-init-vars { margin: .1rem 0 .25rem; padding: .2rem .35rem; border: 1px solid var(--pip-line); }
+.foe-card .fc-init-vars .h { color: var(--pip-mid); font-family: var(--foe-crt); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; }
+.foe-card .fc-init-vars ul { list-style: none; margin: 0; padding: 0; }
+.foe-card .fc-init-vars li { display: flex; justify-content: space-between; gap: .5rem; }
+.foe-card .fc-init-vars li b { color: var(--pip-bright); white-space: nowrap; }
+.foe-card .fc-init-vars li.sit { color: var(--pip-mid); }
+.foe-card .fc-init-vars li.sit b { color: var(--pip-mid); }
+.foe-card .fc-init-vars li.pen { color: var(--pip-alert); }
+.foe-card .fc-init-vars small { color: var(--pip-dim); font-size: 10px; }
+
 /* Wyniki */
 .foe-card.success .fc-outcome { color: var(--pip-bright); }
 .foe-card.fail { border-color: var(--pip-dim); }
