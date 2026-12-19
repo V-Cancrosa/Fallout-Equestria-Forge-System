@@ -10,6 +10,7 @@ const { DialogV2 } = foundry.applications.api;
 import { clearFlag } from "./flags.mjs";
 import { t } from "./i18n.mjs";
 import { tensGroups, groupOf } from "./movement-data.mjs";
+import { actorEffects } from "./effects.mjs";
 
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const signed = n => (n > 0 ? `+${n}` : `${n}`).replace("-", "−");
@@ -45,6 +46,25 @@ export const GROUP_COLORS = ["#4dd2ff", "#ff9f43", "#c77dff", "#ff6b9a", "#7bed9
 const SOCKET = `system.${F}`;
 
 /**
+ * Skąd się biorą liczby na karcie inicjatywy: stałe premie z cech po nazwie (już wliczone),
+ * sytuacyjne („gdy …”) jako przypomnienie, i obniżona wartość AGI ¼ przy tymczasowej karze AGI.
+ */
+function initSources(actor) {
+  const sys = actor?.system;
+  if (!sys) return {};
+  let fx = [];
+  try { fx = actorEffects(actor); } catch { fx = []; }
+  const ini = fx.filter(e => e.type === "initiative" && (Number(e.value) || 0));
+  const out = {
+    fxList: ini.filter(e => !e.when).map(e => ({ label: String(e.source ?? ""), v: -(Number(e.value) || 0) })),
+    sitList: ini.filter(e => e.when).map(e => ({ label: String(e.source ?? ""), v: -(Number(e.value) || 0), when: String(e.when) }))
+  };
+  const q0 = Math.max(0, Math.floor((Number(sys.attributes?.agi?.tn) || 0) / 4));
+  if (q0 !== (Number(sys.initAgi) || 0)) out.q0 = q0;
+  return out;
+}
+
+/**
  * Karta inicjatywy na czacie (s. 436): najpierw d100, potem właściciel postaci (albo MG) wybiera na karcie,
  * ile z progu AGI ¼ odjąć albo dodać. Do wyboru tracker pokazuje wariant najszybszy (−¼).
  * data: { combat, combatant, name, d100, q, fx, mod } — mod null = jeszcze nie wybrano.
@@ -55,25 +75,57 @@ export function initCardHtml(data) {
   const mod = chosen ? data.mod : -q;
   const total = d100 + mod - fx;
   const sum = `d100 ${d100}${q || chosen ? ` ${mod < 0 ? "−" : "+"} ${Math.abs(mod)} (AGI ¼)` : ""}${fx ? ` ${signed(-fx)} (${t("traits")})` : ""}`;
-  const buttons = chosen || !q ? "" : `
-    <div class="fc-init-pick">
-      <button type="button" data-init="sub"><i class="fa-solid fa-forward"></i> ${t("Subtract → {n}", { n: d100 - q - fx })}</button>
-      <button type="button" data-init="add"><i class="fa-solid fa-backward"></i> ${t("Add → {n}", { n: d100 + q - fx })}</button>
-      <span class="fc-init-own"><input type="number" name="init-own" value="${-q}" min="${-q}" max="${q}" step="1" title="${t("Custom value (from −{q} to +{q})", { q })}">
-      <button type="button" data-init="own"><i class="fa-solid fa-pen"></i> ${t("Custom")}</button></span>
-    </div>
-    <div class="fc-meta">${t("Choose before announcing: subtract up to AGI ¼ ({q}) to act sooner, add to wait (p. 436). Until then the tracker shows the fastest option.", { q })}</div>`;
+  // przed wyborem: 1) zasady zwinięte na górze, 2) kość jako baza, 3) zmienne po nazwie, 4) warianty z już wliczonymi cechami.
+  // po wyborze: zostaje wynik końcowy, reszta zwinięta w „Szczegóły”.
+  const fxList = Array.isArray(data.fxList) ? data.fxList : [];
+  const sitList = Array.isArray(data.sitList) ? data.sitList : [];
+  const vars = [
+    ...(Number.isFinite(data.q0) ? [`<li class="pen"><span>${t("Temporary AGI penalty: AGI ¼ {a} → {b}", { a: data.q0, b: q })}</span></li>`] : []),
+    ...fxList.map(f => `<li><span>${esc(f.label)}</span><b>${signed(f.v)}</b></li>`),
+    ...(fx && !fxList.length ? [`<li><span>${t("traits")}</span><b>${signed(-fx)}</b></li>`] : []),
+    ...sitList.map(f => `<li class="sit"><span>${esc(f.label)} <small>(${esc(t(f.when))})</small></span><b>${signed(f.v)}?</b></li>`)
+  ];
+  const varsHtml = vars.length ? `
+    <div class="fc-init-vars">
+      <span class="h">${t("Perks and traits (included in the options):")}</span>
+      <ul>${vars.join("")}</ul>
+      ${sitList.length ? `<div class="fc-meta">${t("Marked “?” — situational, not included: ask the GM if it applies now.")}</div>` : ""}
+    </div>` : "";
+  const rules = `${t("Lower initiative acts earlier.")} ${t("Formula (p. 436): 1d100 ± AGI ¼, then trait and perk modifiers (Quick Witted…); each point of a temporary AGI penalty lowers the ¼ value by 5.")}`;
+  const fold = (label, body) => `
+    <div class="fc-more fc-info">
+      <button type="button" class="fc-expand" data-action="foeExpand" aria-expanded="false"><span class="o">▸ ${label}</span><span class="c">▾ ${label}</span></button>
+      <div class="fc-more-body">${body}</div>
+    </div>`;
+  const base = d100 - fx;   // kość z już wliczonymi cechami — środek linii wyboru (±0 AGI)
+  if (!chosen && q) {
+    return `
+    <div class="foe-card test foe-init">
+      <div class="fc-tag"><span>${t("PIPBUCK // INITIATIVE")}</span><span>d100</span></div>
+      <h3>${esc(name)}</h3>
+      ${fold(t("How initiative works"), `<div class="fc-meta">${rules} ${t("Choose before announcing: subtract up to AGI ¼ ({q}) to act sooner, add to wait (p. 436). Until then the tracker shows the fastest option.", { q })}</div>`)}
+      <div class="fc-init-base"><span>${t("Base — d100 roll")}</span><b>${d100}</b></div>
+      ${varsHtml}
+      <div class="fc-init-pick">
+        <button type="button" data-init="sub" title="${t("Subtract → {n}", { n: base - q })}"><span class="l">−${q} AGI</span><b>${base - q}</b><small>${t("sooner")}</small></button>
+        <button type="button" data-init="zero" class="mid"><span class="l">±0 AGI</span><b>${base}</b><small>${t("as rolled")}</small></button>
+        <button type="button" data-init="add" title="${t("Add → {n}", { n: base + q })}"><span class="l">+${q} AGI</span><b>${base + q}</b><small>${t("later")}</small></button>
+        <span class="fc-init-own"><span class="l">${t("Custom value (from −{q} to +{q})", { q })}</span>
+          <input type="number" name="init-own" value="0" min="${-q}" max="${q}" step="1">
+          <button type="button" data-init="own"><i class="fa-solid fa-pen"></i> ${t("Custom")}</button></span>
+      </div>
+    </div>`;
+  }
   return `
-    <div class="foe-card test">
+    <div class="foe-card test foe-init">
       <div class="fc-tag"><span>${t("PIPBUCK // INITIATIVE")}</span><span>d100</span></div>
       <h3>${esc(name)}</h3>
       <div class="fc-main">
         <div class="fc-roll">${total}<small>${t("INIT.")}</small></div>
-        <div class="fc-outcome">${!chosen && q ? t("Choose ± AGI") : mod < 0 ? t("Faster") : mod > 0 ? t("Waits") : t("Initiative")}</div>
+        <div class="fc-outcome">${mod < 0 ? t("Faster") : mod > 0 ? t("Waits") : t("Initiative")}</div>
         <div class="fc-sum">${sum}</div>
       </div>
-      ${buttons}
-      <div class="fc-meta">${t("Lower initiative acts earlier.")} ${t("Formula (p. 436): 1d100 ± AGI ¼, then trait and perk modifiers (Quick Witted…); each point of a temporary AGI penalty lowers the ¼ value by 5.")}</div>
+      ${fold(t("Details"), `${varsHtml}<div class="fc-meta">${rules}</div>`)}
     </div>`;
 }
 
@@ -98,13 +150,19 @@ function decorateInit(message, html) {
   if (!box) return;
   const c = game.combats?.get(data.combat)?.combatants.get(data.combatant);
   const may = game.user.isGM || !!c?.isOwner;
-  if (!may || data.mod !== null && data.mod !== undefined) { box.remove(); return; }
+  if (data.mod !== null && data.mod !== undefined) { box.remove(); return; }
+  // cudza postać: widać rzut i oba warianty, ale bez przycisków wyboru
+  if (!may) {
+    box.querySelectorAll("button").forEach(x => { x.disabled = true; });
+    box.querySelector(".fc-init-own")?.remove();
+    return;
+  }
   box.addEventListener("click", async ev => {
     const b = ev.target.closest("button[data-init]");
     if (!b) return;
     ev.preventDefault();
     const q = Number(data.q) || 0;
-    const mod = b.dataset.init === "sub" ? -q : b.dataset.init === "add" ? q : Number(box.querySelector("input[name=init-own]")?.value);
+    const mod = b.dataset.init === "sub" ? -q : b.dataset.init === "add" ? q : b.dataset.init === "zero" ? 0 : Number(box.querySelector("input[name=init-own]")?.value);
     box.querySelectorAll("button").forEach(x => { x.disabled = true; });
     if (message.isOwner) await applyInitChoice(message, mod);
     else if (game.users.activeGM) game.socket.emit(SOCKET, { kind: "init-pick", msg: message.id, mod, user: game.user.id });
@@ -177,7 +235,7 @@ export class FoeCombat extends Combat {
         const player = !!c.actor?.hasPlayerOwner;
         // wybór na karcie czatu: gracz zawsze; MG — przy rzucie jednej postaci. „Rzuć wszystkim” u MG — od razu −¼.
         const pick = !!q && ask && (player || !game.user.isGM);
-        const data = { combat: this.id, combatant: id, name: c.name, d100: roll.total, q, fx, mod: pick ? null : -q };
+        const data = { combat: this.id, combatant: id, name: c.name, d100: roll.total, q, fx, mod: pick ? null : -q, ...initSources(c.actor) };
         updates.push({ _id: id, initiative: roll.total - q - fx });
         const msg = {
           speaker: ChatMessage.getSpeaker({ actor: c.actor, token: c.token, alias: c.name }),
