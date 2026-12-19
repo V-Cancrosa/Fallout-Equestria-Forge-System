@@ -1,0 +1,53 @@
+name: Tłumaczenia z Łącznościówki
+
+# Raz w tygodniu zbiera propozycje tłumaczeń wysłane przez stronę (serwer cloudflare/lacznosc)
+# i otwiera albo odświeża JEDEN zbiorczy PR z plikami tlumaczenia/<język>.json.
+# Na każdy tekst bierze wersję z największą liczbą głosów. Scalenie PR = moderacja.
+# Jednorazowo: Settings → Actions → General → „Allow GitHub Actions to create and approve pull requests”.
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # poniedziałek 6:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: tlumaczenia
+  cancel-in-progress: false
+
+jobs:
+  zbierz:
+    runs-on: ubuntu-latest
+    env:
+      API: https://foe-lacznosc.vulpescancrosa.workers.dev
+      BRANCH: tlumaczenia/lacznosc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pobierz propozycje
+        run: node tools/pull-community-lang.mjs "$API" tlumaczenia
+      - name: Otwórz albo odśwież zbiorczy PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- tlumaczenia && [ -z "$(git ls-files --others --exclude-standard tlumaczenia)" ]; then
+            echo "Bez zmian w tłumaczeniach."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add tlumaczenia
+          git commit -m "Tłumaczenia z Łącznościówki ($(date -u +%F))"
+          git push -f origin "$BRANCH"
+          SUMMARY=$(cat tlumaczenia/PODSUMOWANIE.md)
+          OPEN=$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=${GITHUB_REPOSITORY_OWNER}:${BRANCH}&state=open" --jq '.[0].number // empty')
+          if [ -n "$OPEN" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$OPEN" -f body="$SUMMARY" > /dev/null
+            echo "Odświeżony PR #$OPEN"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Tłumaczenia z Łącznościówki" -f head="$BRANCH" -f base=main -f body="$SUMMARY" -F draft=true --jq .html_url
+          fi

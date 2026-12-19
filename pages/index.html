@@ -39,382 +39,86 @@
 <div class="crt" aria-hidden="true"></div>
 
 <header class="hud">
-  <a class="hud-back" href="#map" data-back><span aria-hidden="true">◂</span> <span class="lbl-map"><span data-l="en">Map</span><span data-l="pl">Mapa</span></span><span class="lbl-gate"><span data-l="en">Door</span><span data-l="pl">Wrota</span></span></a>
+  <a class="hud-back" href="#atrium" data-back><span aria-hidden="true">◂</span> <span class="hud-back-t"></span></a>
   <p class="hud-loc" aria-live="polite"></p>
   <div class="langs"><button type="button" data-set-lang="en">EN</button><button type="button" data-set-lang="pl">PL</button></div>
 </header>
 
 <main>
 
-<!-- ======================= 1. WROTA ======================= -->
-<section class="scene gate-scene" id="gate" data-name-en="The door" data-name-pl="Wrota" aria-labelledby="gate-title">
-  <svg class="land" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <radialGradient id="tunnelglow">
-        <stop offset="0" stop-color="#c9ffd9" />
-        <stop offset=".35" stop-color="#3cff7a" stop-opacity=".55" />
-        <stop offset="1" stop-color="#010603" />
-      </radialGradient>
-
-      <radialGradient id="boom">
-        <stop offset="0" stop-color="#eafff0" />
-        <stop offset=".3" stop-color="#3cff7a" />
-        <stop offset="1" stop-color="#3cff7a" stop-opacity="0" />
-      </radialGradient>
-
-      <!-- Pojedynczy ząb wrót Stable (środek obrotu: 800, 520) -->
-      <path id="stable-tooth" d="M800 402 l14 2 4 -14 h-36 l4 14 Z" />
-    </defs>
-
-    <!-- nocne niebo i gwiazdy -->
-    <g class="stars" fill="currentColor">
-      <circle cx="120" cy="80" r="1.6" />
-      <circle cx="260" cy="150" r="1.2" />
-      <circle cx="390" cy="60" r="1.8" />
-      <circle cx="530" cy="120" r="1.1" />
-      <circle cx="700" cy="40" r="1.5" />
-      <circle cx="880" cy="95" r="1.2" />
-      <circle cx="1010" cy="50" r="1.7" />
-      <circle cx="1150" cy="130" r="1.2" />
-      <circle cx="1290" cy="70" r="1.6" />
-      <circle cx="1450" cy="140" r="1.3" />
-      <circle cx="1540" cy="60" r="1.1" />
-      <circle cx="60" cy="210" r="1.1" />
-      <circle cx="1350" cy="220" r="1.2" />
-      <circle cx="600" cy="230" r="1" />
-    </g>
-
-    <!-- zniszczone miasto na horyzoncie -->
-    <g class="far" fill="none" stroke="currentColor" stroke-width="1.6">
-      <path d="M40 470 v-60 h30 v-25 h18 v85 M110 470 v-110 l20 -14 v124 M150 470 v-70 h40 v70 M205 470 v-140 h12 v-20 h6 v20 h12 v140 M250 470 v-55 l30 -20 v75 M300 470 v-90 h26 l-6 18 v72" />
-      <path d="M1230 470 v-80 h22 v80 M1265 470 v-130 h30 v20 l-8 10 v100 M1310 470 v-60 h40 v60 M1365 470 v-150 l8 -18 l8 18 v150 M1395 470 v-70 h36 v-14 h10 v84 M1450 470 v-100 h24 v100 M1490 470 v-50 h50 v50" />
-      <path d="M140 432 h20 M140 448 h20 M212 360 h10 M212 380 h10 M212 400 h10 M1272 370 h16 M1272 395 h16 M1272 420 h16 M1458 400 h8 M1458 420 h8" stroke-width="1" />
-    </g>
-
-    <!-- wybuch na horyzoncie -->
-    <g class="strike">
-      <g class="blast">
-        <ellipse cx="260" cy="440" rx="240" ry="190" fill="url(#boom)" />
-      </g>
-      <use class="bomb" href="#balefire" x="230" y="-200" width="60" height="150" color="#3cff7a" />
-    </g>
-
-    <!-- wzgórza -->
-    <g fill="#010603" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M0 470 C120 440 220 455 340 430 C460 405 520 440 620 420 L980 420 C1080 440 1150 400 1260 430 C1380 455 1480 440 1600 460 V900 H0 Z" />
-    </g>
-
-    <!-- grzbiet skalny ze Stajnią -->
-    <g class="rock" fill="#010603" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
-      <path d="M420 640 C460 520 520 440 600 380 C650 340 700 300 760 290 C800 282 830 300 870 290 C940 276 1000 330 1060 380 C1130 440 1170 520 1200 640 Z" />
-    </g>
-    <g class="rock-lines" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55">
-      <path d="M520 470 l40 -20 30 10 M560 520 l50 -30 M505 555 l28 -12 M1060 450 l40 20 M1020 410 l50 10 30 30 M1090 510 l32 16 M700 320 l30 -10 40 8 M880 300 l40 10" />
-    </g>
-
-    <!-- droga do wrót -->
-    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
-      <path d="M760 640 C740 700 640 780 520 900 M840 640 C860 700 960 780 1080 900" />
-      <path d="M800 660 v18 M800 700 v24 M800 750 v34 M800 815 v50" stroke-width="3" opacity=".7" />
-    </g>
-
-    <!-- drogowskaz -->
-    <g fill="#010603" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
-      <path d="M1150 760 v-120 M1162 760 v-120" />
-      <path d="M1100 620 h120 l14 18 -14 18 h-120 Z" />
-      <text x="1162" y="644" class="sign-t" text-anchor="middle">STABLE</text>
-    </g>
-
-    <!-- suche drzewo -->
-    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-      <path d="M330 740 C335 680 330 640 345 590 M343 610 l-34 -30 M340 640 l40 -36 l14 -24 M345 590 l-10 -40 M336 680 l-30 -12" />
-    </g>
-
-    <!-- krzaki i kamienie -->
-    <g fill="none" stroke="currentColor" stroke-width="1.8">
-      <path d="M200 820 c10 -20 30 -20 40 0 c10 -16 30 -10 34 6 M1300 860 c12 -24 36 -24 48 0 M600 700 c6 -10 20 -10 26 0 M980 720 c8 -14 24 -14 32 0" />
-    </g>
-
-    <!-- rama wrót wpuszczona w skałę -->
-    <g fill="#010603" stroke="currentColor" stroke-width="3">
-      <circle cx="800" cy="520" r="136" />
-      <circle cx="800" cy="520" r="122" stroke-width="1.4" opacity=".6" />
-      <path d="M664 520 h-36 M936 520 h36 M800 384 v-30" stroke-width="5" />
-    </g>
-
-    <!-- tunel za wrotami (widać, gdy się odtoczą) -->
-    <g class="tunnel">
-      <circle cx="800" cy="520" r="118" fill="url(#tunnelglow)" />
-      <g fill="none" stroke="currentColor" stroke-width="1.6" opacity=".8">
-        <circle cx="800" cy="520" r="96" opacity=".45" />
-        <circle cx="800" cy="520" r="80" />
-        <circle cx="800" cy="520" r="52" />
-        <circle cx="800" cy="520" r="32" />
-        <circle cx="800" cy="520" r="16" opacity=".6" />
-        <path d="M716 436 L778 498 M884 436 L822 498 M716 604 L778 542 M884 604 L822 542" />
-      </g>
-    </g>
-
-    <!-- same wrota: przycisk -->
-    <a class="door" href="#terminal" aria-labelledby="door-label">
-      <title id="door-label">Open the Stable door / Otwórz wrota Stajni</title>
-      <g class="door-leaf">
-        <g fill="#021208" stroke="currentColor" stroke-width="3.2">
-          <use href="#stable-tooth" transform="rotate(0 800 520)" />
-          <use href="#stable-tooth" transform="rotate(36 800 520)" />
-          <use href="#stable-tooth" transform="rotate(72 800 520)" />
-          <use href="#stable-tooth" transform="rotate(108 800 520)" />
-          <use href="#stable-tooth" transform="rotate(144 800 520)" />
-          <use href="#stable-tooth" transform="rotate(180 800 520)" />
-          <use href="#stable-tooth" transform="rotate(216 800 520)" />
-          <use href="#stable-tooth" transform="rotate(252 800 520)" />
-          <use href="#stable-tooth" transform="rotate(288 800 520)" />
-          <use href="#stable-tooth" transform="rotate(324 800 520)" />
-          <circle cx="800" cy="520" r="118" />
-        </g>
-        <g fill="none" stroke="currentColor">
-          <circle cx="800" cy="520" r="100" stroke-width="1.6" />
-          <circle cx="800" cy="520" r="92" stroke-width="1" stroke-dasharray="3 7" />
-          <path d="M712 520 h-14 M888 520 h14 M800 432 v-14 M800 608 v14" stroke-width="3" />
-        </g>
-        <use href="#stabletec" x="742" y="448" width="116" height="116" color="#3cff7a" />
-        <text class="door-t" x="800" y="590" text-anchor="middle">STABLE-TEC</text>
-      </g>
+<!-- ======================= 1. PRZED WROTAMI ======================= -->
+<section class="scene pic-scene gate-scene" id="gate" data-name-en="Before the door" data-name-pl="Przed Wrotami" aria-labelledby="gate-title">
+  <div class="pic-wrap"><div class="pic" style="--fx:.7;--fy:.5">
+    <img src="img/sceny/wrota.webp" alt="" width="1344" height="756" decoding="async" fetchpriority="high">
+    <a class="spot door" href="#terminal" style="--x:57.5;--y:24;--w:29.5;--h:56;--r:50%" aria-label="Knock on the door / Zapukaj do wrót">
+      <span class="spot-l"><b>Knock on the door</b><small><span data-l="pl">zapukaj do wrót</span></small></span>
     </a>
-  </svg>
-
-  <div class="gate-text">
-    <p class="kicker"><span data-l="en">Foundry VTT · fan system</span><span data-l="pl">Foundry VTT · system fanowski</span></p>
-    <h1 id="gate-title">Fallout: Equestria <span>RPG</span></h1>
-  </div>
+    <a class="spot spot-small" href="#terminal" data-knock style="--x:86;--y:51;--w:8.5;--h:16" aria-label="Door terminal / Terminal przy wrotach">
+      <span class="spot-l"><b>Stable-Tec</b><small><span data-l="en">door terminal</span><span data-l="pl">terminal przy wrotach</span></small></span>
+    </a>
+  </div></div>
+  <h1 class="sr" id="gate-title">Fallout: Equestria Role-Playing Game · Foundry VTT</h1>
   <p class="gate-hint" aria-hidden="true"><span data-l="en">Knock on the door</span><span data-l="pl">Zapukaj do wrót</span></p>
-  <a class="gate-skip" href="#map"><span data-l="en">Skip to the map</span><span data-l="pl">Od razu do mapy</span> ▸</a>
+  <a class="gate-skip" href="#atrium"><span data-l="en">Skip to the atrium</span><span data-l="pl">Od razu do Atrium</span> ▸</a>
   <div class="flash" aria-hidden="true"></div>
 </section>
-<!-- ======================= 2. MAPA ======================= -->
-<section class="scene map-scene" id="map" data-name-en="Stable map" data-name-pl="Mapa Stajni" aria-label="Stable map / Mapa Stajni">
-  <h2 class="map-title"><svg aria-hidden="true"><use href="#stabletec"/></svg> <span data-l="en">Stable directory</span><span data-l="pl">Plan Stajni</span></h2>
-  <svg class="map map-wide" viewBox="0 0 1000 640" role="group" aria-label="Rooms / Pomieszczenia">
-    <defs>
-      <linearGradient id="w-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2038"/><stop offset=".7" stop-color="#8a4a48"/><stop offset="1" stop-color="#d0804e"/></linearGradient>
-      <linearGradient id="w-earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6242"/><stop offset="0.25" stop-color="#6b4a32"/><stop offset="1" stop-color="#2e2018"/></linearGradient>
-      <pattern id="w-hazard" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="20" fill="#e8c25a"/><rect x="10" width="10" height="20" fill="#1b1e22"/></pattern>
-    </defs>
-    <rect width="1000" height="96" fill="url(#w-sky)"/>
-    <circle cx="840" cy="70" r="22" fill="#ffd98a" opacity=".8"/>
-    <path d="M0 70 L60 66 L120 70 L180 62 L240 66 L300 70 L360 62 L420 66 L480 70 L540 62 L600 66 L660 70 L720 62 L780 66 L840 70 L900 62 L960 66 V96 H0Z" fill="#4a2f3a"/>
-    <path d="M600 68 v-30 h18 v30 M640 66 v-46 l10 -8 v54 M690 68 v-20 h30 v20" fill="#3a2430"/>
-    <path d="M0 88 C120 84 200 92 330 86 C460 80 600 92 760 86 C860 82 940 90 1000 86 V640 H0Z" fill="url(#w-earth)"/>
-    <path d="M0 88 C120 84 200 92 330 86 C460 80 600 92 760 86 C860 82 940 90 1000 86" fill="none" stroke="#c9a070" stroke-width="3"/>
-    <polyline points="0 132 100 126 200 134 300 123 400 124 500 125 600 133 700 123 800 138 900 128 1000 123" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="2"/><polyline points="0 205 100 205 200 194 300 199 400 194 500 205 600 193 700 195 800 199 900 193 1000 204" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="2"/><polyline points="0 269 100 263 200 266 300 271 400 275 500 266 600 265 700 271 800 267 900 265 1000 268" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="3"/><polyline points="0 335 100 334 200 333 300 338 400 347 500 345 600 342 700 346 800 346 900 343 1000 341" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="2"/><polyline points="0 407 100 409 200 404 300 411 400 418 500 417 600 412 700 416 800 411 900 404 1000 405" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="4"/><polyline points="0 485 100 477 200 482 300 476 400 487 500 485 600 473 700 474 800 482 900 482 1000 483" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="4"/><polyline points="0 557 100 556 200 544 300 544 400 550 500 557 600 544 700 543 800 551 900 556 1000 551" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="4"/><polyline points="0 624 100 623 200 612 300 626 400 623 500 617 600 615 700 627 800 613 900 618 1000 621" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="2"/><ellipse cx="756" cy="348" rx="6" ry="5" fill="#7a5a40"/><ellipse cx="82" cy="265" rx="6" ry="5" fill="#2e2018"/><ellipse cx="284" cy="235" rx="9" ry="5" fill="#2e2018"/><ellipse cx="285" cy="520" rx="5" ry="5" fill="#4a3424"/><ellipse cx="154" cy="179" rx="4" ry="3" fill="#4a3424"/><ellipse cx="674" cy="333" rx="3" ry="5" fill="#2e2018"/><ellipse cx="186" cy="364" rx="5" ry="2" fill="#4a3424"/><ellipse cx="429" cy="473" rx="7" ry="6" fill="#7a5a40"/><ellipse cx="975" cy="223" rx="8" ry="6" fill="#2e2018"/><ellipse cx="670" cy="150" rx="6" ry="6" fill="#7a5a40"/><ellipse cx="407" cy="503" rx="6" ry="2" fill="#7a5a40"/><ellipse cx="649" cy="505" rx="3" ry="3" fill="#4a3424"/><ellipse cx="213" cy="546" rx="4" ry="2" fill="#7a5a40"/><ellipse cx="615" cy="148" rx="3" ry="2" fill="#2e2018"/><ellipse cx="154" cy="198" rx="5" ry="6" fill="#4a3424"/><ellipse cx="72" cy="307" rx="7" ry="5" fill="#4a3424"/><ellipse cx="649" cy="353" rx="5" ry="6" fill="#7a5a40"/><ellipse cx="485" cy="220" rx="3" ry="5" fill="#7a5a40"/><ellipse cx="491" cy="590" rx="5" ry="2" fill="#4a3424"/><ellipse cx="104" cy="445" rx="8" ry="4" fill="#7a5a40"/><ellipse cx="848" cy="260" rx="7" ry="2" fill="#4a3424"/><ellipse cx="973" cy="465" rx="4" ry="6" fill="#4a3424"/><ellipse cx="776" cy="400" rx="8" ry="2" fill="#2e2018"/><ellipse cx="865" cy="362" rx="7" ry="4" fill="#4a3424"/><ellipse cx="364" cy="323" rx="7" ry="6" fill="#2e2018"/><ellipse cx="337" cy="323" rx="7" ry="3" fill="#4a3424"/><ellipse cx="837" cy="505" rx="8" ry="3" fill="#4a3424"/><ellipse cx="530" cy="599" rx="5" ry="2" fill="#4a3424"/><ellipse cx="809" cy="381" rx="6" ry="4" fill="#4a3424"/><ellipse cx="709" cy="447" rx="6" ry="4" fill="#7a5a40"/><ellipse cx="82" cy="320" rx="3" ry="3" fill="#7a5a40"/><ellipse cx="201" cy="440" rx="4" ry="5" fill="#2e2018"/><ellipse cx="921" cy="96" rx="6" ry="4" fill="#2e2018"/><ellipse cx="86" cy="217" rx="6" ry="3" fill="#7a5a40"/><ellipse cx="910" cy="277" rx="6" ry="4" fill="#4a3424"/><ellipse cx="820" cy="500" rx="6" ry="5" fill="#2e2018"/><ellipse cx="969" cy="181" rx="8" ry="3" fill="#4a3424"/><ellipse cx="130" cy="123" rx="4" ry="6" fill="#7a5a40"/><ellipse cx="825" cy="244" rx="7" ry="6" fill="#7a5a40"/><ellipse cx="673" cy="453" rx="4" ry="6" fill="#2e2018"/><ellipse cx="134" cy="116" rx="3" ry="2" fill="#2e2018"/><ellipse cx="767" cy="237" rx="6" ry="3" fill="#4a3424"/><ellipse cx="28" cy="352" rx="4" ry="4" fill="#2e2018"/><ellipse cx="246" cy="428" rx="5" ry="6" fill="#7a5a40"/><ellipse cx="854" cy="229" rx="3" ry="4" fill="#7a5a40"/><ellipse cx="678" cy="624" rx="6" ry="6" fill="#4a3424"/><ellipse cx="544" cy="250" rx="7" ry="6" fill="#4a3424"/><ellipse cx="893" cy="545" rx="9" ry="3" fill="#2e2018"/><ellipse cx="4" cy="248" rx="4" ry="3" fill="#7a5a40"/><ellipse cx="633" cy="218" rx="7" ry="2" fill="#7a5a40"/><ellipse cx="698" cy="625" rx="7" ry="6" fill="#7a5a40"/><ellipse cx="803" cy="203" rx="7" ry="2" fill="#4a3424"/><ellipse cx="195" cy="378" rx="3" ry="2" fill="#2e2018"/><ellipse cx="463" cy="123" rx="9" ry="2" fill="#7a5a40"/><ellipse cx="333" cy="612" rx="7" ry="6" fill="#4a3424"/><ellipse cx="709" cy="378" rx="6" ry="6" fill="#2e2018"/><ellipse cx="826" cy="584" rx="7" ry="3" fill="#2e2018"/><ellipse cx="535" cy="360" rx="7" ry="3" fill="#7a5a40"/><ellipse cx="140" cy="521" rx="3" ry="5" fill="#7a5a40"/><ellipse cx="323" cy="169" rx="8" ry="3" fill="#7a5a40"/><ellipse cx="74" cy="312" rx="8" ry="4" fill="#4a3424"/><ellipse cx="918" cy="253" rx="8" ry="4" fill="#4a3424"/><ellipse cx="259" cy="235" rx="6" ry="3" fill="#2e2018"/><ellipse cx="975" cy="191" rx="6" ry="5" fill="#4a3424"/><ellipse cx="683" cy="324" rx="4" ry="5" fill="#2e2018"/><ellipse cx="413" cy="442" rx="6" ry="3" fill="#7a5a40"/><ellipse cx="326" cy="189" rx="8" ry="4" fill="#4a3424"/><ellipse cx="346" cy="564" rx="6" ry="2" fill="#7a5a40"/><ellipse cx="339" cy="624" rx="7" ry="4" fill="#2e2018"/><ellipse cx="983" cy="160" rx="3" ry="3" fill="#4a3424"/><ellipse cx="86" cy="366" rx="5" ry="2" fill="#4a3424"/>
-    <!-- szyb windy pod wrotami -->
-    <rect x="40" y="140" width="60" height="480" fill="#2b3138" stroke="#1b1e22" stroke-width="4"/>
-    <path d="M50 150 v460 M90 150 v460" stroke="#5c6672" stroke-width="3"/>
-    <g class="lift"><rect x="45" y="170" width="50" height="56" fill="#c9a85a" stroke="#6b5428" stroke-width="3"/><rect x="51" y="178" width="38" height="34" fill="#f2e3b0"/></g>
-    <!-- wejście: tunel i wrota nad windą -->
-    <path d="M26 86 L36 142 H104 L114 86 Z" fill="#20160f"/>
-    <g class="map-gate"><circle cx="70" cy="116" r="24" fill="#7d8590" stroke="#3a4048" stroke-width="4"/><circle cx="70" cy="116" r="12" fill="none" stroke="#3a4048" stroke-width="4"/><use href="#stabletec" x="58" y="104" width="24" height="24" color="#2a3d6b"/></g>
-    <a class="room-pin" href="#terminal" data-go="terminal"><title>VESTIBULE / PRZEDSIONEK</title>
-  <defs><radialGradient id="w-lamp-terminal" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="110" y="150" width="190" height="120" rx="3"/>
-  <g class="r-inner"><rect x="116" y="156" width="178" height="108" fill="#2f5d8a"/>
-  <rect x="116" y="252" width="178" height="12" fill="#3f444c"/>
-  <rect x="116" y="156" width="178" height="108" fill="url(#w-lamp-terminal)"/>
-  <rect x="191" y="156" width="28" height="4" fill="#fff3c4"/>
-  <rect x="128" y="224" width="56" height="34" fill="#3a4350"/><rect x="134" y="194" width="44" height="30" rx="3" fill="#20262e"/><rect x="138" y="198" width="36" height="22" rx="2" fill="#0b2a14"/><path d="M142 208 h10 M142 214 h18" stroke="#3cff7a" stroke-width="2"/><g class="dweller" style="--coat:#a9c8e6;--coat-far:#7f9fbd;--mane:#2f4a7a;--line:#1b2230" transform="translate(251 200) scale(-1 1) translate(-206 -200)"><use href="#pony-b1" x="206" y="200" width="45" height="58"/></g></g>
-  <g class="r-plate"><rect x="115" y="162" width="180" height="22" rx="3"/>
-  <text x="205" y="179" class="pin-t"><tspan data-l="en">VESTIBULE</tspan><tspan data-l="pl">PRZEDSIONEK</tspan></text></g>
-  <text x="205" y="248" class="pin-s"><tspan data-l="en">registration &amp; install</tspan><tspan data-l="pl">rejestracja i instalacja</tspan></text>
-</a><a class="room-pin" href="#korytarz" data-go="korytarz"><title>CORRIDOR / KORYTARZ</title>
-  <defs><radialGradient id="w-lamp-korytarz" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="300" y="150" width="220" height="120" rx="3"/>
-  <g class="r-inner"><rect x="306" y="156" width="208" height="108" fill="#6c7783"/>
-  <rect x="306" y="252" width="208" height="12" fill="#3f444c"/>
-  <rect x="306" y="156" width="208" height="108" fill="url(#w-lamp-korytarz)"/>
-  <rect x="396" y="156" width="28" height="4" fill="#fff3c4"/>
-  <rect x="316" y="188" width="30" height="40" fill="#f1e6c8" stroke="#2b2318" stroke-width="1.5" transform="rotate(-2 331 208)"/><rect x="320" y="193" width="22" height="5" fill="#2a3d6b" transform="rotate(-2 331 208)"/><rect x="362" y="188" width="30" height="40" fill="#e8d6a8" stroke="#2b2318" stroke-width="1.5" transform="rotate(2 377 208)"/><rect x="366" y="193" width="22" height="5" fill="#2a3d6b" transform="rotate(2 377 208)"/><rect x="408" y="188" width="30" height="40" fill="#f1e6c8" stroke="#2b2318" stroke-width="1.5" transform="rotate(-1 423 208)"/><rect x="412" y="193" width="22" height="5" fill="#2a3d6b" transform="rotate(-1 423 208)"/><rect x="454" y="188" width="30" height="40" fill="#e3cfa0" stroke="#2b2318" stroke-width="1.5" transform="rotate(3 469 208)"/><rect x="458" y="193" width="22" height="5" fill="#2a3d6b" transform="rotate(3 469 208)"/><g class="dweller" style="--coat:#f2c7de;--coat-far:#c99db5;--mane:#8a3f78;--line:#2a1824"><use href="#pony-c2" x="430" y="210" width="38" height="48"/></g></g>
-  <g class="r-plate"><rect x="320" y="162" width="180" height="22" rx="3"/>
-  <text x="410" y="179" class="pin-t"><tspan data-l="en">CORRIDOR</tspan><tspan data-l="pl">KORYTARZ</tspan></text></g>
-  <text x="410" y="248" class="pin-s"><tspan data-l="en">what the system does</tspan><tspan data-l="pl">co potrafi system</tspan></text>
-</a><a class="room-pin" href="#galeria" data-go="galeria"><title>HALL OF FOUNDERS / GALERIA ZAŁOŻYCIELI</title>
-  <defs><radialGradient id="w-lamp-galeria" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="540" y="150" width="420" height="120" rx="3"/>
-  <g class="r-inner"><rect x="546" y="156" width="408" height="108" fill="#7a3b3b"/>
-  <rect x="546" y="252" width="408" height="12" fill="#3f444c"/>
-  <rect x="546" y="156" width="408" height="108" fill="url(#w-lamp-galeria)"/>
-  <rect x="736" y="156" width="28" height="4" fill="#fff3c4"/>
-  <ellipse cx="590" cy="210" rx="17.0" ry="22.0" fill="#20262e" stroke="#c9a85a" stroke-width="4"/><rect x="574" y="236.0" width="32" height="7" rx="1" fill="#c9a85a"/><ellipse cx="670" cy="210" rx="17.0" ry="22.0" fill="#20262e" stroke="#c9a85a" stroke-width="4"/><rect x="654" y="236.0" width="32" height="7" rx="1" fill="#c9a85a"/><ellipse cx="750" cy="210" rx="22.0" ry="28.0" fill="#20262e" stroke="#c9a85a" stroke-width="4"/><rect x="734" y="242.0" width="32" height="7" rx="1" fill="#c9a85a"/><ellipse cx="830" cy="210" rx="17.0" ry="22.0" fill="#20262e" stroke="#c9a85a" stroke-width="4"/><rect x="814" y="236.0" width="32" height="7" rx="1" fill="#c9a85a"/><ellipse cx="910" cy="210" rx="17.0" ry="22.0" fill="#20262e" stroke="#c9a85a" stroke-width="4"/><rect x="894" y="236.0" width="32" height="7" rx="1" fill="#c9a85a"/><rect x="560" y="252" width="380" height="4" fill="#5a2a2a"/><g class="dweller" style="--coat:#e9d9b0;--coat-far:#bfae86;--mane:#5a3b2a;--line:#231a14"><use href="#pony-a2" x="790" y="206" width="41" height="52"/></g><g class="dweller" style="--coat:#c9e3a6;--coat-far:#9fba7f;--mane:#4d6b2a;--line:#1f2817" transform="translate(686 212) scale(-1 1) translate(-650 -212)"><use href="#pony-c1" x="650" y="212" width="36" height="46"/></g></g>
-  <g class="r-plate"><rect x="660" y="162" width="180" height="22" rx="3"/>
-  <text x="750" y="179" class="pin-t"><tspan data-l="en">HALL OF FOUNDERS</tspan><tspan data-l="pl">GALERIA ZAŁOŻYCIELI</tspan></text></g>
-  <text x="750" y="248" class="pin-s"><tspan data-l="en">rulebook &amp; universe authors</tspan><tspan data-l="pl">autorzy podręcznika i uniwersum</tspan></text>
-</a><a class="room-pin" href="#warsztat" data-go="warsztat"><title>WORKSHOP / WARSZTAT</title>
-  <defs><radialGradient id="w-lamp-warsztat" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="110" y="300" width="410" height="120" rx="3"/>
-  <g class="r-inner"><rect x="116" y="306" width="398" height="108" fill="#5f6a34"/>
-  <rect x="116" y="402" width="398" height="12" fill="#3f444c"/>
-  <rect x="116" y="306" width="398" height="108" fill="url(#w-lamp-warsztat)"/>
-  <rect x="301" y="306" width="28" height="4" fill="#fff3c4"/>
-  <path d="M130 378 h170 v6 h-170 Z" fill="#8a5a32"/><path d="M140 384 v24 M290 384 v24" stroke="#5a3a22" stroke-width="5"/><circle cx="180" cy="366" r="11" fill="none" stroke="#b8c0c8" stroke-width="5" stroke-dasharray="4 3"/><rect x="220" y="364" width="40" height="14" fill="#c4221a"/><path d="M330 340 h120 M342 340 v18 M372 340 v24 M410 340 v14" stroke="#b8c0c8" stroke-width="3"/><g class="dweller" style="--coat:#ffffff;--coat-far:#d2d2d2;--mane:#9a9a9a;--line:#222"><use href="#pony-b2" x="340" y="348" width="47" height="60"/></g></g>
-  <g class="r-plate"><rect x="225" y="312" width="180" height="22" rx="3"/>
-  <text x="315" y="329" class="pin-t"><tspan data-l="en">WORKSHOP</tspan><tspan data-l="pl">WARSZTAT</tspan></text></g>
-  <text x="315" y="398" class="pin-s"><tspan data-l="en">who built this Foundry system</tspan><tspan data-l="pl">kto zbudował ten system</tspan></text>
-</a><a class="room-pin" href="#biuro" data-go="biuro"><title>OVERSEER'S OFFICE / BIURO NADZORCY</title>
-  <defs><radialGradient id="w-lamp-biuro" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="540" y="300" width="420" height="120" rx="3"/>
-  <g class="r-inner"><rect x="546" y="306" width="408" height="108" fill="#2a3d6b"/>
-  <rect x="546" y="402" width="408" height="12" fill="#3f444c"/>
-  <rect x="546" y="306" width="408" height="108" fill="url(#w-lamp-biuro)"/>
-  <rect x="736" y="306" width="28" height="4" fill="#fff3c4"/>
-  <rect x="690" y="334" width="100" height="44" rx="4" fill="#9fd0f0" stroke="#3a4350" stroke-width="4"/><path d="M740 334 v44 M690 356 h100" stroke="#3a4350" stroke-width="3"/><path d="M660 378 h160 v30 h-14 v-22 h-132 v22 h-14 Z" fill="#6b4a2a"/><rect x="690" y="364" width="26" height="14" fill="#20262e"/><rect x="693" y="366" width="20" height="9" fill="#3cff7a"/><g class="dweller" style="--coat:#e6b8a6;--coat-far:#bd8f7f;--mane:#7a3a2f;--line:#2a1b17"><use href="#pony-a3" x="830" y="346" width="49" height="62"/></g><rect x="570" y="336" width="40" height="50" fill="#e8d6a8"/><path d="M576 346 h28 M576 354 h22 M576 362 h26" stroke="#7a6a4c" stroke-width="2"/></g>
-  <g class="r-plate"><rect x="660" y="312" width="180" height="22" rx="3"/>
-  <text x="750" y="329" class="pin-t"><tspan data-l="en">OVERSEER'S OFFICE</tspan><tspan data-l="pl">BIURO NADZORCY</tspan></text></g>
-  <text x="750" y="398" class="pin-s"><tspan data-l="en">links, modules, PipBuck screens</tspan><tspan data-l="pl">linki, moduły, ekrany PipBucka</tspan></text>
-</a><a class="room-pin" href="#archiwum" data-go="archiwum"><title>ARCHIVE / ARCHIWUM</title>
-  <defs><radialGradient id="w-lamp-archiwum" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="110" y="450" width="410" height="120" rx="3"/>
-  <g class="r-inner"><rect x="116" y="456" width="398" height="108" fill="#6b5038"/>
-  <rect x="116" y="552" width="398" height="12" fill="#3f444c"/>
-  <rect x="116" y="456" width="398" height="108" fill="url(#w-lamp-archiwum)"/>
-  <rect x="301" y="456" width="28" height="4" fill="#fff3c4"/>
-  <rect x="134" y="494" width="36" height="64" fill="#7d8590" stroke="#3a4048" stroke-width="2"/><rect x="140" y="500" width="24" height="14" fill="#5c6672"/><rect x="148" y="505" width="8" height="3" fill="#c9a85a"/><rect x="140" y="520" width="24" height="14" fill="#5c6672"/><rect x="148" y="525" width="8" height="3" fill="#c9a85a"/><rect x="140" y="540" width="24" height="14" fill="#5c6672"/><rect x="148" y="545" width="8" height="3" fill="#c9a85a"/><rect x="178" y="494" width="36" height="64" fill="#7d8590" stroke="#3a4048" stroke-width="2"/><rect x="184" y="500" width="24" height="14" fill="#5c6672"/><rect x="192" y="505" width="8" height="3" fill="#c9a85a"/><rect x="184" y="520" width="24" height="14" fill="#5c6672"/><rect x="192" y="525" width="8" height="3" fill="#c9a85a"/><rect x="184" y="540" width="24" height="14" fill="#5c6672"/><rect x="192" y="545" width="8" height="3" fill="#c9a85a"/><rect x="222" y="494" width="36" height="64" fill="#7d8590" stroke="#3a4048" stroke-width="2"/><rect x="228" y="500" width="24" height="14" fill="#5c6672"/><rect x="236" y="505" width="8" height="3" fill="#c9a85a"/><rect x="228" y="520" width="24" height="14" fill="#5c6672"/><rect x="236" y="525" width="8" height="3" fill="#c9a85a"/><rect x="228" y="540" width="24" height="14" fill="#5c6672"/><rect x="236" y="545" width="8" height="3" fill="#c9a85a"/><rect x="266" y="494" width="36" height="64" fill="#7d8590" stroke="#3a4048" stroke-width="2"/><rect x="272" y="500" width="24" height="14" fill="#5c6672"/><rect x="280" y="505" width="8" height="3" fill="#c9a85a"/><rect x="272" y="520" width="24" height="14" fill="#5c6672"/><rect x="280" y="525" width="8" height="3" fill="#c9a85a"/><rect x="272" y="540" width="24" height="14" fill="#5c6672"/><rect x="280" y="545" width="8" height="3" fill="#c9a85a"/><rect x="310" y="494" width="36" height="64" fill="#7d8590" stroke="#3a4048" stroke-width="2"/><rect x="316" y="500" width="24" height="14" fill="#5c6672"/><rect x="324" y="505" width="8" height="3" fill="#c9a85a"/><rect x="316" y="520" width="24" height="14" fill="#5c6672"/><rect x="324" y="525" width="8" height="3" fill="#c9a85a"/><rect x="316" y="540" width="24" height="14" fill="#5c6672"/><rect x="324" y="545" width="8" height="3" fill="#c9a85a"/><g class="dweller" style="--coat:#b9b0e6;--coat-far:#8f87bd;--mane:#e6d25a;--line:#1f1b2e" transform="translate(409 508) scale(-1 1) translate(-370 -508)"><use href="#pony-c3" x="370" y="508" width="39" height="50"/></g></g>
-  <g class="r-plate"><rect x="225" y="462" width="180" height="22" rx="3"/>
-  <text x="315" y="479" class="pin-t"><tspan data-l="en">ARCHIVE</tspan><tspan data-l="pl">ARCHIWUM</tspan></text></g>
-  <text x="315" y="548" class="pin-s"><tspan data-l="en">rights, licences, thanks</tspan><tspan data-l="pl">prawa, licencje, podziękowania</tspan></text>
-</a>
-    <a class="room-pin reactor-pin" href="#reaktor" data-go="reaktor"><title>Reactor / Reaktor</title>
-      <rect class="r-frame" x="540" y="450" width="420" height="120" rx="3"/>
-      <rect x="546" y="456" width="408" height="108" fill="#1d2126"/>
-      <path d="M546 544 h408 v20 h-408 Z" fill="url(#w-hazard)"/>
-      <circle cx="750" cy="512" r="24" fill="#2b3138" stroke="#c9a85a" stroke-width="4"/><path d="M750 512 l0 -16 M750 512 l14 8 M750 512 l-14 8" stroke="#c9a85a" stroke-width="6"/>
-      <text x="750" y="477" class="pin-t r-off-t"><tspan data-l="en">REACTOR · SEALED</tspan><tspan data-l="pl">REAKTOR · ZAPLOMBOWANY</tspan></text>
-      <text x="750" y="536" class="pin-s"><tspan data-l="en">GM only · game screens</tspan><tspan data-l="pl">tylko MG · ekrany do gry</tspan></text>
-    </a>
-  </svg>
-  <svg class="map map-tall" viewBox="0 0 420 1010" role="group" aria-label="Rooms / Pomieszczenia">
-    <defs>
-      <linearGradient id="t-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2038"/><stop offset=".7" stop-color="#8a4a48"/><stop offset="1" stop-color="#d0804e"/></linearGradient>
-      <linearGradient id="t-earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6242"/><stop offset="0.16" stop-color="#6b4a32"/><stop offset="1" stop-color="#2e2018"/></linearGradient>
-      <pattern id="t-hazard" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="20" fill="#e8c25a"/><rect x="10" width="10" height="20" fill="#1b1e22"/></pattern>
-    </defs>
-    <rect width="420" height="96" fill="url(#t-sky)"/>
-    <circle cx="260" cy="70" r="22" fill="#ffd98a" opacity=".8"/>
-    <path d="M0 70 L60 66 L120 70 L180 62 L240 66 L300 70 L360 62 L420 66 V96 H0Z" fill="#4a2f3a"/>
-    <path d="M20 68 v-30 h18 v30 M60 66 v-46 l10 -8 v54 M110 68 v-20 h30 v20" fill="#3a2430"/>
-    <path d="M0 88 C50 84 84 92 139 86 C193 80 252 92 319 86 C361 82 395 90 420 86 V1010 H0Z" fill="url(#t-earth)"/>
-    <path d="M0 88 C50 84 84 92 139 86 C193 80 252 92 319 86 C361 82 395 90 420 86" fill="none" stroke="#c9a070" stroke-width="3"/>
-    <polyline points="0 132 100 126 200 134 300 123 400 124" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="4"/><polyline points="0 195 100 203 200 193 300 208 400 198" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="2"/><polyline points="0 264 100 275 200 275 300 264 400 269" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="2"/><polyline points="0 345 100 333 200 335 300 339 400 333" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="4"/><polyline points="0 414 100 403 200 409 300 403 400 406" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="3"/><polyline points="0 485 100 476 200 475 300 481 400 477" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="2"/><polyline points="0 548 100 553 200 545 300 544 400 543" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="4"/><polyline points="0 618 100 627 200 625 300 622 400 626" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="4"/><polyline points="0 696 100 693 200 691 300 689 400 687" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="4"/><polyline points="0 759 100 754 200 761 300 768 400 767" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="3"/><polyline points="0 836 100 831 200 824 300 825 400 838" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="3"/><polyline points="0 897 100 902 200 896 300 907 400 905" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="2"/><polyline points="0 964 100 972 200 972 300 973 400 977" fill="none" stroke="#2a1c12" stroke-opacity=".35" stroke-width="4"/><ellipse cx="408" cy="562" rx="3" ry="2" fill="#7a5a40"/><ellipse cx="242" cy="808" rx="8" ry="2" fill="#4a3424"/><ellipse cx="374" cy="813" rx="5" ry="6" fill="#2e2018"/><ellipse cx="420" cy="551" rx="5" ry="5" fill="#2e2018"/><ellipse cx="177" cy="118" rx="6" ry="4" fill="#4a3424"/><ellipse cx="312" cy="214" rx="6" ry="2" fill="#4a3424"/><ellipse cx="393" cy="389" rx="4" ry="3" fill="#7a5a40"/><ellipse cx="200" cy="987" rx="6" ry="2" fill="#4a3424"/><ellipse cx="229" cy="506" rx="7" ry="4" fill="#4a3424"/><ellipse cx="419" cy="535" rx="9" ry="6" fill="#7a5a40"/><ellipse cx="361" cy="520" rx="5" ry="5" fill="#4a3424"/><ellipse cx="77" cy="179" rx="4" ry="3" fill="#4a3424"/><ellipse cx="337" cy="333" rx="3" ry="5" fill="#2e2018"/><ellipse cx="93" cy="364" rx="5" ry="2" fill="#4a3424"/><ellipse cx="214" cy="642" rx="5" ry="6" fill="#2e2018"/><ellipse cx="163" cy="223" rx="8" ry="6" fill="#2e2018"/><ellipse cx="335" cy="787" rx="8" ry="2" fill="#7a5a40"/><ellipse cx="399" cy="990" rx="8" ry="6" fill="#7a5a40"/><ellipse cx="203" cy="503" rx="6" ry="2" fill="#7a5a40"/><ellipse cx="324" cy="505" rx="3" ry="3" fill="#4a3424"/><ellipse cx="106" cy="546" rx="4" ry="2" fill="#7a5a40"/><ellipse cx="307" cy="148" rx="3" ry="2" fill="#2e2018"/><ellipse cx="77" cy="644" rx="3" ry="4" fill="#2e2018"/><ellipse cx="13" cy="167" rx="9" ry="3" fill="#2e2018"/><ellipse cx="192" cy="247" rx="8" ry="4" fill="#7a5a40"/><ellipse cx="308" cy="467" rx="6" ry="2" fill="#4a3424"/><ellipse cx="249" cy="572" rx="6" ry="5" fill="#7a5a40"/><ellipse cx="43" cy="242" rx="3" ry="4" fill="#2e2018"/><ellipse cx="135" cy="585" rx="9" ry="3" fill="#2e2018"/><ellipse cx="11" cy="305" rx="7" ry="4" fill="#4a3424"/><ellipse cx="353" cy="651" rx="3" ry="6" fill="#7a5a40"/><ellipse cx="329" cy="979" rx="3" ry="4" fill="#2e2018"/><ellipse cx="187" cy="266" rx="5" ry="3" fill="#2e2018"/><ellipse cx="277" cy="892" rx="7" ry="4" fill="#2e2018"/><ellipse cx="114" cy="722" rx="9" ry="3" fill="#4a3424"/><ellipse cx="418" cy="505" rx="8" ry="3" fill="#4a3424"/><ellipse cx="265" cy="599" rx="5" ry="2" fill="#4a3424"/><ellipse cx="404" cy="381" rx="6" ry="4" fill="#4a3424"/><ellipse cx="354" cy="714" rx="5" ry="5" fill="#2e2018"/><ellipse cx="178" cy="468" rx="3" ry="3" fill="#4a3424"/><ellipse cx="116" cy="576" rx="4" ry="4" fill="#4a3424"/><ellipse cx="247" cy="734" rx="7" ry="2" fill="#7a5a40"/><ellipse cx="334" cy="447" rx="9" ry="2" fill="#2e2018"/><ellipse cx="61" cy="492" rx="9" ry="3" fill="#7a5a40"/><ellipse cx="91" cy="539" rx="9" ry="4" fill="#4a3424"/><ellipse cx="410" cy="834" rx="6" ry="5" fill="#7a5a40"/><ellipse cx="380" cy="181" rx="8" ry="3" fill="#4a3424"/>
-    <!-- szyb windy pod wrotami -->
-    <rect x="14" y="140" width="56" height="850" fill="#2b3138" stroke="#1b1e22" stroke-width="4"/>
-    <path d="M24 150 v830 M60 150 v830" stroke="#5c6672" stroke-width="3"/>
-    <g class="lift"><rect x="19" y="170" width="46" height="56" fill="#c9a85a" stroke="#6b5428" stroke-width="3"/><rect x="25" y="178" width="34" height="34" fill="#f2e3b0"/></g>
-    <!-- wejście: tunel i wrota nad windą -->
-    <path d="M0 86 L10 142 H74 L84 86 Z" fill="#20160f"/>
-    <g class="map-gate"><circle cx="42" cy="116" r="24" fill="#7d8590" stroke="#3a4048" stroke-width="4"/><circle cx="42" cy="116" r="12" fill="none" stroke="#3a4048" stroke-width="4"/><use href="#stabletec" x="30" y="104" width="24" height="24" color="#2a3d6b"/></g>
-    <a class="room-pin" href="#terminal" data-go="terminal"><title>VESTIBULE / PRZEDSIONEK</title>
-  <defs><radialGradient id="t-lamp-terminal" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="80" y="150" width="330" height="112" rx="3"/>
-  <g class="r-inner"><rect x="86" y="156" width="318" height="100" fill="#2f5d8a"/>
-  <rect x="86" y="244" width="318" height="12" fill="#3f444c"/>
-  <rect x="86" y="156" width="318" height="100" fill="url(#t-lamp-terminal)"/>
-  <rect x="231" y="156" width="28" height="4" fill="#fff3c4"/>
-  <rect x="98" y="216" width="56" height="34" fill="#3a4350"/><rect x="104" y="186" width="44" height="30" rx="3" fill="#20262e"/><rect x="108" y="190" width="36" height="22" rx="2" fill="#0b2a14"/><path d="M112 200 h10 M112 206 h18" stroke="#3cff7a" stroke-width="2"/><g class="dweller" style="--coat:#a9c8e6;--coat-far:#7f9fbd;--mane:#2f4a7a;--line:#1b2230" transform="translate(221 192) scale(-1 1) translate(-176 -192)"><use href="#pony-b1" x="176" y="192" width="45" height="58"/></g></g>
-  <g class="r-plate"><rect x="155" y="162" width="180" height="22" rx="3"/>
-  <text x="245" y="179" class="pin-t"><tspan data-l="en">VESTIBULE</tspan><tspan data-l="pl">PRZEDSIONEK</tspan></text></g>
-  <text x="245" y="240" class="pin-s"><tspan data-l="en">registration &amp; install</tspan><tspan data-l="pl">rejestracja i instalacja</tspan></text>
-</a><a class="room-pin" href="#korytarz" data-go="korytarz"><title>CORRIDOR / KORYTARZ</title>
-  <defs><radialGradient id="t-lamp-korytarz" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="80" y="270" width="330" height="112" rx="3"/>
-  <g class="r-inner"><rect x="86" y="276" width="318" height="100" fill="#6c7783"/>
-  <rect x="86" y="364" width="318" height="12" fill="#3f444c"/>
-  <rect x="86" y="276" width="318" height="100" fill="url(#t-lamp-korytarz)"/>
-  <rect x="231" y="276" width="28" height="4" fill="#fff3c4"/>
-  <rect x="96" y="308" width="30" height="40" fill="#f1e6c8" stroke="#2b2318" stroke-width="1.5" transform="rotate(-2 111 328)"/><rect x="100" y="313" width="22" height="5" fill="#2a3d6b" transform="rotate(-2 111 328)"/><rect x="142" y="308" width="30" height="40" fill="#e8d6a8" stroke="#2b2318" stroke-width="1.5" transform="rotate(2 157 328)"/><rect x="146" y="313" width="22" height="5" fill="#2a3d6b" transform="rotate(2 157 328)"/><rect x="188" y="308" width="30" height="40" fill="#f1e6c8" stroke="#2b2318" stroke-width="1.5" transform="rotate(-1 203 328)"/><rect x="192" y="313" width="22" height="5" fill="#2a3d6b" transform="rotate(-1 203 328)"/><rect x="234" y="308" width="30" height="40" fill="#e3cfa0" stroke="#2b2318" stroke-width="1.5" transform="rotate(3 249 328)"/><rect x="238" y="313" width="22" height="5" fill="#2a3d6b" transform="rotate(3 249 328)"/><g class="dweller" style="--coat:#f2c7de;--coat-far:#c99db5;--mane:#8a3f78;--line:#2a1824"><use href="#pony-c2" x="210" y="322" width="38" height="48"/></g></g>
-  <g class="r-plate"><rect x="155" y="282" width="180" height="22" rx="3"/>
-  <text x="245" y="299" class="pin-t"><tspan data-l="en">CORRIDOR</tspan><tspan data-l="pl">KORYTARZ</tspan></text></g>
-  <text x="245" y="360" class="pin-s"><tspan data-l="en">what the system does</tspan><tspan data-l="pl">co potrafi system</tspan></text>
-</a><a class="room-pin" href="#galeria" data-go="galeria"><title>HALL OF FOUNDERS / GALERIA ZAŁOŻYCIELI</title>
-  <defs><radialGradient id="t-lamp-galeria" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="80" y="390" width="330" height="112" rx="3"/>
-  <g class="r-inner"><rect x="86" y="396" width="318" height="100" fill="#7a3b3b"/>
-  <rect x="86" y="484" width="318" height="12" fill="#3f444c"/>
-  <rect x="86" y="396" width="318" height="100" fill="url(#t-lamp-galeria)"/>
-  <rect x="231" y="396" width="28" height="4" fill="#fff3c4"/>
-  <ellipse cx="125" cy="450" rx="17.0" ry="22.0" fill="#20262e" stroke="#c9a85a" stroke-width="4"/><rect x="109" y="476.0" width="32" height="7" rx="1" fill="#c9a85a"/><ellipse cx="205" cy="450" rx="17.0" ry="22.0" fill="#20262e" stroke="#c9a85a" stroke-width="4"/><rect x="189" y="476.0" width="32" height="7" rx="1" fill="#c9a85a"/><ellipse cx="285" cy="450" rx="22.0" ry="28.0" fill="#20262e" stroke="#c9a85a" stroke-width="4"/><rect x="269" y="482.0" width="32" height="7" rx="1" fill="#c9a85a"/><ellipse cx="365" cy="450" rx="17.0" ry="22.0" fill="#20262e" stroke="#c9a85a" stroke-width="4"/><rect x="349" y="476.0" width="32" height="7" rx="1" fill="#c9a85a"/><rect x="100" y="484" width="290" height="4" fill="#5a2a2a"/><g class="dweller" style="--coat:#e9d9b0;--coat-far:#bfae86;--mane:#5a3b2a;--line:#231a14"><use href="#pony-a2" x="330" y="438" width="41" height="52"/></g><g class="dweller" style="--coat:#c9e3a6;--coat-far:#9fba7f;--mane:#4d6b2a;--line:#1f2817" transform="translate(226 444) scale(-1 1) translate(-190 -444)"><use href="#pony-c1" x="190" y="444" width="36" height="46"/></g></g>
-  <g class="r-plate"><rect x="155" y="402" width="180" height="22" rx="3"/>
-  <text x="245" y="419" class="pin-t"><tspan data-l="en">HALL OF FOUNDERS</tspan><tspan data-l="pl">GALERIA ZAŁOŻYCIELI</tspan></text></g>
-  <text x="245" y="480" class="pin-s"><tspan data-l="en">rulebook &amp; universe authors</tspan><tspan data-l="pl">autorzy podręcznika i uniwersum</tspan></text>
-</a><a class="room-pin" href="#warsztat" data-go="warsztat"><title>WORKSHOP / WARSZTAT</title>
-  <defs><radialGradient id="t-lamp-warsztat" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="80" y="510" width="330" height="112" rx="3"/>
-  <g class="r-inner"><rect x="86" y="516" width="318" height="100" fill="#5f6a34"/>
-  <rect x="86" y="604" width="318" height="12" fill="#3f444c"/>
-  <rect x="86" y="516" width="318" height="100" fill="url(#t-lamp-warsztat)"/>
-  <rect x="231" y="516" width="28" height="4" fill="#fff3c4"/>
-  <path d="M100 580 h170 v6 h-170 Z" fill="#8a5a32"/><path d="M110 586 v24 M260 586 v24" stroke="#5a3a22" stroke-width="5"/><circle cx="150" cy="568" r="11" fill="none" stroke="#b8c0c8" stroke-width="5" stroke-dasharray="4 3"/><rect x="190" y="566" width="40" height="14" fill="#c4221a"/><path d="M300 550 h120 M312 550 v18 M342 550 v24 M380 550 v14" stroke="#b8c0c8" stroke-width="3"/><g class="dweller" style="--coat:#ffffff;--coat-far:#d2d2d2;--mane:#9a9a9a;--line:#222"><use href="#pony-b2" x="310" y="550" width="47" height="60"/></g></g>
-  <g class="r-plate"><rect x="155" y="522" width="180" height="22" rx="3"/>
-  <text x="245" y="539" class="pin-t"><tspan data-l="en">WORKSHOP</tspan><tspan data-l="pl">WARSZTAT</tspan></text></g>
-  <text x="245" y="600" class="pin-s"><tspan data-l="en">who built this Foundry system</tspan><tspan data-l="pl">kto zbudował ten system</tspan></text>
-</a><a class="room-pin" href="#biuro" data-go="biuro"><title>OVERSEER'S OFFICE / BIURO NADZORCY</title>
-  <defs><radialGradient id="t-lamp-biuro" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="80" y="630" width="330" height="112" rx="3"/>
-  <g class="r-inner"><rect x="86" y="636" width="318" height="100" fill="#2a3d6b"/>
-  <rect x="86" y="724" width="318" height="12" fill="#3f444c"/>
-  <rect x="86" y="636" width="318" height="100" fill="url(#t-lamp-biuro)"/>
-  <rect x="231" y="636" width="28" height="4" fill="#fff3c4"/>
-  <rect x="230" y="664" width="100" height="44" rx="4" fill="#9fd0f0" stroke="#3a4350" stroke-width="4"/><path d="M280 664 v44 M230 686 h100" stroke="#3a4350" stroke-width="3"/><path d="M200 700 h160 v30 h-14 v-22 h-132 v22 h-14 Z" fill="#6b4a2a"/><rect x="230" y="686" width="26" height="14" fill="#20262e"/><rect x="233" y="688" width="20" height="9" fill="#3cff7a"/><g class="dweller" style="--coat:#e6b8a6;--coat-far:#bd8f7f;--mane:#7a3a2f;--line:#2a1b17"><use href="#pony-a3" x="370" y="668" width="49" height="62"/></g><rect x="110" y="666" width="40" height="50" fill="#e8d6a8"/><path d="M116 676 h28 M116 684 h22 M116 692 h26" stroke="#7a6a4c" stroke-width="2"/></g>
-  <g class="r-plate"><rect x="155" y="642" width="180" height="22" rx="3"/>
-  <text x="245" y="659" class="pin-t"><tspan data-l="en">OVERSEER'S OFFICE</tspan><tspan data-l="pl">BIURO NADZORCY</tspan></text></g>
-  <text x="245" y="720" class="pin-s"><tspan data-l="en">links, modules, PipBuck screens</tspan><tspan data-l="pl">linki, moduły, ekrany PipBucka</tspan></text>
-</a><a class="room-pin" href="#archiwum" data-go="archiwum"><title>ARCHIVE / ARCHIWUM</title>
-  <defs><radialGradient id="t-lamp-archiwum" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <rect class="r-frame" x="80" y="750" width="330" height="112" rx="3"/>
-  <g class="r-inner"><rect x="86" y="756" width="318" height="100" fill="#6b5038"/>
-  <rect x="86" y="844" width="318" height="12" fill="#3f444c"/>
-  <rect x="86" y="756" width="318" height="100" fill="url(#t-lamp-archiwum)"/>
-  <rect x="231" y="756" width="28" height="4" fill="#fff3c4"/>
-  <rect x="104" y="786" width="36" height="64" fill="#7d8590" stroke="#3a4048" stroke-width="2"/><rect x="110" y="792" width="24" height="14" fill="#5c6672"/><rect x="118" y="797" width="8" height="3" fill="#c9a85a"/><rect x="110" y="812" width="24" height="14" fill="#5c6672"/><rect x="118" y="817" width="8" height="3" fill="#c9a85a"/><rect x="110" y="832" width="24" height="14" fill="#5c6672"/><rect x="118" y="837" width="8" height="3" fill="#c9a85a"/><rect x="148" y="786" width="36" height="64" fill="#7d8590" stroke="#3a4048" stroke-width="2"/><rect x="154" y="792" width="24" height="14" fill="#5c6672"/><rect x="162" y="797" width="8" height="3" fill="#c9a85a"/><rect x="154" y="812" width="24" height="14" fill="#5c6672"/><rect x="162" y="817" width="8" height="3" fill="#c9a85a"/><rect x="154" y="832" width="24" height="14" fill="#5c6672"/><rect x="162" y="837" width="8" height="3" fill="#c9a85a"/><rect x="192" y="786" width="36" height="64" fill="#7d8590" stroke="#3a4048" stroke-width="2"/><rect x="198" y="792" width="24" height="14" fill="#5c6672"/><rect x="206" y="797" width="8" height="3" fill="#c9a85a"/><rect x="198" y="812" width="24" height="14" fill="#5c6672"/><rect x="206" y="817" width="8" height="3" fill="#c9a85a"/><rect x="198" y="832" width="24" height="14" fill="#5c6672"/><rect x="206" y="837" width="8" height="3" fill="#c9a85a"/><rect x="236" y="786" width="36" height="64" fill="#7d8590" stroke="#3a4048" stroke-width="2"/><rect x="242" y="792" width="24" height="14" fill="#5c6672"/><rect x="250" y="797" width="8" height="3" fill="#c9a85a"/><rect x="242" y="812" width="24" height="14" fill="#5c6672"/><rect x="250" y="817" width="8" height="3" fill="#c9a85a"/><rect x="242" y="832" width="24" height="14" fill="#5c6672"/><rect x="250" y="837" width="8" height="3" fill="#c9a85a"/><rect x="280" y="786" width="36" height="64" fill="#7d8590" stroke="#3a4048" stroke-width="2"/><rect x="286" y="792" width="24" height="14" fill="#5c6672"/><rect x="294" y="797" width="8" height="3" fill="#c9a85a"/><rect x="286" y="812" width="24" height="14" fill="#5c6672"/><rect x="294" y="817" width="8" height="3" fill="#c9a85a"/><rect x="286" y="832" width="24" height="14" fill="#5c6672"/><rect x="294" y="837" width="8" height="3" fill="#c9a85a"/><g class="dweller" style="--coat:#b9b0e6;--coat-far:#8f87bd;--mane:#e6d25a;--line:#1f1b2e" transform="translate(379 800) scale(-1 1) translate(-340 -800)"><use href="#pony-c3" x="340" y="800" width="39" height="50"/></g></g>
-  <g class="r-plate"><rect x="155" y="762" width="180" height="22" rx="3"/>
-  <text x="245" y="779" class="pin-t"><tspan data-l="en">ARCHIVE</tspan><tspan data-l="pl">ARCHIWUM</tspan></text></g>
-  <text x="245" y="840" class="pin-s"><tspan data-l="en">rights, licences, thanks</tspan><tspan data-l="pl">prawa, licencje, podziękowania</tspan></text>
-</a>
-    <a class="room-pin reactor-pin" href="#reaktor" data-go="reaktor"><title>Reactor / Reaktor</title>
-      <rect class="r-frame" x="80" y="870" width="330" height="112" rx="3"/>
-      <rect x="86" y="876" width="318" height="100" fill="#1d2126"/>
-      <path d="M86 956 h318 v20 h-318 Z" fill="url(#t-hazard)"/>
-      <circle cx="245" cy="928" r="24" fill="#2b3138" stroke="#c9a85a" stroke-width="4"/><path d="M245 928 l0 -16 M245 928 l14 8 M245 928 l-14 8" stroke="#c9a85a" stroke-width="6"/>
-      <text x="245" y="897" class="pin-t r-off-t"><tspan data-l="en">REACTOR · SEALED</tspan><tspan data-l="pl">REAKTOR · ZAPLOMBOWANY</tspan></text>
-      <text x="245" y="948" class="pin-s"><tspan data-l="en">GM only · game screens</tspan><tspan data-l="pl">tylko MG · ekrany do gry</tspan></text>
-    </a>
-  </svg>
-  <nav class="map-list" aria-label="Rooms / Pomieszczenia">
-    <a href="#terminal"><span data-l="en">Terminal</span><span data-l="pl">Terminal</span></a>
-    <a href="#korytarz"><span data-l="en">Corridor</span><span data-l="pl">Korytarz</span></a>
-    <a href="#galeria"><span data-l="en">Founders</span><span data-l="pl">Galeria</span></a>
-    <a href="#warsztat"><span data-l="en">Workshop</span><span data-l="pl">Warsztat</span></a>
-    <a href="#biuro"><span data-l="en">Office</span><span data-l="pl">Biuro</span></a>
-    <a href="#archiwum"><span data-l="en">Archive</span><span data-l="pl">Archiwum</span></a>
-  </nav>
+<!-- ======================= 2. ATRIUM: plac w środku Stajni, z niego wejścia do pomieszczeń ======================= -->
+<section class="scene pic-scene atrium-scene" id="atrium" data-name-en="Stable atrium" data-name-pl="Atrium Stajni" aria-labelledby="atrium-title">
+  <h2 class="sr" id="atrium-title"><span data-l="en">Stable atrium</span><span data-l="pl">Atrium Stajni</span></h2>
+  <div class="pic-wrap"><div class="pic" style="--fx:.5;--fy:.55">
+    <img src="img/sceny/atrium.webp" alt="" width="1344" height="756" decoding="async">
+    <nav class="spots" aria-label="Rooms / Pomieszczenia">
+      <a class="spot room-pin" href="#biuro" style="--x:50.5;--y:8;--w:19.5;--h:30;--lx:50;--ly:100">
+        <span class="spot-l"><b>Overseer's office</b><small><span data-l="en">links, modules, PipBuck screens</span><span data-l="pl">linki, moduły, ekrany PipBucka</span></small></span></a>
+      <a class="spot room-pin" href="#korytarz" style="--x:44;--y:40;--w:30;--h:13">
+        <span class="spot-l"><b>Corridor</b><small><span data-l="en">what the system does</span><span data-l="pl">co potrafi system</span></small></span></a>
+      <a class="spot room-pin" href="#galeria" style="--x:25;--y:57;--w:21;--h:19">
+        <span class="spot-l"><b>Hall of Founders</b><small><span data-l="en">rulebook &amp; universe authors</span><span data-l="pl">autorzy podręcznika i uniwersum</span></small></span></a>
+      <a class="spot room-pin" href="#warsztat" style="--x:77;--y:55;--w:17;--h:25">
+        <span class="spot-l"><b>Workshop</b><small><span data-l="en">who built this Foundry system</span><span data-l="pl">kto zbudował ten system</span></small></span></a>
+      <a class="spot room-pin" href="#archiwum" style="--x:4;--y:24;--w:20;--h:19">
+        <span class="spot-l"><b>Archive</b><small><span data-l="en">rights, licences, thanks</span><span data-l="pl">prawa, licencje, podziękowania</span></small></span></a>
+      <a class="spot room-pin" href="#lacznosc" style="--x:76;--y:17;--w:22;--h:25">
+        <span class="spot-l"><b>Comms room</b><small><span data-l="en">translate the system</span><span data-l="pl">tłumaczenia systemu</span></small></span></a>
+      <a class="spot room-pin spot-gm" href="#reaktor" style="--x:70;--y:85;--w:8;--h:7.5;--ly:-30">
+        <span class="spot-l"><b>Reactor · sealed</b><small><span data-l="en">GM only · game screens</span><span data-l="pl">tylko MG · ekrany do gry</span></small></span></a>
+      <a class="spot room-pin spot-back" href="#terminal" style="--x:38;--y:77;--w:24;--h:14">
+        <span class="spot-l"><b>Vestibule</b><small><span data-l="en">registration &amp; install</span><span data-l="pl">rejestracja i instalacja</span></small></span></a>
+      <span class="spot spot-off" style="--x:2;--y:51;--w:21;--h:31" tabindex="0">
+        <span class="spot-l"><b>Clinic</b><small><span data-l="en">closed for now</span><span data-l="pl">na razie nieczynne</span></small></span></span>
+      <span class="spot spot-off" style="--x:57.5;--y:58;--w:17;--h:16" tabindex="0">
+        <span class="spot-l"><b>Hydroponics</b><small><span data-l="en">closed for now</span><span data-l="pl">na razie nieczynne</span></small></span></span>
+    </nav>
+  </div></div>
+  <p class="pic-swipe" aria-hidden="true">◂ <span data-l="en">look around</span><span data-l="pl">rozejrzyj się</span> ▸</p>
 </section>
 
 <!-- ======================= 3. PRZEDSIONEK: dekontaminacja, rejestracja, wydruk ======================= -->
-<section class="scene room vestibule" id="terminal" data-name-en="Vestibule" data-name-pl="Przedsionek">
-  <div class="room-frame" aria-hidden="true"></div>
-  <div class="nozzles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="mist" aria-hidden="true"></div>
-  <div class="back vest">
-    <div class="v-stage">
-      <figure class="booth" aria-hidden="true">
-        <p class="booth-sign"><span data-l="en">SECURITY</span><span data-l="pl">OCHRONA</span></p>
-        <div class="booth-win">
-          <!-- strażnik: kucyk z szablonu systemu w hełmie i kamizelce ochrony Stajni, widoczny przez okienko budki -->
+<!-- Obraz przedsionka; terminal Stable-Buck wisi nad wewnętrznymi wrotami, wydruk wysuwa się na wrota,
+     tabliczka „How to get in” w perspektywie na prawej ścianie (po kliknięciu przybliża się). -->
+<section class="scene pic-scene vestibule" id="terminal" data-name-en="Vestibule" data-name-pl="Przedsionek">
+  <div class="pic-wrap"><div class="pic" style="--fx:.705;--fy:.5">
+    <img src="img/sceny/przedsionek.webp" alt="" width="1344" height="756" decoding="async">
+    <figure class="pic-booth" style="--x:13.5;--y:36;--w:20;--h:28" aria-hidden="true">
+      <div class="pb-win">
+        <!-- strażnik za szybą budki ochrony -->
           <svg class="guard" viewBox="262 22 290 250" style="--coat:#b9b2a4;--coat-far:#958e80;--mane:#4a3a2e;--line:#1f1a16">
             <use href="#pony-b1" x="220" y="30" width="290" height="370"/>
           </svg>
-          <i class="glass"></i>
-        </div>
-        <div class="booth-ledge"></div>
-        <p class="bubble" id="guard-say"></p>
-      </figure>
+        <i class="glass"></i>
+      </div>
+      <p class="bubble" id="guard-say" data-guard-say></p>
+    </figure>
+    <a class="spot spot-door" href="#atrium" style="--x:57;--y:32;--w:27;--h:46;--ly:104">
+      <span class="spot-l"><b>Inner door · Atrium</b><small><span data-l="en">into the Stable</span><span data-l="pl">do wnętrza Stajni</span></small></span></a>
+    <button type="button" class="spot spot-kiosk" data-to-screen style="--x:35.5;--y:49;--w:14.5;--h:36">
+      <span class="spot-l"><b>Stable-Buck</b><small><span data-l="en">entry terminal</span><span data-l="pl">terminal wejściowy</span></small></span></button>
+    <button type="button" class="spot spot-booth" data-guard-poke style="--x:12;--y:30;--w:23;--h:36;--ly:-4">
+      <span class="spot-l"><b>Security</b><small><span data-l="pl">ochrona</span></small></span></button>
+    <button type="button" class="spot plq-thumb" data-plaque style="--x:88.6;--y:27;--w:8.6;--h:30;--ly:104" aria-label="How to get in / Jak wejść">
+      <span class="plq-mini" aria-hidden="true"><b><span data-l="en">How to get in</span><span data-l="pl">Jak wejść</span></b><i></i><i></i><i></i><em></em></span>
+      <span class="spot-l"><b>How to get in</b><small><span data-l="pl">jak wejść · instalacja</span></small></span></button>
+    <div class="v-mount vest">
       <div class="v-console">
         <div class="v-screen terminal">
           <p class="term-head">STABLE-TEC · <span data-l="en">ENTRY &amp; DECONTAMINATION</span><span data-l="pl">WEJŚCIE I DEKONTAMINACJA</span></p>
@@ -430,6 +134,7 @@
               <p class="v-line" id="buck-say" aria-live="polite"></p>
             </div>
           </div>
+          <p class="v-guardline"><b><span data-l="en">SECURITY:</span><span data-l="pl">OCHRONA:</span></b> <span data-guard-say></span></p>
           <div class="v-input"></div>
           <div class="v-bar" hidden><i></i></div>
         </div>
@@ -439,12 +144,54 @@
           <button type="button" data-act="txt"><span data-l="en">Download .txt</span><span data-l="pl">Pobierz .txt</span></button>
           <button type="button" data-act="share"><span data-l="en">Share</span><span data-l="pl">Udostępnij</span></button>
           <button type="button" data-act="print"><span data-l="en">Print</span><span data-l="pl">Drukuj</span></button>
-          <a class="v-go" href="#map"><span data-l="en">Enter the Stable</span><span data-l="pl">Wejdź do Stajni</span> ▸</a>
+          <a class="v-go" href="#atrium"><span data-l="en">Enter the Stable</span><span data-l="pl">Wejdź do Stajni</span> ▸</a>
         </div>
       </div>
     </div>
+  </div></div>
+  <div class="mist" aria-hidden="true"></div>
+  <div class="plq-modal vest" hidden>
+    <button type="button" class="plq-x" data-plaque-close><span data-l="en">Close</span><span data-l="pl">Zamknij</span> ✕</button>
+      <!-- tabliczka na ścianie: jak zainstalować system (osobno od papierów mieszkańca) -->
+      <aside class="v-plaque" aria-labelledby="plq-h">
+        <svg class="plq-bg" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="plq-steel" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#a9b1ba"/><stop offset=".45" stop-color="#8a939d"/><stop offset=".55" stop-color="#959ea8"/><stop offset="1" stop-color="#6c747e"/>
+            </linearGradient>
+            <linearGradient id="plq-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0cf6e"/><stop offset="1" stop-color="#c99a32"/></linearGradient>
+            <filter id="plq-grain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="1.6 .04" numOctaves="2" seed="7"/>
+              <feColorMatrix values="0 0 0 0 .2  0 0 0 0 .22  0 0 0 0 .25  0 0 0 .16 0"/>
+              <feComposite in2="SourceGraphic" operator="in"/>
+            </filter>
+          </defs>
+          <rect x="2" y="2" width="296" height="396" rx="10" fill="#2b3138"/>
+          <rect x="6" y="6" width="288" height="388" rx="8" fill="url(#plq-steel)"/>
+          <rect x="6" y="6" width="288" height="388" rx="8" fill="#000" filter="url(#plq-grain)"/>
+          <rect x="6.5" y="6.5" width="287" height="387" rx="8" fill="none" stroke="#d7dde3" stroke-opacity=".55"/>
+          <rect x="16" y="16" width="268" height="44" rx="3" fill="url(#plq-band)" stroke="#5a4212" stroke-width="1.5"/>
+          <path d="M20 330 l40 -6 M200 360 l60 4 M30 120 l18 3 M240 200 l30 -2" stroke="#fff" stroke-opacity=".25" stroke-width=".8" fill="none"/>
+          <path d="M60 390 q6 -14 14 -4 q5 -9 11 2" fill="#7a4a24" fill-opacity=".35"/>
+        </svg>
+        <i class="rivet r1"></i><i class="rivet r2"></i><i class="rivet r3"></i><i class="rivet r4"></i>
+        <div class="plq-body">
+          <p class="plq-h" id="plq-h"><svg aria-hidden="true"><use href="#stabletec"/></svg><span><span data-l="en">How to get in</span><span data-l="pl">Jak wejść</span></span></p>
+          <p class="plq-sub">Foundry VTT v13–v14 · The Forge</p>
+          <ol>
+            <li><span data-l="en">Game Systems → <b>Install System</b>.</span><span data-l="pl">Game Systems → <b>Install System</b>.</span></li>
+            <li><span data-l="en">Paste the Manifest URL from the slip below.</span><span data-l="pl">Wklej Manifest URL z kartki niżej.</span></li>
+            <li><span data-l="en">Create a world with <b>Fallout: Equestria Role-Playing Game</b>. Polish: System Settings → “Language (Fallout: Equestria)”.</span><span data-l="pl">Utwórz świat z <b>Fallout: Equestria Role-Playing Game</b>. Polski: Ustawienia systemu → „Language (Fallout: Equestria)”.</span></li>
+          </ol>
+          <div class="plq-pad">
+            <i class="clip" aria-hidden="true"></i>
+            <div class="coupon"><span class="c-under"><span data-l="en">COPIED ✓</span><span data-l="pl">SKOPIOWANO ✓</span></span><button type="button" class="c-top" data-tear>https://github.com/<wbr>V-Cancrosa/<wbr>Fallout-Equestria-Forge-System/<wbr>releases/<wbr>latest/<wbr>download/<wbr>system.json</button></div>
+          </div>
+        </div>
+      </aside>
   </div>
-  <a class="v-skip" href="#map"><span data-l="en">Skip to the map</span><span data-l="pl">Od razu do mapy</span> ▸</a>
+  <p class="pic-swipe" aria-hidden="true">◂ <span data-l="en">look around</span><span data-l="pl">rozejrzyj się</span> ▸</p>
+  <div class="v-skips"><button type="button" class="v-skip v-howto" data-plaque><span data-l="en">How to get in</span><span data-l="pl">Jak wejść</span></button><a class="v-skip" href="#atrium"><span data-l="en">Skip to the atrium</span><span data-l="pl">Od razu do Atrium</span> ▸</a></div>
   <template id="install-tpl">
 
     <p class="term-head">STABLE-TEC TERMINAL</p>
@@ -703,6 +450,71 @@
   </div>
 </section>
 
+<!-- ======================= ŁĄCZNOŚCIÓWKA: tłumaczenia systemu (na razie sam pokój, terminal jeszcze nieczynny) ======================= -->
+<section class="scene room" id="lacznosc" data-name-en="Comms room" data-name-pl="Łącznościówka">
+  <div class="room-frame" aria-hidden="true"></div>
+  <div class="back comms">
+    <h2 class="wall-title"><span data-l="en">Comms room</span><span data-l="pl">Łącznościówka</span></h2>
+    <p class="wall-sub"><span data-l="en">The Stable calls the whole Wasteland: help the system speak your language.</span><span data-l="pl">Stajnia nadaje na całe Pustkowia: pomóż systemowi mówić w Twoim języku.</span></p>
+    <div class="comms-grid">
+      <div class="monitor tr-term">
+        <div class="tr-screen">
+          <p class="tr-head"><span>TERMINAL TŁUMACZA</span><span class="tr-off" id="tr-status">OFFLINE</span></p>
+          <div class="tr-pick" id="tr-pick">
+            <p class="tr-k"><span data-l="en">Pick your frequency on the board:</span><span data-l="pl">Wybierz częstotliwość na tablicy:</span></p>
+            <p class="tr-src">&gt; _</p>
+            <p class="tr-k"><span data-l="en">One text at a time, with a hint where it appears. Others can vote for your version.</span><span data-l="pl">Po jednym tekście, z podpowiedzią, gdzie się pojawia. Inni mogą głosować na Twoją wersję.</span></p>
+          </div>
+          <form class="tr-work" id="tr-work" hidden autocomplete="off">
+            <p class="tr-k"><span data-l="en">Original (English):</span><span data-l="pl">Oryginał (angielski):</span> <b class="tr-lang" id="tr-lang"></b></p>
+            <p class="tr-src" id="tr-src"></p>
+            <p class="tr-k tr-hint" id="tr-hint"></p>
+            <p class="tr-k tr-ref"><span data-l="en">Polish version, for reference:</span><span data-l="pl">Wersja polska, dla porównania:</span> <span id="tr-pl"></span></p>
+            <label class="tr-k" for="tr-in"><span data-l="en">Your translation:</span><span data-l="pl">Twoje tłumaczenie:</span></label>
+            <textarea class="tr-in" id="tr-in" rows="2" maxlength="1500" spellcheck="true"></textarea>
+            <input class="tr-hp" type="text" name="website" tabindex="-1" aria-hidden="true">
+            <div class="tr-others" id="tr-others" hidden>
+              <p class="tr-k"><span data-l="en">Already proposed (vote with +1):</span><span data-l="pl">Już zaproponowane (głosuj +1):</span></p>
+              <ul id="tr-list"></ul>
+            </div>
+            <div class="tr-ts" id="tr-ts"></div>
+            <p class="tr-btns">
+              <button type="submit">[ <span data-l="en">SEND</span><span data-l="pl">WYŚLIJ</span> ]</button>
+              <button type="button" data-tr="skip">[ <span data-l="en">SKIP</span><span data-l="pl">POMIŃ</span> ]</button>
+              <button type="button" data-tr="lang">[ <span data-l="en">LANGUAGE</span><span data-l="pl">JĘZYK</span> ]</button>
+            </p>
+            <p class="tr-msg" id="tr-msg" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+      <div class="tr-board">
+        <h3 class="row-title"><span data-l="en">Frequencies</span><span data-l="pl">Częstotliwości</span></h3>
+        <ul class="tr-langs">
+        <li class="src"><b lang="en">English</b><code>en</code><span class="bar"><i style="width:100%"></i></span><small><span data-l="en">source</span><span data-l="pl">źródło</span></small></li>
+        <li class="done"><b lang="pl">Polski</b><code>pl</code><span class="bar"><i style="width:100%"></i></span><small>100%</small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="de">Deutsch</b><code>de</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="es">Español</b><code>es</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="fr">Français</b><code>fr</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="pt">Português</b><code>pt</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="cs">Čeština</b><code>cs</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="ru">Русский</b><code>ru</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="uk">Українська</b><code>uk</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="ja">日本語</b><code>ja</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="zh">中文</b><code>zh</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        <li class="wait" tabindex="0" role="button"><b lang="ko">한국어</b><code>ko</code><span class="bar"><i style="width:0%"></i></span><small><span data-l="en">waiting</span><span data-l="pl">czeka</span></small></li>
+        </ul>
+        <p class="tr-priv"><span data-l="en">Translations you send are public and go into the system's repository under its licence, without your name. To stop spam, the server keeps only a salted hash of your address (never the address itself) and Cloudflare Turnstile checks that you are not a bot.</span><span data-l="pl">Wysłane tłumaczenia są publiczne i trafiają do repozytorium systemu na jego licencji, bez Twojego imienia. Przeciw spamowi serwer trzyma tylko solony skrót Twojego adresu (nigdy sam adres), a Cloudflare Turnstile sprawdza, czy nie jesteś botem.</span></p>
+      </div>
+    </div>
+    <ol class="tr-steps">
+      <li><span data-l="en">Pick your language.</span><span data-l="pl">Wybierz swój język.</span></li>
+      <li><span data-l="en">Translate texts from the system, one at a time, with a hint where each one appears.</span><span data-l="pl">Tłumacz teksty systemu po jednym, z podpowiedzią, gdzie każdy się pojawia.</span></li>
+      <li><span data-l="en">Vote for the best version of other people's translations.</span><span data-l="pl">Głosuj na najlepsze wersje cudzych tłumaczeń.</span></li>
+      <li><span data-l="en">Every so often the accepted texts go into the system together, in one update.</span><span data-l="pl">Co jakiś czas przyjęte teksty trafiają do systemu razem, w jednej aktualizacji.</span></li>
+    </ol>
+  </div>
+</section>
+
 </main>
 
 <!-- stopka na każdej scenie: krótko, szczegóły w Archiwum -->
@@ -715,5 +527,6 @@
 <script src="scene.js"></script>
 <script src="vestibule.js"></script>
 <script src="reactor.js"></script>
+<script src="comms.js"></script>
 </body>
 </html>
