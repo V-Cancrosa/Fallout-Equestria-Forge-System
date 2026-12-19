@@ -444,6 +444,43 @@
         <div class="booth-ledge"></div>
         <p class="bubble" id="guard-say"></p>
       </figure>
+      <!-- tabliczka na ścianie: jak zainstalować system (osobno od papierów mieszkańca) -->
+      <aside class="v-plaque" aria-labelledby="plq-h">
+        <svg class="plq-bg" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="plq-steel" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#a9b1ba"/><stop offset=".45" stop-color="#8a939d"/><stop offset=".55" stop-color="#959ea8"/><stop offset="1" stop-color="#6c747e"/>
+            </linearGradient>
+            <linearGradient id="plq-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0cf6e"/><stop offset="1" stop-color="#c99a32"/></linearGradient>
+            <filter id="plq-grain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="1.6 .04" numOctaves="2" seed="7"/>
+              <feColorMatrix values="0 0 0 0 .2  0 0 0 0 .22  0 0 0 0 .25  0 0 0 .16 0"/>
+              <feComposite in2="SourceGraphic" operator="in"/>
+            </filter>
+          </defs>
+          <rect x="2" y="2" width="296" height="396" rx="10" fill="#2b3138"/>
+          <rect x="6" y="6" width="288" height="388" rx="8" fill="url(#plq-steel)"/>
+          <rect x="6" y="6" width="288" height="388" rx="8" fill="#000" filter="url(#plq-grain)"/>
+          <rect x="6.5" y="6.5" width="287" height="387" rx="8" fill="none" stroke="#d7dde3" stroke-opacity=".55"/>
+          <rect x="16" y="16" width="268" height="44" rx="3" fill="url(#plq-band)" stroke="#5a4212" stroke-width="1.5"/>
+          <path d="M20 330 l40 -6 M200 360 l60 4 M30 120 l18 3 M240 200 l30 -2" stroke="#fff" stroke-opacity=".25" stroke-width=".8" fill="none"/>
+          <path d="M60 390 q6 -14 14 -4 q5 -9 11 2" fill="#7a4a24" fill-opacity=".35"/>
+        </svg>
+        <i class="rivet r1"></i><i class="rivet r2"></i><i class="rivet r3"></i><i class="rivet r4"></i>
+        <div class="plq-body">
+          <p class="plq-h" id="plq-h"><svg aria-hidden="true"><use href="#stabletec"/></svg><span><span data-l="en">How to get in</span><span data-l="pl">Jak wejść</span></span></p>
+          <p class="plq-sub">Foundry VTT v13–v14 · The Forge</p>
+          <ol>
+            <li><span data-l="en">Game Systems → <b>Install System</b>.</span><span data-l="pl">Game Systems → <b>Install System</b>.</span></li>
+            <li><span data-l="en">Paste the Manifest URL from the slip below.</span><span data-l="pl">Wklej Manifest URL z kartki niżej.</span></li>
+            <li><span data-l="en">Create a world with <b>Fallout: Equestria Role-Playing Game</b>. Polish: System Settings → “Language (Fallout: Equestria)”.</span><span data-l="pl">Utwórz świat z <b>Fallout: Equestria Role-Playing Game</b>. Polski: Ustawienia systemu → „Language (Fallout: Equestria)”.</span></li>
+          </ol>
+          <div class="plq-pad">
+            <i class="clip" aria-hidden="true"></i>
+            <div class="coupon"><span class="c-under"><span data-l="en">COPIED ✓</span><span data-l="pl">SKOPIOWANO ✓</span></span><button type="button" class="c-top" data-tear>https://github.com/<wbr>V-Cancrosa/<wbr>Fallout-Equestria-Forge-System/<wbr>releases/<wbr>latest/<wbr>download/<wbr>system.json</button></div>
+          </div>
+        </div>
+      </aside>
       <div class="v-console">
         <div class="v-screen terminal">
           <p class="term-head">STABLE-TEC · <span data-l="en">ENTRY &amp; DECONTAMINATION</span><span data-l="pl">WEJŚCIE I DEKONTAMINACJA</span></p>

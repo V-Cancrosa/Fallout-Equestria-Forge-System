@@ -281,6 +281,6 @@
 
   // ---------- start ----------
   var saved = null; try { saved = localStorage.getItem("foe-lang"); } catch (e) {}
-  pick(saved || ((navigator.language || "").toLowerCase().indexOf("pl") === 0 ? "pl" : "en"));
+  pick(saved === "pl" ? "pl" : "en");   // domyślnie po angielsku; polski tylko z wyboru (przycisk PL)
   show(idFromHash());
 })();

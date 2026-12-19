@@ -9,7 +9,7 @@
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var buckSay = sec.querySelector("#buck-say"), guardSay = sec.querySelector("#guard-say");
   var input = sec.querySelector(".v-input"), bar = sec.querySelector(".v-bar"), paper = sec.querySelector(".v-paper");
-  var printout = sec.querySelector("#printout"), actions = sec.querySelector(".v-actions");
+  var printout = sec.querySelector("#printout"), actions = sec.querySelector(".v-actions"), plaque = sec.querySelector(".v-plaque");
   var KEY = "foe-resident";
   var races = null, state = {}, timers = [], typing = 0;
 
@@ -147,8 +147,6 @@
       "<dl><dt>" + tr("no") + "</dt><dd>" + esc(s.no || "") + "</dd><dt>" + tr("name") + "</dt><dd>" + esc(s.name || "") + "</dd>" +
       "<dt>" + tr("race") + "</dt><dd>" + esc(r ? r.label : "—") + "</dd><dt>" + tr("date") + "</dt><dd>" + esc(s.date || "") + "</dd></dl>" +
       (r ? "<p>" + esc(r.desc) + "</p>" + (r.notes.length ? "<h4>" + tr("notes") + "</h4><ul>" + r.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" : "") : "") +
-      "<h4>" + tr("inst") + "</h4><ol>" + c.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" +
-      '<div class="coupon"><span class="c-under">' + tr("copied") + '</span><button type="button" class="c-top" title="' + esc(tr("tear")) + '">' + esc(c.manifest).replace(/\//g, "/<wbr>") + "</button></div>" +
       '<p class="p-stamp">' + tr("stamp") + "</p><footer>" + tr("foot") + "</footer>";
     paper.hidden = false; sec.classList.add("printing");
     later(function () { actions.hidden = false; }, 1600);
@@ -164,7 +162,7 @@
   }
 
   // kupon z Manifest URL: kliknięcie odrywa wierzchnią warstwę i kopiuje adres
-  printout.addEventListener("click", function (e) {
+  plaque.addEventListener("click", function (e) {
     var top = e.target.closest(".c-top, .c-under"); if (!top) return;
     var cp = top.closest(".coupon"), url = card().manifest;
     if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
@@ -187,6 +185,7 @@
 
   function start() {
     var s = saved();
+    plaque.querySelector("[data-tear]").title = tr("tear");
     loadRaces().catch(function () {});
     if (!s || !s.name) { askName(); return; }
     reset(); state = { name: s.name, race: s.race };
