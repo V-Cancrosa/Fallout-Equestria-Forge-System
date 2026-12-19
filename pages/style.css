@@ -814,3 +814,120 @@ textarea.tr-in:focus { outline: 1px solid var(--g); }
 .tr-steps li::marker { color: #f2d48a; font-weight: 700; }
 @media (max-width: 760px) { .comms-grid, .tr-steps { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .tr-off, .tr-cur { animation: none; } }
+
+/* =====================================================================================
+   SCENY Z OBRAZEM: Przed Wrotami → Przedsionek → Atrium. Obraz 16:9 (img/sceny/*.webp) wypełnia
+   ekran, środek kadru w --fx/--fy. Punkty (.spot) leżą w procentach obrazu: --x --y --w --h,
+   tabliczka nazwy w --lx --ly (procent punktu). Na ekranie pionowym obraz ma wysokość ekranu
+   i przewija się palcem w bok (scene.js ustawia kadr na --fx).
+   ===================================================================================== */
+@font-face { font-family: "Ministerstwo Deco"; src: url("fonts/equestria/EquestriaMinisterstwoDeco.woff2") format("woff2"); font-display: swap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pic-scene { background: #0b0907; color: var(--cream); }
+.pic-wrap { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+.pic { --pw: max(100vw, calc(var(--vh) * 16 / 9)); --ph: calc(var(--pw) * 9 / 16);
+  position: absolute; width: var(--pw); height: var(--ph); container-type: size;
+  left: clamp(calc(100vw - var(--pw)), calc(50vw - var(--pw) * var(--fx, .5)), 0px);
+  top: clamp(calc(var(--vh) - var(--ph)), calc(var(--vh) / 2 - var(--ph) * var(--fy, .5)), 0px); }
+.pic > img { display: block; width: 100%; height: 100%; user-select: none; pointer-events: none; }
+@media (max-aspect-ratio: 1/1) {
+  .pic-wrap { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .pic-wrap::-webkit-scrollbar { display: none; }
+  .pic { --pw: calc(var(--vh) * 16 / 9); left: 0; top: 0; }
+}
+.pic-swipe { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  .pic-swipe { display: block; position: absolute; left: 0; right: 0; bottom: calc(var(--foot, 2.6rem) + .5rem); z-index: 6; margin: 0; text-align: center; pointer-events: none;
+    font: 1rem var(--crt); letter-spacing: .14em; text-transform: uppercase; color: var(--cream); text-shadow: 0 1px 3px #000; animation: swipe 5s ease-in forwards; }
+  @keyframes swipe { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+}
+
+/* punkty na obrazie */
+.spot { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: calc(var(--h) * 1%);
+  border-radius: var(--r, 12px); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; outline: none; z-index: 2; }
+.spot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #f2d48a00; transition: border-color .2s, box-shadow .2s, background .2s; }
+.spot:hover::before, .spot:focus-visible::before { border-color: #f2d48acc; background: #f2d48a12; box-shadow: 0 0 22px #f2d48a77, inset 0 0 34px #f2d48a30; }
+.spot:focus-visible::before { border-style: dashed; }
+.spot-l { position: absolute; left: calc(var(--lx, 50) * 1%); top: calc(var(--ly, 50) * 1%); translate: -50% -50%; z-index: 3; pointer-events: none;
+  white-space: nowrap; text-align: center; padding: .12rem .75rem .22rem; color: var(--cream); background: linear-gradient(#3a4350, #232930);
+  border: 2px solid var(--brass); border-radius: 4px; box-shadow: 0 0 0 1px #000a, 0 5px 12px #000a; opacity: 0; transition: opacity .2s, scale .2s; scale: .92; }
+.spot-l b { display: block; font: 400 clamp(.9rem, 1.15vw, 1.15rem)/1.2 "Ministerstwo Deco", var(--crt); letter-spacing: .12em; text-transform: uppercase; color: #f2d48a; }
+.spot-l small { display: block; font: .72rem/1.3 var(--mono); color: #f4ecd8d0; }
+.spot-l small:empty { display: none; }
+.spot:hover .spot-l, .spot:focus-visible .spot-l { opacity: 1; scale: 1; }
+@media (hover: none) { .spot .spot-l { opacity: .95; scale: 1; } }
+.spot-off { cursor: default; }
+.spot-off:hover::before, .spot-off:focus-visible::before { border-color: #9aa4b080; background: #0002; box-shadow: none; }
+.spot-off .spot-l b { color: #b9b2a4; }
+.spot-gm .spot-l { border-color: #c4221a; }
+.spot-gm .spot-l b { color: #ff9a8a; }
+
+/* atrium: tabliczki pomieszczeń widać zawsze, opis po najechaniu */
+.atrium-scene .spot-l { opacity: .93; scale: 1; }
+.atrium-scene .spot-l small { display: none; }
+.atrium-scene .spot:hover .spot-l small, .atrium-scene .spot:focus-visible .spot-l small { display: block; }
+.atrium-scene .spot:hover .spot-l, .atrium-scene .spot:focus-visible .spot-l { opacity: 1; border-color: #f2d48a; }
+.atrium-scene .spot-off .spot-l { opacity: .7; }
+
+/* wejście „w głąb” obrazu: kamera jedzie w punkt (transform-origin ustawia scene.js) */
+.pic-scene.diving .pic { transition: transform .8s cubic-bezier(.55, 0, .9, .45), filter .8s ease-in; transform: scale(3.2); filter: brightness(.15); }
+.pic-scene.diving .spot-l, .pic-scene.diving .v-mount, .pic-scene.diving .pic-booth { opacity: 0; transition: opacity .2s; }
+
+/* 1. przed wrotami: zamiast kineskopu malowany obraz; pukanie: drżenie, potem wjazd we wrota */
+body[data-scene="gate"] .crt { display: none; }
+.gate-scene .flash, .gate-scene .gate-text { display: none; }
+.gate-scene .gate-hint { bottom: calc(var(--foot, 2.6rem) + 2.2rem); color: #f2d48a; text-shadow: 0 0 6px #000, 0 2px 2px #000; font-family: "Ministerstwo Deco", var(--crt); letter-spacing: .16em; }
+html[data-lang="pl"] .gate-scene .gate-hint { font-family: var(--crt); }
+.gate-scene .gate-skip { z-index: 4; bottom: calc(var(--foot, 2.6rem) + .4rem); color: var(--cream); background: #2b3138d8; border: 1px solid var(--brass); border-radius: 3px; padding: .05rem .6rem; }
+.gate-scene .gate-skip:hover { background: var(--brass); color: var(--ink); }
+.gate-scene .door .spot-l { --ly: 92; }
+.gate-scene.diving .pic { transition: none; animation: shake .45s linear, gdive 1.05s .45s cubic-bezier(.55, 0, .9, .45) forwards; }
+@keyframes gdive { to { transform: scale(4.2); filter: brightness(0); } }
+.gate-scene.diving .gate-hint, .gate-scene.diving .gate-skip { opacity: 0; transition: opacity .3s; }
+
+/* 2. przedsionek: budka ochrony za szybą po lewej */
+.pic-booth { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: calc(var(--h) * 1%); margin: 0; z-index: 1; pointer-events: none; }
+.pb-win { position: absolute; left: 22%; right: 22%; top: 6%; bottom: 0; overflow: hidden; }
+.pb-win .guard { display: block; width: 100%; height: 100%; filter: brightness(.62) saturate(.6) contrast(.92) blur(.5px); opacity: .9; transform-origin: 50% 100%; }
+.talking-g .pb-win .guard { animation: nod .5s ease-in-out 3; }
+.pb-win .glass { position: absolute; inset: 0; background: linear-gradient(115deg, #fff0 25%, #ffffff26 33%, #fff0 42%), linear-gradient(#cfe3dc30, #9fbfb840); pointer-events: none; }
+.pic-booth .bubble { left: 50%; bottom: 104%; top: auto; width: max-content; max-width: min(270px, 22cqw); font-size: .88rem; }
+.pic-booth .bubble::after { left: 22%; top: 100%; border: 10px solid transparent; border-top-color: var(--trim); }
+
+/* terminal Stable-Bucka wisi nad wewnętrznymi wrotami; wydruk wysuwa się w dół i zasłania wrota */
+.v-mount { --mw: min(92vw, clamp(330px, 36cqw, 600px)); position: absolute; left: calc(70.5% - var(--mw) / 2); width: var(--mw); top: max(2.9rem, 3cqh);
+  max-height: calc(var(--vh) - 2.9rem - var(--foot, 2.6rem) - .6rem); overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--brass) transparent;
+  z-index: 4; display: flex; flex-direction: column; align-items: center; transition: opacity .3s; }
+.v-mount .v-console { width: 100%; }
+.v-mount .v-screen { position: relative; min-height: 0; max-width: none; }
+.v-mount .v-screen::before { display: none; }
+.v-mount .v-screen.ping { animation: ping 1s ease-out; }
+@keyframes ping { 0% { box-shadow: 0 0 0 3px var(--trim), 0 0 0 0 #3cff7aaa; } 100% { box-shadow: 0 0 0 3px var(--trim), 0 0 0 26px #3cff7a00; } }
+.v-mount .v-paper { width: 82%; }
+.v-guardline { display: none; margin: .2rem 0 0; font: .85rem/1.35 var(--mono); color: #ffd28a; }
+.v-guardline [data-guard-say]:empty::before { content: "…"; }
+@media (max-aspect-ratio: 1/1) { .v-guardline { display: block; } .pic-booth .bubble { display: none; } }
+
+/* tabliczka „How to get in” na prawej ścianie, w perspektywie ściany */
+.plq-thumb { perspective: 380px; perspective-origin: -260% 45%; }
+.plq-mini { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 5%; padding: 9% 10%; transform: rotateY(-34deg); transform-origin: 100% 50%;
+  background: linear-gradient(135deg, #a9b1ba, #8a939d 45%, #6c747e); border: 2px solid #2b3138; border-radius: 4px; box-shadow: inset 0 0 0 2px #d7dde380, 6px 8px 14px #000a; }
+.plq-mini b { display: block; padding: 4% 2%; background: linear-gradient(#f0cf6e, #c99a32); border: 1px solid #5a4212; color: #2b2318; text-align: center;
+  font: 400 1.05cqw/1.1 "Ministerstwo Deco", var(--crt); letter-spacing: .08em; text-transform: uppercase; }
+html[data-lang="pl"] .plq-mini b { font-family: var(--crt); font-size: 1.3cqw; }
+.plq-mini i { display: block; height: 3%; background: #2b313888; border-radius: 2px; }
+.plq-mini i:nth-of-type(2) { width: 80%; } .plq-mini i:nth-of-type(3) { width: 90%; }
+.plq-mini em { margin-top: auto; height: 14%; background: repeating-linear-gradient(90deg, #fbf8ee 0 6px, #e9e3cf 6px 7px); border: 1px dashed #555; }
+.plq-thumb:hover .plq-mini, .plq-thumb:focus-visible .plq-mini { filter: brightness(1.15); }
+.plq-thumb::before { display: none; }
+.plq-modal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; overflow: auto; padding: 3.2rem 1rem calc(var(--foot, 2.6rem) + 1rem); background: #000b; }
+.plq-modal .v-plaque { grid-area: auto; width: min(360px, 92vw); margin: 0; align-self: center; justify-self: center; animation: pop .3s ease-out; }
+.plq-x { position: absolute; top: 2.9rem; right: .8rem; z-index: 2; font: 1rem var(--crt); letter-spacing: .1em; text-transform: uppercase; color: var(--cream); background: #2b3138; border: 2px solid var(--brass); border-radius: 3px; padding: .05rem .6rem; cursor: pointer; }
+.plq-x:hover { background: var(--brass); color: var(--ink); }
+
+/* skróty w rogu przedsionka */
+.v-skips { position: absolute; right: .8rem; bottom: calc(var(--foot, 2.6rem) + .5rem); z-index: 5; display: flex; gap: .4rem; }
+.v-skips .v-skip { position: static; cursor: pointer; }
+@media (max-width: 760px) { .v-skips { top: auto; right: .5rem; left: .5rem; bottom: calc(var(--foot, 3.4rem) + 2rem); justify-content: center; } }
+.vestibule .mist { z-index: 6; }
+.plq-modal[hidden] { display: none; }

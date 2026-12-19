@@ -1,4 +1,4 @@
-// Sceny Stajni: wrota → mapa → pomieszczenia. Adres (#map, #korytarz…) wybiera scenę, więc działa
+// Sceny Stajni: Przed Wrotami → Przedsionek → Atrium → pomieszczenia. Adres (#atrium, #korytarz…) wybiera scenę, więc działa
 // przycisk „wstecz” w przeglądarce i można podać link prosto do pomieszczenia.
 (function () {
   "use strict";
@@ -21,14 +21,19 @@
   var scenes = {};
   document.querySelectorAll(".scene").forEach(function (s) { scenes[s.id] = s; });
   // stare kotwice z przewijanej strony
-  var alias = { "": "gate", top: "gate", door: "gate", install: "terminal", features: "korytarz", credits: "galeria", office: "biuro", screens: "biuro" };
+  var alias = { "": "gate", top: "gate", door: "gate", map: "atrium", install: "terminal", features: "korytarz", credits: "galeria", office: "biuro", screens: "biuro" };
+  // dokąd prowadzi „wstecz”: wrota ← przedsionek ← atrium ← pomieszczenia
+  var up = { terminal: "gate", atrium: "terminal" };
   var current = null, pinOrigin = null, lastRoom = null;
-  var loc = document.querySelector(".hud-loc"), back = document.querySelector("[data-back]");
+  var loc = document.querySelector(".hud-loc"), back = document.querySelector("[data-back]"), backT = back.querySelector(".hud-back-t");
+  var dived = false;   // przejście „w głąb” obrazu już zagrane, scena tylko się podmienia
 
   function label() {
     if (!current) return;
     var l = root.dataset.lang === "pl" ? "pl" : "en";
-    loc.textContent = current.dataset["name" + (l === "pl" ? "Pl" : "En")] || "";
+    var nm = function (sc) { return sc ? sc.dataset["name" + (l === "pl" ? "Pl" : "En")] || "" : ""; };
+    loc.textContent = nm(current);
+    backT.textContent = nm(scenes[up[current.id] || "atrium"]);
     document.title = (current.id === "gate" ? "" : loc.textContent + " · ") + "Fallout: Equestria Role-Playing Game for Foundry VTT";
   }
 
@@ -44,20 +49,24 @@
     var prev = current;
     current = next;
     body.dataset.scene = id;
-    back.setAttribute("href", id === "map" ? "#gate" : "#map");
+    back.setAttribute("href", "#" + (up[id] || "atrium"));
     label();
     Object.keys(scenes).forEach(function (k) { scenes[k].inert = scenes[k] !== next; });
     if (id === "gate") scenes.gate.classList.remove("opening");
 
-    if (prev && !still) {
-      var toRoom = prev.id === "map" && id !== "gate";
+    if (prev && dived) {
+      dived = false;
+      prev.classList.remove("on", "diving"); next.classList.add("on");
+      prev.querySelectorAll(".pic").forEach(function (p) { p.style.transformOrigin = ""; });
+    } else if (prev && !still) {
+      var toRoom = prev.id === "atrium" && id !== "gate" && id !== "terminal";
       if (toRoom && pinOrigin) prev.style.transformOrigin = pinOrigin;
       prev.classList.add(toRoom ? "leave-in" : "leave-out");
       prev.classList.remove("on");
       setTimeout(function () { prev.classList.remove("leave-in", "leave-out"); prev.style.transformOrigin = ""; }, 650);
-      if (id === "map" && prev.id !== "gate" && pinOrigin) next.style.transformOrigin = pinOrigin;
+      if (id === "atrium" && scenes[prev.id].classList.contains("room") && pinOrigin) next.style.transformOrigin = pinOrigin;
       next.classList.add("enter");
-      if (id === "map" && prev.id !== "gate") next.style.transform = "scale(2.2)";
+      if (id === "atrium" && next.style.transformOrigin) next.style.transform = "scale(2.2)";
       void next.offsetWidth;
       next.classList.add("on");
       requestAnimationFrame(function () { requestAnimationFrame(function () { next.classList.remove("enter"); next.style.transform = ""; }); });
@@ -66,10 +75,11 @@
       if (prev) prev.classList.remove("on");
       next.classList.add("on");
     }
-    if (id !== "map" && id !== "gate") lastRoom = id;
+    if (next.classList.contains("room")) lastRoom = id;
     if (next.classList.contains("room")) drawRoom(next);
+    if (next.classList.contains("pic-scene")) aim(next);
     if (id === "korytarz") corridor.start(); else corridor.stop();
-    var focusEl = next.querySelector(id === "gate" ? ".door" : "h1, h2, .c-nav button");
+    var focusEl = next.querySelector(id === "gate" ? ".door" : id === "terminal" ? ".v-screen" : id === "atrium" ? ".spot" : "h1, h2, .c-nav button");
     if (focusEl && prev) { focusEl.setAttribute("tabindex", focusEl.getAttribute("tabindex") || "-1"); try { focusEl.focus({ preventScroll: true }); } catch (e) {} }
   }
 
@@ -78,28 +88,46 @@
   // punkt, w który „wjeżdża” kamera z mapy
   document.querySelectorAll(".room-pin").forEach(function (a) {
     a.addEventListener("click", function () {
+      if (a.closest(".pic-scene")) return;
       var r = a.getBoundingClientRect();
       pinOrigin = (r.left + r.width / 2) + "px " + (r.top + r.height / 2) + "px";
     });
   });
 
-  // ---------- wrota ----------
-  var gate = scenes.gate, door = gate.querySelector(".door"), opening = false;
-  door.addEventListener("click", function (e) {
-    e.preventDefault();
-    if (opening) return;
-    if (still) { location.hash = "#terminal"; return; }
-    opening = true;
-    gate.classList.add("opening");
-    setTimeout(function () { opening = false; location.hash = "#terminal"; }, 2900);
-  });
-  door.addEventListener("keydown", function (e) { if (e.key === " ") { e.preventDefault(); door.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+  // ---------- sceny z obrazem: punkty na obrazie, „wejście w głąb” ----------
+  // Obraz ma stałe proporcje 16:9 i wypełnia ekran (część się przycina, środek w --fx/--fy).
+  // Na ekranie pionowym obraz ma wysokość ekranu i przewija się w bok palcem.
+  var tall = window.matchMedia ? matchMedia("(max-aspect-ratio: 1/1)") : { matches: false };
+  function aim(sc) {
+    var w = sc.querySelector(".pic-wrap"), p = sc.querySelector(".pic");
+    if (!w || !p) return;
+    var fx = parseFloat(getComputedStyle(p).getPropertyValue("--fx")) || 0.5;
+    w.scrollLeft = tall.matches ? Math.max(0, p.offsetWidth * fx - w.clientWidth / 2) : 0;
+  }
+  window.addEventListener("resize", function () { if (current && current.classList.contains("pic-scene")) aim(current); });
 
-  // Esc: z pomieszczenia na mapę
+  function dive(spot, href) {
+    var sc = spot.closest(".scene"), p = sc.querySelector(".pic");
+    if (still || dived) { location.hash = href; return; }
+    var r = spot.getBoundingClientRect(), pr = p.getBoundingClientRect();
+    p.style.transformOrigin = (r.left + r.width / 2 - pr.left) + "px " + (r.top + r.height / 2 - pr.top) + "px";
+    pinOrigin = (r.left + r.width / 2) + "px " + (r.top + r.height / 2) + "px";
+    sc.classList.add("diving", sc.id === "gate" ? "opening" : "walking");
+    dived = true;
+    setTimeout(function () { sc.classList.remove("opening", "walking"); location.hash = href; }, sc.id === "gate" ? 1500 : 800);
+  }
+  document.querySelectorAll(".pic-scene a.spot").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); if (!dived) dive(a, a.getAttribute("href")); });
+  });
+  // pukanie: terminal przy wrotach otwiera te same wrota
+  var gate = scenes.gate, door = gate.querySelector(".door");
+  gate.querySelectorAll("[data-knock]").forEach(function (k) { k.addEventListener("click", function (e) { e.preventDefault(); e.stopImmediatePropagation(); if (!dived) dive(door, "#terminal"); }); });
+
+  // Esc: z pomieszczenia do atrium
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (corridor.closeupOpen()) { corridor.closeup(false); return; }
-    if (current && current.id !== "gate" && current.id !== "map") location.hash = "#map";
+    if (current && current.classList.contains("room")) location.hash = "#atrium";
   });
 
   // ---------- pokoje: rama w perspektywie ----------

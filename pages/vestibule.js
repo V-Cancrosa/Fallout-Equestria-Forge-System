@@ -29,6 +29,7 @@
       g_back: "Hooves where I can see them. Well?",
       reprint: "Yes, it's me", someone: "No, someone else",
       g_weird: "A {r}? Weird. But okay.",
+      poke: ["Eyes on the terminal, not on me.", "Don't tap the glass.", "The door opens when Stable-Buck says so.", "Move along. Yellow line."],
       copied: "COPIED ✓", tear: "click to tear off and copy",
       noraces: "Records unavailable. The race register could not be loaded.",
       shared: "Copied to clipboard.",
@@ -50,6 +51,7 @@
       g_back: "Kopyta tak, żebym je widział. No i?",
       reprint: "Tak, to ja", someone: "Nie, ktoś inny",
       g_weird: "{r}? Dziwne. Ale okej.",
+      poke: ["Patrz na terminal, nie na mnie.", "Nie stukaj w szybę.", "Wrota otwierają się, kiedy Stable-Buck tak powie.", "Przejdź dalej. Żółta linia."],
       copied: "SKOPIOWANO ✓", tear: "kliknij, by oderwać i skopiować",
       noraces: "Brak dostępu do kartoteki. Nie udało się wczytać rejestru ras.",
       shared: "Skopiowano do schowka.",
@@ -75,7 +77,11 @@
     }, 22);
     sec.classList.add("talking"); later(function () { sec.classList.remove("talking"); }, text.length * 11 + 200);
   }
-  function guard(text) { sec.classList.remove("talking-g"); void sec.offsetWidth; sec.classList.add("talking-g"); guardSay.textContent = text; guardSay.classList.remove("pop"); void guardSay.offsetWidth; guardSay.classList.add("pop"); }
+  function guard(text) {
+    sec.classList.remove("talking-g"); void sec.offsetWidth; sec.classList.add("talking-g");
+    sec.querySelectorAll("[data-guard-say]").forEach(function (el) { el.textContent = text; });
+    guardSay.classList.remove("pop"); void guardSay.offsetWidth; guardSay.classList.add("pop");
+  }
 
   function loadRaces() {
     if (races) return Promise.resolve(races);
@@ -183,6 +189,23 @@
     } else if (act === "print") window.print();
   });
 
+  // tabliczka na prawej ścianie: miniatura w perspektywie, po kliknięciu przybliżona w okienku
+  var modal = sec.querySelector(".plq-modal"), opener = null;
+  function plaqueOpen(b) { opener = b; modal.hidden = false; sec.classList.add("plq-open"); var x = modal.querySelector(".plq-x"); if (x) x.focus({ preventScroll: true }); }
+  function plaqueClose() { if (modal.hidden) return; modal.hidden = true; sec.classList.remove("plq-open"); if (opener) opener.focus({ preventScroll: true }); }
+  sec.querySelectorAll("[data-plaque]").forEach(function (b) { b.addEventListener("click", function () { plaqueOpen(b); }); });
+  modal.addEventListener("click", function (e) { if (e.target === modal || e.target.closest("[data-plaque-close]")) plaqueClose(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) { e.stopImmediatePropagation(); plaqueClose(); } }, true);
+  // kiosk przed wrotami prowadzi wzrok do ekranu nad wrotami; budka ochrony odpowiada zaczepiona
+  var screen = sec.querySelector(".v-screen");
+  sec.querySelectorAll("[data-to-screen]").forEach(function (b) { b.addEventListener("click", function () {
+    screen.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "nearest", inline: "center" });
+    screen.classList.remove("ping"); void screen.offsetWidth; screen.classList.add("ping");
+    var f = input.querySelector("input, button"); if (f) f.focus({ preventScroll: true });
+  }); });
+  var pokes = 0;
+  sec.querySelectorAll("[data-guard-poke]").forEach(function (b) { b.addEventListener("click", function () { guard(TXT[L()].poke[pokes++ % TXT[L()].poke.length]); }); });
+
   function start() {
     var s = saved();
     plaque.querySelector("[data-tear]").title = tr("tear");
@@ -201,7 +224,7 @@
   var on = false;
   new MutationObserver(function () {
     var now = body.dataset.scene === "terminal";
-    if (now && !on) start(); else if (!now && on) clear();
+    if (now && !on) start(); else if (!now && on) { clear(); plaqueClose(); }
     on = now;
   }).observe(body, { attributes: true, attributeFilter: ["data-scene"] });
   new MutationObserver(function () { if (on) start(); }).observe(root, { attributes: true, attributeFilter: ["data-lang"] });
