@@ -2,11 +2,12 @@
  * Motyw PipBucka dla całego Foundry (v13/v14):
  *   - ekran pauzy: godło Stajni z numerem (ustawienie świata) i „GRA WSTRZYMANA” z zakłóceniami kineskopu
  *     (w czasie przerwy z modułu Break Time — „PRZERWA”),
- *   - interfejs w stylu PipBucka (pasek boczny, czat, gracze, makra, sceny, kontrolki, powiadomienia) — opcja gracza,
+ *   - wygląd interfejsu (pasek boczny, czat, gracze, makra, sceny, kontrolki, powiadomienia, zwykłe okna) — opcja gracza:
+ *     Pustkowia (domyślny, styles/ui-wasteland.css), PipBuck (styles/ui.css) albo zwykły Foundry,
  *   - kolory nastawienia tokenów jak radar EFS z PipBucka (zielony — swoi, czerwony — wrogowie, żółty — neutralni),
  *   - ekran powitalny PipBucka po zalogowaniu (tylko u siebie, bez wpisu na czacie),
  *   - dźwięki PipBucka: krótkie piknięcia generowane w przeglądarce, bez plików (opcja gracza, domyślnie wyłączona).
- * Wygląd: styles/ui.css; grafiki i teksty: ui-art.mjs.
+ * Wygląd: styles/ui.css, styles/ui-wasteland.css; grafiki i teksty: ui-art.mjs.
  */
 import { isOnBreak } from "./breaktime-screen.mjs";
 import { stableDoorUrl, welcomeLines } from "./ui-art.mjs";
@@ -23,13 +24,27 @@ const PAUSE_TEXT = () => (onBreak() ? t("BREAK") : t("GAME PAUSED"));
 /** Kolory radaru EFS (Eyes Forward Sparkle) dla obwódek i pierścieni tokenów. */
 export const EFS_COLORS = { HOSTILE: 0xff3b30, NEUTRAL: 0xffd23f, FRIENDLY: 0x4dff8a, PARTY: 0x8affb8 };
 
+/** Wygląd interfejsu Foundry: Pustkowia (domyślny), PipBuck (cały interfejs jak ekran) albo zwykły Foundry. */
+export const UI_LOOKS = { wasteland: "foe-ui-w", pipbuck: "foe-ui", foundry: null };
+const uiLook = () => (get("uiLook", "wasteland") in UI_LOOKS ? get("uiLook", "wasteland") : "wasteland");
+
 export function registerUiSettings() {
-  const theme = () => document.body.classList.toggle("foe-ui", !!get("uiTheme", true));
-  game.settings.register(F, "uiTheme", {
-    name: "PipBuck theme for the interface",
-    hint: "Sidebar, chat, player list, macro bar, scenes and controls in the colors of the PipBuck screen (the color from the “PipBuck screen color” setting). Turn it off if you prefer the regular look of Foundry.",
-    scope: "client", config: true, type: Boolean, default: true, onChange: theme
+  const theme = () => {
+    const look = uiLook();
+    for (const [key, cls] of Object.entries(UI_LOOKS)) if (cls) document.body.classList.toggle(cls, key === look);
+  };
+  game.settings.register(F, "uiLook", {
+    name: "Look of the Foundry interface",
+    hint: "Sidebar, chat, player list, macro bar, scenes, controls and ordinary windows. Wasteland: dark graphite, rust and bone, so that the PipBuck and the terminals stand out as devices. PipBuck: the whole interface in the colors of the PipBuck screen. Foundry: the regular look.",
+    scope: "client", config: true, type: String, default: "wasteland",
+    choices: { wasteland: "Wasteland", pipbuck: "PipBuck", foundry: "Foundry" }, onChange: theme
   });
+  // dawne ustawienie (tak/nie) — tylko do przeniesienia wyboru „zwykły Foundry”
+  game.settings.register(F, "uiTheme", { scope: "client", config: false, type: Boolean, default: true });
+  try {
+    const store = game.settings.storage.get("client");
+    if (store.getItem(`${F}.uiLook`) == null && store.getItem(`${F}.uiTheme`) === "false") game.settings.set(F, "uiLook", "foundry");
+  } catch { /* brak zapisu — zostaje domyślny */ }
   game.settings.register(F, "stableNumber", {
     name: "Stable number (pause screen and welcome)",
     hint: "The number on the Stable emblem shown on the pause screen (at most 3 digits).",

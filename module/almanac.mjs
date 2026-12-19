@@ -18,7 +18,7 @@ export const EDITION_NEW_WORLD = "1.23";
 
 /** Wizualne ustawienia Almanachu i ich wartość „wyłączone” (gdy Almanach jest wyłączony). */
 export const ALMANAC_VISUALS = {
-  uiTheme: false, uiWelcome: false, uiSounds: false, efsColors: false, crtEffect: false, sheetEffects: false,
+  uiLook: "foundry", uiWelcome: false, uiSounds: false, efsColors: false, crtEffect: false, sheetEffects: false,
   fxCombat: false, fxStatuses: false, satsTargeting: false, tokenizerFrames: false, tokenizerAuto: false,
   terminalBootAnim: false, dice3dColors: "none"
 };

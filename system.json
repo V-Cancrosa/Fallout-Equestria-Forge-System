@@ -6,7 +6,7 @@
   "authors": [{ "name": "V_Cancrosa" }],
   "compatibility": { "minimum": "13", "verified": "14" },
   "esmodules": ["module/foe.mjs", "module/fonts.mjs"],
-  "styles": ["styles/foe.css", "styles/sats.css", "styles/ui.css", "styles/skins.css", "styles/phone.css", "styles/fonts-equestria.css"],
+  "styles": ["styles/foe.css", "styles/sats.css", "styles/ui.css", "styles/ui-wasteland.css", "styles/skins.css", "styles/phone.css", "styles/fonts-equestria.css"],
   "languages": [
     { "lang": "pl", "name": "Polski", "path": "lang/pl.json" },
     { "lang": "en", "name": "English", "path": "lang/en.json" }
