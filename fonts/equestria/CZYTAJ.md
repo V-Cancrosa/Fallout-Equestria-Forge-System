@@ -8,3 +8,7 @@ Szkielet liter rysowany od zera, bez kopiowania fontów z gier Fallout.
 
 Odmiany: Regular, Bold, Italic, BoldItalic. W Negatywie spacja i █ to pełny blok paska.
 Używane przez styles/fonts-equestria.css; przełącznik: Ustawienia → „Fonty systemu”.
+
+Znaki (od 1.2): polski, niemiecki (ß ẞ), hiszpański (¿ ¡ ñ), francuski (œ æ ç), portugalski, czeski/słowacki,
+węgierski (ő ű), rumuński (ș ț), turecki (ğ ı İ ş), skandynawskie (æ ø å), cyrylica rosyjska, ukraińska (ґ є ї),
+białoruska (ў) i serbska (ј). Bez CJK (za dużo znaków do rysowania; ewentualnie osobny font zapasowy).
