@@ -957,3 +957,55 @@ html[data-lang="pl"] .plq-mini b { font-family: var(--crt); font-size: 1.3cqw; }
 .cinema-controls { position: absolute; bottom: max(.6rem, env(safe-area-inset-bottom)); left: max(.6rem, env(safe-area-inset-left)); right: max(.6rem, env(safe-area-inset-right)); display: flex; justify-content: space-between; gap: .75rem; }
 .cinema-controls button { border: 0; border-radius: 0; background: #090705aa; color: #f2d48a; font: 1rem var(--crt); padding: .55rem .65rem; cursor: pointer; }
 .cinema-controls button:focus-visible { outline: 1px dashed #f2d48a; outline-offset: 2px; }
+
+/* Film i scena korzystają z identycznego, nieprzyciętego kadru. */
+.scene.cinema-arrival { transition: none !important; transform: none !important; }
+.stable-cinema { background-size: contain; background-position: center; background-repeat: no-repeat; }
+.cinema-controls[hidden] { display: none; }
+:is(.vestibule,.atrium-scene) { background: #090705; }
+:is(.vestibule,.atrium-scene) .pic-wrap { inset: 0; display: grid; place-items: center; overflow: hidden; }
+:is(.vestibule,.atrium-scene) .pic { position: relative; inset: auto; width: min(100vw, calc(var(--vh) * 854 / 480)); height: auto; aspect-ratio: 854 / 480; }
+.atrium-scene .pic-swipe, .vestibule .pic-booth, .vestibule .spot-booth, .vestibule .plq-thumb, .v-howto { display: none; }
+:is(.vestibule,.atrium-scene) .spot-l { opacity: 0; background: #090705cf; border: 0; box-shadow: none; padding: .2rem .4rem; }
+:is(.vestibule,.atrium-scene) .spot:focus-visible .spot-l { opacity: 1; }
+@media (hover: hover) { :is(.vestibule,.atrium-scene) .spot:hover .spot-l { opacity: 1; } }
+.vestibule .spot-door::before { border-radius: 0; }
+.vestibule:not(.cleared) .spot-door .spot-l { display: none; }
+.vestibule .v-mount { left: .65rem; right: auto; top: auto; bottom: calc(var(--foot, 2.6rem) + .5rem); width: min(360px, 30vw); max-height: min(49vh, 360px); background: #09100de8; border: 1px solid #547060; border-radius: 3px; align-items: stretch; }
+.v-toolbar { flex: 0 0 auto; display: flex; justify-content: space-between; gap: .4rem; padding: .15rem .35rem; background: #121b15; }
+.v-toolbar button { font: .9rem var(--crt); color: var(--g); background: transparent; padding: .3rem; border: 0; cursor: pointer; }
+.v-toolbar button:focus-visible { outline: 1px solid var(--g); }
+.vestibule .v-console { display: block; overflow: auto; min-height: 0; scrollbar-width: thin; padding: .35rem; }
+.vestibule.console-collapsed .v-console { display: none; }
+.vestibule .v-screen { border: 0; border-radius: 0; padding: .25rem .4rem; box-shadow: none; background: transparent; }
+.vestibule .term-head { margin: 0 0 .25rem; font-size: .73rem; }
+.vestibule .v-talk { gap: .4rem; }
+.vestibule .buck { width: 48px; }
+.vestibule .v-line { font: .82rem/1.35 var(--mono); min-height: 0; margin: .15rem 0; }
+.vestibule .v-who { display: none; }
+.vestibule .v-guardline { display: block; font-size: .76rem; margin-top: .35rem; }
+.vestibule .v-name input { font-size: 16px; }
+.vestibule .v-name button, .vestibule .v-races button { font-size: .86rem; padding: .3rem .45rem; }
+.vestibule .v-races { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-height: 8rem; overflow: auto; gap: .25rem; }
+.vestibule .v-printer { display: none; }
+.vestibule .v-paper { width: 100%; margin-top: .35rem; }
+.vestibule .v-actions { justify-content: flex-start; gap: .25rem; margin-top: .35rem; }
+.vestibule .v-actions button, .vestibule .v-actions a { font-size: .85rem; padding: .3rem .4rem; border: 1px solid #547060; }
+.vestibule .v-skips { left: auto; right: .5rem; bottom: calc(var(--foot, 2.6rem) + .5rem); }
+.vestibule .v-skip { font-size: .85rem; background: #090705bb; border: 0; }
+.atrium-directory { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  .vestibule .v-mount { left: .5rem; right: .5rem; width: auto; bottom: calc(var(--foot, 2.6rem) + 1.8rem); max-height: min(36vh, max(9rem, calc((var(--vh) - 100vw * 480 / 854) / 2 - var(--foot, 2.6rem) - 2rem))); }
+  .vestibule .v-skips { bottom: var(--foot, 2.6rem); }
+  .vestibule .v-console { padding: .2rem .35rem; }
+  .vestibule .v-races { max-height: 7rem; }
+  .atrium-directory { position: absolute; z-index: 4; left: .5rem; right: .5rem; bottom: calc(var(--foot, 2.6rem) + .5rem); display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .2rem .5rem; max-height: min(23vh, calc((var(--vh) - 100vw * 480 / 854) / 2 - var(--foot, 2.6rem) - .5rem)); overflow: auto; }
+  .atrium-directory a { font: .92rem var(--crt); color: #e6c58e; text-decoration: none; padding: .25rem; border-bottom: 1px solid #574c39; }
+}
+@media print {
+ .vestibule .v-mount, .vestibule .v-console { position: static; display: block !important; max-height: none; width: 100%; overflow: visible; }
+ .vestibule .v-paper { width: 100%; overflow: visible; }
+}
+
+.stable-cinema video.current.from-poster { animation: cinema-fade-in .38s linear both; }
+@keyframes cinema-fade-in { from { opacity: 0; } to { opacity: 1; } }

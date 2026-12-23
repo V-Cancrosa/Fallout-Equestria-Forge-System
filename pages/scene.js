@@ -27,6 +27,7 @@
   var current = null, pinOrigin = null, lastRoom = null;
   var loc = document.querySelector(".hud-loc"), back = document.querySelector("[data-back]"), backT = back.querySelector(".hud-back-t");
   var cinematicBusy = false;
+  ["vestibule-arrival.webp", "atrium-arrival.webp"].forEach(function (file) { var im = new Image(); im.src = "img/sceny/intro/" + file; });
   var dived = false;   // przejście „w głąb” obrazu już zagrane, scena tylko się podmienia
 
   function label() {
@@ -57,7 +58,10 @@
 
     if (prev && dived) {
       dived = false;
+      var held = window.StableIntro && window.StableIntro.isHolding();
+      if (held) { prev.classList.add("cinema-arrival"); next.classList.add("cinema-arrival"); }
       prev.classList.remove("on", "diving"); next.classList.add("on");
+      if (held) { void next.offsetWidth; window.StableIntro.release(); requestAnimationFrame(function () { prev.classList.remove("cinema-arrival"); next.classList.remove("cinema-arrival"); }); }
       prev.querySelectorAll(".pic").forEach(function (p) { p.style.transformOrigin = ""; });
     } else if (prev && !still) {
       var toRoom = prev.id === "atrium" && id !== "gate" && id !== "terminal";
@@ -81,7 +85,7 @@
     if (next.classList.contains("pic-scene")) aim(next);
     if (id === "korytarz") corridor.start(); else corridor.stop();
     var focusEl = next.querySelector(id === "gate" ? ".door" : id === "terminal" ? ".v-screen" : id === "atrium" ? ".spot" : "h1, h2, .c-nav button");
-    if (focusEl && prev) { focusEl.setAttribute("tabindex", focusEl.getAttribute("tabindex") || "-1"); try { focusEl.focus({ preventScroll: true }); } catch (e) {} }
+    if (focusEl && prev && !(held && id === "atrium")) { focusEl.setAttribute("tabindex", focusEl.getAttribute("tabindex") || "-1"); try { focusEl.focus({ preventScroll: true }); } catch (e) {} }
   }
 
   window.addEventListener("hashchange", function () { show(idFromHash()); });
@@ -110,14 +114,15 @@
   function dive(spot, href) {
     var sc = spot.closest(".scene"), p = sc.querySelector(".pic");
     if (cinematicBusy) return;
+    if (sc.id === "terminal" && href === "#atrium" && !sc.classList.contains("cleared")) { sc.querySelector("[data-to-screen]").click(); return; }
     if (still || dived) { location.hash = href; return; }
     var clips = sc.id === "gate" && href === "#terminal" ? ["gate", "tunnel", "vestibule"] : sc.id === "terminal" && href === "#atrium" ? ["atrium"] : null;
     if (clips && window.StableIntro) {
       var startHash = location.hash;
       cinematicBusy = true;
-      window.StableIntro.play(clips).then(function (result) {
+      window.StableIntro.play(clips, { hold: true }).then(function (result) {
         cinematicBusy = false;
-        if (result === "cancelled" || location.hash !== startHash) return;
+        if (result === "cancelled" || location.hash !== startHash) { window.StableIntro.release(); return; }
         dived = true; location.hash = href;
       });
       return;
@@ -135,6 +140,15 @@
   // Wydruk mieszkańca i wejście przez wewnętrzne wrota uruchamiają tę samą animację.
   document.querySelectorAll("#terminal .v-go").forEach(function (a) {
     a.addEventListener("click", function (e) { e.preventDefault(); if (!dived) dive(scenes.terminal.querySelector(".spot-door"), a.getAttribute("href")); });
+  });
+  // W pionie małe punkty są dodatkowo dostępne jako kompaktowa lista.
+  var directory = scenes.atrium.querySelector(".atrium-directory");
+  var namesPL = { biuro:"Biuro Nadzorcy", korytarz:"Korytarz", galeria:"Galeria Założycieli", warsztat:"Warsztat", archiwum:"Archiwum", lacznosc:"Łączność", reaktor:"Reaktor", terminal:"Przedsionek" };
+  if (directory) scenes.atrium.querySelectorAll("a.room-pin").forEach(function (spot) {
+    var a = document.createElement("a"); a.href = spot.getAttribute("href");
+    ["en", "pl"].forEach(function (l) { var t = document.createElement("span"); t.dataset.l = l; t.textContent = l === "en" ? spot.querySelector("b").textContent : namesPL[a.hash.slice(1)]; a.appendChild(t); });
+    a.addEventListener("click", function(e) { e.preventDefault(); dive(spot, a.getAttribute("href")); });
+    directory.appendChild(a);
   });
   // pukanie: terminal przy wrotach otwiera te same wrota
   var gate = scenes.gate, door = gate.querySelector(".door");
