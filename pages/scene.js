@@ -156,7 +156,7 @@
 
   // Esc: z pomieszczenia do atrium
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") return;
+    if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("#biuro dialog[open]")) return;
     if (corridor.closeupOpen()) { corridor.closeup(false); return; }
     if (current && current.classList.contains("room")) location.hash = "#atrium";
   });
@@ -164,6 +164,7 @@
   // ---------- pokoje: rama w perspektywie ----------
   var NS = "http://www.w3.org/2000/svg";
   function drawRoom(room) {
+    if (room.id === "biuro") return; // illustrated office has its own responsive layout
     var W = innerWidth, H = room.clientHeight || innerHeight, narrow = W < 700;
     var l = Math.round(W * (narrow ? 0.035 : 0.11)), r = l;
     var t = Math.round(Math.max(52, H * (narrow ? 0.075 : 0.1)));

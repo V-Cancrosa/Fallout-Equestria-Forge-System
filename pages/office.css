@@ -1,0 +1,85 @@
+/* Overmare Office: one painted room, independent poster and object layers.
+   Coordinates refer to the full 16:9 office art, never a cropped viewport. */
+#biuro.office-scene { background: #090705; color: #f0dfc1; }
+body[data-scene="biuro"] .crt { display: none; }
+#biuro .office-view {
+  position: absolute; inset: 3rem 0 calc(var(--foot, 2.6rem) + .25rem);
+  display: grid; place-items: center; overflow: hidden;
+}
+#biuro .office-canvas {
+  position: relative; width: min(100%, calc((var(--vh) - 3.25rem - var(--foot, 2.6rem)) * 16 / 9));
+  container-type: inline-size;
+}
+#biuro .office-room-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; user-select: none; pointer-events: none; }
+#biuro .office-wall { position: absolute; left: 23.2%; right: 21.7%; top: 19%; }
+#biuro .office-wall h3 {
+  margin: 0 0 .45cqw; text-align: center; font: 400 clamp(.65rem, 1.15cqw, 1.15rem)/1.2 "Ministerstwo Deco", var(--crt);
+  letter-spacing: .12em; text-transform: uppercase; color: #e7c68a; text-shadow: 0 2px 3px #000;
+}
+#biuro .office-modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75cqw; }
+#biuro .office-module {
+  position: relative; display: block; min-width: 0; aspect-ratio: 16 / 9;
+  border: 1px solid #9a7043; border-radius: 2px; background: #120e0b; overflow: hidden;
+  color: #f0dfc1; text-decoration: none; box-shadow: 0 2px 5px #000d, inset 0 0 0 2px #302013;
+  transition: box-shadow .18s, border-color .18s, filter .18s;
+}
+#biuro .office-cover { display: block; width: 100%; height: 100%; object-fit: contain; }
+#biuro .office-icon {
+  position: absolute; right: .15cqw; bottom: .15cqw; width: 19%; height: auto;
+  border: 1px solid #a87b4b; border-radius: 2px; box-shadow: 0 1px 5px #000e;
+}
+#biuro .office-module:hover, #biuro .office-module:focus-visible {
+  border-color: #ffe0a2; box-shadow: 0 0 13px #dca35b90, 0 2px 6px #000; filter: brightness(1.13);
+}
+#biuro .office-module:focus-visible, #biuro .office-object:focus-visible { outline: 2px dashed #ffe0a2; outline-offset: 3px; }
+#biuro .office-module-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+#biuro .office-object { color: #e9cd97; border-radius: 4px; }
+#biuro .office-object .spot-l { background: #120d08e8; border-color: #a77a49; }
+#biuro .office-object .spot-l b { font-size: clamp(.65rem, 1.1cqw, 1rem); letter-spacing: .06em; }
+#biuro .office-object:focus-visible .spot-l { opacity: 1; }
+#biuro .office-detail {
+  width: min(720px, calc(100vw - 1.5rem)); max-width: none; max-height: calc(var(--vh) - 2rem);
+  padding: clamp(.8rem, 2.5vw, 1.4rem); color: #efe1c9; background: linear-gradient(155deg,#35271b,#15110d 75%);
+  border: 2px solid #9d7747; border-radius: 5px; box-shadow: 0 0 0 3px #20160d, 0 15px 70px #000e;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #9d7747 #20160d;
+}
+#biuro .office-detail::backdrop { background: #070503c9; }
+#biuro .office-close { display: flex; justify-content: flex-end; margin-bottom: .65rem; }
+#biuro .office-close button, #biuro .office-repo {
+  display: inline-block; font: 1.15rem var(--crt); letter-spacing: .04em; color: #ffe6ad; background: #322316;
+  border: 1px solid #a77a49; padding: .35rem .7rem; border-radius: 2px; cursor: pointer; text-decoration: none;
+}
+#biuro .office-close button:hover, #biuro .office-repo:hover { background: #554023; border-color: #f2d48a; }
+#biuro .office-detail :focus-visible { outline: 2px dashed #ffe0a2; outline-offset: 3px; }
+#biuro .office-detail-cover { display: block; width: 100%; max-height: 36vh; object-fit: contain; background: #100d0b; border: 1px solid #765739; }
+#biuro .office-dossier-heading { display: flex; align-items: center; gap: .75rem; margin-top: .9rem; }
+#biuro .office-dossier-heading img { flex: 0 0 56px; width: 56px; height: 56px; border: 1px solid #a77a49; }
+#biuro .office-detail h2 { margin: 0; font: 1.65rem/1.1 var(--crt); color: #f2d48a; letter-spacing: .05em; }
+#biuro .office-kicker { font: .9rem var(--crt); color: #d3b27e; margin: .2rem 0 0; text-transform: uppercase; }
+#biuro .office-lore { font-style: italic; color: #f1cf9d; padding-left: .8rem; border-left: 2px solid #a77a49; }
+#biuro .office-detail p { overflow-wrap: anywhere; }
+#biuro .office-install { color: #d1bda0; font-size: .85rem; }
+#biuro .office-paper { padding: 1rem; color: #35281b; background: linear-gradient(155deg,#f9edce,#e7d4a9); box-shadow: 0 4px 12px #0008; }
+#biuro .office-paper h2 { color: #634021; }
+#biuro .office-paper a { color: #78411b; overflow-wrap: anywhere; }
+#biuro .office-detail .pip-screen h2 { color: var(--g); }
+/* On phones and portrait screens the picture stays intact; the same posters
+   and controls become a normal scrolling catalog, not tiny hotspots. */
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  #biuro .office-view { display: block; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  #biuro .office-canvas { width: 100%; max-width: 760px; margin: 0 auto; padding-bottom: .75rem; }
+  #biuro .office-wall { position: static; margin: .7rem .75rem; }
+  #biuro .office-wall h3 { font: 1.25rem var(--crt); margin: .5rem 0; }
+  #biuro .office-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+  #biuro .office-module { aspect-ratio: auto; padding-bottom: .35rem; }
+  #biuro .office-cover { height: auto; aspect-ratio: 16 / 9; }
+  #biuro .office-icon { width: 19%; right: .2rem; top: .2rem; bottom: auto; }
+  #biuro .office-module-name { position: static; display: block; width: auto; height: auto; clip: auto; overflow: visible; white-space: normal; font: 1.1rem/1.2 var(--crt); padding: 0 .35rem; color: #f0d7a5; }
+  #biuro .office-module-name small { color: #abcf94; font: .75rem var(--crt); display: block; }
+  #biuro .office-objects { display: grid; gap: .4rem; margin: .8rem .75rem 0; }
+  #biuro .office-object { position: static; width: 100%; min-height: 44px; height: auto; padding: .35rem .6rem; border: 1px solid #765739; background: #241a12; }
+  #biuro .office-object::before { display: none; }
+  #biuro .office-object .spot-l { position: static; display: block; opacity: 1; scale: 1; translate: none; background: none; border: 0; box-shadow: none; padding: 0; white-space: normal; }
+  #biuro .office-object .spot-l b { font: 1.1rem var(--crt); }
+}
+@media (prefers-reduced-motion: reduce) { #biuro .office-module { transition: none; } }
