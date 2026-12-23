@@ -931,3 +931,29 @@ html[data-lang="pl"] .plq-mini b { font-family: var(--crt); font-size: 1.3cqw; }
 @media (max-width: 760px) { .v-skips { top: auto; right: .5rem; left: .5rem; bottom: calc(var(--foot, 3.4rem) + 2rem); justify-content: center; } }
 .vestibule .mist { z-index: 6; }
 .plq-modal[hidden] { display: none; }
+
+/* Stable-Tec: kompletna ilustracja bramy, bez nakładanych etykiet na dotykowych ekranach. */
+.gate-scene .pic-wrap { inset: 0 0 var(--foot, 2.6rem); display: grid; place-items: center; overflow: hidden; }
+.gate-scene .pic { position: relative; left: auto; top: auto; width: min(100%, calc((var(--vh) - var(--foot, 2.6rem)) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; }
+.gate-art, .gate-art img { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.gate-scene .door { --x: 41; --y: 21; --w: 27; --h: 50; --r: 50%; }
+.gate-scene .spot-small { --x: 87; --y: 45; --w: 10; --h: 26; }
+.gate-scene .spot-l { opacity: 0; border: 0; background: transparent; box-shadow: none; text-shadow: 0 1px 5px #000; }
+.gate-scene .spot:focus-visible .spot-l { opacity: 1; }
+@media (hover: hover) { .gate-scene .spot:hover .spot-l { opacity: 1; } }
+.gate-scene .gate-hint { display: none; }
+.gate-scene .gate-skip { border: 0; background: transparent; color: #f2d48a; text-shadow: 0 1px 5px #000; padding: .25rem .4rem; }
+.gate-scene .gate-skip:hover, .gate-scene .gate-skip:focus-visible { background: #17110b99; color: #fff3d4; }
+@media (max-aspect-ratio: 1/1) {
+  .gate-scene .pic { width: min(100%, calc((var(--vh) - var(--foot, 2.6rem)) * 9 / 16)); aspect-ratio: 9 / 16; }
+  .gate-scene .door { --x: 15; --y: 36; --w: 57; --h: 29; }
+  .gate-scene .spot-small { --x: 74; --y: 53; --w: 14; --h: 15; }
+}
+/* Filmy poziome pozostają w całości widoczne na dowolnym ekranie. */
+.stable-cinema { position: fixed; inset: 0; margin: 0; padding: 0; width: 100vw; height: var(--vh); max-width: none; max-height: none; border: 0; overflow: hidden; color: #f2d48a; background: #090705; }
+.stable-cinema::backdrop { background: #090705; }
+.stable-cinema video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: none; }
+.stable-cinema video.current { opacity: 1; }
+.cinema-controls { position: absolute; bottom: max(.6rem, env(safe-area-inset-bottom)); left: max(.6rem, env(safe-area-inset-left)); right: max(.6rem, env(safe-area-inset-right)); display: flex; justify-content: space-between; gap: .75rem; }
+.cinema-controls button { border: 0; border-radius: 0; background: #090705aa; color: #f2d48a; font: 1rem var(--crt); padding: .55rem .65rem; cursor: pointer; }
+.cinema-controls button:focus-visible { outline: 1px dashed #f2d48a; outline-offset: 2px; }
