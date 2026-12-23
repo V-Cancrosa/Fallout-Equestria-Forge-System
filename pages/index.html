@@ -49,11 +49,11 @@
 <!-- ======================= 1. PRZED WROTAMI ======================= -->
 <section class="scene pic-scene gate-scene" id="gate" data-name-en="Before the door" data-name-pl="Przed Wrotami" aria-labelledby="gate-title">
   <div class="pic-wrap"><div class="pic" style="--fx:.7;--fy:.5">
-    <img src="img/sceny/wrota.webp" alt="" width="1344" height="756" decoding="async" fetchpriority="high">
-    <a class="spot door" href="#terminal" style="--x:57.5;--y:24;--w:29.5;--h:56;--r:50%" aria-label="Knock on the door / Zapukaj do wrót">
+    <picture class="gate-art"><source media="(max-aspect-ratio: 1/1)" srcset="img/sceny/intro/gate-portrait.webp"><img src="img/sceny/intro/gate-landscape.webp" alt="" width="1344" height="756" decoding="async" fetchpriority="high"></picture>
+    <a class="spot door" href="#terminal" aria-label="Knock on the door / Zapukaj do wrót">
       <span class="spot-l"><b>Knock on the door</b><small><span data-l="pl">zapukaj do wrót</span></small></span>
     </a>
-    <a class="spot spot-small" href="#terminal" data-knock style="--x:86;--y:51;--w:8.5;--h:16" aria-label="Door terminal / Terminal przy wrotach">
+    <a class="spot spot-small" href="#terminal" data-knock aria-label="Door terminal / Terminal przy wrotach">
       <span class="spot-l"><b>Stable-Tec</b><small><span data-l="en">door terminal</span><span data-l="pl">terminal przy wrotach</span></small></span>
     </a>
   </div></div>
@@ -524,6 +524,7 @@
   <a href="#archiwum"><span data-l="en">Rights &amp; thanks</span><span data-l="pl">Prawa i podziękowania</span> ▸</a>
 </footer>
 
+<script src="intro.js"></script>
 <script src="scene.js"></script>
 <script src="vestibule.js"></script>
 <script src="reactor.js"></script>

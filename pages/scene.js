@@ -26,6 +26,7 @@
   var up = { terminal: "gate", atrium: "terminal" };
   var current = null, pinOrigin = null, lastRoom = null;
   var loc = document.querySelector(".hud-loc"), back = document.querySelector("[data-back]"), backT = back.querySelector(".hud-back-t");
+  var cinematicBusy = false;
   var dived = false;   // przejście „w głąb” obrazu już zagrane, scena tylko się podmienia
 
   function label() {
@@ -108,7 +109,19 @@
 
   function dive(spot, href) {
     var sc = spot.closest(".scene"), p = sc.querySelector(".pic");
+    if (cinematicBusy) return;
     if (still || dived) { location.hash = href; return; }
+    var clips = sc.id === "gate" && href === "#terminal" ? ["gate", "tunnel", "vestibule"] : sc.id === "terminal" && href === "#atrium" ? ["atrium"] : null;
+    if (clips && window.StableIntro) {
+      var startHash = location.hash;
+      cinematicBusy = true;
+      window.StableIntro.play(clips).then(function (result) {
+        cinematicBusy = false;
+        if (result === "cancelled" || location.hash !== startHash) return;
+        dived = true; location.hash = href;
+      });
+      return;
+    }
     var r = spot.getBoundingClientRect(), pr = p.getBoundingClientRect();
     p.style.transformOrigin = (r.left + r.width / 2 - pr.left) + "px " + (r.top + r.height / 2 - pr.top) + "px";
     pinOrigin = (r.left + r.width / 2) + "px " + (r.top + r.height / 2) + "px";
@@ -118,6 +131,10 @@
   }
   document.querySelectorAll(".pic-scene a.spot").forEach(function (a) {
     a.addEventListener("click", function (e) { e.preventDefault(); if (!dived) dive(a, a.getAttribute("href")); });
+  });
+  // Wydruk mieszkańca i wejście przez wewnętrzne wrota uruchamiają tę samą animację.
+  document.querySelectorAll("#terminal .v-go").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); if (!dived) dive(scenes.terminal.querySelector(".spot-door"), a.getAttribute("href")); });
   });
   // pukanie: terminal przy wrotach otwiera te same wrota
   var gate = scenes.gate, door = gate.querySelector(".door");

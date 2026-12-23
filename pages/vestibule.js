@@ -11,7 +11,7 @@
   var input = sec.querySelector(".v-input"), bar = sec.querySelector(".v-bar"), paper = sec.querySelector(".v-paper");
   var printout = sec.querySelector("#printout"), actions = sec.querySelector(".v-actions"), plaque = sec.querySelector(".v-plaque");
   var KEY = "foe-resident";
-  var races = null, state = {}, timers = [], typing = 0;
+  var races = null, state = {}, timers = [], typing = 0, deconRun = 0;
 
   var L = function () { return root.dataset.lang === "pl" ? "pl" : "en"; };
   var TXT = {
@@ -89,7 +89,7 @@
   }
 
   function reset() {
-    clear(); input.innerHTML = ""; bar.hidden = true; paper.hidden = true; actions.hidden = true;
+    deconRun++; clear(); input.innerHTML = ""; bar.hidden = true; paper.hidden = true; actions.hidden = true;
     sec.classList.remove("deconning", "printing");
   }
 
@@ -121,11 +121,15 @@
     say(buckSay, tr("decon"));
     sec.classList.add("deconning"); bar.hidden = false;
     bar.firstElementChild.style.animation = "none"; void bar.offsetWidth; bar.firstElementChild.style.animation = "";
-    later(function () {
+    var run = ++deconRun;
+    function complete() {
+      if (run !== deconRun || body.dataset.scene !== "terminal") return;
       sec.classList.remove("deconning"); bar.hidden = true;
       try { localStorage.setItem(KEY, JSON.stringify({ name: state.name, race: state.race, no: serial(state.name), date: new Date().toISOString().slice(0, 10) })); } catch (e) {}
       print();
-    }, 3200);
+    }
+    if (!still && window.StableIntro) window.StableIntro.play(["decon"]).then(function (result) { if (result !== "cancelled") complete(); });
+    else later(complete, 3200);
   }
 
   function serial(n) { var h = 7; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 100000; return "ST-" + String(h).padStart(5, "0"); }
@@ -224,7 +228,7 @@
   var on = false;
   new MutationObserver(function () {
     var now = body.dataset.scene === "terminal";
-    if (now && !on) start(); else if (!now && on) { clear(); plaqueClose(); }
+    if (now && !on) start(); else if (!now && on) { deconRun++; clear(); plaqueClose(); }
     on = now;
   }).observe(body, { attributes: true, attributeFilter: ["data-scene"] });
   new MutationObserver(function () { if (on) start(); }).observe(root, { attributes: true, attributeFilter: ["data-lang"] });
