@@ -10,6 +10,11 @@
   var buckSay = sec.querySelector("#buck-say"), guardSay = sec.querySelector("#guard-say");
   var input = sec.querySelector(".v-input"), bar = sec.querySelector(".v-bar"), paper = sec.querySelector(".v-paper");
   var printout = sec.querySelector("#printout"), actions = sec.querySelector(".v-actions"), plaque = sec.querySelector(".v-plaque");
+  var art = sec.querySelector(".pic > img"), cleanArt = new Image();
+  cleanArt.src = "img/sceny/intro/vestibule-clean.webp";
+  var consoleToggle = sec.querySelector("[data-console-toggle]");
+  function collapse(value) { sec.classList.toggle("console-collapsed", value); consoleToggle.setAttribute("aria-expanded", String(!value)); consoleToggle.querySelector("span").textContent = value ? "▴" : "▾"; }
+  consoleToggle.addEventListener("click", function () { collapse(!sec.classList.contains("console-collapsed")); });
   var KEY = "foe-resident";
   var races = null, state = {}, timers = [], typing = 0, deconRun = 0;
 
@@ -90,15 +95,17 @@
 
   function reset() {
     deconRun++; clear(); input.innerHTML = ""; bar.hidden = true; paper.hidden = true; actions.hidden = true;
-    sec.classList.remove("deconning", "printing");
+    sec.classList.remove("deconning", "printing", "cleared");
+    art.src = "img/sceny/intro/vestibule-arrival.webp";
+    actions.querySelector("[data-act=paper]").setAttribute("aria-expanded", "false");
   }
 
   function askName() {
-    reset();
+    reset(); collapse(false);
     say(buckSay, tr("hello"), function () {
       input.innerHTML = '<form class="v-name"><input type="text" maxlength="40" autocomplete="nickname" required placeholder="' + esc(tr("name_ph")) + '"><button type="submit">' + esc(tr("ok")) + "</button></form>";
       var f = input.querySelector("form"), i = f.querySelector("input");
-      i.focus({ preventScroll: true });
+      // Nie wysuwaj klawiatury automatycznie po filmie.
       f.addEventListener("submit", function (e) { e.preventDefault(); var v = i.value.trim(); if (!v) return; state.name = v; askRace(); });
     });
     guard(tr("g_hello"));
@@ -123,12 +130,13 @@
     bar.firstElementChild.style.animation = "none"; void bar.offsetWidth; bar.firstElementChild.style.animation = "";
     var run = ++deconRun;
     function complete() {
-      if (run !== deconRun || body.dataset.scene !== "terminal") return;
+      if (run !== deconRun || body.dataset.scene !== "terminal") { if (window.StableIntro) window.StableIntro.release(); return; }
       sec.classList.remove("deconning"); bar.hidden = true;
       try { localStorage.setItem(KEY, JSON.stringify({ name: state.name, race: state.race, no: serial(state.name), date: new Date().toISOString().slice(0, 10) })); } catch (e) {}
       print();
+      if (window.StableIntro) window.StableIntro.release();
     }
-    if (!still && window.StableIntro) window.StableIntro.play(["decon"]).then(function (result) { if (result !== "cancelled") complete(); });
+    if (!still && window.StableIntro) window.StableIntro.play(["decon"], { hold: true }).then(function (result) { if (result !== "cancelled") complete(); });
     else later(complete, 3200);
   }
 
@@ -158,8 +166,8 @@
       "<dt>" + tr("race") + "</dt><dd>" + esc(r ? r.label : "—") + "</dd><dt>" + tr("date") + "</dt><dd>" + esc(s.date || "") + "</dd></dl>" +
       (r ? "<p>" + esc(r.desc) + "</p>" + (r.notes.length ? "<h4>" + tr("notes") + "</h4><ul>" + r.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" : "") : "") +
       '<p class="p-stamp">' + tr("stamp") + "</p><footer>" + tr("foot") + "</footer>";
-    paper.hidden = false; sec.classList.add("printing");
-    later(function () { actions.hidden = false; }, 1600);
+    art.src = cleanArt.src; sec.classList.add("cleared");
+    paper.hidden = true; actions.hidden = false;
   }
 
   function text() {
@@ -182,7 +190,8 @@
   actions.addEventListener("click", function (e) {
     var b = e.target.closest("[data-act]"); if (!b) return;
     var act = b.dataset.act, t = text(), s = saved() || {};
-    if (act === "txt") {
+    if (act === "paper") { paper.hidden = !paper.hidden; b.setAttribute("aria-expanded", String(!paper.hidden)); if (!paper.hidden) paper.scrollIntoView({block:"nearest"}); }
+    else if (act === "txt") {
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" }));
       a.download = "stable-tec-" + (s.no || "papers") + ".txt"; document.body.appendChild(a); a.click(); a.remove();
@@ -190,7 +199,7 @@
     } else if (act === "share") {
       if (navigator.share) navigator.share({ title: tr("card"), text: t }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { guard(tr("shared")); });
-    } else if (act === "print") window.print();
+    } else if (act === "print") { var wasHidden = paper.hidden; paper.hidden = false; window.print(); paper.hidden = wasHidden; }
   });
 
   // tabliczka na prawej ścianie: miniatura w perspektywie, po kliknięciu przybliżona w okienku
@@ -203,15 +212,17 @@
   // kiosk przed wrotami prowadzi wzrok do ekranu nad wrotami; budka ochrony odpowiada zaczepiona
   var screen = sec.querySelector(".v-screen");
   sec.querySelectorAll("[data-to-screen]").forEach(function (b) { b.addEventListener("click", function () {
+    collapse(false);
     screen.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "nearest", inline: "center" });
     screen.classList.remove("ping"); void screen.offsetWidth; screen.classList.add("ping");
-    var f = input.querySelector("input, button"); if (f) f.focus({ preventScroll: true });
+    var f = input.querySelector("input, button"); if (f && f.tagName !== "INPUT") f.focus({ preventScroll: true });
   }); });
   var pokes = 0;
   sec.querySelectorAll("[data-guard-poke]").forEach(function (b) { b.addEventListener("click", function () { guard(TXT[L()].poke[pokes++ % TXT[L()].poke.length]); }); });
 
   function start() {
     var s = saved();
+    collapse(false);
     plaque.querySelector("[data-tear]").title = tr("tear");
     loadRaces().catch(function () {});
     if (!s || !s.name) { askName(); return; }

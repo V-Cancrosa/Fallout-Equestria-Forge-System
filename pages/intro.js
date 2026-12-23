@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var clips = { gate: "01-gate", tunnel: "02-tunnel", vestibule: "03-vestibule", decon: "04-decon", atrium: "05-atrium" };
-  var active = null, muted = true;
+  var active = null, held = null, muted = true;
   var dialog = document.createElement("dialog");
   dialog.className = "stable-cinema";
   dialog.setAttribute("aria-label", "Stable-Tec");
@@ -26,20 +26,48 @@
   }
   function clear(v) {
     v.onended = v.onerror = v.onplaying = v.ontimeupdate = null;
-    v.pause(); v.classList.remove("current");
+    v.pause(); v.classList.remove("current", "from-poster"); v.style.filter = "";
     v.removeAttribute("src"); v.load();
   }
   function prepare(v, name) {
     clear(v);
     v.muted = muted; v.src = "img/sceny/intro/" + clips[name] + ".mp4"; v.load();
   }
+  // Spadki napięcia poprzedzają jedno dłuższe wygaszenie na styku ujęć.
+  var dips = { gate: [[4.7, 5.0, .66]], tunnel: [[1.05, 1.35, .63], [2.65, 2.98, .5], [4.55, 5.05, .09]], vestibule: [[0, .40, .09]] };
+  function light(name, t) {
+    var intervals = dips[name] || [];
+    for (var i = 0; i < intervals.length; i++) {
+      var d = intervals[i];
+      if (t >= d[0] && t <= d[1]) {
+        var f = (t-d[0])/(d[1]-d[0]);
+        if (name === "vestibule" && i === 0) return d[2] + (1-d[2])*f;
+        if (name === "tunnel" && i === 2) return 1-(1-d[2])*Math.min(1,f*2.5);
+        return 1-(1-d[2])*Math.sin(Math.PI*f);
+      }
+    }
+    return 1;
+  }
+  function tick(state) {
+    if (active !== state) return;
+    var v = videos[state.index % 2];
+    v.style.filter = "brightness(" + light(state.names[state.index], v.currentTime || 0) + ")";
+    state.raf = requestAnimationFrame(function () { tick(state); });
+  }
+  function release(restore) {
+    var state = held; held = null;
+    videos.forEach(clear); if (dialog.open) dialog.close();
+    dialog.style.backgroundImage = "";
+    if (restore && state && state.focus && state.focus.isConnected) state.focus.focus({ preventScroll: true });
+  }
   function finish(result) {
     var state = active;
     if (!state) return;
     active = null;
-    clearTimeout(state.timer); videos.forEach(clear);
-    dialog.close();
-    if (state.focus && state.focus.isConnected) state.focus.focus({ preventScroll: true });
+    clearTimeout(state.timer); cancelAnimationFrame(state.raf);
+    held = state;
+    if (result !== "completed" || !state.hold) release(true);
+    else controls.hidden = true;
     state.resolve(result);
   }
   function watchdog(state, index) {
@@ -65,6 +93,8 @@
     v.onplaying = function () {
       if (shown || active !== state || state.index !== index) return;
       shown = true;
+      v.style.filter = "brightness(" + light(state.names[index], v.currentTime || 0) + ")";
+      if (index === 0 && (state.names[index] === "decon" || state.names[index] === "atrium")) v.classList.add("from-poster");
       v.classList.add("current"); clear(old);
       if (index + 1 < state.names.length) prepare(old, state.names[index + 1]);
     };
@@ -85,15 +115,20 @@
   dialog.addEventListener("cancel", function (e) { e.preventDefault(); finish("skipped"); });
   window.addEventListener("hashchange", function () { finish("cancelled"); });
   window.StableIntro = {
-    play: function (names) {
-      if (active) return Promise.resolve("cancelled");
+    release: function () { if (held) release(false); },
+    isHolding: function () { return !!held; },
+    play: function (names, options) {
+      if (active || held) return Promise.resolve("cancelled");
       if (!dialog.showModal || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return Promise.resolve("skipped");
       names = names.filter(function (name) { return Object.prototype.hasOwnProperty.call(clips, name); });
       if (!names.length) return Promise.resolve("skipped");
       return new Promise(function (resolve) {
-        active = { names: names, index: 0, focus: document.activeElement, resolve: resolve, timer: null };
+        active = { names: names, index: 0, focus: document.activeElement, resolve: resolve, timer: null, hold: !!(options && options.hold) };
+        controls.hidden = false;
+        var poster = names[0] === "gate" ? "gate-landscape.webp" : names[0] === "atrium" ? "vestibule-clean.webp" : "vestibule-arrival.webp";
+        dialog.style.backgroundImage = "url(img/sceny/intro/" + poster + ")";
         labels(); dialog.showModal(); skip.focus({ preventScroll: true });
-        start(active, 0);
+        start(active, 0); tick(active);
       });
     }
   };
