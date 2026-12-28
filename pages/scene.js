@@ -116,7 +116,7 @@
     if (cinematicBusy) return;
     if (sc.id === "terminal" && href === "#atrium" && !sc.classList.contains("cleared")) { sc.querySelector("[data-to-screen]").click(); return; }
     if (still || dived) { location.hash = href; return; }
-    var clips = sc.id === "gate" && href === "#terminal" ? ["gate", "tunnel", "vestibule"] : sc.id === "terminal" && href === "#atrium" ? ["atrium"] : null;
+    var clips = sc.id === "gate" && href === "#terminal" ? ["gate", "vestibule"] : sc.id === "terminal" && href === "#atrium" ? ["atrium"] : null;
     if (clips && window.StableIntro) {
       var startHash = location.hash;
       cinematicBusy = true;
