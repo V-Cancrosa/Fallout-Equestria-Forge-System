@@ -8,7 +8,7 @@
  *   - Fixer znosi odstawienie, Mint-als zaostrzają je po każdym użyciu w uzależnieniu,
  *   - Dash + alkohol („krew ghula”): rzut END ½ albo zawał.
  */
-import { rules, tempMod } from "./edition.mjs";
+import { rules, attrRollMod, attrRollNotes } from "./edition.mjs";
 import { tint } from "./dice3d.mjs";
 import { rollTest } from "./rolls.mjs";
 import { activeChems, addictionsOf, worldTime } from "./body.mjs";
@@ -67,14 +67,14 @@ async function addictionCheck(actor, chem, group, penalty) {
   const sys = actor.system;
   const notes = [t("addiction chance −{n}", { n: penalty })];
   const endB = addictionBonus(actor, "end");
-  const endMsg = await rollTest(actor, { label: t("Addiction ({group}): END", { group }), baseTn: sys.attributes.end.tn, step: "1", mod: endB - penalty + tempMod(actor, "end"), notes: [...notes, ...(endB ? [t("features +{n}", { n: endB })] : [])] });
+  const endMsg = await rollTest(actor, { label: t("Addiction ({group}): END", { group }), baseTn: sys.attributes.end.tn, step: "1", mod: endB - penalty + attrRollMod(actor, "end"), notes: [...notes, ...attrRollNotes(actor, "end"), ...(endB ? [t("features +{n}", { n: endB })] : [])] });
   const res = m => m?.getFlag?.(F, "test")?.result ?? m?.flags?.[F]?.test?.result ?? "fail";
   const endOk = ["success", "crit-success"].includes(res(endMsg));
   if (endOk) return { addicted: false, line: t("{group}: END passed — no addiction", { group }) };
   const personality = actor.items.some(i => i.type === "feature" && i.system?.active !== false && /addictive personality/i.test(i.name));
   if (personality) return { addicted: true, line: t("{group}: END failed, INT is forfeit (Addictive Personality) — ADDICTED", { group }) };
   const intB = addictionBonus(actor, "int");
-  const intMsg = await rollTest(actor, { attr: "int", label: t("Addiction ({group}): INT", { group }), baseTn: sys.attributes.int.tn, step: "1", mod: intB - penalty + tempMod(actor, "int"), notes: [...notes, ...(intB ? [t("features +{n}", { n: intB })] : [])] });
+  const intMsg = await rollTest(actor, { attr: "int", label: t("Addiction ({group}): INT", { group }), baseTn: sys.attributes.int.tn, step: "1", mod: intB - penalty + attrRollMod(actor, "int"), notes: [...notes, ...attrRollNotes(actor, "int"), ...(intB ? [t("features +{n}", { n: intB })] : [])] });
   const intOk = ["success", "crit-success"].includes(res(intMsg));
   return intOk ? { addicted: false, line: t("{group}: END failed, INT passed — no addiction", { group }) } : { addicted: true, line: t("{group}: both rolls failed — ADDICTED", { group }) };
 }
@@ -160,7 +160,7 @@ export async function useChem(actor, item) {
   const groupsNow = new Set(chems.flatMap(c => c.groups ?? []));
   if (groupsNow.has("Dash") && groupsNow.has("Alcohol") && (chem.groups.includes("Dash") || chem.groups.includes("Alcohol"))) {
     lines.push(t("Dash + alcohol (“ghoul blood”): END ½ roll — failure is a heart attack without immediate help"));
-    await rollTest(actor, { label: t("Ghoul blood: heart attack (END)"), baseTn: sys.attributes.end.tn, step: "1/2", mod: tempMod(actor, "end"), notes: [t("Dash + alcohol")] });
+    await rollTest(actor, { label: t("Ghoul blood: heart attack (END)"), baseTn: sys.attributes.end.tn, step: "1/2", mod: attrRollMod(actor, "end"), notes: [t("Dash + alcohol"), ...attrRollNotes(actor, "end")] });
   }
 
   return ChatMessage.create({
@@ -237,7 +237,7 @@ export function registerChemSettings() {
   });
   game.settings.register(F, "radiationPenalties", {
     name: "Radiation sickness penalties",
-    hint: "From 200 rads, penalties to END, AGI and STR (thresholds on the character sheet). Ghouls don't have them, Rad Tolerance removes mild sickness.",
+    hint: "From 200 rads, penalties to END, AGI and STR (thresholds on the character sheet). Ghouls and alicorns get bonuses of the same size instead, Rad Tolerance removes mild sickness.",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: () => { for (const a of game.actors) a.prepareData(); for (const app of foundry.applications.instances.values()) if (app.document?.documentName === "Actor") app.render(); }
   });

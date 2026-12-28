@@ -27,8 +27,15 @@ export const is123 = () => rules().id === "1.23";
 /** Tekst zależny od edycji: byEdition({ "1.22": a, "1.23": b }). */
 export const byEdition = variants => variants[rules().id] ?? variants["1.22"];
 
-/** 1.23: premia z tymczasowych zmian atrybutu do rzutów liczonych wprost z progu atrybutu (bez okna rzutu). */
-export const tempMod = (actor, attr) => (rules().tempMode === "roll" ? Number(actor?.system?.attributes?.[attr]?.tempBonus) || 0 : 0);
+/**
+ * 1.23: stałe premie do rzutów atrybutu liczonych wprost z progu (bez okna rzutu): tymczasowe zmiany, premia kucyka ziemskiego
+ * za poziom i inne stałe premie z karty (data.mjs → fxRoll). W 1.22 tymczasowe zmiany są już w progu — bez zmian.
+ */
+export const attrRollMod = (actor, attr) => (rules().tempMode === "roll" ? Number(actor?.system?.attributes?.[attr]?.fxRoll) || 0 : 0);
+/** Źródła premii attrRollMod — do opisu rzutu na czacie. */
+export const attrRollNotes = (actor, attr) => (rules().tempMode === "roll" ? [...(actor?.system?.attributes?.[attr]?.fxRollSources ?? [])] : []);
+/** To samo dla umiejętności (z modyfikatorem z karty). */
+export const skillRollMod = (actor, skill) => (rules().tempMode === "roll" ? Number(actor?.system?.skills?.[skill]?.rollMod) || 0 : 0);
 
 /** Liczba kości d100 przy rzucie (osioł w 1.23). on — wymuszenie edycji (testy). */
 export function donkeyDice(ctx = {}, on = is123()) {

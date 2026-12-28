@@ -165,6 +165,7 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
         n.net = n.tempBonus;
         att.temp = n.temp;
         att.tempBonus = n.tempBonus;
+        att.tempRange = { bonus: n.bonus, penalty: n.penalty };   // do okna rzutu: sytuacyjne zmiany porównują się z nimi
         att.tempSources = list.map(x => `${x.source} ${signed(x.v)}`);
         att.tempNote = n.stackNote ? t("temporary bonuses don't stack: the strongest bonus and the strongest penalty count") : "";
         att.total = att.base;
