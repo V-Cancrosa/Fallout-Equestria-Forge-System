@@ -1,31 +1,46 @@
 /* ==========================================================================
    Fallout: Equestria Role-Playing Game — wygląd interfejsu „Pustkowia” (domyślny, body.foe-ui-w)
-   Interfejs Foundry (pasek boczny, czat, gracze, makra, sceny, kontrolki, zwykłe okna) w barwach Pustkowi:
-   ciemny grafit, rdza i kość, czcionka Foundry (Signika). Zielony ekran zostaje tylko na urządzeniach —
-   karty postaci, karty systemu na czacie (.foe-card, .foe-msg), terminale, ekran pauzy i powitanie —
-   więc PipBuck odcina się od stołu zamiast zlewać się z nim.
+   „Rdza i szablon”: rdzawa blacha z nitami, żółto-czarne pasy ostrzegawcze, nagłówki fontem Stencil Pustkowi
+   (fonty systemu „Klasyczne” — Signika). Obejmuje interfejs Foundry (pasek boczny, czat, gracze, makra, sceny,
+   kontrolki, zwykłe okna, HUD tokena), ekran pauzy, ekran powitalny i ekran przerwy.
+   Zielony ekran zostaje tylko na urządzeniach — karty postaci, karty systemu na czacie (.foe-card, .foe-msg),
+   terminale — więc PipBuck odcina się od stołu zamiast zlewać się z nim.
    Wygląd PipBucka dla całego interfejsu: styles/ui.css (body.foe-ui). Wybór: ustawienie gracza „Wygląd interfejsu Foundry”.
    Kolory przez zmienne Foundry, więc elementy, których nie przewidzieliśmy, najwyżej zostają w zwykłym wyglądzie.
    ========================================================================== */
 
 body.foe-ui-w {
-  --w-panel: rgba(28, 24, 19, .94);
-  --w-bg: #1e1a15;
-  --w-bg-hi: #2a241c;
-  --w-msg: #26211a;
-  --w-whisper: #2b2218;
-  --w-well: #15110d;
-  --w-line: #4b3e2e;
-  --w-line-soft: #352c21;
-  --w-text: #e4d8bf;
-  --w-hi: #f6ecd6;
-  --w-sub: #a8977a;
-  --w-rust: #c8692b;
-  --w-rust-hi: #e07c38;
-  --w-on-rust: #fff4e4;
-  --w-grain: repeating-linear-gradient(35deg, rgba(255, 255, 255, .012) 0 2px, transparent 2px 6px);
-  --w-hazard: repeating-linear-gradient(-45deg, var(--w-rust) 0 6px, transparent 6px 12px);
+  --w-panel: rgba(30, 25, 19, .96);
+  --w-bg: #221c15;
+  --w-bg-hi: #2e261d;
+  --w-plate: #3a2f22;
+  --w-msg: #2a231b;
+  --w-whisper: #30251a;
+  --w-well: #120e0a;
+  --w-line: #6a4f33;
+  --w-line-soft: #3d3124;
+  --w-text: #eadfc6;
+  --w-hi: #fff3dc;
+  --w-sub: #b7a17d;
+  --w-amber: #f0c070;
+  --w-rust: #d2691e;
+  --w-rust-hi: #e88a3a;
+  --w-rust-lo: #7a3a10;
+  --w-on-rust: #fff6e8;
+  --w-head: "FoE Stencil", "Signika", sans-serif;
+  --w-metal:
+    radial-gradient(ellipse 40% 30% at 15% 20%, rgba(150, 70, 20, .18), transparent 70%),
+    radial-gradient(ellipse 30% 40% at 85% 75%, rgba(120, 60, 20, .16), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .015) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #2c251c, #1f1913);
+  --w-hazard: repeating-linear-gradient(-45deg, #e0a020 0 9px, #1a140e 9px 18px);
+  --w-rivets:
+    radial-gradient(circle at 9px calc(100% - 9px), #c9b08a 0 1.5px, #5d4a33 2.5px, #2b2016 3.5px, transparent 4px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #c9b08a 0 1.5px, #5d4a33 2.5px, #2b2016 3.5px, transparent 4px);
+  --w-frame: 0 0 0 1px #0b0805, 0 0 0 4px #2e261d, 0 0 0 5px #6a4f33, 0 16px 40px rgba(0, 0, 0, .75);
 }
+/* fonty systemu „Klasyczne”: nagłówki bez szablonu */
+body.foe-ui-w[data-foe-font="classic"] { --w-head: "Signika", sans-serif; }
 
 /* ---------- zmienne Foundry: tekst, ramki, przyciski, pola, paski przewijania, kontrolki, menu ---------- */
 /* v14: wiadomości czatu i część paneli mają własny motyw (.themed.theme-light) — zmienne nadpisujemy także na nich */
@@ -39,7 +54,7 @@ body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-
   --color-text-selection: var(--w-hi);
   --color-border: var(--w-line);
   --color-border-highlight: var(--w-rust);
-  --sidebar-background: var(--w-grain), var(--w-panel);
+  --sidebar-background: var(--w-metal);
   --sidebar-separator: 1px solid var(--w-line);
   --chat-message-background: var(--w-msg);
   --button-background-color: var(--w-bg-hi);
@@ -50,11 +65,11 @@ body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-
   --button-hover-text-color: var(--w-on-rust);
   --button-focus-outline-color: var(--w-rust-hi);
   --input-background-color: var(--w-well);
-  --input-border-color: #5a4a36;
+  --input-border-color: #7a5c3b;
   --input-text-color: var(--w-hi);
   --input-placeholder-color: var(--w-sub);
   --input-focus-outline-color: var(--w-rust);
-  --scrollbar-thumb-background: #5a4a36;
+  --scrollbar-thumb-background: #7a5c3b;
   --scrollbar-thumb-border-color: var(--w-line);
   --text-color: var(--w-text);
   --hover-text-color: var(--w-on-rust);
@@ -64,7 +79,7 @@ body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-
 body.foe-ui-w :is(#interface, .ui-control) {
   --control-bg-color: var(--w-panel);
   --control-border-color: var(--w-line);
-  --control-icon-color: var(--w-text);
+  --control-icon-color: #e9d7b0;
   --control-hover-bg-color: var(--w-bg-hi);
   --control-hover-border-color: var(--w-rust);
   --control-hover-icon-color: var(--w-hi);
@@ -79,40 +94,44 @@ body.foe-ui-w :is(#interface, .ui-control) {
   --toggle-border-color: var(--w-line);
   --toggle-active-bg-color: var(--w-rust);
   --toggle-active-border-color: var(--w-rust-hi);
-  --toggle-icon-color: var(--w-text);
-  --control-box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+  --toggle-icon-color: #e9d7b0;
+  --control-box-shadow: 0 0 0 1px #0b0805, 0 3px 8px rgba(0, 0, 0, .55);
   --control-text-shadow: none;
 }
+body.foe-ui-w .ui-control.active, body.foe-ui-w .ui-control[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--w-rust-lo), 0 0 0 1px #0b0805; }
 
 /* ---------- pasek boczny ---------- */
 body.foe-ui-w #sidebar :is(.sidebar-tab, #sidebar-content), body.foe-ui-w .sidebar-popout .window-content {
   background: var(--sidebar-background);
   color: var(--w-text);
 }
-body.foe-ui-w #sidebar-tabs { border-color: var(--w-line); box-shadow: inset 0 -2px 0 var(--w-rust); }
+body.foe-ui-w #sidebar-tabs { border-color: var(--w-line); }
 body.foe-ui-w :is(#sidebar, .sidebar-popout) :is(.directory-header, .directory-footer) { border-color: var(--w-line); }
 body.foe-ui-w :is(#sidebar, .sidebar-popout) .directory-item { border-color: var(--w-line-soft); }
-body.foe-ui-w :is(#sidebar, .sidebar-popout) .directory-item:hover { background: rgba(200, 105, 43, .1); }
+body.foe-ui-w :is(#sidebar, .sidebar-popout) .directory-item:hover { background: rgba(210, 105, 30, .12); }
 body.foe-ui-w :is(#sidebar, .sidebar-popout) :is(.folder-header, .folder > header) {
-  background: var(--w-bg-hi); color: var(--w-hi); border-color: var(--w-line);
+  background: var(--w-plate); color: var(--w-hi); border-color: var(--w-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
 }
 body.foe-ui-w :is(#sidebar, .sidebar-popout) :is(.folder-header h3, h2, h4.divider),
 body.foe-ui-w #settings :is(h2, h4, .divider) {
-  font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--w-hi);
+  font-family: var(--w-head); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--w-amber);
 }
 
 /* ---------- czat (wiadomości systemu w wyglądzie postaci — .foe-msg — zostają swoje) ---------- */
 body.foe-ui-w :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message:not(.foe-msg) {
   background: var(--w-msg);
   border: 1px solid var(--w-line);
-  border-left: 3px solid #6b5338;
-  border-radius: 2px;
+  border-left: 4px solid #8a5a2a;
+  border-radius: 1px;
   color: var(--w-text);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
   text-shadow: none;
 }
-body.foe-ui-w :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message:not(.foe-msg) :is(.message-header, .message-metadata, .whisper-to, .flavor-text) { color: var(--w-sub); border-color: var(--w-line); }
-body.foe-ui-w :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message:not(.foe-msg) .message-sender { font-weight: 600; color: var(--w-hi); text-shadow: none; }
+body.foe-ui-w :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message:not(.foe-msg) :is(.message-header, .message-metadata, .whisper-to, .flavor-text) { color: var(--w-sub); border-color: var(--w-line-soft); }
+body.foe-ui-w :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message:not(.foe-msg) .message-sender {
+  font-family: var(--w-head); font-weight: 700; font-size: 1.15em; letter-spacing: .04em; color: var(--w-amber); text-shadow: 0 1px 0 #000;
+}
 body.foe-ui-w :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message:not(.foe-msg) .message-content { color: var(--w-text); }
 body.foe-ui-w :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message:not(.foe-msg) :is(.message-delete, .message-metadata a, .message-metadata button) { color: var(--w-sub); }
 body.foe-ui-w :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message.whisper:not(.foe-msg) { border-style: dashed; border-left-style: solid; background: var(--w-whisper); }
@@ -120,83 +139,185 @@ body.foe-ui-w :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .mess
 body.foe-ui-w :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message:not(.foe-msg) :is(.dice-roll .dice-total, .dice-formula, .dice-tooltip, .dice-roll .part-header) {
   background: var(--w-well); color: var(--w-hi); border-color: var(--w-line); box-shadow: none; text-shadow: none;
 }
+body.foe-ui-w :is(.chat-log, #chat-log, .chat-popout, #chat-notifications) .message:not(.foe-msg) .dice-roll .dice-total { font-family: var(--w-head); font-weight: 700; letter-spacing: .04em; }
 /* pole wiadomości (v13: textarea #chat-message, v14: edytor z paskiem „Format”) */
 body.foe-ui-w :is(#chat-message, .chat-sidebar .prosemirror .editor-content, .chat-sidebar prose-mirror .editor-content) {
   background: var(--w-well); color: var(--w-hi); caret-color: var(--w-rust-hi);
 }
-body.foe-ui-w #chat-message { border: 1px solid #5a4a36; }
+body.foe-ui-w #chat-message { border: 1px solid #7a5c3b; }
 body.foe-ui-w #chat-message::placeholder { color: var(--w-sub); }
 body.foe-ui-w #chat-message:focus { border-color: var(--w-rust); box-shadow: 0 0 0 1px var(--w-rust); }
 
 /* ---------- lista graczy, makra, sceny ---------- */
 body.foe-ui-w #players :is(#players-active, #players-inactive) {
-  background: var(--w-panel); border: 1px solid var(--w-line); box-shadow: 0 2px 10px rgba(0, 0, 0, .55);
+  background: var(--w-metal); border: 1px solid var(--w-line); box-shadow: 0 0 0 1px #0b0805, 0 3px 10px rgba(0, 0, 0, .6);
 }
-body.foe-ui-w #players .player-name { color: var(--w-text); }
+body.foe-ui-w #players .player-name { font-family: var(--w-head); letter-spacing: .03em; color: var(--w-text); }
 body.foe-ui-w #players .player.active .player-name { color: var(--w-hi); }
-body.foe-ui-w #hotbar .slot { background-color: var(--w-panel); border: 1px solid var(--w-line); }
+body.foe-ui-w #hotbar .slot { background-color: var(--w-panel); border: 1px solid var(--w-line); box-shadow: 0 0 0 1px #0b0805; }
 body.foe-ui-w #hotbar .slot:hover { border-color: var(--w-rust); }
-body.foe-ui-w #hotbar .slot .key { color: var(--w-sub); text-shadow: 0 0 3px #000; }
-body.foe-ui-w #scene-navigation .scene { background: var(--w-panel); border: 1px solid var(--w-line); color: var(--w-text); }
-body.foe-ui-w #scene-navigation .scene .scene-name { font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-body.foe-ui-w #scene-navigation .scene.active { border-color: var(--w-rust); box-shadow: inset 0 -3px 0 var(--w-rust); color: var(--w-hi); }
+body.foe-ui-w #hotbar .slot .key { font-family: var(--w-head); color: var(--w-amber); text-shadow: 0 1px 0 #000; }
+body.foe-ui-w #scene-navigation .scene { background: var(--w-bg-hi); border: 1px solid var(--w-line); color: #e9d7b0; box-shadow: 0 0 0 1px #0b0805; }
+body.foe-ui-w #scene-navigation .scene .scene-name { font-family: var(--w-head); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+body.foe-ui-w #scene-navigation .scene.active { background: var(--w-rust); border-color: var(--w-rust-hi); color: var(--w-on-rust); box-shadow: inset 0 -3px 0 var(--w-rust-lo), 0 0 0 1px #0b0805; }
 
 /* ---------- tracker walki ---------- */
 body.foe-ui-w :is(#combat, .combat-sidebar) li.combatant { border-color: var(--w-line-soft); }
-body.foe-ui-w :is(#combat, .combat-sidebar) li.combatant.active { background: rgba(200, 105, 43, .12); box-shadow: inset 3px 0 0 var(--w-rust); }
+body.foe-ui-w :is(#combat, .combat-sidebar) li.combatant.active { background: rgba(210, 105, 30, .14); box-shadow: inset 4px 0 0 var(--w-rust); }
+body.foe-ui-w :is(#combat, .combat-sidebar) :is(.token-name, .name) { font-family: var(--w-head); letter-spacing: .03em; }
 
 /* ---------- powiadomienia, podpowiedzi, menu kontekstowe ---------- */
 body.foe-ui-w #notifications .notification {
-  background: var(--w-bg); color: var(--w-text); border: 1px solid var(--w-line); border-left: 3px solid var(--w-sub);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .55); text-shadow: none;
+  background: var(--w-bg); color: var(--w-text); border: 1px solid var(--w-line); border-left: 4px solid var(--w-sub);
+  box-shadow: 0 0 0 1px #0b0805, 0 4px 14px rgba(0, 0, 0, .55); text-shadow: none;
 }
-body.foe-ui-w #notifications .notification.info { border-left-color: #8fae6a; }
-body.foe-ui-w #notifications .notification.warning { border-left-color: #e0a63a; color: #f3dcaa; }
+body.foe-ui-w #notifications .notification.info { border-left-color: #9bd06a; }
+body.foe-ui-w #notifications .notification.warning { border-left-color: #e0a020; color: #f3dcaa; }
 body.foe-ui-w #notifications .notification.error { border-left-color: #d9483a; color: #f6c2b6; }
 body.foe-ui-w #tooltip { background: var(--w-bg); color: var(--w-hi); border: 1px solid var(--w-line); box-shadow: 0 4px 12px rgba(0, 0, 0, .55); }
 body.foe-ui-w #context-menu { background: var(--w-bg); border: 1px solid var(--w-line); color: var(--w-text); }
 
 /* ---------- zwykłe okna Foundry i The Forge (bez kart systemu, dzienników na pergaminie i okien w jasnym motywie) ---------- */
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) {
-  background: var(--w-bg); color: var(--w-text); border: 1px solid var(--w-line); border-radius: 2px;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, .7);
+  background: var(--w-bg); color: var(--w-text); border: 1px solid var(--w-line); border-radius: 1px;
+  box-shadow: var(--w-frame);
 }
+/* nagłówek: blaszana tabliczka z pasem ostrzegawczym pod spodem */
 body.foe-ui-w .application:not(.foe-rpg) > .window-header {
-  background: var(--w-bg-hi); color: var(--w-hi); border-bottom: 2px solid var(--w-rust);
+  background:
+    var(--w-hazard) left bottom / 100% 6px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, .07), transparent 45%),
+    var(--w-plate);
+  color: #f2dfb6; border-bottom: 1px solid #120e0a;
 }
-body.foe-ui-w .application:not(.foe-rpg) > .window-header .window-title { font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
-/* pasek ostrzegawczy przy krawędzi nagłówka */
-body.foe-ui-w .application:not(.foe-rpg) > .window-header::after {
-  content: ""; flex: 0 0 40px; height: 9px; margin-left: 4px; background: var(--w-hazard); opacity: .8; order: 99;
+body.foe-ui-w .application:not(.foe-rpg) > .window-header .window-title {
+  font-family: var(--w-head); font-weight: 700; font-size: 1.15em; letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 1px 0 #000;
 }
-body.foe-ui-w .application:not(.foe-rpg) > .window-header :is(.header-control, button) { color: var(--w-text); }
+body.foe-ui-w .application:not(.foe-rpg) > .window-header :is(.header-control, button) { color: #e9d7b0; }
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) > .window-content {
-  background: var(--w-grain), var(--w-bg); color: var(--w-text);
+  background: var(--w-rivets), var(--w-metal); color: var(--w-text);
 }
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) > .window-content :is(label, legend, h1, h2, h3, h4, strong, b) { color: var(--w-hi); }
-body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) > .window-content :is(h2, h3, legend) { letter-spacing: .1em; text-transform: uppercase; }
+body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) > .window-content :is(h2, h3, legend) {
+  font-family: var(--w-head); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--w-amber);
+}
+body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) > .window-content h2 { border-bottom: 2px dashed var(--w-line); }
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) > .window-content :is(.hint, .notes) { color: var(--w-sub); }
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) > .window-content :is(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, textarea) {
-  background: var(--w-well); color: var(--w-hi); border: 1px solid #5a4a36;
+  background: var(--w-well); color: var(--w-hi); border: 1px solid #7a5c3b;
 }
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) > .window-content :is(input, select, textarea):focus { border-color: var(--w-rust); box-shadow: 0 0 0 1px var(--w-rust); outline: none; }
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) > .window-content a:not(.button) { color: var(--w-rust-hi); }
+body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) button {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 2px 0 #0b0805;
+}
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) :is(button[type=submit], button.bright) {
-  background: var(--w-rust); border-color: var(--w-rust-hi); color: var(--w-on-rust);
+  background: linear-gradient(180deg, #e07a2a, #b8561a); border-color: #f09a4a; color: var(--w-on-rust);
+}
+body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) .form-footer button {
+  font-family: var(--w-head); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
 }
 body.foe-ui-w .application:not(.foe-rpg, .theme-light, .journal-sheet, .journal-entry, .journal-entry-page, .image-popout) button:is(:hover, :focus-visible) { text-shadow: none; }
 
 /* ---------- HUD tokena ---------- */
 body.foe-ui-w #token-hud .control-icon {
-  background: var(--w-panel); border: 1px solid var(--w-line); color: var(--w-text); border-radius: 2px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+  background: var(--w-panel); border: 1px solid var(--w-line); color: #e9d7b0; border-radius: 1px;
+  box-shadow: 0 0 0 1px #0b0805, 0 2px 6px rgba(0, 0, 0, .5);
 }
 body.foe-ui-w #token-hud .control-icon:hover { border-color: var(--w-rust); color: var(--w-hi); }
 body.foe-ui-w #token-hud .control-icon.active { background: var(--w-rust); border-color: var(--w-rust-hi); color: var(--w-on-rust); }
-body.foe-ui-w #token-hud .attribute input { background: var(--w-bg); color: var(--w-hi); border: 1px solid var(--w-line); }
+body.foe-ui-w #token-hud .attribute input { background: var(--w-bg); color: var(--w-hi); border: 1px solid var(--w-line); font-family: var(--w-head); font-weight: 700; }
 body.foe-ui-w #token-hud .attribute input:focus { border-color: var(--w-rust); outline: none; }
-body.foe-ui-w #token-hud :is(.palette, .status-effects) { background: var(--w-panel); border: 1px solid var(--w-line); box-shadow: 0 4px 12px rgba(0, 0, 0, .55); }
+body.foe-ui-w #token-hud :is(.palette, .status-effects) { background: var(--w-metal); border: 1px solid var(--w-line); box-shadow: 0 0 0 1px #0b0805, 0 4px 12px rgba(0, 0, 0, .55); }
 
 /* ---------- moduły: Break Time, Dice Tray ---------- */
-body.foe-ui-w #breaktime-app .breaktime-player.back .breaktime-avatar { border-left-color: #8fae6a; }
+body.foe-ui-w #breaktime-app .breaktime-player.back .breaktime-avatar { border-left-color: #9bd06a; }
 body.foe-ui-w .dice-tray button.active { background: var(--w-rust); border-color: var(--w-rust-hi); color: var(--w-on-rust); }
+
+/* ==========================================================================
+   Ekran pauzy: godło w kolorze kości (ui-theme.mjs), napis szablonem, pasy ostrzegawcze zamiast zakłóceń kineskopu
+   ========================================================================== */
+body.foe-ui-w #pause.foe-pause {
+  --foe-pause: #f2dfb6;
+  padding: 26px 0;
+  background:
+    var(--w-hazard) left top / 100% 10px no-repeat,
+    var(--w-hazard) left bottom / 100% 10px no-repeat,
+    linear-gradient(90deg, transparent, rgba(18, 14, 10, .9) 22%, rgba(18, 14, 10, .9) 78%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+body.foe-ui-w #pause.foe-pause img {
+  animation: none; opacity: 1;
+  filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 14px rgba(224, 122, 42, .35));
+}
+body.foe-ui-w #pause.foe-pause :is(figcaption, h3) {
+  font-family: var(--w-head); font-weight: 700; font-size: 3.6rem; letter-spacing: .12em; color: #f2dfb6;
+  text-shadow: 0 3px 0 #000, 0 0 24px rgba(224, 122, 42, .35);
+  animation: none;
+}
+body.foe-ui-w #pause.foe-pause figcaption::before, body.foe-ui-w #pause.foe-pause figcaption::after { content: none; }
+
+/* ==========================================================================
+   Ekran powitalny: blaszana tabliczka Stajni (ui-theme.mjs, klasa .fw-plate)
+   ========================================================================== */
+.foe-welcome .fw-plate {
+  position: relative; width: min(640px, 92vw);
+  background: var(--w-metal); border: 1px solid var(--w-line); box-shadow: var(--w-frame);
+  color: var(--w-text); font-family: "Signika", sans-serif;
+}
+.foe-welcome .fw-plate .fw-rv { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #c9b08a, #5d4a33 60%, #2b2016); }
+.foe-welcome .fw-plate .fw-rv:nth-child(1) { left: 8px; top: 8px; } .foe-welcome .fw-plate .fw-rv:nth-child(2) { right: 8px; top: 8px; }
+.foe-welcome .fw-plate .fw-rv:nth-child(3) { left: 8px; bottom: 8px; } .foe-welcome .fw-plate .fw-rv:nth-child(4) { right: 8px; bottom: 8px; }
+.foe-welcome .fw-plate .fw-hd { display: flex; align-items: center; gap: 14px; padding: 14px 22px 10px; }
+.foe-welcome .fw-plate .fw-hd img { width: 74px; height: 74px; border: 0; flex: 0 0 auto; }
+.foe-welcome .fw-plate .fw-hd b { display: block; font: 700 30px var(--w-head); letter-spacing: .1em; color: #f2dfb6; text-shadow: 0 2px 0 #000; }
+.foe-welcome .fw-plate .fw-hd span { display: block; font-weight: 600; font-size: 13px; letter-spacing: .2em; color: var(--w-sub); text-transform: uppercase; }
+.foe-welcome .fw-plate .fw-haz { height: 10px; background: var(--w-hazard); }
+.foe-welcome .fw-plate .fw-bd { padding: 16px 22px 24px; font-size: 19px; }
+.foe-welcome .fw-plate .fw-bd p { margin: 0 0 10px; }
+.foe-welcome .fw-plate .fw-bd em { font: normal 700 24px var(--w-head); letter-spacing: .04em; color: var(--w-amber); }
+.foe-welcome .fw-plate .fw-bd .fw-sub { color: var(--w-sub); font-size: 15px; }
+.foe-welcome .fw-plate .fw-chips { display: flex; gap: 10px; margin-top: 14px; }
+.foe-welcome .fw-plate .fw-chips div {
+  flex: 1; text-align: center; padding: 8px; background: var(--w-well); border: 1px solid var(--w-line);
+  font-weight: 600; font-size: 13px; letter-spacing: .14em; color: var(--w-sub); text-transform: uppercase;
+}
+.foe-welcome .fw-plate .fw-chips b { display: block; font: 700 26px var(--w-head); color: var(--w-hi); letter-spacing: .04em; }
+.foe-welcome .fw-plate { animation: fw-drop .45s ease-out both; }
+@keyframes fw-drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .foe-welcome .fw-plate { animation: none; } }
+
+/* ==========================================================================
+   Ekran przerwy (breaktime-screen.mjs): kolory kości i rdzy, blacha, szablon, pasek ładowania w ukośne pasy.
+   Na tapetach MG okienko zostaje w kolorze wybranym dla tapety (zmienne --pip na #foe-break).
+   ========================================================================== */
+body.foe-ui-w #foe-break:not(.plain) {
+  --pip: var(--w-amber); --pip-bright: var(--w-hi); --pip-mid: var(--w-sub); --pip-dim: var(--w-line); --pip-glow: transparent; --pip-alert: #e07a5a;
+  --foe-crt: var(--w-head);
+  background: var(--w-well); color: var(--w-text);
+}
+body.foe-ui-w #foe-break:not(.plain) .fb-crt { display: none; }
+body.foe-ui-w #foe-break:not(.plain) .fb-top { font-weight: 700; color: #f2dfb6; text-shadow: 0 3px 0 #000; }
+body.foe-ui-w #foe-break:not(.plain) .fb-art { background: radial-gradient(ellipse at 50% 55%, #2c241b, #120e0a 70%); }
+body.foe-ui-w #foe-break:not(.plain) .fb-ph { color: #e9c48a; filter: drop-shadow(0 3px 0 #000); }
+body.foe-ui-w #foe-break:not(.plain) .fb-name { font-family: var(--w-head); color: var(--w-amber); letter-spacing: .04em; }
+body.foe-ui-w #foe-break:not(.plain) .fb-dots i { border-color: var(--w-sub); } body.foe-ui-w #foe-break:not(.plain) .fb-dots i.on { background: var(--w-rust); border-color: var(--w-rust-hi); }
+body.foe-ui-w #foe-break:not(.plain) .fb-bottom {
+  background: var(--w-hazard) left top / 100% 8px no-repeat, linear-gradient(180deg, #2e261d, #1c1610);
+  border-top: 0; padding-top: 16px;
+}
+body.foe-ui-w #foe-break:not(.plain) .fb-tip { color: var(--w-text); }
+body.foe-ui-w #foe-break:not(.plain) .fb-tip b { font-weight: 700; color: var(--w-amber); }
+body.foe-ui-w #foe-break:not(.plain) .fb-bar { border-color: #7a5c3b; background: #100c09; }
+body.foe-ui-w #foe-break:not(.plain) .fb-bar i { background: repeating-linear-gradient(-45deg, #e07a2a 0 8px, #b8561a 8px 16px); box-shadow: none; }
+body.foe-ui-w #foe-break:not(.plain):not(.wall) .fb-panel {
+  background: linear-gradient(180deg, #3a2f22, #231c15); border-color: var(--w-line); box-shadow: 0 0 0 1px #0b0805, 0 10px 30px rgba(0, 0, 0, .7);
+}
+body.foe-ui-w #foe-break:not(.plain) .fb-clock { font-weight: 700; }
+body.foe-ui-w #foe-break:not(.plain) .fb-who-h { font-weight: 700; }
+body.foe-ui-w #foe-break:not(.plain) .fb-who li { color: var(--w-text); }
+body.foe-ui-w #foe-break:not(.plain) .fb-who li.back i { color: #9bd06a; }
+body.foe-ui-w #foe-break:not(.plain) .fb-panel button { font-weight: 700; color: var(--w-hi); background: var(--w-bg-hi); border-color: var(--w-line); }
+body.foe-ui-w #foe-break:not(.plain) .fb-panel button:hover { color: var(--w-on-rust); background: var(--w-rust); }
+body.foe-ui-w #foe-break:not(.plain) .fb-panel .fb-back { background: linear-gradient(180deg, #e07a2a, #b8561a); border-color: #f09a4a; color: var(--w-on-rust); }

@@ -85,3 +85,19 @@ export function welcomeLines({ user = "", actor = "", gm = false, stable = "97",
   lines.push(t("> WELCOME BACK."));
   return lines;
 }
+
+/**
+ * Ekran powitalny w wyglądzie „Pustkowia”: blaszana tabliczka Stajni (HTML; style w styles/ui-wasteland.css).
+ * door — adres godła (stableDoorUrl), esc — funkcja ucieczki HTML.
+ */
+export function welcomePlate({ user = "", actor = "", gm = false, stable = "97", caps = null, sats = null, rads = null, door = "", esc = s => String(s) } = {}) {
+  const n = stableDigits(stable);
+  const chips = [caps !== null ? [caps, t("Caps")] : null, sats ? [sats, "S.A.T.S."] : null, rads !== null ? [rads, t("Rads")] : null].filter(Boolean)
+    .map(([v, l]) => `<div><b>${esc(v)}</b>${esc(l)}</div>`).join("");
+  const body = gm
+    ? `<p>${esc(t("Welcome, Overmare"))} <em>${esc(user)}</em>.</p><p class="fw-sub">${esc(t("Stable systems OK. Residents under observation."))}</p>`
+    : `<p>${esc(t("Welcome back,"))} <em>${esc(actor || user)}</em>.</p>${actor ? `<p class="fw-sub">${esc(t("Player: {name}", { name: user }))}</p>` : ""}${chips ? `<div class="fw-chips">${chips}</div>` : ""}`;
+  return `<div class="fw-plate"><i class="fw-rv"></i><i class="fw-rv"></i><i class="fw-rv"></i><i class="fw-rv"></i>
+    <div class="fw-hd"><img src="${door}" alt=""><div><b>${esc(t("STABLE {n}", { n }))}</b><span>${esc(gm ? t("Stable-Tec · Overmare's office") : t("Stable-Tec · residents register"))}</span></div></div>
+    <div class="fw-haz"></div><div class="fw-bd">${body}</div></div>`;
+}

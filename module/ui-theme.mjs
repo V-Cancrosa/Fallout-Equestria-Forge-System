@@ -10,13 +10,16 @@
  * Wygląd: styles/ui.css, styles/ui-wasteland.css; grafiki i teksty: ui-art.mjs.
  */
 import { isOnBreak } from "./breaktime-screen.mjs";
-import { stableDoorUrl, welcomeLines } from "./ui-art.mjs";
+import { stableDoorUrl, welcomeLines, welcomePlate } from "./ui-art.mjs";
 import { t } from "./i18n.mjs";
 
 const F = "foe-rpg";
 const get = (key, fallback) => { try { return game.settings.get(F, key); } catch { return fallback; } };
 export const PIP_HEX = { green: "#4dff8a", amber: "#ffb547", blue: "#5fd8ff", white: "#e4f2e8", red: "#ff5a48" };
 const pipHex = () => PIP_HEX[get("pipColor", "green")] ?? PIP_HEX.green;
+/** Kolor godła Stajni: w wyglądzie Pustkowia kość, w innych — kolor ekranu PipBucka. */
+const BONE = "#e9c48a";
+const emblemHex = () => (uiLook() === "wasteland" ? BONE : pipHex());
 /** Przerwa z modułu Break Time (breaktime) — wtedy ekran pauzy mówi „PRZERWA”. */
 const onBreak = () => { try { return isOnBreak(); } catch { return false; } };
 const PAUSE_TEXT = () => (onBreak() ? t("BREAK") : t("GAME PAUSED"));
@@ -32,6 +35,7 @@ export function registerUiSettings() {
   const theme = () => {
     const look = uiLook();
     for (const [key, cls] of Object.entries(UI_LOOKS)) if (cls) document.body.classList.toggle(cls, key === look);
+    try { globalThis.ui?.pause?.render?.(); } catch { /* ekran pauzy jeszcze nie istnieje */ }
   };
   game.settings.register(F, "uiLook", {
     name: "Look of the Foundry interface",
@@ -123,10 +127,10 @@ export function decoratePause(element) {
   const root = element instanceof HTMLElement ? element : element?.[0];
   if (!root) return;
   root.classList.add("foe-pause");
-  root.style.setProperty("--foe-pause", pipHex());
+  root.style.setProperty("--foe-pause", emblemHex());
   const img = root.querySelector("img");
   if (img) {
-    img.src = stableDoorUrl(get("stableNumber", "97"), pipHex());
+    img.src = stableDoorUrl(get("stableNumber", "97"), emblemHex());
     img.classList.remove("fa-spin");
     img.alt = "";
   }
@@ -142,20 +146,29 @@ function welcome() {
   const actor = game.user.character;
   const sys = actor?.system ?? {};
   const sats = sys.resources?.sats;
-  const lines = welcomeLines({
+  const data = {
     user: game.user.name, actor: actor?.name ?? "", gm: game.user.isGM, stable: get("stableNumber", "97"),
     caps: actor ? Number(sys.caps) || 0 : null, sats: sats ? `${sats.value}/${sats.max}` : null,
     rads: actor ? Number(sys.resources?.rads?.value) || 0 : null
-  });
+  };
   const box = document.createElement("div");
   box.className = "foe-welcome";
-  box.innerHTML = `<div class="fw-frame"><img src="${stableDoorUrl(get("stableNumber", "97"), pipHex())}" alt=""><pre></pre></div>`;
+  const close = () => { box.classList.add("out"); setTimeout(() => box.remove(), 400); };
+  box.addEventListener("click", close);
+  if (uiLook() === "wasteland") {
+    // Pustkowia: blaszana tabliczka Stajni, bez pisania znak po znaku
+    box.innerHTML = welcomePlate({ ...data, door: stableDoorUrl(data.stable, BONE), esc: v => foundry.utils.escapeHTML(String(v ?? "")) });
+    document.body.append(box);
+    setTimeout(close, 4200);
+    beep("welcome");
+    return;
+  }
+  const lines = welcomeLines(data);
+  box.innerHTML = `<div class="fw-frame"><img src="${stableDoorUrl(data.stable, pipHex())}" alt=""><pre></pre></div>`;
   document.body.append(box);
   const pre = box.querySelector("pre");
   const text = lines.join("\n");
   let i = 0;
-  const close = () => { box.classList.add("out"); setTimeout(() => box.remove(), 400); };
-  box.addEventListener("click", close);
   const timer = setInterval(() => {
     if (!box.isConnected) return clearInterval(timer);
     i = Math.min(text.length, i + 2);
