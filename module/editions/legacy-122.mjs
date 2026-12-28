@@ -17,13 +17,16 @@ export const LEGACY_122 = Object.freeze({
   tempScale: e => Number(e?.value) || 0,
   /** Suma zmian w punktach (s. 17). list — [{ v, source }] w punktach. */
   attrTemp(list) {
-    return { temp: list.reduce((sum, x) => sum + (Number(x.v) || 0), 0), tempBonus: 0, stackNote: false };
+    return { temp: list.reduce((sum, x) => sum + (Number(x.v) || 0), 0), tempBonus: 0, bonus: 0, penalty: 0, stackNote: false };
   },
   /** Sytuacyjna zmiana w punktach: rzut atrybutu ×10, umiejętności ±5 za punkt. */
   situationalTemp: (e, { onAttr, onSkill }) => {
     const v = Number(e?.value) || 0;
     return onAttr ? 10 * v : onSkill ? 5 * v : 0;
   },
+  /** W 1.22 zmiany tymczasowe się sumują. */
+  tempExclusive: () => false,
+  situationalFix: () => 0,
   /** Wartości pochodne liczą się z wartości atrybutu (z punktami tymczasowymi) — premii do rzutu nie ma. */
   derived: { sats: zero, speed: zero, sneak: zero, fly: zero, maim: zero, cripple: zero, carry: zero, strain: zero, initiative: zero },
   /** Skradanie: połowa ruchu, w dół do 5 ft (s. 17). */

@@ -8,6 +8,7 @@
       <input class="name" type="text" name="name" value="{{actor.name}}" placeholder="{{t "Name"}}">
       <div class="row">
         <label>{{t "Race"}} <input type="text" name="system.race" value="{{system.race}}"></label>
+        {{#if earthBoost}}<label title="{{t "Earth Pony Dedication (1.23): END and this attribute, with their skills, get a roll bonus equal to the level. Once chosen, only the GM can change it."}}">{{t "Boosted"}} END + <select name="flags.foe-rpg.earthBoost" {{#if earthBoost.lock}}disabled{{/if}}>{{#if earthBoost.missing}}<option value="" selected>{{t "— choose —"}}</option>{{/if}}{{#each earthBoost.options}}<option value="{{k}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
         <label {{#if adv.lock}}title="{{t "The GM changes the level"}}"{{/if}}>{{t "Level"}} <input type="number" name="system.level" value="{{system.level}}" {{#if adv.lock}}disabled{{/if}}></label>
         {{#unless isNpc}}{{#if adv.useXp}}<label title="{{t "Experience points; next level at {n}" n=adv.next}}{{#if adv.lock}} {{t "(awarded by the GM)"}}{{/if}}">{{t "XP"}} <input type="number" name="system.xp" value="{{adv.xp}}" {{#if adv.lock}}disabled{{/if}}><small class="xp-next">/ {{adv.next}}</small></label>{{/if}}
         <span class="adv-btns">

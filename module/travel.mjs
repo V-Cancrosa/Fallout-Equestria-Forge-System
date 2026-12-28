@@ -6,7 +6,7 @@
  * Spotkania losowe co 4 h (w drodze i na postoju) z tabeli „Spotkania losowe”: podróż staje w chwili spotkania,
  * karta ma przycisk „Kontynuuj podróż” na resztę trasy.
  */
-import { tempMod } from "./edition.mjs";
+import { attrRollMod, skillRollMod } from "./edition.mjs";
 import { t, N_ } from "./i18n.mjs";
 import { trackedActors } from "./survival.mjs";
 import { travelSleepHint } from "./sleep.mjs";
@@ -40,7 +40,8 @@ function members() {
   const onScene = new Set([...(scene?.tokens ?? [])].map(td => td.actor?.id));
   return trackedActors().map(a => ({
     id: a.id, name: a.name, speed: Number(a.system.speed) || 0, fly: Number(a.system.flySpeed) || 0, canFly: !!a.system.canFly,
-    end: (Number(a.system.attributes?.end?.tn) || 0) + tempMod(a, "end"), flight: Number(a.system.skills?.flight?.tn) || 0,
+    end: (Number(a.system.attributes?.end?.tn) || 0), endMod: attrRollMod(a, "end"),
+    flight: Number(a.system.skills?.flight?.tn) || 0, flightMod: skillRollMod(a, "flight"),
     pace: !onScene.size || onScene.has(a.id)
   }));
 }
@@ -124,12 +125,13 @@ export async function openTravel() {
 export async function travel(r, go) {
   if (!r.p.rate.hourly || (r.mode !== "vehicle" && r.ps && !r.ps.slowest)) return ui.notifications.warn(t("The group can't move — check the speed and who counts towards the pace."));
   if (r.ps?.grounded?.length) return ui.notifications.warn(t("Can't fly: {list}", { list: r.ps.grounded.map(m => m.name).join(", ") }));
-  const rollers = r.rollers ?? r.ms.filter(m => m.pace).map(m => ({ name: m.name, end: m.end, flight: m.flight }));
+  const rollers = r.rollers ?? r.ms.filter(m => m.pace).map(m => ({ name: m.name, end: m.end, flight: m.flight, endMod: m.endMod, flightMod: m.flightMod }));
   // pogoda (FoE albo Weather Forging na oglądanej scenie) zmienia rzuty Flight jak w walce (s. 628)
   const weather = currentWeather();
   const wSteps = Number(weather.acc?.steps) || 0, wMod = Number(weather.acc?.mod) || 0;
   const flyF = f => { const i = MFD_STEPS.findIndex(s => s.f === f); return i < 0 ? f : MFD_STEPS[Math.max(0, Math.min(MFD_STEPS.length - 1, i - wSteps))].f; };
-  const roll = (tn, f, kind) => (kind === "flight" ? d100() <= Math.floor(tn * flyF(f)) + wMod : d100() <= Math.floor(tn * f));
+  // premie do rzutu (1.23) dochodzą po przeliczeniu progu na MFD
+  const roll = (tn, f, kind, m) => (kind === "flight" ? d100() <= Math.floor(tn * flyF(f)) + wMod + (m?.flightMod || 0) : d100() <= Math.floor(tn * f) + (m?.endMod || 0));
   const sim = go ? simulate(r.mode, r.p.moving, rollers, roll, d6) : { extra: 0, log: [] };
   const fullTotal = r.p.total + sim.extra;
   const mDay = movingPerDay(r.p, r.mode);

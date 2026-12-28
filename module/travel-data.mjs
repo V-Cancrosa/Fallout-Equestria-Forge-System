@@ -61,7 +61,7 @@ export function plan({ speed, mode = "walk", miles = null, hours = null }) {
 }
 
 /**
- * Rzuty w drodze (pośpiech, bieg, lot). members — [{ name, end (TN END), flight (TN Flight) }], roll(tn, f, kind) → true/false
+ * Rzuty w drodze (pośpiech, bieg, lot). members — [{ name, end (TN END), flight (TN Flight) }], roll(tn, f, kind, członek) → true/false
  * (kind "flight" — rzut Flight, do pogody),
  * d6() → 1–6. Zwraca { extra (godziny postojów), log: [{ at, kind, who: [nazwy, które oblały], step }] }.
  */
@@ -75,7 +75,7 @@ export function simulate(mode, moving, members, roll, d6) {
       since += 0.5;
       if (since >= 2 && t + 0.5 < moving) {
         const f = first ? 0.75 : 0.5;
-        const who = members.filter(m => !roll(m.end, f)).map(m => m.name);
+        const who = members.filter(m => !roll(m.end, f, "end", m)).map(m => m.name);
         log.push({ at: t + 0.5, kind: "hurry", step: first ? "3/4" : "1/2", who });
         if (who.length) { extra += 1; since = 0; first = true; } else { since = 0; first = false; }
       }
@@ -85,7 +85,7 @@ export function simulate(mode, moving, members, roll, d6) {
     for (let t = 0; t < moving; t += 0.5) {
       since += 0.5;
       if (since >= 1 && t + 0.5 < moving) {
-        const who = members.filter(m => !roll(m.end, 0.25)).map(m => m.name);
+        const who = members.filter(m => !roll(m.end, 0.25, "end", m)).map(m => m.name);
         log.push({ at: t + 0.5, kind: "run", step: "1/4", who });
         if (who.length) { const rest = Math.max(...who.map(() => d6())); extra += rest; log[log.length - 1].rest = rest; }
         since = 0;
@@ -95,10 +95,10 @@ export function simulate(mode, moving, members, roll, d6) {
     let since = 0;
     for (let t = 1; t <= Math.ceil(moving); t++) {
       since += 1;
-      const fl = members.filter(m => !roll(m.flight, 0.75, "flight")).map(m => m.name);
+      const fl = members.filter(m => !roll(m.flight, 0.75, "flight", m)).map(m => m.name);
       log.push({ at: t, kind: "flight", step: "3/4", who: fl });
       if (since >= 6 && t < moving) {
-        const who = members.filter(m => !roll(m.end, 0.5)).map(m => m.name);
+        const who = members.filter(m => !roll(m.end, 0.5, "end", m)).map(m => m.name);
         log.push({ at: t, kind: "flyEnd", step: "1/2", who });
         if (who.length) { extra += 1; since = 0; }
       }

@@ -1,5 +1,5 @@
 import { tint } from "./dice3d.mjs";
-import { tempMod } from "./edition.mjs";
+import { attrRollMod, attrRollNotes } from "./edition.mjs";
 import { clearFlag } from "./flags.mjs";
 import { rollTest, locationName } from "./rolls.mjs";
 import { hitTableFor, tableLocations, effectiveDT, woundsFrom, isMetalArmor } from "./combat.mjs";
@@ -241,9 +241,9 @@ export async function endOfRound(actor) {
 
 /** Rzut testowy bez okna (np. END przeciw truciźnie); zwraca wynik karty: success / crit-success / fail / crit-fail. */
 export async function quickTest(actor, label, baseTn, step, attr = "") {
-  // 1.23: tymczasowe zmiany atrybutu to premia do rzutu, nie część progu (edition.mjs)
-  const mod = attr ? tempMod(actor, attr) : 0;
-  const msg = await rollTest(actor, { label, baseTn, step, mod, notes: [], ...(attr ? { attr } : {}) });
+  // 1.23: premie do rzutu (tymczasowe, kucyk ziemski za poziom) nie są częścią progu (edition.mjs)
+  const mod = attr ? attrRollMod(actor, attr) : 0;
+  const msg = await rollTest(actor, { label, baseTn, step, mod, notes: attr ? attrRollNotes(actor, attr) : [], ...(attr ? { attr } : {}) });
   return msg?.getFlag?.("foe-rpg", "test")?.result ?? msg?.flags?.["foe-rpg"]?.test?.result ?? "fail";
 }
 const passed = r => r === "success" || r === "crit-success";

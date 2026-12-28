@@ -4,7 +4,7 @@ import { CREATION, RACES, HINDRANCES, TRAITS, EARTH_PERKS, NPC_ARCHETYPES } from
 /** Rasy z zasad domowych — tylko z Wanderer's Almanac. Podmieńcy mają już zasady z Księgi 2, więc są zawsze. */
 const HOUSE_RACES = new Set();
 import { defaultPcState, computePc, buildPcUpdate, computeNpc, buildNpcUpdate, archetypeFits, EARTH_BOOST_ATTRS } from "./creator-logic.mjs";
-import { FX_TYPES, describeFx } from "./effects.mjs";
+import { FX_TYPES, describeFx, earthBoostOf } from "./effects.mjs";
 import { grantStartingSpells, loadSpells, spellItemData } from "./magic.mjs";
 import { grantStartingManeuvers, loadManeuvers, maneuverItemData } from "./flight.mjs";
 import { loadCatalog } from "./catalog.mjs";
@@ -71,6 +71,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     this.actor = actor;
     // nazwa zawsze z aktora — zmieniona po stworzeniu postaci nie wraca do starej
     this.wiz = { ...defaultPcState(actor.name), ...readFlag(actor, "creation"), name: actor.name, ...gmGrantedOf(actor) };
+    this.wiz.earthBoost = earthBoostOf(actor) || this.wiz.earthBoost;   // drugi atrybut wybrany na karcie
     this.wiz.step = 0;
   }
 

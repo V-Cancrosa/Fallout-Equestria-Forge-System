@@ -1,12 +1,11 @@
 import { ATTRS, SKILLS } from "./data.mjs";
 import { CREATION, RACES, HINDRANCES, TRAITS, EARTH_PERKS, NPC_ARCHETYPES, LANGUAGES } from "./creation-data.mjs";
-import { hits, CREATION_ONLY } from "./effects.mjs";
+import { hits, CREATION_ONLY, EARTH_BOOST_ATTRS } from "./effects.mjs";
 import { evalLimit, GRANTS } from "./creation-limits.mjs";
 import { t, tn } from "./i18n.mjs";
 import { rules } from "./edition.mjs";
 
-/** Atrybuty, które kucyk ziemski może wzmocnić obok END (1.23, s. 24). */
-export const EARTH_BOOST_ATTRS = ["str", "per", "cha", "int", "agi", "luck"];
+export { EARTH_BOOST_ATTRS };
 /** 1.23: wzmocnione atrybuty kucyka ziemskiego — premia do rzutu równa poziomowi (efekt „levelRoll” na cesze rasy). */
 export function earthFx(race, state = {}) {
   if (!race?.earthPerk || !rules().earthPony.levelRoll) return [];
@@ -328,7 +327,8 @@ export function buildPcUpdate(state, r, keep = null) {
     "flags.foe-rpg.strainFill": true,   // pełna pula strain po przeliczeniu (strain.mjs)
     "flags.foe-rpg.created": true,
     // jako tekst JSON — zwykły zapis obiektu scalałby się ze starym i nie usuwał odznaczonych cech
-    "flags.foe-rpg.creation": JSON.stringify({ ...state, step: 0, filter: "" })
+    "flags.foe-rpg.creation": JSON.stringify({ ...state, step: 0, filter: "" }),
+    ...(r.race?.earthPerk && EARTH_BOOST_ATTRS.includes(state.earthBoost) ? { "flags.foe-rpg.earthBoost": state.earthBoost } : {})
   };
   if (state.name) update.name = state.name;
   for (const [k, a] of Object.entries(r.attrs)) {
@@ -450,7 +450,8 @@ export function buildNpcUpdate(opts, r) {
     "system.resources.luck.value": LUCK_CARDS(r.attrs.luck),
     "flags.foe-rpg.strainFill": true,
     "flags.foe-rpg.created": true,
-    "flags.foe-rpg.npcCreation": JSON.stringify(opts)
+    "flags.foe-rpg.npcCreation": JSON.stringify(opts),
+    ...(r.earthBoost ? { "flags.foe-rpg.earthBoost": r.earthBoost } : {})
   };
   if (opts.name) update.name = opts.name;
   for (const [k, v] of Object.entries(r.attrs)) {

@@ -86,10 +86,11 @@ export async function promptMfd(title, baseTn, rc = {}, opts = {}) {
     const picked = situational.filter(g => on.has(g.id));
     const extra = Number(form.querySelector("input[name=mod]")?.value) || 0;
     const luck = beforeCards(form.querySelector("input[name=luckCards]")?.value, luckMax);
+    const fix = rc.tempFix?.(picked) ?? 0;   // 1.23: tymczasowe premie się nie sumują
     const ex = opts.readExtra?.(form) ?? { steps: 0, mod: 0, notes: [], data: null };
     return {
-      picked, extra, ex, luck,
-      mod: fixedMod + extra + 10 * luck + picked.reduce((t, g) => t + g.mod, 0) + (ex.mod ?? 0),
+      picked, extra, ex, luck, fix,
+      mod: fixedMod + extra + fix + 10 * luck + picked.reduce((t, g) => t + g.mod, 0) + (ex.mod ?? 0),
       steps: fixedSteps + picked.reduce((t, g) => t + g.steps, 0) + (ex.steps ?? 0)
     };
   };
@@ -130,6 +131,7 @@ export async function promptMfd(title, baseTn, rc = {}, opts = {}) {
           ...mods.map(m => `${m.label} ${signed(m.value)}`),
           ...steps.map(m => `${m.label} ${stepsLabel(m.value)}`),
           ...r.picked.map(g => `${g.label} ${[g.mod ? signed(g.mod) : "", g.steps ? stepsLabel(g.steps) : ""].filter(Boolean).join(", ")}`),
+          ...(r.fix ? [t("Temporary bonuses don't stack {v}", { v: signed(r.fix) })] : []),
           ...(r.ex.notes ?? []),
           ...(r.extra ? [t("Extra {v}", { v: signed(r.extra) })] : []),
           ...(r.luck ? [t("Luck cards ×{n} +{v}", { n: r.luck, v: 10 * r.luck })] : [])
