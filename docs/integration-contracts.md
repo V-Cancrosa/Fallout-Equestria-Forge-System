@@ -1,0 +1,47 @@
+# Kontrakty integracyjne (stan zaobserwowany i wymagania)
+
+Stan 2026-12-22. Publiczny kontrakt oparty na kodzie [FoE-Hub](https://github.com/V-Cancrosa/FoE-Hub/blob/main/scripts/foe-hub.mjs) i jego [README](https://github.com/V-Cancrosa/FoE-Hub/blob/main/README.md). Nie zawiera prywatnej konfiguracji usług ani danych kampanii. Nie jest specyfikacją gwarantowaną wstecznie; proponowane usprawnienia są oznaczone oddzielnie.
+
+## foe-rpg → FoE-Hub
+FoE-Hub 1.0.0 deklaruje minimum foe-rpg 0.93.0. Jego kod importuje bezpośrednio ATTRS z module/data.mjs, skinOf/skinPaint z module/skins.mjs, taintState z module/taint.mjs oraz hitTableFor/tableLocations z module/combat.mjs. Zmiana ścieżki lub sygnatury może zepsuć uruchomienie dodatku. Nie usuwaj bez warstwy zgodności i testu z oboma pakietami.
+
+Migawki tylko Actor.type=character, wysyłane przez aktywnego MG z opóźnieniem 3000 ms. Hooki: createActor, updateActor, createItem, updateItem, deleteItem, updateActiveEffect; początkowa kolejka po 5 s. Jeśli stary system nadal rejestruje własną synchronizację, moduł wstrzymuje swój start.
+
+## FoE-Hub → portal
+| Metoda / ścieżka | Treść | Uwierzytelnienie |
+|---|---|---|
+| POST /api/foundry/postacie | {world, characters: [snapshot, ...]} | Bearer, klucz synchronizacji zapisany po stronie klienta MG |
+| POST /api/foundry/obecnosc | {world, users: [{name, gm, character: {id, name} lub null}]} | Bearer, osobny klucz pochodny HMAC-SHA256(klucz synchronizacji, "obecnosc") |
+
+Obecność: co 60 s i przy zmianie połączenia; raportuje aktywny MG, a bez MG aktywny użytkownik o najmniejszym ID. Pusty adres wyłącza synchronizację. Klucz obecności nie może uprawniać do modyfikowania kart. Nie zapisuj sekretów ani rzeczywistych migawek w Git.
+
+### Migawka postaci (obecne pola)
+| Grupa | Pola |
+|---|---|
+| Tożsamość / wygląd | id, name, img, skin, skinId, skinVars, skinLabel |
+| Rozwój | race, level, xp, karma, caps, cutieMark, cutieMarkText |
+| resources | sats, luck, strain, rads: value/max |
+| attributes | klucz atrybutu: value (total), tn |
+| skills | klucz znanej umiejętności: attr, tag, rank, tn |
+| locations | klucz części ciała: wounds, limit, status, dt (dtTotal) |
+| derived | carry, weight, speed, sneakSpeed, dmgPerWound, totalWounds, radResist, initMod |
+| taint | pos, alicorn |
+| Przedmioty | features(name, kind, active), spells(name), weapons(name, qty), armor(name, equipped, dt), gear(name, qty) |
+| Inne | notes (tekst bez HTML), updated (ISO) |
+
+Wersja edycji, języki postaci i Pink Cloud nie są osobnymi polami najwyższego poziomu w obecnym snapshot(). Nie zakładaj, że wszystkie dane aktora są eksportowane. Nie utożsamiaj wyliczonego TN z wartością bazową. Nie zmieniaj znaczenia istniejących pól bez skoordynowanej migracji odbiorców.
+
+## Odbiorcy i granice zaufania
+Portal reprezentuje stan postaci i może generować powiadomienia Discord na podstawie różnic kolejnych migawek. Ankiety i kronika są odpowiedzialnością portalu, a rejestrowanie sesji i transkrypcja odrębnym procesem. Nie zakładaj, że istnieje automatyczny zapis do Foundry lub automatyczna publikacja nagrań.
+
+Odbiorca powinien kontrolować widoczność danych (w tym Taint i notatek), rozdzielać uprawnienia gracza/MG oraz nie publikować materiałów bez zgody. Nagrywanie wyłącznie w uzgodnionym zakresie. Nie dodawaj danych osobowych lub sekretów do kontraktu bez wyraźnej potrzeby i decyzji właściciela. Prywatne endpointy, schemat DB i testy wdrożeniowe utrzymuj w odpowiednich prywatnych repozytoriach.
+
+## Wymagania regresyjne przy migracji (do wdrożenia/weryfikacji)
+- Syntetyczne migawki 1.22 i 1.23, z Almanachem i bez; wartości pochodne porównane z kartą Foundry.
+- Zachowanie istniejących identyfikatorów i typów; odbiorca toleruje brak opcjonalnych pól. Nowe pola addytywne, uzgodniona wersja schematu przy zmianach łamiących kontrakt.
+- Test powtórnego wysłania migawki, obrażeń i leczenia, zmiany edycji, braku nieuzasadnionych ogłoszeń; test dostępu gracza i MG.
+- Test awarii sieci, niepoprawnego klucza, klucza obecności na endpoint kart i wielokrotnej synchronizacji. Obecny klient czyści kolejkę przed wysłaniem; automatycznego retry nie uznajemy za zapewnione.
+- Zmiany API koordynuj z właścicielem odbiorcy. Bez testu wdrożenia nie deklaruj produkcyjnej zgodności.
+
+## Moduły opcjonalne
+Threshold: istniejący adapter osłony/ballistyki i drzwi (module/cover.mjs, module/doors.mjs i czyste odpowiedniki). Weather Forging: module/weather-wf.mjs. Zweryfikuj publiczne API i wersje przed zmianą; zachowaj działanie bez modułu. Weaver of Walls współpracuje opcjonalnie z Threshold; Path Doctor nie wymaga specjalnego API FE według obecnej dokumentacji. Nie dodawaj twardych zależności bez uzasadnienia.
