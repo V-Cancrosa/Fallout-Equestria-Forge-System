@@ -1,7 +1,7 @@
 // Krótkie filmy Stajni. Dwa odtwarzacze: następny klip buforuje się w tle.
 (function () {
   "use strict";
-  var clips = { gate: "01-gate", tunnel: "02-tunnel", vestibule: "03-vestibule", decon: "04-decon", atrium: "05-atrium" };
+  var clips = { gate: "01-gate", vestibule: "03-vestibule", decon: "04-decon", atrium: "05-atrium" };
   var active = null, held = null, muted = true;
   var dialog = document.createElement("dialog");
   dialog.className = "stable-cinema";
@@ -34,7 +34,7 @@
     v.muted = muted; v.src = "img/sceny/intro/" + clips[name] + ".mp4"; v.load();
   }
   // Spadki napięcia poprzedzają jedno dłuższe wygaszenie na styku ujęć.
-  var dips = { gate: [[4.7, 5.0, .66]], tunnel: [[1.05, 1.35, .63], [2.65, 2.98, .5], [4.55, 5.05, .09]], vestibule: [[0, .40, .09]] };
+  var dips = { vestibule: [[0, .40, .09]] };
   function light(name, t) {
     var intervals = dips[name] || [];
     for (var i = 0; i < intervals.length; i++) {
@@ -42,7 +42,6 @@
       if (t >= d[0] && t <= d[1]) {
         var f = (t-d[0])/(d[1]-d[0]);
         if (name === "vestibule" && i === 0) return d[2] + (1-d[2])*f;
-        if (name === "tunnel" && i === 2) return 1-(1-d[2])*Math.min(1,f*2.5);
         return 1-(1-d[2])*Math.sin(Math.PI*f);
       }
     }
@@ -94,7 +93,7 @@
       if (shown || active !== state || state.index !== index) return;
       shown = true;
       v.style.filter = "brightness(" + light(state.names[index], v.currentTime || 0) + ")";
-      if (index === 0 && (state.names[index] === "decon" || state.names[index] === "atrium")) v.classList.add("from-poster");
+      if (index === 0 && (state.names[index] === "gate" || state.names[index] === "decon" || state.names[index] === "atrium")) v.classList.add("from-poster");
       v.classList.add("current"); clear(old);
       if (index + 1 < state.names.length) prepare(old, state.names[index + 1]);
     };
