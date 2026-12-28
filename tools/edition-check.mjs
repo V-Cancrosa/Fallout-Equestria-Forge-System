@@ -79,10 +79,10 @@ ok("osioł: dwie kości na CHA/INT tylko w 1.23", () => {
   assert.equal(E.donkeyDice({ race: "Donkey", attr: "int" }, false), 1);
 });
 
-ok("tempMod tylko w 1.23", () => {
-  const actor = { system: { attributes: { end: { tempBonus: -10 } } } };
-  assert.equal(E.tempMod(actor, "end"), -10);
-  edition = "1.22"; assert.equal(E.tempMod(actor, "end"), 0); edition = "1.23";
+ok("attrRollMod tylko w 1.23", () => {
+  const actor = { system: { attributes: { end: { fxRoll: -10 } } } };
+  assert.equal(E.attrRollMod(actor, "end"), -10);
+  edition = "1.22"; assert.equal(E.attrRollMod(actor, "end"), 0); edition = "1.23";
 });
 
 ok("opisy zaklęć z 1.23 (rules-1.23.json)", () => {
@@ -106,7 +106,7 @@ ok("profile edycji: te same pola, rules() według ustawienia świata", () => {
 
 ok("1.22: punkty się sumują, sytuacyjne ×10 / ×5, pochodne bez premii", () => {
   const L = E.LEGACY_122;
-  assert.deepEqual(L.attrTemp([{ v: 1 }, { v: 2 }, { v: -1 }]), { temp: 2, tempBonus: 0, stackNote: false });
+  assert.deepEqual(L.attrTemp([{ v: 1 }, { v: 2 }, { v: -1 }]), { temp: 2, tempBonus: 0, bonus: 0, penalty: 0, stackNote: false });
   assert.equal(L.situationalTemp({ value: 2 }, { onAttr: true }), 20);
   assert.equal(L.situationalTemp({ value: 2 }, { onSkill: true }), 10);
   assert.equal(L.derived.sats(10), 0);
@@ -118,7 +118,7 @@ ok("1.22: punkty się sumują, sytuacyjne ×10 / ×5, pochodne bez premii", () =
 
 ok("1.23: wypadkowa premii, sytuacyjne ×5, skradanie z premii AGI", () => {
   const C = E.CORE_123;
-  assert.deepEqual(C.attrTemp([{ v: 5 }, { v: 10 }, { v: -5 }]), { temp: 0, tempBonus: 5, stackNote: true });
+  assert.deepEqual(C.attrTemp([{ v: 5 }, { v: 10 }, { v: -5 }]), { temp: 0, tempBonus: 5, bonus: 10, penalty: -5, stackNote: true });
   assert.equal(C.situationalTemp({ value: 2 }, { onAttr: true }), 10);
   assert.equal(C.situationalTemp({ value: 2 }, { onSkill: true }), 10);
   assert.equal(C.sneakSpeed(30, 5, 20), 15);   // (30 − 5) / 2 → 10, + 5 za 20 pkt AGI

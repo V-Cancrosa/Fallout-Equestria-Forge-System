@@ -61,13 +61,14 @@ export function bodyEffects(actor) {
   }
   const rads = actor.system.resources?.rads?.value ?? 0;
   let lvl = radLevel(rads);
-  const ghoul = isGhoul(actor);
+  // ghule i alikorny (Core I 1.23, s. 30 i 122; tak samo w 1.22): zamiast kar — premie tej samej wielkości
+  const strong = radStrengthened(actor);
   // choroba popromienna po silnym napromieniowaniu: kary jak przy 800 radach, dopóki rady nie spadną
   const poisoned = !!flagsOf(actor).radlog?.poison;
-  if (poisoned && (!lvl || lvl.min < 800)) lvl = RAD_LEVELS.find(l => l.min === 800);
-  if (lvl && !ghoul && setting("radiationPenalties") !== false && !(lvl.min < 400 && !poisoned && hasFeature(actor, /rad tolerance/i))) {
-    const src = poisoned && lvl.min === 800 && rads < 800 ? t("Radiation poisoning (as at 800 rads)") : t("{label} ({n} rads)", { label: lvl.label, n: rads });
-    for (const [k, v] of Object.entries(lvl.fx)) out.push({ type: "tempAttr", target: k, value: v, when: "", source: src, id: `rad.${k}` });
+  if (poisoned && !strong && (!lvl || lvl.min < 800)) lvl = RAD_LEVELS.find(l => l.min === 800);
+  if (lvl && setting("radiationPenalties") !== false && !(!strong && lvl.min < 400 && !poisoned && hasFeature(actor, /rad tolerance/i))) {
+    const src = strong ? t("Strengthened by radiation ({n} rads)", { n: rads }) : poisoned && lvl.min === 800 && rads < 800 ? t("Radiation poisoning (as at 800 rads)") : t("{label} ({n} rads)", { label: lvl.label, n: rads });
+    for (const [k, v] of Object.entries(lvl.fx)) out.push({ type: "tempAttr", target: k, value: strong ? -v : v, when: "", source: src, id: `rad.${k}` });
   }
   out.push(...survivalEffects(actor, now));
   return out;
@@ -76,6 +77,9 @@ export function bodyEffects(actor) {
 /** Ghul: rasa albo cecha „Ghoul” / „Canterlot Ghoul” (nie np. perk „Ghoulfriend”). */
 export const isGhoul = actor => /ghul|ghoul/i.test(actor?.system?.race ?? "") || hasFeature(actor, /^((canterlot )?ghoul|ghul( z canterlotu)?)$/i);
 export const isAlicorn = actor => /alicorn|alikorn/i.test(actor?.system?.race ?? "");
+
+/** Rasy wzmacniane promieniowaniem: ghule i pełne alikorny (halikorny — pół-alikorny — nie). */
+export const radStrengthened = actor => isGhoul(actor) || /(?<!\p{L})(alicorn|alikorn)/iu.test(actor?.system?.race ?? "");
 
 /** Etap odwodnienia, którego kary działają (0 — brak; ghule nie piją). */
 export function dehydrationLevel(actor, now = worldTime()) {

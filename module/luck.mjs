@@ -10,6 +10,7 @@
  */
 import { t } from "./i18n.mjs";
 import { ATTRS } from "./data.mjs";
+import { attrRollMod, attrRollNotes } from "./edition.mjs";
 import { rollTest } from "./rolls.mjs";
 import { toggleStatus } from "./conditions.mjs";
 import { GIVE_COST, plainResult, saveOutcome, reduceExtra, woundsToRemove, lowestAttribute } from "./luck-data.mjs";
@@ -42,7 +43,7 @@ async function spend(actor, n = 1) {
  */
 export async function offerCritSave(actor, total) {
   if (actor?.type !== "character" || !decides(actor) || !luckCards(actor) || !actor.system?.attributes?.luck) return null;
-  const tn = actor.system.attributes.luck.tn;
+  const tn = actor.system.attributes.luck.tn + attrRollMod(actor, "luck");
   const lines = [], rolls = [];
   let cls = "crit-fail";
   while (luckCards(actor) > 0) {
@@ -76,8 +77,8 @@ async function dodge(message, actor) {
   if (actor.flags?.[F]?.luckDodge === message.id) return warn(t("{name} has already dodged this hit.", { name: actor.name }));
   if (!(await spend(actor))) return null;
   return rollTest(actor, {
-    label: t("Luck: dodging the hit ({name})", { name: actor.name }), baseTn: actor.system.attributes.luck.tn, step: "1", mod: 0,
-    notes: [t("Luck card")], noLuckSave: true, luckDodge: { of: message.id }
+    label: t("Luck: dodging the hit ({name})", { name: actor.name }), baseTn: actor.system.attributes.luck.tn, step: "1", mod: attrRollMod(actor, "luck"),
+    notes: [t("Luck card"), ...attrRollNotes(actor, "luck")], noLuckSave: true, luckDodge: { of: message.id }
   });
 }
 
@@ -132,8 +133,8 @@ async function reduce(message, actor, entry) {
   const k = lowestAttribute(actor.system.attributes);
   ui.notifications.info(t("{name}: −{n} wound (Luck card); now a roll on the lowest attribute.", { name: actor.name, n: first }));
   return rollTest(actor, {
-    label: t("Luck: fewer wounds — {attr} ({name})", { attr: ATTRS[k], name: actor.name }), baseTn: actor.system.attributes[k].tn, step: "1", mod: 0,
-    notes: [t("each step harder than 1 — one wound less; a critical success — all of them")], noLuckSave: true,
+    label: t("Luck: fewer wounds — {attr} ({name})", { attr: ATTRS[k], name: actor.name }), baseTn: actor.system.attributes[k].tn, step: "1", mod: attrRollMod(actor, k),
+    notes: [t("each step harder than 1 — one wound less; a critical success — all of them"), ...attrRollNotes(actor, k)], noLuckSave: true,
     luckReduce: { of: message.id, token: entry.token, locs: entry.locs ?? [] }
   });
 }

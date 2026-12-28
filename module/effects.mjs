@@ -66,6 +66,22 @@ export const hitsAttack = (target, skill) => {
 };
 const n = v => Number(v) || 0;
 
+/** Atrybuty, które kucyk ziemski może wzmocnić obok END (1.23, s. 24). */
+export const EARTH_BOOST_ATTRS = ["str", "per", "cha", "int", "agi", "luck"];
+/** Czy aktor ma w tej edycji premię kucyka ziemskiego za poziom. */
+export const hasEarthBoost = actor => !!rules().earthPony.levelRoll && ["character", "npc"].includes(actor?.type) && isEarthPony(actor?.system?.race);
+/** Drugi wzmocniony atrybut: wybór z karty, potem cecha rasy, potem zapis Kreatora; "" — nie wybrano. */
+export function earthBoostOf(actor) {
+  const ok = k => (EARTH_BOOST_ATTRS.includes(k) ? k : "");
+  const fl = actor?.flags?.["foe-rpg"] ?? {};
+  if (ok(fl.earthBoost)) return fl.earthBoost;
+  for (const i of actor?.items ?? []) {
+    if (i.type !== "feature" || i.system?.active === false) continue;
+    for (const e of i.system?.effects ?? []) if (e?.type === "levelRoll") { const k = targets(e.target).find(ok); if (k) return k; }
+  }
+  try { return ok(JSON.parse(fl.creation || "{}").earthBoost); } catch { return ""; }
+}
+
 /**
  * Wszystkie efekty aktora (z nazwą źródła): aktywne cechy, założone pancerze
  * i — gdy state — efekty stanu postaci liczone na karcie (okaleczenia, obciążenie; data.mjs → stateFx).
@@ -92,12 +108,13 @@ export function actorEffects(actor, { state = true } = {}) {
   for (const e of bodyEffects(actor)) if (!CREATION_ONLY.has(e.type)) out.push(e);
   for (const e of changelingEffects(actor)) out.push(e);
   if (state) for (const e of actor?.system?.stateFx ?? []) out.push(e);
-  // kucyk ziemski w 1.23 bez efektu na cesze rasy (postać sprzed 1.23): END zawsze, drugi atrybut z flagi „earthBoost”
-  if (rules().earthPony.levelRoll && ["character", "npc"].includes(actor?.type) && isEarthPony(actor?.system?.race) && !out.some(e => e.type === "levelRoll")) {
-    const fl = actor?.flags?.["foe-rpg"] ?? {};
-    let extra = fl.earthBoost;
-    if (!extra) try { extra = JSON.parse(fl.creation || "{}").earthBoost; } catch { /* stary zapis kreatora */ }
-    out.push({ type: "levelRoll", target: ["end", ...(extra && extra !== "end" ? [extra] : [])].join(","), value: 1, when: "", source: extra && extra !== "end" ? "Earth Pony Dedication" : t("Earth Pony Dedication (second attribute not chosen — pick it in the character creator)"), id: "race.earth" });
+  // kucyk ziemski w 1.23: END zawsze, drugi atrybut wybrany na karcie albo w Kreatorze (postać sprzed 1.23 nie ma efektu na cesze rasy)
+  if (hasEarthBoost(actor)) {
+    const extra = earthBoostOf(actor);
+    const own = out.find(e => e.type === "levelRoll");
+    const target = ["end", extra].filter(Boolean).join(",");
+    if (own) own.target = target;
+    else out.push({ type: "levelRoll", target, value: 1, when: "", source: extra ? "Earth Pony Dedication" : t("Earth Pony Dedication (second attribute not chosen — choose it at the top of the sheet)"), id: "race.earth" });
   }
   // „premia równa poziomowi” (kucyk ziemski w 1.23, s. 24) — w 1.22 nie działa
   const level = Math.max(1, Number(actor?.system?.level) || 1);
@@ -188,8 +205,9 @@ export function rollContext(actor, ctx, { manualMod = 0, manualLabel = t("Sheet 
     if (!r.mod && !r.steps && !r.critSuccess && !r.critFail) continue;
     if (e.when) {
       const key = `${e.source}|${e.when}`;
-      const g = groups.get(key) ?? { id: `s${groups.size}`, label: t(e.when), source: e.source, mod: 0, steps: 0 };
+      const g = groups.get(key) ?? { id: `s${groups.size}`, label: t(e.when), source: e.source, mod: 0, steps: 0, temps: [] };
       g.mod += r.mod; g.steps += r.steps;
+      if (e.type === "tempAttr" && r.mod && rules().tempExclusive(e)) g.temps.push(r.mod);
       groups.set(key, g);
       continue;
     }
@@ -208,9 +226,12 @@ export function rollContext(actor, ctx, { manualMod = 0, manualLabel = t("Sheet 
   const weather = weatherSituational(ctx);
   if (weather) groups.set("weather", weather);
 
+  const attrKey = ctx.kind === "attr" ? ctx.attr : ctx.skillAttr;
   const situational = [...groups.values()].filter(g => g.mod || g.steps);
   return {
-    actor, mods, steps, crit, situational, attr: ctx.kind === "attr" ? ctx.attr : ctx.skillAttr,
+    actor, mods, steps, crit, situational, attr: attrKey,
+    // 1.23 (s. 68): z zaznaczonych i stałych zmian tymczasowych liczy się najsilniejsza premia i najsilniejsza kara
+    tempFix: picked => rules().situationalFix(actor?.system?.attributes?.[attrKey]?.tempRange, picked.flatMap(g => g.temps ?? [])),
     fixedMod: mods.reduce((t, m) => t + m.value, 0),
     fixedSteps: steps.reduce((t, m) => t + m.value, 0)
   };

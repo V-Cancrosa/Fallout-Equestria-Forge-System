@@ -4,7 +4,7 @@ import { attachFormulaHelp } from "./formula-ui.mjs";
 import { ATTRS, SKILLS, LOCATIONS, ARMOR_CATEGORIES, GEAR_CATEGORIES } from "./data.mjs";
 import { promptMfd, rollTest, rollDamage } from "./rolls.mjs";
 import { attackWithWeapon, reloadWeapon } from "./attack.mjs";
-import { rollContext, describeFx, shortFx, FX_TYPES, signed } from "./effects.mjs";
+import { rollContext, hasEarthBoost, earthBoostOf, EARTH_BOOST_ATTRS, describeFx, shortFx, FX_TYPES, signed } from "./effects.mjs";
 import { openCreator } from "./creator.mjs";
 import { openCatalog } from "./catalog.mjs";
 import { WEAPON_KINDS } from "./catalog-data.mjs";
@@ -23,7 +23,8 @@ import { convertActorType, bestiaryEntry, bestiaryKind } from "./creature.mjs";
 import { ditzyTip, canBecomeCreature } from "./creature-data.mjs";
 import { saddleState, builtInSaddle, hasPowerArmorTraining, accessoryOf, saddleKindOf, reserveCapacity } from "./saddle.mjs";
 import { fireVolley, fireTKVolley, repairPowerArmor } from "./attack.mjs";
-import { radLevel } from "./body.mjs";
+import { radLevel, radStrengthened } from "./body.mjs";
+import { rules } from "./edition.mjs";
 import { cyberItems, CYBER_KINDS } from "./cyber-data.mjs";
 import { feedCyber, selfRepair, chargeReservoir } from "./cyber.mjs";
 import { canAwardXp, canLevelUp, canEditAdvancement } from "./permissions.mjs";
@@ -284,6 +285,9 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         rangers: t("STEEL RANGERS · FIELD CODEX"), raider: t("SCRAPS · DON'T TOUCH"), ghoul: t("OLD PAPERS · BEFORE THE WAR"), changeling: t("HIVE · DISGUISE RECORD") }[sk] ?? "PIPBUCK 3000 · STABLE-TEC";
     if (custom) ctx.skin.bar = (custom.bar || custom.name).toUpperCase();
     if (sk === "rulebook") { ctx.skin.bar = t("FALLOUT: EQUESTRIA · CHARACTER SHEET"); ctx.skin.base = true; }
+    // 1.23: kucyk ziemski wybiera drugi wzmocniony atrybut; gotowy wybór zmienia już tylko MG
+    const boost = hasEarthBoost(this.document) ? earthBoostOf(this.document) : null;
+    ctx.earthBoost = boost === null ? null : { missing: !boost, lock: !!boost && !game.user.isGM, options: EARTH_BOOST_ATTRS.map(k => ({ k, label: ATTRS[k], sel: k === boost })) };
     ctx.looted = !!this.document.getFlag?.("foe-rpg", "looted");
     ctx.digSpeed = sys.skills.dig?.known !== false;
     const prog = xpProgression();
@@ -366,8 +370,8 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (sys.woundLimits?.maim) ctx.endT = sys.woundLimits.maim;
     ctx.conditions = conditionRows(this.document);
     const rads = sys.resources.rads.value || 0;
-    const rl = radLevel(rads);
-    ctx.body = { ...chemRows(this.document), rad: rl ? rl.label : "", radFx: rl ? Object.entries(rl.fx).map(([k, v]) => `${v} ${k.toUpperCase()}`).join(", ") : "" };
+    const rl = radLevel(rads), strong = radStrengthened(this.document), R = rules();
+    ctx.body = { ...chemRows(this.document), rad: rl ? (strong ? t("strengthened by radiation") : rl.label) : "", radFx: rl ? Object.entries(rl.fx).map(([k, v]) => `${signed(R.tempScale({ value: strong ? -v : v }))} ${k.toUpperCase()}`).join(", ") : "" };
     ctx.body.survival = survivalRows(this.document);
     ctx.taint = taintView(this.document);
     ctx.mind = mindView(this.document);

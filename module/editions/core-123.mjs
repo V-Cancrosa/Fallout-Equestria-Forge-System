@@ -31,6 +31,10 @@ export function tempMult(source = "") {
   return hit ? hit.mult : TEMP_MULT;
 }
 
+/** Wyjątki od niesumowania (s. 71): premia z okularów Four-Eyes sumuje się z innymi premiami tymczasowymi. */
+export const TEMP_STACKS = [/^Four-Eyes/i];
+export const tempStacks = (source = "") => TEMP_STACKS.some(re => re.test(String(source)));
+
 /** Premia do rzutu (1.23) z efektu „tempAttr” w punktach. */
 export const tempBonus = e => Math.round((Number(e?.value) || 0) * tempMult(e?.source));
 
@@ -130,11 +134,23 @@ export const CORE_123 = Object.freeze({
   tempScale: e => tempBonus(e),
   /** Tymczasowa zmiana atrybutu jako premia do rzutów: wypadkowa (bez sumowania). */
   attrTemp(list) {
+    const extra = list.filter(x => tempStacks(x.source)).reduce((sum, x) => sum + x.v, 0);
+    list = list.filter(x => !tempStacks(x.source));
     const n = netTemp(list.map(x => x.v));
-    return { temp: 0, tempBonus: n.net, stackNote: list.filter(x => x.v > 0).length > 1 || list.filter(x => x.v < 0).length > 1 };
+    return { temp: 0, tempBonus: n.net + extra, bonus: n.bonus, penalty: n.penalty, stackNote: list.filter(x => x.v > 0).length > 1 || list.filter(x => x.v < 0).length > 1 };
   },
   /** Sytuacyjna tymczasowa zmiana (zaznaczana w oknie rzutu): premia ×5 dla atrybutu i dla jego umiejętności. */
   situationalTemp: (e, { onAttr, onSkill }) => (onAttr || onSkill ? tempBonus(e) : 0),
+  /** Czy sytuacyjna zmiana podlega zasadzie „najsilniejsza premia i najsilniejsza kara” (s. 68). */
+  tempExclusive: e => !tempStacks(e?.source),
+  /**
+   * Poprawka do rzutu: ile odjąć od zwykłej sumy, żeby ze stałych (fixed: { bonus, penalty }) i zaznaczonych (picked — liczby)
+   * zmian tymczasowych liczyły się tylko najsilniejsza premia i najsilniejsza kara.
+   */
+  situationalFix: (fixed, picked) => {
+    const b = Number(fixed?.bonus) || 0, p = Number(fixed?.penalty) || 0;
+    return netTemp([b, p, ...picked]).net - (b + p + picked.reduce((sum, v) => sum + v, 0));
+  },
   /** Wartości pochodne z premii do atrybutu w skali rzutu. */
   derived: DERIVED_123,
   /** Skradanie: połowa ruchu bez premii AGI, a premia AGI osobno (±5 ft na 20). */

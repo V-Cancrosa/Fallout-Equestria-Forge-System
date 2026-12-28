@@ -69,6 +69,10 @@ jobs:
         if: steps.check.outputs.exists != 'true'
         run: node tools/edition-check.mjs
 
+      - name: Sprawdź S.P.E.C.I.A.L. na karcie (1.22 i 1.23)
+        if: steps.check.outputs.exists != 'true'
+        run: node tools/special-check.mjs
+
       - name: Sprawdź koszt ruchu w walce
         if: steps.check.outputs.exists != 'true'
         run: node tools/movement-check.mjs
