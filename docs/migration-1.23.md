@@ -31,6 +31,30 @@ W uprawnionym prywatnym rejestrze zapisz: ID, edycję, książkę, rozdział, st
 
 Porównaj kod, dane, formularze i kalkulacje, nie tylko README. Jeśli źródło nie rozstrzyga zachowania, nie dopisuj wzoru ani nie oznaczaj zgodności. Jeśli obecny kod wypełnia lukę, zaplanuj świadome przeniesienie do Almanachu po zatwierdzeniu właściciela.
 
+### MIG-11 · próba migracji na syntetycznych dokumentach, 2026-12-29
+
+`module/migrations/legacy-items.mjs` porządkuje pięć istniejących kroków startowych. Nie dodaje migracji ani nie zeruje żadnej flagi. Dane w światach z wykonanymi krokami pozostają bez ponownego przetwarzania. Wymagany jest aktywny MG. Gdy nastąpi błąd, zmieni się MG lub w odpowiedzi zabraknie któregoś zapisywanego dokumentu, nieukończony krok pozostaje do następnego startu.
+
+| Flaga świata | Co obejmuje test |
+|---|---|
+| specialsMigrated | Brakujące efekty broni katalogowej w świecie i u aktorów, bez pustych zapisów |
+| shockMigrated | Shock oraz brak dezintegracji, również u niezależnego tokena |
+| listIconsMigrated | Obrazki z list, zachowanie własnych ikon oraz tekstur tokenów |
+| armorFireMigrated | Ochrona przed ogniem bez duplikacji efektów i korekta obrażeń wyłącznie przy fladze katalogowej IC-5 |
+| naturalWeaponsMigrated | Uzupełnienie braków u postaci i NPC, zachowanie ręcznych oraz wcześniejszych automatycznych wpisów podczas startu |
+
+W jednym kliencie kreator, edycja rasy i migracja czekają na zakończenie poprzedniego zapisu broni tej samej postaci. Zmiana rasy poza migracją usuwa zbędne automatyczne wpisy po dodaniu brakujących. Brak katalogu, niepełny zapis lub utrata roli nie kończą migracji. Już ustawiona flaga nie jest resetowana. Jeśli starsza wersja oznaczyła niepełny krok jako zakończony, sprawdź kartę na kopii świata przed ręczną korektą.
+
+`node tools/migration-check.mjs` sprawdza osiem konfiguracji, role, zmianę MG, ponowny start z flagami i bez nich, równoczesne wywołania, ręczne dodanie broni w trakcie odczytu i wznowienie po błędzie zapisu. Sprawdzono ID, własne efekty i flagi. Poprawka nie odtwarza wcześniej zmienionych danych. Broń bez potwierdzonego pochodzenia katalogowego pozostaje do ręcznej oceny.
+
+#### Próba na kopii świata i wycofanie
+
+1. Przy wyłączonym świecie zabezpiecz pełną kopię danych i zapisz wersje systemu oraz modułów. Sprawdź możliwość odtworzenia. Odłącz zewnętrzne integracje wysyłające dane.
+2. Na osobnej kopii V13 i V14 porównaj identyfikatory, flagi, obrażenia, efekty, ikony, niezależne tokeny i pięć znaczników przed i po starcie. Powtórz z drugim MG i graczem. Drugi start nie powinien powtarzać zapisów.
+3. Po rozbieżności zatrzymaj kopię i przywróć razem dane świata oraz odpowiadające im wersje pakietów. Samo cofnięcie kodu ani reset flag nie odtwarza wcześniejszych dokumentów. Zachowaj oryginał do porównania.
+
+Testy V13, V14 i Forge na kopii pozostają otwarte. Nie wykonywano operacji na świecie produkcyjnym.
+
 ## Kryteria zakończenia
 - Dla każdej implementowanej reguły ustalono pochodzenie i kompletność, a niejasności rozstrzygnięto lub oznaczono jako brak.
 - 1.23 działa bez Almanachu; Legacy zachowuje zachowanie; Almanach nie nadpisuje oficjalnej zasady przypadkiem.

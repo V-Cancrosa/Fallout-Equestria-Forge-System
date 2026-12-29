@@ -16,7 +16,7 @@ import { registerCombatHooks } from "./attack.mjs";
 import { openCreator } from "./creator.mjs";
 import { registerNaturalWeapons } from "./natural-weapons.mjs";
 import { openCatalog, registerCatalogButton, loadCatalog } from "./catalog.mjs";
-import { specialsFrom, iconUpdates, iconMap } from "./catalog-data.mjs";
+import { migrateLegacyItems } from "./migrations/legacy-items.mjs";
 import { FoeCombat, registerTrackerHooks, registerTrackerSettings } from "./tracker.mjs";
 import { registerCardExpand } from "./rolls.mjs";
 import { registerMovement } from "./movement.mjs";
@@ -208,107 +208,10 @@ function registerCreatorSettings() {
   });
 }
 
-/**
- * Jednorazowo (MG): broń dodana z katalogu przed v0.6 dostaje efekty specjalne z przypisów podręcznika.
- */
+// Jeden łańcuch migracji zamiast równoległych zapisów tych samych dokumentów.
 Hooks.once("ready", async () => {
-  if (!game.user.isGM || game.settings.get("foe-rpg", "specialsMigrated")) return;
-  try {
-    const cat = await loadCatalog();
-    const byName = new Map(cat.weapons.map(e => [e.name, e]));
-    const fix = items => items.filter(i => i.type === "weapon" && byName.has(i.getFlag("foe-rpg", "catalog"))
-      && !Object.values(i.system.specials ?? {}).some(Boolean))
-      .map(i => ({ _id: i.id, "system.specials": specialsFrom(byName.get(i.getFlag("foe-rpg", "catalog"))) }));
-    for (const actor of game.actors) {
-      const updates = fix(actor.items);
-      if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
-    }
-    const world = fix(game.items);
-    if (world.length) await Item.implementation.updateDocuments(world);
-    await game.settings.set("foe-rpg", "specialsMigrated", true);
-  } catch (err) {
-    console.error("foe-rpg | weapon specials migration", err);
-  }
-});
-
-/**
- * Jednorazowo (MG, v0.42): pistolet i karabin Shock z katalogu (FSW-32, FSW-42B) dostają cechę Shock
- * (bez dezintegracji) — także u NPC na scenach.
- */
-Hooks.once("ready", async () => {
-  if (!game.user.isGM || game.settings.get("foe-rpg", "shockMigrated")) return;
-  try {
-    const fix = items => items.filter(i => i.type === "weapon" && /\bShock (Pistol|Rifle)\b/.test(i.getFlag("foe-rpg", "catalog") ?? "")
-      && !i.system.specials?.shock)
-      .map(i => ({ _id: i.id, "system.specials.shock": true, "system.specials.disintegrate": "" }));
-    const actors = [...game.actors, ...game.scenes.contents.flatMap(s => s.tokens.contents.filter(tk => !tk.actorLink && tk.actor).map(tk => tk.actor))];
-    for (const actor of actors) {
-      const updates = fix(actor.items);
-      if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
-    }
-    const world = fix(game.items);
-    if (world.length) await Item.implementation.updateDocuments(world);
-    await game.settings.set("foe-rpg", "shockMigrated", true);
-  } catch (err) {
-    console.error("foe-rpg | shock weapons migration", err);
-  }
-});
-
-/**
- * Jednorazowo (MG, v0.67): dokumenty z list z domyślną ikoną dostają własną ikonę (icons/items) — przedmioty
- * z katalogu, zaklęcia, przepisy, manewry, perki, cybernetyka (u postaci, NPC na scenach i w świecie) oraz
- * stworzenia z bestiariusza i pojazdy (aktorzy i ich prototyp tokena). Własne obrazki MG zostają.
- */
-Hooks.once("ready", async () => {
-  if (!game.user.isGM || game.settings.get("foe-rpg", "listIconsMigrated")) return;
-  try {
-    const icons = iconMap(await loadCatalog());
-    const actors = [...game.actors, ...game.scenes.contents.flatMap(s => s.tokens.contents.filter(tk => !tk.actorLink && tk.actor).map(tk => tk.actor))];
-    for (const actor of actors) {
-      const updates = iconUpdates(actor.items.contents, icons);
-      if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
-    }
-    const world = iconUpdates(game.items.contents, icons);
-    if (world.length) await Item.implementation.updateDocuments(world);
-    const own = iconUpdates(game.actors.contents, icons);
-    if (own.length) await Actor.implementation.updateDocuments(own);
-    await game.settings.set("foe-rpg", "listIconsMigrated", true);
-  } catch (err) {
-    console.error("foe-rpg | list icons migration", err);
-  }
-});
-
-/**
- * Jednorazowo (MG, v0.68): pancerze z katalogu z „+N DT vs. fire” w opisie dostają efekt DT od ognia
- * (wcześniej był tylko w opisie) — u postaci, NPC na scenach i w świecie.
- */
-Hooks.once("ready", async () => {
-  if (!game.user.isGM || game.settings.get("foe-rpg", "armorFireMigrated")) return;
-  try {
-    const cat = await loadCatalog();
-    const byName = new Map(cat.armor.filter(e => (e.effects ?? []).some(x => x.type === "fireDt")).map(e => [e.name, e]));
-    const fix = items => items.filter(i => i.type === "armor" && byName.has(i.getFlag("foe-rpg", "catalog"))
-      && !(i.system.effects ?? []).some(x => x.type === "fireDt"))
-      .map(i => ({ _id: i.id, "system.effects": [...(i.system.effects ?? []), ...byName.get(i.getFlag("foe-rpg", "catalog")).effects.filter(x => x.type === "fireDt")] }));
-    const actors = [...game.actors, ...game.scenes.contents.flatMap(s => s.tokens.contents.filter(tk => !tk.actorLink && tk.actor).map(tk => tk.actor))];
-    for (const actor of actors) {
-      const updates = fix(actor.items);
-      if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
-    }
-    const world = fix(game.items);
-    if (world.length) await Item.implementation.updateDocuments(world);
-    // IC-5: „5d8 5d6” (dwa rodzaje amunicji) psuło rzut obrażeń — 5d8 dla 5.56mm
-    const ic5 = items => items.filter(i => i.type === "weapon" && i.system.damage === "5d8 5d6").map(i => ({ _id: i.id, "system.damage": "5d8" }));
-    for (const actor of actors) {
-      const updates = ic5(actor.items);
-      if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
-    }
-    const w2 = ic5(game.items);
-    if (w2.length) await Item.implementation.updateDocuments(w2);
-    await game.settings.set("foe-rpg", "armorFireMigrated", true);
-  } catch (err) {
-    console.error("foe-rpg | armor fire DT migration", err);
-  }
+  try { await migrateLegacyItems(loadCatalog); }
+  catch (err) { console.error("foe-rpg | legacy item migration", err); }
 });
 
 /** Zasady opcjonalne z rozdziału o walce. */
