@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 
 import { make, settings } from "./src/character-fixture.mjs";
-const { rollContext, earthBoostOf } = await import("../module/effects.mjs");
+const { rollContext, earthBoostOf, actorEffects, describeFx, shortFx } = await import("../module/effects.mjs");
 const { attrRollMod, skillRollMod } = await import("../module/edition.mjs");
 
 const feat = (name, ...effects) => ({ type: "feature", name, flags: {}, system: { active: true, effects } });
@@ -64,5 +64,48 @@ ok("promieniowanie: alikorny i ghule dostają premie", () => {
   assert.deepEqual(["Unicorn", "Halicorn", "Alicorn (Unity)", "Ghoul"].map(r => end(r, "1.23")), [-10, -10, 10, 10]);
   assert.deepEqual(["Unicorn", "Alicorn (Unity)", "Ghoul"].map(r => end(r, "1.22")), [-2, 2, 2]);
   assert.equal(make({ race: "Alicorn", rads: 100 }).system.attributes.end.tempBonus, 0);
+});
+const { autoSummary, perkItemData } = await import("../module/perks.mjs");
+const { HINDRANCES } = await import("../module/creation-data.mjs");
+const { resolveFeature, featureItem } = await import("../module/creator-logic.mjs");
+foundry.utils.escapeHTML = String;
+ok("nazwa na karcie nie zmienia mnożnika, kumulacji ani źródła w oknie rzutu", () => {
+  for (const ed of ["1.22", "1.23"]) for (const waRules of [false, true]) for (const waLooks of [false, true]) {
+    Object.assign(settings, { rulesEdition: ed, waRules, waLooks });
+    for (const lang of ["en", "pl"]) {
+      game.i18n.lang = lang;
+      const perk = perkItemData({ name: "Dressed for Success", level: 1, desc: "Test" });
+      const glasses = featureItem(resolveFeature("hindrance", "fourEyes", HINDRANCES.fourEyes));
+      const hat = feat("Hat", temp("per", 1));
+      const original = make({ items: [perk, glasses, hat] }, ed);
+      const renamed = [perk, glasses, hat].map((e, i) => ({ ...e, name: "Test " + i }));
+      const saved = structuredClone(renamed);
+      const a = make({ items: renamed }, ed);
+      for (const ctx of [CHA, PER, { kind: "skill", skill: "speech", skillAttr: "cha" }]) {
+        assert.equal(ticked(a, ctx), ticked(original, ctx));
+      }
+      const effect = actorEffects(a).find(e => e.id === "i0.0");
+      assert.equal(effect.source, "Test 0");
+      const bonus = ed === "1.23" ? /\+10\b/ : /\+1\b/;
+      assert.match(autoSummary(perk.name), bonus);
+      assert.match(perk.system.description, bonus);
+      assert.match(describeFx(effect), bonus);
+      assert.match(shortFx(effect), bonus);
+      assert.equal(ticked(a, PER), ed === "1.23" ? 15 : 20);
+      assert.equal(ticked(a, CHA), 10);
+      assert.deepEqual(renamed, saved);
+      if (ed === "1.23") {
+        const fixed = feat("Test", temp("per", 2));
+        fixed.flags = glasses.flags;
+        const rad = feat("New name", temp("per", 1));
+        rad.flags = { "foe-rpg": { perk: { name: "Rad Sight" } } };
+        const actor = make({ items: [fixed, rad, hat] }, ed);
+        assert.equal(actor.system.attributes.per.tempBonus, 20);
+        assert.equal(attrRollMod(actor, "per"), 20);
+        assert.equal(actor.system.attributes.per.tn, 50);
+        assert.equal(actor.system.attributes.per.tempSources[1], "New name +10");
+      }
+    }
+  }
 });
 console.log(`SPECIAL: ${n} sprawdzeń OK`);

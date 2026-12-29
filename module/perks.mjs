@@ -224,7 +224,7 @@ const DEFAULT_LABELS = () => ({
 export function autoSummary(name, labels = DEFAULT_LABELS()) {
   const d = PERK_FX[name];
   if (!d) return "";
-  const parts = (d.fx ?? []).map(e => shortFx(e, labels));
+  const parts = (d.fx ?? []).map(e => shortFx({ ...e, source: name }, labels));
   if (d.choose) parts.push(t("choice: {c}", { c: d.choose.label }));
   if (d.karma !== undefined) parts.push(`karma = ${d.karma}`);
   if (d.floor) parts.push(t("attributes below {n} rise to {n}", { n: d.floor }));

@@ -4,7 +4,7 @@ import { attachFormulaHelp } from "./formula-ui.mjs";
 import { ATTRS, SKILLS, LOCATIONS, ARMOR_CATEGORIES, GEAR_CATEGORIES } from "./data.mjs";
 import { promptMfd, rollTest, rollDamage } from "./rolls.mjs";
 import { attackWithWeapon, reloadWeapon } from "./attack.mjs";
-import { rollContext, hasEarthBoost, earthBoostOf, EARTH_BOOST_ATTRS, describeFx, shortFx, FX_TYPES, signed } from "./effects.mjs";
+import { rollContext, hasEarthBoost, earthBoostOf, EARTH_BOOST_ATTRS, itemEffect, describeFx, shortFx, FX_TYPES, signed } from "./effects.mjs";
 import { openCreator } from "./creator.mjs";
 import { openCatalog } from "./catalog.mjs";
 import { WEAPON_KINDS } from "./catalog-data.mjs";
@@ -388,7 +388,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         id: i.id, name: i.name, img: i.img, kindLabel: CYBER_KINDS[i.system.kind], active: i.system.active !== false,
         loc: LOCATIONS[i.system.cyber?.loc] ?? "", power: i.system.cyber?.power ?? 0, talisman: !!i.system.cyber?.talisman,
         reservoir: (i.system.cyber?.capacity ?? 0) > 0 ? `${i.system.cyber.charges}/${i.system.cyber.capacity}` : "",
-        fx: (i.system.effects ?? []).filter(e => FX_TYPES[e.type]).map(e => shortFx(e, shortLabels())).join(", ")
+        fx: (i.system.effects ?? []).filter(e => FX_TYPES[e.type]).map(e => shortFx(itemEffect(i, e), shortLabels())).join(", ")
       }))
     };
     // Magia
@@ -528,7 +528,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         categoryLabel: ARMOR_CATEGORIES[a.category] ?? a.category,
         coverText: coverText(a.cover),
         wearText: wear ? Object.entries(a.wear).filter(([, v]) => v).map(([k, v]) => `${SHORT[k]} −${v}`).join(", ") : "",
-        fxText: (a.effects ?? []).filter(e => FX_TYPES[e.type]).map(e => shortFx(e, short)).join(", "),
+        fxText: (a.effects ?? []).filter(e => FX_TYPES[e.type]).map(e => shortFx(itemEffect(i, e), short)).join(", "),
         builtInSaddle: a.powered ? { heavy: t("heavy saddle"), four: t("four-pronged saddle") }[builtInSaddle(i)?.kind] : "",
         untrained: a.powered && a.equipped && !trained, canRepair: a.powered && wear > 0, canFix: wear > 0,
         named: !!i.getFlag?.("foe-rpg", "named"), canName: !i.getFlag?.("foe-rpg", "named") && canName(this.document)
@@ -572,7 +572,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     ctx.features = items.filter(i => i.type === "feature").map(i => ({
       id: i.id, name: i.name, system: i.system, kindLabel: kinds[i.system.kind] ?? i.system.kind,
       active: i.system.active !== false, gmGrant: !!i.flags?.["foe-rpg"]?.gmGrant,
-      fx: (i.system.effects ?? []).filter(e => FX_TYPES[e.type]).map(e => ({ text: describeFx(e, labels), when: !!e.when }))
+      fx: (i.system.effects ?? []).filter(e => FX_TYPES[e.type]).map(e => ({ text: describeFx(itemEffect(i, e), labels), when: !!e.when }))
     }));
     const fx = sys.fx ?? {};
     ctx.extra = {
