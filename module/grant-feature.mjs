@@ -28,13 +28,13 @@ export function featureEntries() {
 }
 
 const readJson = (actor, key) => {
-  try { return JSON.parse(actor.getFlag(F, key) || "{}"); } catch { return {}; }
+  try { return JSON.parse(actor.getFlag(F, key) || "{}") ?? {}; } catch { return {}; }
 };
 
 /** Rasa postaci (klucz RACES): z zapisu kreatora, inaczej po nazwie rasy na karcie. */
 function raceKeyOf(actor) {
   const saved = readJson(actor, "creation").race || readJson(actor, "npcCreation").race;
-  if (saved && RACES[saved]) return saved;
+  if (typeof saved === "string" && Object.hasOwn(RACES, saved)) return saved;
   const name = String(actor.system?.race ?? "").trim().toLowerCase();
   return Object.keys(RACES).find(k => String(RACES[k].label).toLowerCase() === name)
     ?? Object.keys(RACES).find(k => RACES[k].match?.test(name)) ?? "";   // np. „Bat Pony” → thestral (Księga 2)

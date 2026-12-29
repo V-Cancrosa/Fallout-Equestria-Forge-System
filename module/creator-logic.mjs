@@ -53,7 +53,8 @@ export function choiceState(def, raw = {}) {
     const valid = new Set(c.options.map(o => o.v));
     if (c.type === "many") {
       const n = typeof c.pick === "function" ? c.pick(ch) : c.pick;
-      const value = (Array.isArray(raw[c.id]) ? raw[c.id] : []).filter(v => valid.has(v)).slice(0, n);
+      // Każda opcja ma jedno pole wyboru. Duplikat w starym zapisie nie zajmuje dwóch miejsc.
+      const value = [...new Set(Array.isArray(raw[c.id]) ? raw[c.id] : [])].filter(v => valid.has(v)).slice(0, n);
       ch[c.id] = value;
       visible.push({ ...c, n, value });
       if (value.length < n) missing.push(c.label);
@@ -257,7 +258,7 @@ export function computePc(state, pool = CREATION.pool) {
   // --- cechy do zapisania na karcie (z efektami) ---
   const features = [];
   const langs = (race.languages ?? []).map(k => LANGUAGES[k]?.label ?? k);
-  const langNote = langs.length ? [t("Languages: Equestrian, {list}.", { list: langs.join(", ") })] : [];
+  const langNote = langs.length && !has("h:languageBarrier") ? [t("Languages: Equestrian, {list}.", { list: langs.join(", ") })] : [];
   if (!race.manual) features.push({ kind: "other", key: "race", label: t("Race: {name}", { name: race.label }), desc: [race.desc, ...(race.notes ?? []), ...langNote].join(" "), notes: race.notes, fx: [...(race.fx ?? []), ...earthFx(race, state)], auto: true });
   if (perk) features.push({ kind: "perk", key: "earthPerk", label: perk.label, desc: `${t("Free earth pony perk.")} ${perk.desc}`, fx: perk.fx ?? [], auto: true });
   features.push(...hList, ...tList);

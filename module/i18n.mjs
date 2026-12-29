@@ -88,7 +88,7 @@ export function tmap(obj) {
 export function tfields(obj, fields = ["label", "desc"]) {
   const wrap = o => {
     if (Array.isArray(o)) return o.map(wrap);
-    if (!o || typeof o !== "object" || typeof o === "function") return o;
+    if (!o || typeof o !== "object" || o instanceof RegExp) return o;
     const out = {};
     for (const k of Object.keys(o)) {
       const d = Object.getOwnPropertyDescriptor(o, k);
