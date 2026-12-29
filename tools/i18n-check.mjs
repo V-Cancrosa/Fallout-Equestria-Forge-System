@@ -97,7 +97,7 @@ function need(key, where) {
 }
 
 // ---------- moduły ----------
-for (const f of fs.readdirSync(path.join(ROOT, "module")).filter(f => f.endsWith(".mjs")).sort()) {
+for (const f of fs.readdirSync(path.join(ROOT, "module"), { recursive: true }).filter(f => f.endsWith(".mjs")).sort()) {
   const src = fs.readFileSync(path.join(ROOT, "module", f), "utf8");
   const lines = src.split("\n");
   const lits = scanJs(src);
@@ -218,7 +218,7 @@ try {
   };
   const linter = new eslint.Linter({ configType: "flat" });
   const config = [{ files: ["**/*.mjs"], languageOptions: { ecmaVersion: "latest", sourceType: "module" }, plugins: { foe: { rules: { t: rule } } }, rules: { "foe/t": "error" } }];
-  for (const f of fs.readdirSync(path.join(ROOT, "module")).filter(f => f.endsWith(".mjs")).sort()) {
+  for (const f of fs.readdirSync(path.join(ROOT, "module"), { recursive: true }).filter(f => f.endsWith(".mjs")).sort()) {
     const src = fs.readFileSync(path.join(ROOT, "module", f), "utf8");
     for (const m of linter.verify(src, config, { filename: `module/${f}` })) scopeErrors.push(`module/${f}:${m.line}: ${m.message}`);
   }
