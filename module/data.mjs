@@ -159,7 +159,7 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
       if (ed123) {
         // 1.23 (s. 13, 68): premia do rzutu atrybutu i jego umiejętności; liczy się największa premia i największa kara
         const list = fx.filter(e => e.type === "tempAttr" && !e.when && hits(e.target, k) && Number(e.value))
-          .map(e => ({ v: R.tempScale(e), source: e.source }));
+          .map(e => ({ v: R.tempScale(e), source: e.source, ruleSource: e.ruleSource }));
         if (layerPen) list.push({ v: R.tempScale({ value: -layerPen }), source: t("Armor layers ({n})", { n: layers.length }) });
         const n = R.attrTemp(list);
         n.net = n.tempBonus;

@@ -32,11 +32,11 @@ export function tempMult(source = "") {
 }
 
 /** Wyjątki od niesumowania (s. 71): premia z okularów Four-Eyes sumuje się z innymi premiami tymczasowymi. */
-export const TEMP_STACKS = [/^Four-Eyes/i];
+export const TEMP_STACKS = [/^Four-Eyes/i, /^hindrance:fourEyes$/];
 export const tempStacks = (source = "") => TEMP_STACKS.some(re => re.test(String(source)));
 
 /** Premia do rzutu (1.23) z efektu „tempAttr” w punktach. */
-export const tempBonus = e => Math.round((Number(e?.value) || 0) * tempMult(e?.source));
+export const tempBonus = e => Math.round((Number(e?.value) || 0) * tempMult(e?.ruleSource ?? e?.source));
 
 /**
  * Wypadkowa tymczasowych premii do jednego atrybutu (s. 68): największa premia minus największa kara.
@@ -134,15 +134,15 @@ export const CORE_123 = Object.freeze({
   tempScale: e => tempBonus(e),
   /** Tymczasowa zmiana atrybutu jako premia do rzutów: wypadkowa (bez sumowania). */
   attrTemp(list) {
-    const extra = list.filter(x => tempStacks(x.source)).reduce((sum, x) => sum + x.v, 0);
-    list = list.filter(x => !tempStacks(x.source));
+    const extra = list.filter(x => tempStacks(x.ruleSource ?? x.source)).reduce((sum, x) => sum + x.v, 0);
+    list = list.filter(x => !tempStacks(x.ruleSource ?? x.source));
     const n = netTemp(list.map(x => x.v));
     return { temp: 0, tempBonus: n.net + extra, bonus: n.bonus, penalty: n.penalty, stackNote: list.filter(x => x.v > 0).length > 1 || list.filter(x => x.v < 0).length > 1 };
   },
   /** Sytuacyjna tymczasowa zmiana (zaznaczana w oknie rzutu): premia ×5 dla atrybutu i dla jego umiejętności. */
   situationalTemp: (e, { onAttr, onSkill }) => (onAttr || onSkill ? tempBonus(e) : 0),
   /** Czy sytuacyjna zmiana podlega zasadzie „najsilniejsza premia i najsilniejsza kara” (s. 68). */
-  tempExclusive: e => !tempStacks(e?.source),
+  tempExclusive: e => !tempStacks(e?.ruleSource ?? e?.source),
   /**
    * Poprawka do rzutu: ile odjąć od zwykłej sumy, żeby ze stałych (fixed: { bonus, penalty }) i zaznaczonych (picked — liczby)
    * zmian tymczasowych liczyły się tylko najsilniejsza premia i najsilniejsza kara.

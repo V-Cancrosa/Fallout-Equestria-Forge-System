@@ -13,7 +13,7 @@ Rejestr startowy, 2026-12-22. Priorytety są propozycją kolejności prac. Nie j
 | ID | Obszar | Stan wyjściowy | Co sprawdzić | Priorytet |
 |---|---|---|---|---|
 | MIG-01 | Profile edycji | Kod obecny: edition.mjs, protocol.mjs, almanac.mjs | Wybór świata, przeliczenie, fallback, brak cichej zmiany edycji | P0 |
-| MIG-02 | Tymczasowe atrybuty i pochodne | Kod obecny: edition.mjs, edition-check.mjs | Wszystkie źródła bonusów, kumulacja, rounding, wymagania, interpretacje | P0 |
+| MIG-02 | Tymczasowe atrybuty i pochodne | Kod obecny. Test special-check obejmuje zmianę nazw perków i wad z flagami, sumowanie, rzuty oraz etykiety EN/PL | Pozostałe źródła bonusów, zaokrąglenia, wymagania oraz interpretacje. Starszy Item bez flagi nadal wymaga rozpoznawalnej nazwy | P0 |
 | MIG-03 | Rasy i kreator | Kod obecny: creation-data.mjs, creator.mjs, edition-check.mjs | Rasy, wybory gracza, rozwój, istniejące postacie; odrębnie szkice księgi 2 | P0 |
 | MIG-04 | Rads, Taint, ghule | Do audytu; system posiada mechanikę | Progi, odporności, skutki, warianty, dane i zdarzenia | P0 |
 | MIG-05 | Pink Cloud | Kod obecny: pink.mjs, pink-data.mjs, bramki Almanachu | Oddziel podstawę od rozszerzeń, sprawdź różnice obu edycji i istniejące strefy | P0 |

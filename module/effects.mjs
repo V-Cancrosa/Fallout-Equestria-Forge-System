@@ -82,6 +82,14 @@ export function earthBoostOf(actor) {
   try { return ok(JSON.parse(fl.creation || "{}").earthBoost); } catch { return ""; }
 }
 
+/** Etykieta gracza pozostaje widoczna. Dla reguł użyj oryginalnego klucza z flagi, jeśli istnieje. */
+export function itemEffect(item, effect) {
+  const flags = item.flags?.["foe-rpg"];
+  const key = flags?.perk?.name || flags?.source;
+  const ruleSource = typeof key === "string" && key.trim() ? key : item.name;
+  return { ...effect, source: item.name, ruleSource };
+}
+
 /**
  * Wszystkie efekty aktora (z nazwą źródła): aktywne cechy, założone pancerze
  * i — gdy state — efekty stanu postaci liczone na karcie (okaleczenia, obciążenie; data.mjs → stateFx).
@@ -97,7 +105,7 @@ export function actorEffects(actor, { state = true } = {}) {
     if (!on) continue;
     (item.system?.effects ?? []).forEach((e, i) => {
       // pancerz wspomagany: bez szkolenia bez premii, ze szkoleniem bez kar AGI (Power Armor Training)
-      if (e?.type && !CREATION_ONLY.has(e.type) && powerArmorFilter(item, e, trained) && cyberOk(item, e)) out.push({ ...e, source: item.name, id: `${item.id}.${i}` });
+      if (e?.type && !CREATION_ONLY.has(e.type) && powerArmorFilter(item, e, trained) && cyberOk(item, e)) out.push({ ...itemEffect(item, e), id: `${item.id}.${i}` });
     });
     if (item.type === "armor" && item.system?.powered && !trained) {
       const pen = untrainedAgiPenalty();
