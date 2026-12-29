@@ -7,7 +7,7 @@
  *   - wyroby w walce: wypicie 15 AP, rzut 35 AP (przedział zasięgu 10 ft, Magic albo Explosives), posmarowanie 25 AP,
  *   - szukanie składników: Survival albo Magic, MFD wg terenu, każdy stopień rzadkości o krok trudniej, 30 min za stopień.
  */
-import { withRules123 } from "./edition.mjs";
+import { loadEditionList } from "./edition.mjs";
 import { MFD_STEPS, GEAR_CATEGORIES } from "./data.mjs";
 import { rollContext } from "./effects.mjs";
 import { promptMfd, rollTest, threshold, stepIndex } from "./rolls.mjs";
@@ -62,14 +62,7 @@ export const AREAS = tfields([
   { label: "Wasteland — tundra", mfd: "3/4" }
 ], ["label"]);
 
-let cache = null;
-export function loadRecipes() {
-  cache ??= fetch(`systems/${game.system.id}/data/recipes.json`)
-    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-    .then(list => withRules123("recipes", list))   // 1.23: opisy zmienione w podręczniku (edition.mjs)
-    .catch(err => { cache = null; throw err; });
-  return cache;
-}
+export function loadRecipes() { return loadEditionList("recipes"); }
 
 /** Sposoby użycia z pola „Usage” (np. „Apply, Drink, Throw”). */
 export function modesOf(usage) {

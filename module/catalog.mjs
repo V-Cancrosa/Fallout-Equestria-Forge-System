@@ -1,5 +1,5 @@
 import { rulesOn } from "./almanac.mjs";
-import { rules } from "./edition.mjs";
+import { rules, loadEditionList } from "./edition.mjs";
 import { WEAPON_KINDS, ARMOR_KINDS, GEAR_KINDS, catalogItem, priceOf } from "./catalog-data.mjs";
 import { SKILLS, LOCATIONS } from "./data.mjs";
 import { shortFx } from "./effects.mjs";
@@ -17,17 +17,35 @@ import { t, tn, isPL, tmap, tdata } from "./i18n.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const cache = new Map();
-/** Katalog z podręcznika (data/catalog.json), wczytywany raz na profil. */
-export function loadCatalog() {
-  const get = name => fetch(`systems/${game.system.id}/data/${name}`).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+let vehicles;
+async function get(name) {
+  const response = await fetch(`systems/${game.system.id}/data/${name}.json`);
+  if (!response.ok) throw new Error(`${name}.json (HTTP ${response.status})`);
+  const data = await response.json();
+  if (name === "catalog" ? !["gear", "weapons", "armor"].every(k => Array.isArray(data?.[k])) : !Array.isArray(data)) {
+    throw new Error(name + ".json");
+  }
+  return data;
+}
+
+/** Katalog i osobne okna korzystają z tych samych list. Nie zapamiętuj niepełnego wyniku. */
+export async function loadCatalog() {
   const profile = rules();
-  if (!cache.has(profile.id)) cache.set(profile.id, Promise.all([get("catalog.json"), get("spells.json").catch(() => []), get("recipes.json").catch(() => []), get("maneuvers.json").catch(() => []), get("perks.json").catch(() => []), get("bestiary.json").catch(() => []), get("vehicles.json").catch(() => []), get("cyber.json").catch(() => [])])
-    .then(([cat, spells, recipes, maneuvers, perks, bestiary, vehicles, cyber]) => ({ ...profile.patchCatalog(cat), spells, recipes, maneuvers, perks, bestiary, vehicles, cyber, ammo: Object.values(SPECIAL_AMMO), traits: featureEntries() }))
-    // opisy zaklęć, receptur i manewrów zmienionych w edycji świata (1.23: data/rules-1.23.json)
-    .then(d => (profile.rulesFile ? get(profile.rulesFile).then(o => ({ ...d, ...profile.patchLists(d, o) })).catch(() => d) : d))
-    .catch(err => { cache.delete(profile.id); throw err; }));
-  // bez Wanderer's Almanac: bez stworzeń ze statystykami domowymi (Timberwolf) i bez pojazdów
-  return cache.get(profile.id).then(d => (rulesOn() ? d : { ...d, bestiary: d.bestiary.filter(e => !e.hr), vehicles: [] }));
+  if (!cache.has(profile.id)) cache.set(profile.id, Promise.all([
+    get("catalog"), loadEditionList("spells", profile), loadEditionList("recipes", profile),
+    loadEditionList("maneuvers", profile), get("perks"), get("bestiary"), get("cyber")
+  ]).then(([cat, spells, recipes, maneuvers, perks, bestiary, cyber]) => ({
+    ...profile.patchCatalog(cat), spells, recipes, maneuvers, perks, bestiary, cyber,
+    ammo: Object.values(SPECIAL_AMMO), traits: featureEntries()
+  })).catch(err => { cache.delete(profile.id); throw err; }));
+  const data = await cache.get(profile.id);
+  // Wyłączony Almanach nie wymaga pliku pojazdów.
+  if (rulesOn()) {
+    vehicles ??= get("vehicles").catch(err => { vehicles = null; throw err; });
+    const list = await vehicles;
+    if (rulesOn()) return { ...data, vehicles: list };
+  }
+  return { ...data, bestiary: data.bestiary.filter(e => !e.hr), vehicles: [] };
 }
 
 /** Zakładki katalogu (tworzone przy otwarciu — etykiety w języku gracza). */

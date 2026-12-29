@@ -8,7 +8,7 @@
  *   - wykonanie: rzut Flight na MFD manewru (pogoda i ciężar ponad 100 lb doliczają się same),
  *   - upadek: 1d20 na 10 ft (kontrolowany 1d10), ignoruje DT pancerza, lokacja k8 (ze skrzydłami) albo k6; > 100 ft — każda lokacja.
  */
-import { withRules123 } from "./edition.mjs";
+import { loadEditionList } from "./edition.mjs";
 import { tint } from "./dice3d.mjs";
 import { MFD_STEPS, LOCATIONS } from "./data.mjs";
 import { rollContext } from "./effects.mjs";
@@ -26,14 +26,7 @@ const WEATHER_RE = /cloud|rain|fog|downdraft|breeze|dust storm|toraindo|rainboom
 export const isWeatherManeuver = name => WEATHER_RE.test(name) && !/cloud (walking|computing)/i.test(name);
 export const MFD_LABEL = { "2": "2", "1.5": "1½", "1": "1", "3/4": "¾", "1/2": "½", "1/4": "¼", "1/10": "1/10" };
 
-let cache = null;
-export function loadManeuvers() {
-  cache ??= fetch(`systems/${game.system.id}/data/maneuvers.json`)
-    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-    .then(list => withRules123("maneuvers", list))   // 1.23: opisy zmienione w podręczniku (edition.mjs)
-    .catch(err => { cache = null; throw err; });
-  return cache;
-}
+export function loadManeuvers() { return loadEditionList("maneuvers"); }
 
 export function maneuverItemData(e) {
   const weather = isWeatherManeuver(e.name);
