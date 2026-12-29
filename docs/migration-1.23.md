@@ -26,6 +26,14 @@ Rejestr startowy, 2026-12-22. Priorytety są propozycją kolejności prac. Nie j
 | MIG-12 | FoE-Hub / zewnętrzni konsumenci | Kod obecny w odrębnym module | Migawki, pola pochodne, powiadomienia, dostęp, brak zmian przy re-synchronizacji | P1 |
 | MIG-13 | Adaptery środowiska | Kod obecny: cover.mjs, doors.mjs, weather-wf.mjs | Wersje API i zachowanie bez modułów; zgodność z oficjalnymi zasadami | P1 |
 
+### MIG-01 i MIG-10 · 2026-12-29
+
+Wybór edycji trafia do `module/editions/world.mjs`, poprzednie eksporty zostają dostępne. W protokole MG oddzielnie zapisuje wygląd i zasady. Rozruch respektuje blokadę, zapisany profil i dokumenty świata. Nieznany profil uruchamia obliczenia Legacy z ostrzeżeniem dla MG, bez nadpisania zapisu. Brak dokumentów, historii i zapisanej edycji nadal oznacza nowy świat. Kopia istniejącego, zupełnie pustego świata bez śladów konfiguracji pozostaje nierozróżnialna od nowej instalacji.
+
+Automatyczna konfiguracja wymaga potwierdzonego aktywnego MG i dostępu do ustawień świata. Zachowany czat lub ustawienia systemu w magazynie świata stanowią ślad istniejącego świata. Nieczytelny dziennik edycji zatrzymuje próbę jego aktualizacji. Świadomy wybór protokołu pozostaje dostępny dla MG.
+
+Test `node tools/protocol-check.mjs` obejmuje hook ready, akcje formularza, stan po ponownym otwarciu, role, zmianę i powrót, nieaktualny formularz oraz osiem konfiguracji na atrapach. Nie zmieniono schematów ani danych Actor i Item. Do sprawdzenia na kopii świata pozostaje synchronizacja przeładowania klientów V13/V14 i Forge przy dwóch MG.
+
 ## Procedura audytu dla każdej pozycji
 W uprawnionym prywatnym rejestrze zapisz: ID, edycję, książkę, rozdział, stronę druku/PDF, zakres zmiany 1.22 → 1.23, status kompletności, interpretacje do decyzji i zgodę na publikację. W publicznym rejestrze pozostaw jedynie bezpieczny opis zadania, ścieżki kodu, status i wyniki testów. Nie kopiuj treści niewydanych źródeł.
 

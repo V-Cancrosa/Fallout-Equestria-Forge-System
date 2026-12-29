@@ -4,7 +4,8 @@
  * osobno). MG może je od razu włączyć albo przejść do ustawień.
  */
 import { t } from "./i18n.mjs";
-import { almanacOn, rulesOn, edition } from "./almanac.mjs";
+import { almanacOn, rulesOn } from "./almanac.mjs";
+import { edition } from "./editions/world.mjs";
 
 const F = "foe-rpg";
 export const WELCOME_ID = "1.23-open";

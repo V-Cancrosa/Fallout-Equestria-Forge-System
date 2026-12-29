@@ -10,11 +10,8 @@
  */
 const F = "foe-rpg";
 
-export const EDITIONS = ["1.22", "1.23"];
-/** Edycje, które można wybrać. 1.23 (Core I + Core II) to od grudnia 2026 podstawowy, publiczny zbiór zasad systemu. */
-export const EDITIONS_OPEN = ["1.22", "1.23"];
-/** Edycja nowych światów (istniejące bez zapisanego protokołu zostają przy 1.22 — kampania nie zmienia zasad sama). */
-export const EDITION_NEW_WORLD = "1.23";
+// Wsteczna zgodność dla modułów korzystających ze starej ścieżki.
+export { EDITIONS, EDITIONS_OPEN, EDITION_NEW_WORLD, edition } from "./editions/world.mjs";
 
 /** Wizualne ustawienia Almanachu i ich wartość „wyłączone” (gdy Almanach jest wyłączony). */
 export const ALMANAC_VISUALS = {
@@ -46,9 +43,6 @@ const read = (key, fallback) => {
 export const almanacOn = () => read("waLooks", false) === true;
 /** Nasze zasady (Wanderer's Almanac) — ustawienie świata, domyślnie wyłączone. */
 export const rulesOn = () => read("waRules", false) === true;
-/** Edycja zasad świata. */
-export const edition = () => (EDITIONS_OPEN.includes(read("rulesEdition", "1.22")) ? read("rulesEdition", "1.22") : "1.22");
-
 /** Wartość ustawienia po uwzględnieniu Almanachu (czysta funkcja — do testów). */
 export function gatedValue(key, value, on) {
   if (on || !(key in ALMANAC)) return value;
