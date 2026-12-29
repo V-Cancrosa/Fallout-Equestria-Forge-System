@@ -58,7 +58,56 @@ await ready();
 assert.equal(JSON.parse(fresh.rulesEditionLog).length, 1);
 assert.equal(writes.filter(k => k === "rulesEdition").length, 1);
 
-for (const name of ["actors", "scenes", "journal", "items", "tables", "playlists", "folders", "macros", "cards", "combats"]) {
+// Brak wybranego MG nie daje uprawnień każdemu MG. Zmiana roli podczas zapisu kończy start.
+for (const activeGM of [null, undefined, {}]) {
+  world();
+  game.users.activeGM = activeGM;
+  await ready();
+  assert.deepEqual(writes, []);
+  assert.equal(shown, null);
+}
+world();
+const write = game.settings.set;
+game.settings.set = async (...args) => { await write(...args); game.users.activeGM = null; };
+await ready();
+assert.deepEqual(writes, ["rulesEdition"]);
+assert.equal(shown, null);
+
+// Brak dostępu do ustawień i uszkodzona historia nie są dowodem nowej instalacji.
+for (const storage of [null, {}, { getSetting() { throw new Error("Offline"); } }]) {
+  world();
+  game.settings.storage.set("world", storage);
+  await ready();
+  assert.deepEqual(writes, []);
+  assert.equal(warnings, 1);
+}
+for (const invalid of ["{", "null", "{}"]) {
+  const values = world({ rulesEditionLog: invalid });
+  await ready();
+  const app = new FoeProtocol();
+  app.pick = "1.23";
+  app.looks = true;
+  await actions.save.call(app);
+  assert.deepEqual(writes, []);
+  assert.equal(values.rulesEditionLog, invalid);
+  assert.equal(warnings, 2);
+}
+for (const key of ["waLooks", "waRules", "specialsMigrated", "naturalWeaponsMigrated"]) {
+  world({ [key]: true });
+  await ready();
+  assert.equal(edition(), "1.22", key);
+  assert.equal(shown, null);
+}
+world();
+game.settings.storage.set("world", { contents: [{ key: "foe-rpg.savedOption" }] });
+await ready();
+assert.equal(edition(), "1.22");
+world();
+game.settings.storage.set("world", { contents: [{ key: "core.option" }] });
+await ready();
+assert.equal(edition(), "1.23");
+
+for (const name of ["actors", "scenes", "journal", "items", "tables", "playlists", "folders", "macros", "cards", "combats", "messages"]) {
   const existing = world();
   game[name] = { size: 1 };
   await ready();

@@ -120,7 +120,7 @@ export class FoeProtocol extends ApplicationV2 {
     const changed = this.pick !== from || this.looks !== initial.looks || this.rules !== initial.rules;
     saving = true;
     try {
-      await lockEdition(this.pick, this.pick !== from ? from : null);
+      if (!await lockEdition(this.pick, this.pick !== from ? from : null)) return;
       if (this.looks !== initial.looks) await game.settings.set(F, "waLooks", this.looks);
       if (this.rules !== initial.rules) await game.settings.set(F, "waRules", this.rules);
       if (!game.settings.get(F, "protocolSet")) await game.settings.set(F, "protocolSet", true);
@@ -157,25 +157,43 @@ export const editionLocked = () => !!game.settings.get(F, "rulesEditionLocked");
  * Zapisuje edycję na stałe i dopisuje zmianę do dziennika świata (kto, kiedy, z jakiej na jaką).
  * from — poprzednia edycja (null przy pierwszym zapisie).
  */
-export async function lockEdition(ed, from = null) {
-  if (!game.user?.isGM || !EDITIONS_OPEN.includes(ed)) return;
+export async function lockEdition(ed, from = null, { automatic = false } = {}) {
+  const canWrite = () => automatic ? activeGm() : game.user?.isGM;
+  if (!canWrite() || !EDITIONS_OPEN.includes(ed)) return false;
   const current = game.settings.get(F, "rulesEdition");
   const first = !editionLocked();
   // Nie nadpisuj nieznanego zapisu ani wyboru innego MG.
-  if (!EDITIONS_OPEN.includes(current) || (current !== ed && from !== current)) return;
-  if (!first && current === ed) return;
+  if (!EDITIONS_OPEN.includes(current) || (current !== ed && from !== current)) return false;
+  if (!first && current === ed) return true;
   let log;
-  try { log = JSON.parse(game.settings.get(F, "rulesEditionLog") || "[]"); } catch { log = []; }
-  if (!Array.isArray(log)) log = [];
+  try { log = JSON.parse(game.settings.get(F, "rulesEditionLog") || "[]"); } catch { log = null; }
+  if (!Array.isArray(log)) {
+    ui.notifications.warn(t("Cannot read the edition history. The rules protocol was not saved."));
+    return false;
+  }
   log.push({ at: new Date().toISOString(), by: game.user?.name ?? "", from: current === ed ? null : current, to: ed });
   if (current !== ed) await game.settings.set(F, "rulesEdition", ed);
+  if (!canWrite()) return false;
   if (first) await game.settings.set(F, "rulesEditionLocked", true);
+  if (!canWrite()) return false;
   await game.settings.set(F, "rulesEditionLog", JSON.stringify(log.slice(-50)));
+  return true;
 }
 
 /** Scena nie jest konieczna, żeby świat zawierał już zapisane dane. */
-const collections = ["actors", "scenes", "journal", "items", "tables", "playlists", "folders", "macros", "cards", "combats"];
+const collections = ["actors", "scenes", "journal", "items", "tables", "playlists", "folders", "macros", "cards", "combats", "messages"];
 export const isFreshWorld = (counts = {}) => collections.every(k => !counts[k]);
+
+const activeGm = () => game.user?.isGM && game.users?.activeGM?.isSelf === true;
+
+// Starsze światy mogą mieć tylko ustawienia systemu, bez jawnie wybranej edycji.
+function hasSavedSettings() {
+  const storage = game.settings.storage?.get("world");
+  if (Array.isArray(storage?.contents)) return storage.contents.some(s => s.key?.startsWith(F + "."));
+  if (typeof storage?.getSetting !== "function") return null;
+  return ["rulesEdition", "waLooks", "waRules", "specialsMigrated", "shockMigrated", "listIconsMigrated",
+    "armorFireMigrated", "naturalWeaponsMigrated"].some(key => storage.getSetting(F + "." + key));
+}
 
 let saving = false;
 
@@ -214,7 +232,7 @@ export function registerProtocol() {
   });
   Hooks.once("ready", async () => {
     game.socket?.on?.(`system.${F}`, p => { if (p?.kind === "protocol-reload") window.location.reload(); });
-    if (!game.user.isGM || game.users?.activeGM?.isSelf === false) return;
+    if (!activeGm()) return;
     const current = game.settings.get(F, "rulesEdition");
     if (!EDITIONS_OPEN.includes(current)) {
       ui.notifications.warn(t("Unknown saved edition. The system will use Legacy without changing the saved value."));
@@ -222,16 +240,19 @@ export function registerProtocol() {
     }
     if (editionLocked()) return;
     const fresh = isFreshWorld(Object.fromEntries(collections.map(k => [k, game[k]?.size])));
-    const storage = game.settings.storage?.get("world");
-    const saved = storage?.getSetting?.(`${F}.rulesEdition`)
-      ?? storage?.contents?.find(s => s.key === `${F}.rulesEdition`);
+    let saved;
+    try { saved = hasSavedSettings(); } catch { saved = null; }
+    if (saved === null) {
+      ui.notifications.warn(t("World settings are unavailable. Automatic rules setup has been skipped."));
+      return;
+    }
     const log = game.settings.get(F, "rulesEditionLog");
     if (!game.settings.get(F, "protocolSet") && fresh && (!log || log === "[]") && (!saved || current === EDITION_NEW_WORLD)) {
       if (current !== EDITION_NEW_WORLD) await game.settings.set(F, "rulesEdition", EDITION_NEW_WORLD);
-      openProtocol();
+      if (activeGm()) openProtocol();
       return;
     }
     // Dotychczasowy profil zostaje. Nie odtwarzaj brakującego dziennika na podstawie zawartości aktorów.
-    await lockEdition(current);
+    await lockEdition(current, null, { automatic: true });
   });
 }

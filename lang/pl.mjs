@@ -3400,6 +3400,8 @@ export default {
   "Sheet and interface appearance": "Wygląd kart i interfejsu",
   "House rules": "Zasady domowe",
   "Another change was saved. Reopen the rules protocol before saving.": "Ustawienia zmieniły się w trakcie edycji. Otwórz ponownie protokół zasad przed zapisem.",
+  "Cannot read the edition history. The rules protocol was not saved.": "Nie można odczytać historii edycji. Protokół zasad nie został zapisany.",
+  "World settings are unavailable. Automatic rules setup has been skipped.": "Ustawienia świata są niedostępne. Pominięto automatyczną konfigurację zasad.",
   "Unknown saved edition. The system will use Legacy without changing the saved value.": "Nieznana edycja świata. System użyje Legacy i zachowa oryginalny zapis.",
   "Tools (terminals, phone mode, the PipBuck screen) work either way.": "Narzędzia (terminale, tryb telefonu, ekran PipBucka) działają zawsze.",
   "Save the protocol": "Zapisz protokół",
