@@ -26,7 +26,10 @@ const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
 /** API Threshold, gdy moduł jest włączony. */
 // flagi czytane wprost: getFlag rzuca dla wyłączonego modułu
-const barrierOf = wall => wall?.flags?.[THR_ID]?.[THR_FLAG] ?? null;
+const barrierOf = wall => {
+  const b = wall?.flags?.[THR_ID]?.[THR_FLAG];
+  return b && b.enabled !== false && game.modules?.get?.(THR_ID)?.active ? b : null;
+};
 const lockFlag = wall => wall?.flags?.[F]?.[LOCK_FLAG] ?? {};
 const mfdName = key => (key === "1.5" ? t("1.5") : key);
 /** Nazwa materiału z tłumaczeń Threshold (gdy moduł jest włączony), inaczej jego id. */
@@ -117,13 +120,6 @@ export async function rollLockpick(actor) {
   return true;
 }
 
-/** Odblokowanie drzwi: przez Threshold, gdy ściana ma jego barierę, inaczej zwykły stan drzwi Foundry. */
-async function unlock(wall) {
-  const api = thrApi(), barrier = barrierOf(wall);
-  if (api && barrier && barrier.enabled !== false) return api.barriers.setState(wall, "closed");
-  return wall.update({ ds: DS.CLOSED });
-}
-
 /** Rozstrzygnięcia tego samego wytrycha (pierwszy rzut, przerzuty) idą po kolei. */
 const CHAIN = new Map();
 function inOrder(id, fn) {
@@ -168,7 +164,7 @@ export async function resolvePick(msg) {
   const res = test.luckSave === "success" ? "open" : pickResult({ total: msg.rolls?.[0]?.total, cls: test.result, baseTn: test.baseTn, mod: test.mod, steps: test.steps, lockMfd: mfd });
   if (res === "open") {
     if (undo) await save({ broken: lock.broken, brokenBy: null });
-    await unlock(wall);
+    if (!await doorAction(wall, "close")) return card("fail", t("The lock holds"), t("> NO CONNECTION TO THE DEVICE"));
     return card("success", t("The lock gives way"), t("{name}: the door {dir} is unlocked.", { name: actor.name, dir: lk.dir ?? "" }));
   }
   if (res === "broken") {
@@ -187,12 +183,21 @@ export async function resolvePick(msg) {
  */
 export async function doorAction(wall, action) {
   const api = thrApi(), barrier = barrierOf(wall);
-  if (api && barrier && barrier.enabled !== false) {
+  if (barrier) {
+    // Aktywna bariera musi pozostać spójna z natywnymi drzwiami także podczas ładowania modułu.
+    if (typeof api?.barriers?.setState !== "function") return false;
     const isDoor = (barrier.interaction?.door ?? "none") !== "none";
     const op = thresholdOp(action, barrier.state, isDoor);
-    if (op && !(op.state === barrier.state && !op.ajar)) {
-      if (op.ajar) { if (barrier.state !== "ajar") await api.barriers.setAjar(wall); }
-      else await api.barriers.setState(wall, op.state);
+    if (op && (op.state !== barrier.state || (op.state === "closed" && wall.ds === DS.LOCKED))) {
+      try {
+        if (op.ajar) {
+          if (typeof api.barriers.setAjar !== "function") return false;
+          await api.barriers.setAjar(wall);
+        } else await api.barriers.setState(wall, op.state);
+      } catch (err) {
+        console.warn(`${F} | Threshold`, err);
+        return false;
+      }
     }
     return true;
   }
@@ -203,7 +208,8 @@ export async function doorAction(wall, action) {
 }
 
 /** Ściana, którą terminal może sterować: drzwi albo bariera Threshold. */
-export const isControllable = wall => (Number(wall?.door) || 0) > 0 || !!barrierOf(wall);
+export const isControllable = wall => barrierOf(wall)
+  ? typeof thrApi()?.barriers?.setState === "function" : Number(wall?.door) > 0;
 
 // ---------- okno ściany: zamek ----------
 function lockLabel(key, auto) {

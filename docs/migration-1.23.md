@@ -24,7 +24,7 @@ Rejestr startowy, 2026-12-22. Priorytety są propozycją kolejności prac. Nie j
 | MIG-10 | Almanach | Kod obecny: almanac.mjs | Klasyfikacja wszystkich dodatków i ustawień, zachowanie gdy waRules/waLooks=false | P0 |
 | MIG-11 | Migracja dokumentów | Do audytu | Schema, trwałe identyfikatory, flagi, kopia, idempotencja, rollback, oba Foundry | P1 |
 | MIG-12 | FoE-Hub / zewnętrzni konsumenci | Kod obecny w odrębnym module | Migawki, pola pochodne, powiadomienia, dostęp, brak zmian przy re-synchronizacji | P1 |
-| MIG-13 | Adaptery środowiska | Kod obecny: cover.mjs, doors.mjs, weather-wf.mjs | Wersje API i zachowanie bez modułów; zgodność z oficjalnymi zasadami | P1 |
+| MIG-13 | Adaptery środowiska | [Testy kodu](integration-contracts.md#mig-13) z Threshold 0.12.4 i Weather Forging 0.4.5 oraz bez dodatków | Synchronizacja klientów V13/V14 i Forge, zgodność reguł ze źródłem | P1 |
 
 ## Procedura audytu dla każdej pozycji
 W uprawnionym prywatnym rejestrze zapisz: ID, edycję, książkę, rozdział, stronę druku/PDF, zakres zmiany 1.22 → 1.23, status kompletności, interpretacje do decyzji i zgodę na publikację. W publicznym rejestrze pozostaw jedynie bezpieczny opis zadania, ścieżki kodu, status i wyniki testów. Nie kopiuj treści niewydanych źródeł.
