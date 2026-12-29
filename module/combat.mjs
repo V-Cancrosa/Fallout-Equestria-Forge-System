@@ -2,6 +2,7 @@
  * Zasady walki z podręcznika v1.22 (rozdz. 4 i 7) jako czyste funkcje — bez zależności od Foundry,
  * żeby dało się je testować poza grą.
  */
+import { BAT_PONY } from "./race-names.mjs";
 import { resolveFormula } from "./formula-data.mjs";
 import { t, N_, tmap, tfields, isPL } from "./i18n.mjs";
 
@@ -33,7 +34,7 @@ export function hitTableFor(race) {
   const s = String(race ?? "").toLowerCase();
   if (/pojazd|vehicle/.test(s)) return "vehicle";
   if (/alikorn|alicorn|podmie|changeling/.test(s)) return "alicorn";   // podmieńcy: róg i skrzydła
-  if (/pegaz|pegas|nietoperz|bat ?pon|gryf|griff/.test(s)) return "pegasus";
+  if (BAT_PONY.test(s) || /pegaz|pegas|gryf|griff/.test(s)) return "pegasus";
   if (/jednoro|unicorn/.test(s)) return "unicorn";
   if (/bizon|buffalo/.test(s)) return "buffalo";
   if (/minotaur|piekieln|hellhound|piaskow|sand ?dog|diamond|dwunoż|biped|człowiek|human/.test(s)) return "biped";

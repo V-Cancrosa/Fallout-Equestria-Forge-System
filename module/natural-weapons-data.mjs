@@ -9,6 +9,7 @@
  * ogarów, szarża rogiem bizona i minotaura) i z nazw w tabeli („Griffin/SD” = gryf / pies pustynny).
  */
 
+import { BAT_PONY } from "./race-names.mjs";
 export const HOOVES = "Hooves";
 export const HORN = "Horn(s)";
 export const CLAWS = "Claws (Griffin/SD)";
@@ -44,7 +45,8 @@ const TEXT_RULES = [
   [/robot|sea ?pony|morsk|dragon|smok|yao ?guai/i, []],
   [/alicorn|alikorn/i, HHW],
   [/unicorn|jednoro|minotaur|buffalo|bizon|baw[oó]ł/i, HH],
-  [/pega[sz]|thestral|\bbat\b|nietoperz|changeling|podmie/i, HW],
+  [BAT_PONY, HW],
+  [/pega[sz]|changeling|podmie/i, HW],
   [/pony|kucyk|zebr|crystal|kryszta|donkey|osi[oe]ł|osł|giraf|żyraf|brahmin|bramin|goat|\bkoz|horse|\bkoń|\bkon\b/i, H]
 ];
 

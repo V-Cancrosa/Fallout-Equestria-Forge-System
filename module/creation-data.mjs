@@ -2,6 +2,7 @@
  * Dane do tworzenia postaci — Fallout: Equestria RPG v1.22, rozdział 2 („Making a Character”).
  * Strony w komentarzach odnoszą się do podręcznika.
  */
+import { BAT_PONY } from "./race-names.mjs";
 import { ATTRS, SKILLS, LOCATIONS } from "./data.mjs";
 import { t, N_, tfields } from "./i18n.mjs";
 import { is123 } from "./edition.mjs";
@@ -188,7 +189,7 @@ export const RACES = tfields({
   // (klucz „bat” zostaje — zapisy kreatora i stare postacie dalej działają; match łapie też starą nazwę).
   bat: {
     label: "Thestral",
-    match: /thestral|testral|bat ?pon|nietoperz/i,
+    match: BAT_PONY,
     book2: true,
     desc: "Book 2 (draft) — replaces the rulebook's bat pony. Flight, echolocation, a sonic screech and shadow magic; Night Sight for free.",
     attrs: { pick: 1, from: ["per", "agi", "luck"] },

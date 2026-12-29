@@ -71,6 +71,15 @@ for (const ed of ["1.22", "1.23"]) for (const waRules of [false, true]) for (con
     assert.equal(read().locations.horn.wounds, body.locations.horn.wounds + 1);
     s.locations.horn.wounds--;
     assert.deepEqual(read(), body);
+    for (const race of ["Thestral", "Bat Pony"]) {
+      const bat = make({ race }, ed);
+      Object.assign(bat, { id: "TestActor0000002", name: "Test" });
+      const loc = snapshot(bat).locations;
+      assert.equal(loc.wings.wounds, 0);
+      assert.equal(loc.horn, undefined);
+      bat.system.locations.wings.wounds++;
+      assert.equal(snapshot(bat).locations.wings.wounds, 1);
+    }
   }
   assert.deepEqual({ flags: actor.flags, items: actor.items }, before);
 }

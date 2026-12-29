@@ -17,12 +17,13 @@
  *   - głód: Księga 2 odsyła do zasad głodowania; system daje −1 krok do rzutów END i CHA (nasze uproszczenie),
  *   - wykrycie przebrania: rzut PER obserwatora z MFD wg znajomości (jak przy Voice Alteration, s. 316).
  */
+import { BAT_PONY } from "./race-names.mjs";
 import { t, tfields } from "./i18n.mjs";
 const F = "foe-rpg";
 const flags = actor => actor?.flags?.[F] ?? {};
 const featureNamed = (actor, re) => (actor?.items ?? []).some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
 
-export const isBatPony = actor => /thestral|testral|nietoperz|bat ?pon/i.test(String(actor?.system?.race ?? ""));
+export const isBatPony = actor => BAT_PONY.test(String(actor?.system?.race ?? ""));
 export const isChangeling = actor => /podmie|changeling/i.test(String(actor?.system?.race ?? ""));
 export const hasShadowflash = actor => featureNamed(actor, /shadowflash/i);
 export const hasShadowForm = actor => featureNamed(actor, /shadow form|forma cienia/i);

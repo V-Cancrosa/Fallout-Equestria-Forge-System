@@ -6,6 +6,7 @@
  * notatki, jeśli są. Puste pola zostają liniami do wpisania ołówkiem.
  * Dane zbiera print-sheet.mjs (printData) z gotowych wartości postaci.
  */
+import { BAT_PONY } from "./race-names.mjs";
 import { t } from "./i18n.mjs";
 import { raceStillSvg } from "./race-art.mjs";
 
@@ -21,7 +22,7 @@ export function raceArtKey(race) {
   if (/podmie|changeling/.test(s)) return "changeling";
   if (/gryf|griff/.test(s)) return "griffin";
   if (/zebr/.test(s)) return "zebra";
-  if (/nietoperz|bat ?pon|thestral|nocny/.test(s)) return "bat";
+  if (BAT_PONY.test(s) || /nocny/.test(s)) return "bat";
   if (/osio|osł|donkey|mu[łl]|mule/.test(s)) return "donkey";
   if (/pegaz|pegas/.test(s)) return crystal ? "crystalPegasus" : "pegGround";
   if (/jednoro|unicorn/.test(s)) return crystal ? "crystalUnicorn" : "unicorn";
