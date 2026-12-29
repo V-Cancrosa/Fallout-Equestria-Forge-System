@@ -1,4 +1,5 @@
-/** Cztery historyczne aktualizacje. Zachowujemy klucze, zakres dokumentów oraz kolejność wersji. */
+/** Pięć historycznych aktualizacji. Zachowujemy klucze, zakres dokumentów oraz kolejność wersji. */
+import { applyNaturalWeapons } from "../natural-weapons-sync.mjs";
 import { specialsFrom, iconUpdates, iconMap } from "../catalog-data.mjs";
 
 const F = "foe-rpg";
@@ -54,20 +55,26 @@ function* actors(includeTokens) {
   }
 }
 
+// Anulowany przez hook zapis może zwrócić mniej dokumentów bez błędu sieci.
+function checkSaved(changes, result) {
+  const saved = new Set(result?.map(doc => doc.id));
+  if (changes.some(change => !saved.has(change._id))) throw new Error("Incomplete legacy document update");
+}
+
 async function apply(itemsFor, { tokens = true, actorsFor = null } = {}) {
   for (const actor of actors(tokens)) {
     const changes = itemsFor(actor.items.contents);
     if (!changes.length) continue;
     if (!active()) return false;
-    await actor.updateEmbeddedDocuments("Item", changes);
+    checkSaved(changes, await actor.updateEmbeddedDocuments("Item", changes));
   }
   const world = itemsFor(game.items.contents);
   if (!active()) return false;
-  if (world.length) await Item.implementation.updateDocuments(world);
+  if (world.length) checkSaved(world, await Item.implementation.updateDocuments(world));
   if (actorsFor) {
     const changes = actorsFor(game.actors.contents);
     if (!active()) return false;
-    if (changes.length) await Actor.implementation.updateDocuments(changes);
+    if (changes.length) checkSaved(changes, await Actor.implementation.updateDocuments(changes));
   }
   return true;
 }
@@ -86,7 +93,14 @@ export async function migrateLegacyItems(loadCatalog) {
       const update = docs => iconUpdates(docs, icons);
       return apply(update, { actorsFor: update });
     }],
-    ["armorFireMigrated", async () => apply(armorAndPistol(await loadCatalog()))]
+    ["armorFireMigrated", async () => apply(armorAndPistol(await loadCatalog()))],
+    ["naturalWeaponsMigrated", async () => {
+      for (const actor of game.actors) {
+        if (!active()) return false;
+        if (!await applyNaturalWeapons(actor, "", loadCatalog, { startup: true, canWrite: active })) return false;
+      }
+      return true;
+    }]
   ];
   for (const [key, run] of jobs) {
     if (!active()) return;
