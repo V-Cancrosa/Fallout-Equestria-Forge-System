@@ -73,5 +73,9 @@ for (const h of ["init", "i18nInit", "setup"]) {
   }
 }
 if (!sheets.includes("FoeActorSheet")) { errors++; console.error("BŁĄD: karta postaci (FoeActorSheet) się nie zarejestrowała."); }
+if (!game.foe?.api?.v1?.ATTRS || typeof game.foe?.runAction !== "function") {
+  errors++;
+  console.error("BŁĄD: brak publicznego API lub obsługi dotychczasowych makr.");
+}
 console.log(`start systemu: ${errors ? `${errors} błędów` : "OK"} | karty: ${sheets.join(", ") || "brak"}`);
 process.exit(errors ? 1 : 0);

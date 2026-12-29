@@ -63,6 +63,7 @@ import { registerRuleLinks } from "./rules.mjs";
 import { registerPhoneMode } from "./phone.mjs";
 import { registerPhoneTouch } from "./phone-touch.mjs";
 import { registerFxSettings, registerFxHooks } from "./fx.mjs";
+import { api } from "./api.mjs";
 import { registerFxStatusSettings, registerFxStatusHooks } from "./fx-status.mjs";
 
 Hooks.once("init", () => {
@@ -174,7 +175,7 @@ Hooks.once("init", () => {
   registerFxStatusHooks();
   registerVersionCheck();
   registerNaturalWeapons();
-  game.foe = { runAction, openCatalog, setWeather, applyCalendar, openScreen, shareScreen, closeScreen: closeShared, screenPicker };
+  game.foe = { api, runAction, openCatalog, setWeather, applyCalendar, openScreen, shareScreen, closeScreen: closeShared, screenPicker };
 });
 
 /** Tłumaczenia Foundry wczytane: ustawienia, typy i etykiety kart w języku gracza. */
