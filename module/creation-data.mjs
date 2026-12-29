@@ -36,7 +36,7 @@ const locOpts = () => Object.entries(LOCATIONS).map(([v, label]) => ({ v, label 
 const ALL_SKILLS = Object.keys(SKILLS).filter(k => !SKILLS[k].racial).concat(["magic"]);
 
 // ---------- Języki (Księga 2, cecha Linguist) ----------
-// Equestriański zna każdy; rasy nie-kucykowe znają też swój język rasowy (RACES[…].languages).
+// Domyślną notę o językach rasy pomijamy przy wybranej lub nadanej przez MG barierze językowej.
 export const LANGUAGES = tfields({
   bitalian: { label: "Bitalian", desc: "Bitaly, some zebra territories (Roam, Propoli)." },
   buffalo: { label: "lang|Buffalo", desc: "Buffalo; no written form." },
@@ -53,7 +53,7 @@ export const LANGUAGES = tfields({
   thestran: { label: "Thestran", desc: "Thestrals; only with Big Ears, dogs or changelings.", hearing: true },
   ursine: { label: "Ursine", desc: "Yao guai." }
 }, ["label", "desc"]);
-const langOpts = () => Object.entries(LANGUAGES).map(([v, l]) => ({ v, label: l.label }));
+const langOpts = () => Object.entries(LANGUAGES).map(([v, l]) => ({ v, get label() { return l.label; } }));
 
 // ---------- Rasy (s. 21–40) ----------
 // attrs: ile punktów rasowych (pick) i z jakich atrybutów (from)
@@ -638,7 +638,7 @@ export const TRAITS = tfields({
   ironStomach: { label: "Iron Stomach", cost: [1, 1], desc: "Eats spoiled food without ill effects; half the radiation from food; swallowed poisons one step easier." },
   large: { label: "Large", cost: [1, 1], desc: "A wound every 12 damage (+2), +20 carry weight, −5 to dodge and −5 to Sneak.",
     fx: [fx("wound", "all", 2), fx("carry", "all", 20), fx("dodge", "all", -5), ROLL("sneak", -5)] },
-  linguist: { label: "Linguist", cost: [1, 1], desc: "Book 2 (draft): two more languages (non-pony races: one the first time). Everyone speaks Equestrian.",
+  linguist: { label: "Linguist", cost: [1, 1], desc: "Book 2 (draft): two more languages (non-pony races: one the first time).",
     choices: [many("langs", N_("Languages"), langOpts(), 2)] },
   lucky: { label: "Lucky", cost: [1, 3], desc: "Once per session a reroll and a choice of the result, plus +1 luck card — for each time it's taken (max. 3).",
     choices: [one("times", N_("How many times"), [{ v: "1", label: N_("Once (1)"), cost: 1 }, { v: "2", label: N_("Twice (2)"), cost: 2 }, { v: "3", label: N_("Three times (3)"), cost: 3 }])],

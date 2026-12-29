@@ -9,6 +9,12 @@ Rejestr startowy, 2026-12-22. Priorytety są propozycją kolejności prac. Nie j
 - **Zweryfikowane**: kompletne źródło, zgodny kod, adekwatne wykonane testy; zapisać dowody. Żaden wpis startowy nie otrzymuje tego statusu.
 - **Almanach**: autorskie rozszerzenie/House Rule; nie jest dowodem oficjalnej reguły.
 
+### MIG-03 i MIG-06 · 2026-12-29
+
+`node tools/creator-check.mjs` sprawdza istniejące nazwy ras, ograniczenia katalogu MG, języki, zapis i ponowne otwarcie kreatora w obu językach interfejsu i ośmiu konfiguracjach. Zachowano klucze ras i wyborów. Kreator pomija domyślną listę języków na cesze rasy przy barierze językowej, także nadanej przez MG. Każde pole wyboru liczy się raz. Brak automatycznej zmiany zapisanych kart.
+
+Nadal do rozstrzygnięcia ze źródłem są liczba wyborów Linguist przy pierwszym zakupie przez różne rasy, łączenie cech, słyszalność i zakres edycji. Nie zmieniono kosztów ani wymaganej liczby wyborów. Otwarty pozostaje test z nadaniem przez MG na kopii świata.
+
 ## Backlog
 | ID | Obszar | Stan wyjściowy | Co sprawdzić | Priorytet |
 |---|---|---|---|---|
