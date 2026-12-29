@@ -10,6 +10,7 @@
  */
 
 import { weatherSituational } from "./weather.mjs";
+import { pinkScreamOn } from "./almanac.mjs";
 import { bodyEffects } from "./body.mjs";
 import { powerArmorFilter, hasPowerArmorTraining, untrainedAgiPenalty } from "./saddle.mjs";
 import { cyberFilter } from "./cyber-data.mjs";
@@ -94,7 +95,7 @@ export function actorEffects(actor, { state = true } = {}) {
   for (const item of actor?.items ?? []) {
     const on = item.type === "feature" ? item.system?.active !== false
       : item.type === "armor" ? !!item.system?.equipped : false;
-    if (!on) continue;
+    if (!on || (item.flags?.["foe-rpg"]?.pink === "scream" && !pinkScreamOn())) continue;
     (item.system?.effects ?? []).forEach((e, i) => {
       // pancerz wspomagany: bez szkolenia bez premii, ze szkoleniem bez kar AGI (Power Armor Training)
       if (e?.type && !CREATION_ONLY.has(e.type) && powerArmorFilter(item, e, trained) && cyberOk(item, e)) out.push({ ...e, source: item.name, id: `${item.id}.${i}` });

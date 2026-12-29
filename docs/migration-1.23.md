@@ -36,6 +36,12 @@ Test `node tools/protocol-check.mjs` obejmuje hook ready, akcje formularza, stan
 
 [Rejestr opcji i funkcji](almanac-boundary.md) obejmuje 13 ustawień wyglądu i 12 zasad. Usunięto podmianę get() Foundry. Test rozruchu obejmuje macierz przełączników, katalog obu profili, terminal, role i zachowanie ustawień. Wydzielenie pakietu oraz test na kopii świata pozostają otwarte.
 
+### MIG-04 i MIG-05 · 2026-12-29
+
+Test rozruchu obejmuje progi promieniowania, odporność, zapis dawki, Taint, strefy sceny i regionu oraz zapisany efekt wycia PipBucka w ośmiu konfiguracjach. Wyłączenie chmury, wycia lub zasad domowych usuwa karę z obliczeń i zakłócenia obrazu bez migracji Item. Przy włączonej opcji kolejna pełna runda usuwa wycie po zdjęciu PipBucka lub spadku gęstości. Ponowny zapis tej samej gęstości z istniejącym znacznikiem czasu nie rozpoczyna odliczania od nowa.
+
+To regresje kodu w Node na danych syntetycznych. Pozostają do sprawdzenia różnice reguł obu edycji, warianty ghuli, przejścia między scenami oraz synchronizacja czasu i kart wielu klientów w V13/V14 i Forge.
+
 ## Procedura audytu dla każdej pozycji
 W uprawnionym prywatnym rejestrze zapisz: ID, edycję, książkę, rozdział, stronę druku/PDF, zakres zmiany 1.22 → 1.23, status kompletności, interpretacje do decyzji i zgodę na publikację. W publicznym rejestrze pozostaw jedynie bezpieczny opis zadania, ścieżki kodu, status i wyniki testów. Nie kopiuj treści niewydanych źródeł.
 

@@ -9,7 +9,7 @@
  * śmierć, ogień/trucizna/paraliż — gracz wyłącza je u siebie (ustawienie klienta „sheetEffects”, też w zakładce Ustawienia).
  * Akcent: jednorożec z własnym kolorem magii może go użyć jako koloru ekranu (flaga foe-rpg.skin.accent).
  */
-import { foeSetting } from "./almanac.mjs";
+import { foeSetting, pinkScreamOn } from "./almanac.mjs";
 import { t, N_ } from "./i18n.mjs";
 import { skinOf, overlaysOf, accentOk, devices, skinPaint, setCustomSkins, iconFilter } from "./skins.mjs";
 import { dehydrationLevel } from "./body.mjs";
@@ -63,8 +63,8 @@ export function stateOf(actor) {
     && !((actor?.flags?.[F]?.survival?.ignoreUntil ?? 0) > (globalThis.game?.time?.worldTime ?? 0));
   return {
     dead: !!actor?.system?.dead || !!st?.has?.("dead"), out: !!st?.has?.("unconscious"),
-    jolted: !!(c.jolted || c.shocked) || [...(actor?.items ?? [])].some(i => i.flags?.[F]?.pink === "scream"),
-    burning: !!c.burning, poisoned: !!c.poisoned, paralyzed: !!c.paralyzed, pink: !!actor?.flags?.[F]?.pinkState?.in,
+    jolted: !!(c.jolted || c.shocked) || (pinkScreamOn() && [...(actor?.items ?? [])].some(i => i.flags?.[F]?.pink === "scream" && i.system?.active !== false)),
+    burning: !!c.burning, poisoned: !!c.poisoned, paralyzed: !!c.paralyzed, pink: foeSetting("pinkCloud", true) && !!actor?.flags?.[F]?.pinkState?.in,
     rads: actor?.system?.resources?.rads?.value ?? 0, thirst: dehydrationLevel(actor), starving
   };
 }
