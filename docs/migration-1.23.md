@@ -32,6 +32,12 @@ Wybór edycji trafia do `module/editions/world.mjs`, poprzednie eksporty zostaj�
 
 Test `node tools/protocol-check.mjs` obejmuje hook ready, akcje formularza, stan po ponownym otwarciu, role, zmianę i powrót, nieaktualny formularz oraz osiem konfiguracji na atrapach. Nie zmieniono schematów ani danych Actor i Item. Do sprawdzenia na kopii świata pozostaje synchronizacja przeładowania klientów V13/V14 i Forge przy dwóch MG.
 
+### MIG-08 · 2026-12-29
+
+Zaklęcia, receptury, manewry i chemia mają pamięć podręczną osobną dla każdego profilu. Katalog współdzieli listy z poszczególnymi oknami. Błąd pobrania wymaganych danych przerywa ładowanie katalogu. Ponowne otwarcie ponawia próbę. Nieudana próba nie zapisuje opisów Legacy pod etykietą Core. Przy wyłączonych zasadach domowych plik pojazdów jest zbędny.
+
+`node tools/lists-check.mjs` symuluje błąd HTTP, wadliwe dane i równoległą zmianę profilu. `node tools/boot-check.mjs` porównuje wynik katalogu i oddzielnych list w obu edycjach i czterech kombinacjach Almanachu. Starsze Item nie są przepisywane. Pozostaje test awarii podczas tworzenia postaci w Foundry, przegląd istniejących opisów oraz porównanie mechaniki ze źródłami.
+
 ### MIG-10 · 2026-12-29
 
 [Rejestr opcji i funkcji](almanac-boundary.md) obejmuje 13 ustawień wyglądu i 12 zasad. Usunięto podmianę get() Foundry. Test rozruchu obejmuje macierz przełączników, katalog obu profili, terminal, role i zachowanie ustawień. Wydzielenie pakietu oraz test na kopii świata pozostają otwarte.

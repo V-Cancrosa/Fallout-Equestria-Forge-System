@@ -7,7 +7,7 @@
  *   - brak strain: każdy punkt ponad zero = krok MFD trudniej, porażka = wypalenie (1d4 tygodnie bez magii),
  *   - procent nauki: +1% za każde rzucenie; rzut ≤ procent pozwala nauczyć się zaklęcia, którego to jest prekursorem.
  */
-import { withRules123 } from "./edition.mjs";
+import { loadEditionList } from "./edition.mjs";
 import { MFD_STEPS } from "./data.mjs";
 import { rollContext } from "./effects.mjs";
 import { promptMfd, rollTest, rollDamage, threshold, stepIndex, shiftStep } from "./rolls.mjs";
@@ -23,15 +23,8 @@ const warn = msg => { ui.notifications.warn(msg); return null; };
 
 export const COST_LABELS = tmap({ 0: "cost|special", 1: "low (1)", 2: "medium (2)", 3: "high (3)", 4: "very high (4)" });
 
-let cache = null;
 /** Lista zaklęć z podręcznika (data/spells.json). */
-export function loadSpells() {
-  cache ??= fetch(`systems/${game.system.id}/data/spells.json`)
-    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-    .then(list => withRules123("spells", list))   // 1.23: opisy zmienione w podręczniku (edition.mjs)
-    .catch(err => { cache = null; throw err; });
-  return cache;
-}
+export function loadSpells() { return loadEditionList("spells"); }
 
 /** Wpis z katalogu → dane przedmiotu „spell”. */
 export function spellItemData(e) {

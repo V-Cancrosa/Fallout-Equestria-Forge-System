@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { ALMANAC, ALMANAC_RULES, ALMANAC_VISUALS, almanacKeyOn, foeSetting, gatedValue } from "../../module/almanac.mjs";
 import { rules } from "../../module/edition.mjs";
+import { loadSpells } from "../../module/magic.mjs";
+import { loadManeuvers } from "../../module/flight.mjs";
+import { loadChems } from "../../module/chems.mjs";
+import { loadRecipes } from "../../module/zebra.mjs";
+import { isDeepStrictEqual } from "node:util";
 import { loadCatalog, tabOk } from "../../module/catalog.mjs";
 import { minigameOn, bootAnimOn, canStall } from "../../module/terminal.mjs";
 import { needsPipbuck } from "../../module/skin-apply.mjs";
@@ -43,14 +48,25 @@ export async function checkAlmanac({ settings, values, readSetting }) {
   }
 
   const originalFetch = globalThis.fetch;
+  const count = new Map();
+  const data = key => JSON.parse(readFileSync(new URL("../../data/" + key + ".json", import.meta.url), "utf8"));
+  const over = data("rules-1.23");
+  let fail = true;
   globalThis.fetch = async path => {
     assert.match(path, /^systems\/foe-rpg\/data\/[\w.-]+\.json$/);
-    const file = new URL("../../data/" + path.split("/").at(-1), import.meta.url);
+    const name = path.split("/").at(-1);
+    count.set(name, (count.get(name) ?? 0) + 1);
+    if (fail && name === "rules-1.23.json") return { ok: false, status: 503 };
+    const file = new URL("../../data/" + name, import.meta.url);
     return { ok: true, json: async () => JSON.parse(readFileSync(file, "utf8")) };
   };
   game.modules.set("dice-so-nice", { active: true });
   const actor = { type: "character", system: {}, items: [] };
   try {
+    values.set("rulesEdition", "1.23").set("waRules", false);
+    await assert.rejects(loadCatalog(), /503/);
+    assert.equal(count.has("vehicles.json"), false);
+    fail = false;
     for (const ed of ["1.22", "1.23"]) for (const looks of [false, true]) for (const house of [false, true]) {
       values.set("rulesEdition", ed).set("waLooks", looks).set("waRules", house);
       assert.equal(rules().id, ed);
@@ -74,12 +90,24 @@ export async function checkAlmanac({ settings, values, readSetting }) {
       assert.equal(tabOk({ gmActor: true }, actor), false);
       game.user.isGM = true;
       const cat = await loadCatalog();
+      for (const [key, load] of [["spells", loadSpells], ["recipes", loadRecipes], ["maneuvers", loadManeuvers]]) {
+        const list = await load();
+        assert.equal(list, cat[key]);
+        const original = data(key);
+        assert.ok(isDeepStrictEqual(list, rules().patchLists({ [key]: original }, over)[key]), key);
+        assert.equal(isDeepStrictEqual(list, original), ed === "1.22");
+      }
+      assert.ok(isDeepStrictEqual(await loadChems(), rules().patchChems(data("chems"))));
       assert.equal(cat.vehicles.length > 0, house);
       assert.equal(cat.bestiary.some(e => e.hr), house);
       assert.equal(cat.gear.find(e => e.heal === "talisman").charges, ed === "1.22" ? 50 : 60);
     }
     values.set("rulesEdition", "1.22").set("waRules", false);
     assert.equal((await loadCatalog()).gear.find(e => e.heal === "talisman").charges, 50);
+    assert.ok(isDeepStrictEqual(await loadChems(), data("chems")));
+    assert.ok(isDeepStrictEqual(await loadSpells(), data("spells")));
+    assert.equal(count.get("rules-1.23.json"), 2);
+    assert.equal(count.get("vehicles.json"), 1);
     values.set("waRules", "true").set("waLooks", 1);
     assert.equal(minigameOn(), false);
     assert.equal(bootAnimOn(), false);

@@ -45,12 +45,44 @@ export function donkeyDice(ctx = {}, on = is123()) {
 /** Kucyk ziemski (1.23, s. 24): czy rasa to kucyk ziemski. */
 export const isEarthPony = race => /earth|ziemsk/i.test(String(race ?? ""));
 
-const listCache = {};
-/** Lista z data/ (spells | recipes | maneuvers) z opisami edycji świata (plik rulesFile profilu, wczytywany raz). */
-export async function withRules123(key, list) {
-  const R = rules();
-  if (!R.rulesFile) return list;
-  listCache[R.rulesFile] ??= globalThis.fetch(`systems/${globalThis.game?.system?.id ?? "foe-rpg"}/data/${R.rulesFile}`)
-    .then(r => (r.ok ? r.json() : {})).catch(() => ({}));
-  return R.patchLists({ [key]: list }, await listCache[R.rulesFile])[key];
+// Jeden odczyt na profil i listę. Po błędzie następne otwarcie musi móc ponowić próbę.
+const lists = new Map(), overrides = new Map();
+const keys = ["spells", "recipes", "maneuvers"];
+function cached(cache, key, read) {
+  if (!cache.has(key)) cache.set(key, read().catch(err => { cache.delete(key); throw err; }));
+  return cache.get(key);
+}
+
+async function json(name) {
+  const response = await globalThis.fetch(`systems/${globalThis.game?.system?.id ?? "foe-rpg"}/data/${name}`);
+  if (!response.ok) throw new Error(`${name} (HTTP ${response.status})`);
+  return response.json();
+}
+
+/** Zostaje dotychczasowy eksport. Nie podstawiaj opisów Legacy po nieudanym odczycie profilu. */
+export async function withRules123(key, list, profile = rules()) {
+  const name = profile.rulesFile;
+  if (!name) return list;
+  const data = await cached(overrides, name, async () => {
+    const over = await json(name);
+    for (const k of keys) {
+      const entries = over?.[k];
+      if (!entries || typeof entries !== "object" || Array.isArray(entries)
+          || Object.values(entries).some(e => typeof e?.desc !== "string" || !e.desc.trim())) {
+        throw new Error(`${name} (${k})`);
+      }
+    }
+    return over;
+  });
+  return profile.patchLists({ [key]: list }, data)[key];
+}
+
+/** Ustal profil przed rozpoczęciem odczytu. Zmiana edycji w trakcie nie przenosi danych do innego profilu. */
+export function loadEditionList(key, profile = rules()) {
+  if (!keys.includes(key) && key !== "chems") throw new Error(String(key));
+  return cached(lists, profile.id + ":" + key, async () => {
+    const list = await json(key + ".json");
+    if (!Array.isArray(list)) throw new Error(key + ".json");
+    return key === "chems" ? profile.patchChems(list) : withRules123(key, list, profile);
+  });
 }

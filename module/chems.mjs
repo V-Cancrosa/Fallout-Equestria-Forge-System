@@ -8,7 +8,7 @@
  *   - Fixer znosi odstawienie, Mint-als zaostrzają je po każdym użyciu w uzależnieniu,
  *   - Dash + alkohol („krew ghula”): rzut END ½ albo zawał.
  */
-import { rules, attrRollMod, attrRollNotes } from "./edition.mjs";
+import { rules, loadEditionList, attrRollMod, attrRollNotes } from "./edition.mjs";
 import { tint } from "./dice3d.mjs";
 import { rollTest } from "./rolls.mjs";
 import { activeChems, addictionsOf, worldTime } from "./body.mjs";
@@ -24,15 +24,7 @@ const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const warn = msg => { ui.notifications.warn(msg); return null; };
 const H72 = 72 * 3600;
 
-let cache = null;
-export function loadChems() {
-  cache ??= fetch(`systems/${game.system.id}/data/chems.json`)
-    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-    // 1.23: opisy tymczasowych zmian atrybutów jako premie do rzutu (×5) — edition.mjs
-    .then(list => rules().patchChems(list))
-    .catch(err => { cache = null; throw err; });
-  return cache;
-}
+export function loadChems() { return loadEditionList("chems"); }
 
 const norm = s => String(s ?? "").toLowerCase().replace(/[*’']/g, "").replace(/\s*\([^)]*\)\s*$/, "").trim();
 /** Dane chemikaliów pasujące do przedmiotu (po nazwie z katalogu albo nazwie bazowej). */
