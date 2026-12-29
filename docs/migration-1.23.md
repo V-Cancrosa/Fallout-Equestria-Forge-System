@@ -24,7 +24,7 @@ Nadal do rozstrzygnięcia ze źródłem są liczba wyborów Linguist przy pierws
 | MIG-04 | Rads, Taint, ghule | Do audytu; system posiada mechanikę | Progi, odporności, skutki, warianty, dane i zdarzenia | P0 |
 | MIG-05 | Pink Cloud | Kod obecny: pink.mjs, pink-data.mjs, bramki Almanachu | Oddziel podstawę od rozszerzeń, sprawdź różnice obu edycji i istniejące strefy | P0 |
 | MIG-06 | Języki postaci | Kod obecny częściowo: creation-data.mjs; README wskazuje księgę 2 | Pochodzenie, zakres edycji, wybór, zapis, cechy/perki i karta; nie mylić z lokalizacją UI | P0 |
-| MIG-07 | Walka i ruch | Kod obecny; narzędzia movement-check i natural-weapons-check | Rany, DT, osłona, inicjatywa, S.A.T.S., akcje, ruch, adapter Threshold | P0 |
+| MIG-07 | Walka i ruch | Testy combat-check, movement-check i natural-weapons-check. Klucz bat ma wspólne nazwy dla trafień, widzenia, wydruku i ataków. Hub sprawdza skrzydła | Rany i DT w świecie, zmiana rasy, widzenie tokena, osłona, inicjatywa, S.A.T.S., akcje, ruch, adapter Threshold | P0 |
 | MIG-08 | Katalog, magia, chemia, crafting | Kod obecny: data/, edition.mjs, edition-check.mjs | Zmiany wpisów, przeliczenia, przepisy, opisy, dane istniejących Item | P1 |
 | MIG-09 | Pozostałe obszary Core I / II | Do audytu | Systematyczny indeks rozdziałów i różnic; bez domyślnych założeń | P0 |
 | MIG-10 | Almanach | Kod obecny: almanac.mjs | Klasyfikacja wszystkich dodatków i ustawień, zachowanie gdy waRules/waLooks=false | P0 |

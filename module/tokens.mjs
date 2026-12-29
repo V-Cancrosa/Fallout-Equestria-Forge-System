@@ -9,6 +9,7 @@
  *   - widzenie ras (kucyk-nietoperz: echolokacja, 60 ft w ciemności),
  *   - przycisk MG w ustawieniach: zastosuj nazwy, paski i widzenie do istniejących aktorów i tokenów.
  */
+import { BAT_PONY } from "./race-names.mjs";
 import { t, N_, tfields } from "./i18n.mjs";
 import { radLevel } from "./body.mjs";
 import { PIP_HEX } from "./ui-theme.mjs";
@@ -33,7 +34,7 @@ const EXISTING_KEYS = ["displayName", "displayBars", "bar1", "bar2"];
 
 /** Widzenie z rasy: kucyk-nietoperz „widzi” echolokacją na 60 ft w ciemności (s. 35). */
 const BAT_SIGHT = { range: 60, visionMode: "darkvision" };
-export const raceSight = race => (/\bbat\b|nietoperz/i.test(String(race ?? "")) ? BAT_SIGHT : null);
+export const raceSight = race => (BAT_PONY.test(String(race ?? "")) ? BAT_SIGHT : null);
 
 /**
  * Ustawienia tokena dla nowego aktora: tylko klucze, których nie podano w danych tworzenia (kopia, kompendium,
@@ -49,7 +50,7 @@ export function newTokenDefaults(type, data = {}, worldDefaults = {}) {
     out[k] = foundry.utils.deepClone(v);
   }
   const eyes = raceSight(data.system?.race);
-  if (eyes && !("sight" in given)) out.sight = { ...(out.sight ?? {}), enabled: true, ...eyes };
+  if (eyes && "sight" in out) out.sight = { ...(out.sight ?? {}), enabled: true, ...eyes };
   return out;
 }
 
@@ -65,7 +66,8 @@ export function existingTokenPatch(type, race) {
 /** Zmiana widzenia po zmianie rasy: { sight } do zapisania albo null (nie ruszamy ręcznych ustawień MG). */
 export function raceSightChange(oldRace, newRace, sight = {}) {
   const was = raceSight(oldRace), now = raceSight(newRace);
-  if (now && (sight.range ?? 0) < now.range) return { ...now, enabled: true };
+  if (was === now || sight.enabled === false) return null;
+  if (now && !sight.range && (!sight.visionMode || sight.visionMode === "basic")) return { ...now, enabled: true };
   if (was && !now && sight.range === was.range && sight.visionMode === was.visionMode) return { range: 0, visionMode: "basic" };
   return null;
 }
