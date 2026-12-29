@@ -54,5 +54,16 @@ Odbiorca powinien kontrolować widoczność danych (w tym Taint i notatek), rozd
 - Test awarii sieci, niepoprawnego klucza, klucza obecności na endpoint kart i wielokrotnej synchronizacji. Obecny klient czyści kolejkę przed wysłaniem; automatycznego retry nie uznajemy za zapewnione.
 - Zmiany API koordynuj z właścicielem odbiorcy. Bez testu wdrożenia nie deklaruj produkcyjnej zgodności.
 
+## MIG-13
+
+Weryfikacja offline 2026-12-29. `node tools/adapters-check.mjs` sprawdza w obu edycjach i czterech kombinacjach Almanachu obsługę drzwi i wytrycha, barier, wyboru pogody oraz zachowanie bez dodatków i przy niedostępnych metodach. Wyłączenie Threshold pozostawia drzwi natywne. Aktywnej bariery bez metody zapisu terminal nie nadpisuje przez pole drzwi Foundry. Uszkodzona synchronizacja pogody nie blokuje ustawienia pogody FoE.
+
+Dodatkowy wariant `node tools/adapters-check.mjs ../Threshold-Forge-Module ../Weather_Forging` przyjmuje zaufane lokalne kopie obu repozytoriów. Uruchamia ich kod, bez połączenia ze światem.
+
+| Dodatek | Sprawdzony zakres na syntetycznych dokumentach | Otwarte |
+|---|---|---|
+| [Threshold 0.12.4](https://github.com/V-Cancrosa/Threshold-Forge-Module/tree/c46eb9b) | BarrierManager, kanały, stan drzwi, hak preDamage i jednokrotne odjęcie DT | Rzeczywiste ściany, geometria, role i żądania graczy na dwóch klientach V13/V14 |
+| [Weather Forging 0.4.5](https://github.com/V-Cancrosa/Weather_Forging/tree/1c27805) | WeatherController, zapis flagi i odczyt 16 celów przejścia | Renderowanie i przejścia w V14. W V13 sprawdzić konfigurację bez dodatku, który wymaga V14 |
+
 ## Moduły opcjonalne
 Threshold: istniejący adapter osłony/ballistyki i drzwi (module/cover.mjs, module/doors.mjs i czyste odpowiedniki). Weather Forging: module/weather-wf.mjs. Zweryfikuj publiczne API i wersje przed zmianą; zachowaj działanie bez modułu. Weaver of Walls współpracuje opcjonalnie z Threshold; Path Doctor nie wymaga specjalnego API FE według obecnej dokumentacji. Nie dodawaj twardych zależności bez uzasadnienia.

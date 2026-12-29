@@ -35,14 +35,14 @@ export function currentWeather() {
   const wf = wfSceneWeather();
   let k = wf ?? "overcast";
   if (!wf) try { k = game.settings.get(F, "weather") || "overcast"; } catch { /* brak ustawień (testy) */ }
-  return WEATHER[k] ? { key: k, ...WEATHER[k], wf: !!wf } : { key: "overcast", ...WEATHER.overcast };
+  return Object.hasOwn(WEATHER, k) ? { key: k, ...WEATHER[k], wf: !!wf } : { key: "overcast", ...WEATHER.overcast };
 }
 
 // ---------- Weather Forging ----------
 const wfLinked = () => { try { return game.settings.get(F, "weatherForging") !== false; } catch { return true; } };
 const wfApi = () => {
   const mod = globalThis.game?.modules?.get?.(WF_ID);
-  return mod?.active && mod.api?.getWeather ? mod.api : null;
+  return mod?.active && typeof mod.api?.getWeather === "function" ? mod.api : null;
 };
 const viewedScene = () => globalThis.canvas?.scene ?? globalThis.game?.scenes?.active ?? null;
 
@@ -63,9 +63,11 @@ export function wfSceneWeather(scene = viewedScene()) {
 /** MG: pogoda z FoE trafia do Weather Forging na oglądanej scenie (płynne przejście); raz — gdy już tam jest, nic. */
 async function syncToWF(key) {
   const api = wfApi(), scene = viewedScene();
-  if (!api?.setWeather || !scene || !wfLinked() || !game.user?.isGM || !WEATHER[key]) return;
-  if (wfExtKey(api.getTarget?.(scene)) === key) return;
-  try { await api.setWeather(scene, wfFromFoe(key)); } catch (err) { console.warn(`${F} | Weather Forging`, err); }
+  if (typeof api?.setWeather !== "function" || !scene || !wfLinked() || !game.user?.isGM || !Object.hasOwn(WEATHER, key)) return;
+  try {
+    if (wfExtKey(api.getTarget?.(scene)) === key) return;
+    await api.setWeather(scene, wfFromFoe(key));
+  } catch (err) { console.warn(`${F} | Weather Forging`, err); }
 }
 
 function rerender() {
@@ -122,7 +124,8 @@ export function registerWeatherSettings() {
 }
 
 export async function setWeather(key) {
-  if (!WEATHER[key]) return ui.notifications.warn(t("Unknown weather: {k}", { k: key }));
+  if (!game.user?.isGM) return;
+  if (!Object.hasOwn(WEATHER, key)) return ui.notifications.warn(t("Unknown weather: {k}", { k: key }));
   // najpierw Weather Forging — zmiana ustawienia niżej nie dubluje zapisu (sprawdza, czy już tam jest)
   await syncToWF(key);
   return game.settings.set(F, "weather", key);

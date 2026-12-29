@@ -72,14 +72,15 @@ export function coverInfo(shooter, targets = []) {
 /** Obrażenia jednej przeszkody (aktywny MG). Zwraca linię do karty. */
 async function damageWall(api, wall, amount, cause, through = false) {
   const b = wall.flags?.threshold?.barrier;
-  if (!b) return null;
+  if (!b || b.enabled === false) return null;
   const name = barrierName(b);
   const dt = barrierDt(b);
   // pocisk przeszedł przez cienką osłonę: przeszkoda przyjmuje to, co zatrzymała (już po DT — bez ponownego odejmowania)
   const after = through ? amount : barrierDamage(amount, b);
   const max = Number(b.material?.durability) || 0;
   if (!b.interaction?.destructible || !max) return t("{name}: {a} − DT {dt} — holds (indestructible).", { name, a: amount, dt });
-  const before = Number.isFinite(Number(b.integrity?.current)) ? Number(b.integrity.current) : max;
+  // Threshold zapisuje pełną wytrzymałość jako null, zero oznacza zniszczenie.
+  const before = Number.isFinite(b.integrity?.current) ? b.integrity.current : max;
   let next = b;
   try {
     next = await api.barriers.damage(wall, amount, { source: { foe: true, cause, through } });
@@ -87,7 +88,7 @@ async function damageWall(api, wall, amount, cause, through = false) {
     console.warn(`${F} | barrier damage`, err);
     return t("{name}: {a} − DT {dt} — holds.", { name, a: amount, dt });
   }
-  const now = Number.isFinite(Number(next?.integrity?.current)) ? Number(next.integrity.current) : before;
+  const now = Number.isFinite(next?.integrity?.current) ? next.integrity.current : before;
   const broken = next?.state === "damaged" && b.state !== "damaged";
   if (through) return t("{name}: the shot goes through and loses {d} → durability {now}/{max}{x}", { name, d: after, now, max, x: broken ? ` — ${t("BROKEN")}` : "" });
   return t("{name}: {a} − DT {dt} = {d} → durability {now}/{max}{x}", { name, a: amount, dt, d: after, now, max, x: broken ? ` — ${t("BROKEN")}` : "" });
@@ -104,9 +105,10 @@ async function postCard(title, lines) {
 /** Wykonanie u aktywnego MG: { walls: [uuid], amount, cause }. */
 async function applyOp({ walls = [], amount = 0, cause = "", through = false }) {
   const api = thrApi();
-  if (!api) return null;
+  if (typeof api?.barriers?.damage !== "function" || !Array.isArray(walls) || !Number.isFinite(Number(amount))) return null;
   const lines = [];
-  for (const u of walls) {
+  for (const u of new Set(walls)) {
+    if (typeof u !== "string") continue;
     const wall = await fromUuid(u).catch(() => null);
     if (wall?.documentName !== "Wall") continue;
     const l = await damageWall(api, wall, Math.max(0, Math.floor(Number(amount) || 0)), cause, !!through);
@@ -117,7 +119,7 @@ async function applyOp({ walls = [], amount = 0, cause = "", through = false }) 
 
 /** Trafienie w przeszkody: MG od razu, gracz — prośba do aktywnego MG. */
 export async function hitBarriers(walls, amount, cause, { through = false } = {}) {
-  if (!walls?.length || !thrApi()) return null;
+  if (!walls?.length || typeof thrApi()?.barriers?.damage !== "function") return null;
   const op = { kind: "barrier-hit", walls, amount, cause, through, user: game.user.id };
   if (game.user.isGM) return applyOp(op);
   if (!game.users.activeGM) return ui.notifications.warn(t("Barrier damage needs the GM logged in."));
@@ -131,7 +133,13 @@ export function blastWalls(scene, center, radius) {
 }
 
 /** Zaznaczone ściany z barierą (MG, warstwa ścian) — cel „strzału w drzwi”. */
-export const selectedBarriers = () => (game.user?.isGM ? (canvas?.walls?.controlled ?? []).map(w => w.document).filter(d => d?.flags?.threshold?.barrier) : []);
+export function selectedBarriers() {
+  if (!game.user?.isGM || typeof thrApi()?.barriers?.damage !== "function") return [];
+  return (canvas?.walls?.controlled ?? []).map(w => w.document).filter(d => {
+    const b = d?.flags?.threshold?.barrier;
+    return b && b.enabled !== false;
+  });
+}
 
 export function registerCoverHooks() {
   Hooks.once("ready", () => {
