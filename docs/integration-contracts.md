@@ -1,9 +1,20 @@
 # Kontrakty integracyjne (stan zaobserwowany i wymagania)
 
-Stan 2026-12-22. Publiczny kontrakt oparty na kodzie [FoE-Hub](https://github.com/V-Cancrosa/FoE-Hub/blob/main/scripts/foe-hub.mjs) i jego [README](https://github.com/V-Cancrosa/FoE-Hub/blob/main/README.md). Nie zawiera prywatnej konfiguracji usług ani danych kampanii. Nie jest specyfikacją gwarantowaną wstecznie; proponowane usprawnienia są oznaczone oddzielnie.
+Stan 2026-12-29. Publiczny kontrakt oparty na kodzie [FoE-Hub](https://github.com/V-Cancrosa/FoE-Hub/blob/main/scripts/foe-hub.mjs) i jego [README](https://github.com/V-Cancrosa/FoE-Hub/blob/main/README.md). Nie zawiera prywatnej konfiguracji usług ani danych kampanii. Nie jest specyfikacją gwarantowaną wstecznie; proponowane usprawnienia są oznaczone oddzielnie.
 
 ## foe-rpg → FoE-Hub
-FoE-Hub 1.0.0 deklaruje minimum foe-rpg 0.93.0. Jego kod importuje bezpośrednio ATTRS z module/data.mjs, skinOf/skinPaint z module/skins.mjs, taintState z module/taint.mjs oraz hitTableFor/tableLocations z module/combat.mjs. Zmiana ścieżki lub sygnatury może zepsuć uruchomienie dodatku. Nie usuwaj bez warstwy zgodności i testu z oboma pakietami.
+Od inicjalizacji systemu moduły mogą odczytać `game.foe.api.v1`. Konsument powinien sprawdzić dostępność w `ready`. Wersja API jest niezależna od edycji świata i wersji pakietu. Identyfikatory oraz kształt migawek pozostają bez zmian.
+
+| Pole v1 | Znaczenie |
+|---|---|
+| `ATTRS` | Zamrożona kopia słownika kluczy S.P.E.C.I.A.L. |
+| `skinOf(actor)`, `skinPaint(id)` | Identyfikator wyglądu karty i jego parametry |
+| `taintState(actor)` | Stan skażenia z flag aktora, do migawki trafiają jedynie pos i alicorn |
+| `hitTableFor(race)`, `tableLocations(key)` | Identyfikator tabeli i uporządkowane lokacje trafień |
+
+API działa na przekazanym obiekcie. Konsument odpowiada za uprawnienia, dobór dokumentów i wysyłkę. Ścieżki używane przez starsze moduły zostają dostępne. Zmiana łamiąca ten kontrakt wymaga nowej wersji API i okresu współistnienia.
+
+FoE-Hub 1.0.1 deklaruje minimum foe-rpg 0.93.0. Jego kod importuje bezpośrednio ATTRS z module/data.mjs, skinOf/skinPaint z module/skins.mjs, taintState z module/taint.mjs oraz hitTableFor/tableLocations z module/combat.mjs. Zmiana ścieżki lub sygnatury może zepsuć uruchomienie dodatku. Nie usuwaj bez warstwy zgodności i testu z oboma pakietami.
 
 Migawki tylko Actor.type=character, wysyłane przez aktywnego MG z opóźnieniem 3000 ms. Hooki: createActor, updateActor, createItem, updateItem, deleteItem, updateActiveEffect; początkowa kolejka po 5 s. Jeśli stary system nadal rejestruje własną synchronizację, moduł wstrzymuje swój start.
 

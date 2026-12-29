@@ -40,4 +40,4 @@ Diagram pokazuje role i przepływy funkcjonalne, nie prywatną konfigurację, st
 CLAUDE.md jest źródłem polityki wydawniczej. Workflow release.yml sprawdza istniejący tag, generuje link download w manifeście wydania i buduje paczkę. Nie naprawiaj ręcznie starego linku w źródłowym system.json bez sprawdzenia artefaktu release. Katalog docs/ i AGENTS.md nie należą do paczki według obecnego workflow. Testy i ograniczenia: [AGENTS.md](../AGENTS.md).
 
 ## Otwarte decyzje
-Docelowy stabilny interfejs systemu dla FoE-Hub (obecnie importy z wewnętrznych modułów), zakres migracji zapisanych światów i polityka zgodności adapterów po zmianach edycji. Najpierw audyt i testy, następnie ewentualna zmiana architektury.
+Zasady wycofania starych importów po przejściu konsumentów na [game.foe.api.v1](integration-contracts.md), zakres migracji zapisanych światów i polityka zgodności adapterów po zmianach edycji. Najpierw audyt i testy, następnie ewentualna zmiana architektury.
