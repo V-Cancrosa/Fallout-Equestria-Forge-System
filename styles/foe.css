@@ -2123,39 +2123,49 @@ fieldset.foe-env .foe-env-preset { border-bottom: 1px dashed var(--env-dim); pad
    Protokół zasad (protocol.mjs): dwie karty edycji obok siebie i baner Wanderer's Almanac pod nimi
    ========================================================================== */
 /* Okno nie wyższe niż ekran; przewija się treść, a pasek z „Zapisz” zostaje przyklejony na dole */
-.foe-rpg.foe-protocol { max-height: calc(100vh - 16px); }
+.foe-rpg.foe-protocol { max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
 .foe-protocol .window-content { padding: 14px 18px 0; display: block; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
 .foe-protocol .window-content::after { display: none; }   /* bez linii kineskopu na obrazkach */
 .foe-protocol .pc-sub { margin: 0 0 12px; color: var(--pip-dim); }
 .foe-protocol .pc-lock { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 6px 10px; border: 1px solid rgba(255, 210, 74, .5); border-radius: 4px; color: #ffd24a; }
 .foe-protocol .pc-lock button { flex: none; width: auto; margin-left: auto; padding: 2px 12px; }
 .foe-protocol .pc-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.foe-protocol :is(.pc-card, .pc-banner) { position: relative; display: block; overflow: hidden; border: 2px solid var(--pip-line); border-radius: 12px; background: rgba(0, 0, 0, .25); color: inherit; text-decoration: none; cursor: pointer; }
+.foe-protocol .window-content :is(.pc-card, .pc-banner) { position: relative; overflow: hidden; border: 2px solid var(--pip-line); border-radius: 12px; }
 .foe-protocol .pc-card .pc-art { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 88%; border: 0; }
 .foe-protocol .pc-body { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px 14px; }
 .foe-protocol .pc-ver { font: 15px var(--foe-crt); letter-spacing: .14em; color: var(--pip-dim); }
 .foe-protocol .pc-name { font-weight: 700; font-size: 19px; color: var(--pip-bright); }
 .foe-protocol .pc-desc { font-size: 13px; line-height: 1.45; }
 .foe-protocol .pc-lock { font-size: 12px; color: var(--pip-alert, #ffd24a); }
-.foe-protocol .pc-card.sel { border-color: var(--pip); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pip) 35%, transparent), 0 0 22px color-mix(in srgb, var(--pip) 30%, transparent); }
+.foe-protocol .window-content button.pc-card.sel { box-shadow: 0 0 0 2px color-mix(in srgb, var(--pip) 35%, transparent), 0 0 22px color-mix(in srgb, var(--pip) 30%, transparent); }
 .foe-protocol .pc-card.locked { cursor: not-allowed; filter: saturate(.6); }
 .foe-protocol .pc-radio { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; background: rgba(0, 0, 0, .5); z-index: 1; }
 .foe-protocol .pc-card.sel .pc-radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--pip); box-shadow: 0 0 8px var(--pip); }
 .foe-protocol .pc-tag { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 1px 8px; border-radius: 4px; font: 15px var(--foe-crt); letter-spacing: .1em; color: #ffd24a; background: rgba(0, 0, 0, .7); border: 1px solid rgba(255, 210, 74, .6); }
-.foe-protocol .pc-banner { margin-top: 16px; display: grid; grid-template-columns: 34% 1fr auto; align-items: center; border-color: #6b4a22; background: rgba(40, 26, 10, .55); }
+.foe-protocol .window-content button.pc-card {
+  display: flex; flex-direction: column; align-items: stretch; height: auto; padding: 0; white-space: normal;
+  text-align: left; font: inherit; text-transform: none; letter-spacing: normal; color: var(--pip);
+  background: rgba(0, 0, 0, .25); text-shadow: none;
+}
+.foe-protocol .window-content button.pc-card:is(.sel, :enabled:hover) { border-color: var(--pip); }
+.foe-protocol .window-content :is(.pc-changes, .pc-foot, .pc-sub, .pc-card .pc-ver) { color: color-mix(in srgb, var(--pip) 74%, black); text-shadow: none; }
+.foe-protocol .pc-switches { display: grid; gap: 8px; padding: 10px 14px; }
+.foe-protocol .pc-switches button { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: auto; padding: 6px; white-space: normal; text-align: left; color: inherit; }
+.foe-protocol :is(.pc-card, .pc-switches button):focus-visible { outline: 2px solid var(--pip-bright); outline-offset: 2px; }
+.foe-protocol .window-content .pc-banner { margin-top: 16px; display: grid; grid-template-columns: 34% 1fr auto; align-items: center; border-color: #6b4a22; background: rgba(40, 26, 10, .55); }
 .foe-protocol .pc-banner .pc-art { width: 100%; height: 100%; min-height: 112px; align-self: stretch; object-fit: cover; display: block; border: 0; }
 .foe-protocol .pc-banner .pc-name { color: #ffd9a0; } .foe-protocol .pc-banner .pc-ver { color: #d9a35a; }
-.foe-protocol .pc-toggle { position: relative; margin-right: 18px; width: 58px; height: 30px; border-radius: 15px; background: #2a2015; border: 2px solid #6b5a44; }
+.foe-protocol .pc-toggle { position: relative; flex: none; width: 58px; height: 30px; border-radius: 15px; background: #2a2015; border: 2px solid #6b5a44; }
 .foe-protocol .pc-toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #8a7a64; transition: left .15s; }
-.foe-protocol .pc-banner.on { border-color: #d9a35a; box-shadow: 0 0 18px rgba(255, 179, 71, .25); }
-.foe-protocol .pc-banner.on .pc-toggle { border-color: #d9a35a; background: #3b2a14; }
-.foe-protocol .pc-banner.on .pc-toggle::after { left: 31px; background: #ffb347; box-shadow: 0 0 10px #ffb347; }
+.foe-protocol .window-content .pc-banner.on { border-color: #d9a35a; box-shadow: 0 0 18px rgba(255, 179, 71, .25); }
+.foe-protocol .pc-switches [aria-checked="true"] .pc-toggle { border-color: #d9a35a; background: #3b2a14; }
+.foe-protocol .pc-switches [aria-checked="true"] .pc-toggle::after { left: 31px; background: #ffb347; box-shadow: 0 0 10px #ffb347; }
 .foe-protocol .pc-banner:not(.on) { filter: grayscale(.7); opacity: .8; }
 .foe-protocol .pc-changes { margin: 10px 0 0; padding-left: 20px; font-size: 12px; line-height: 1.45; color: var(--pip-dim); }
 .foe-protocol .pc-changes li { margin: 2px 0; }
 .foe-protocol .pc-foot { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px -18px 0; padding: 10px 18px 14px; font-size: 12px; color: var(--pip-dim); background: var(--pip-bg); border-top: 1px solid var(--pip-line); }
 .foe-protocol .pc-foot button { flex: none; width: auto; padding: 4px 18px; font: 20px var(--foe-crt); letter-spacing: .08em; }
-@media (max-width: 760px) { .foe-protocol .pc-cards { grid-template-columns: 1fr; } .foe-protocol .pc-banner { grid-template-columns: 1fr auto; } .foe-protocol .pc-banner .pc-art { display: none; } }
+@media (max-width: 760px) { .foe-protocol .pc-cards { grid-template-columns: 1fr; } .foe-protocol .window-content .pc-banner { grid-template-columns: 1fr; } .foe-protocol :is(.pc-lock, .pc-foot) { flex-wrap: wrap; } .foe-protocol .pc-banner .pc-art { display: none; } }
 
 /* ==========================================================================
    Ekran przerwy (breaktime-screen.mjs, z modułem Break Time): jak ekran ładowania w grach Fallout

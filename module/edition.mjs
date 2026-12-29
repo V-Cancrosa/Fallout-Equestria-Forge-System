@@ -6,7 +6,7 @@
  * w świecie na stałe (protocol.mjs); zmienia ją tylko MG, świadomie, w oknie Protokołu zasad.
  * Plik bez importów Foundry — testy (tools/edition-check.mjs) wczytują go w Node.
  */
-import { edition } from "./almanac.mjs";
+import { edition } from "./editions/world.mjs";
 import { LEGACY_122 } from "./editions/legacy-122.mjs";
 import { CORE_123, donkeyDice123 } from "./editions/core-123.mjs";
 

@@ -5,7 +5,7 @@
  * ({{rule}}, ruleLink) na kartach, w oknach rzutów i na czacie.
  */
 import { t } from "./i18n.mjs";
-import { edition } from "./almanac.mjs";
+import { edition } from "./editions/world.mjs";
 
 const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
