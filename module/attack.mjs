@@ -1,4 +1,4 @@
-import { rulesOn } from "./almanac.mjs";
+import { rulesOn, foeSetting } from "./almanac.mjs";
 import { SKILLS } from "./data.mjs";
 import { heldByTK, tkOf, knowsTK } from "./tk.mjs";
 import { tkVolley, tkSpells, throwActions, tkThrowClass, TK_HEAVY_STRAIN } from "./tk-data.mjs";
@@ -526,8 +526,8 @@ function canThrowTK(actor, item) {
   return !!p.canThrow && !!tkThrowClass(Number(item.system.weight) || 0, p, tkHeavyOn());
 }
 
-const tkHeavyOn = () => { try { return game.settings.get("foe-rpg", "tkHeavyThrow") === true; } catch { return false; } };
-const tkThrowRule = () => { try { return game.settings.get("foe-rpg", "tkThrowRule") === "book" ? "book" : "single"; } catch { return "single"; } };
+const tkHeavyOn = () => foeSetting("tkHeavyThrow") === true;
+const tkThrowRule = () => foeSetting("tkThrowRule", "book") === "book" ? "book" : "single";
 
 /**
  * Rzut bronią telekinezą (s. 252): rzecz lżejsza niż ¼ udźwigu, test Explosives z przedziałem (INT/4)×5 ft

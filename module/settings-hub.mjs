@@ -8,7 +8,7 @@
  * Wszystkie ustawienia systemu z config: true trafiają tu same (hak setup) — nowe ustawienie bez kategorii ląduje w „Inne”.
  */
 import { t, N_ } from "./i18n.mjs";
-import { ALMANAC, almanacKeyOn } from "./almanac.mjs";
+import { ALMANAC, almanacKeyOn, foeSetting } from "./almanac.mjs";
 
 const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -17,7 +17,7 @@ const KEEP_IN_CORE = new Set(["language"]);
 
 export const CATEGORIES = [
   { id: "almanac", icon: "fa-solid fa-book-open", label: N_("Wanderer's Almanac"),
-    about: N_("Our additions beyond the 1.22 rulebook, off by default: our looks and our rules, each switched on separately. Settings that belong to them are marked “Wanderer's Almanac” and work only when their part is on."),
+    about: N_("Our looks and house rules are optional for both editions. Each starts off and can be enabled separately. Settings that belong to them are marked “Wanderer's Almanac” and work only when their part is on."),
     keys: ["waLooks", "waRules"] },
   { id: "survival", icon: "fa-solid fa-utensils", label: N_("Survival and time"),
     about: N_("Food, water, sleep and how the passage of time is settled. Affects characters' penalties, cards in the chat and the time skip window."),
@@ -53,7 +53,7 @@ export function badgesOf(s) {
   const out = [];
   if (/project horizons/i.test(text)) out.push({ cls: "ph", label: "Project Horizons" });
   if (/house rule|zasada domowa/i.test(text)) out.push({ cls: "house", label: N_("house rule") });
-  if (s.key in ALMANAC) out.push({ cls: "wa", label: almanacKeyOn(s.key) ? "Wanderer's Almanac" : N_("Wanderer's Almanac — off") });
+  if (Object.hasOwn(ALMANAC, s.key)) out.push({ cls: "wa", label: almanacKeyOn(s.key) ? "Wanderer's Almanac" : N_("Wanderer's Almanac — off") });
   return out;
 }
 
@@ -91,7 +91,7 @@ export class FoeSettingsHub extends ApplicationV2 {
 
   #value(s) {
     if (s.key in this.draft) return this.draft[s.key];
-    try { return game.settings.get(F, s.key); } catch { return s.default; }
+    return foeSetting(s.key, s.default);
   }
 
   async _renderHTML() {
@@ -103,7 +103,7 @@ export class FoeSettingsHub extends ApplicationV2 {
     visible.sort((a, b) => { const [x1, y1] = order(a), [x2, y2] = order(b); return x1 - x2 || y1 - y2; });
     const cur = CATEGORIES.find(c => c.id === this.cat);
     const rows = visible.map(s => {
-      const editable = (s.scope !== "world" || gm) && (!(s.key in ALMANAC) || almanacKeyOn(s.key));
+      const editable = (s.scope !== "world" || gm) && almanacKeyOn(s.key);
       const v = this.#value(s);
       const changed = s.key in this.draft;
       const isDefault = JSON.stringify(v) === JSON.stringify(s.default);
@@ -154,7 +154,7 @@ export class FoeSettingsHub extends ApplicationV2 {
       if (!s) return;
       let v = s.type === Boolean ? ev.target.checked : s.type === Number ? Number(ev.target.value) : ev.target.value;
       if (s.type === Number && !Number.isFinite(v)) v = s.default;
-      let saved; try { saved = game.settings.get(F, s.key); } catch { saved = s.default; }
+      const saved = foeSetting(s.key, s.default);
       if (JSON.stringify(v) === JSON.stringify(saved)) delete this.draft[s.key]; else this.draft[s.key] = v;
       this.render();
     });
@@ -166,7 +166,7 @@ export class FoeSettingsHub extends ApplicationV2 {
     const key = target.closest("[data-key]")?.dataset.key;
     const s = HUB.settings.find(x => x.key === key);
     if (!s) return;
-    let saved; try { saved = game.settings.get(F, key); } catch { saved = s.default; }
+    const saved = foeSetting(key, s.default);
     if (JSON.stringify(saved) === JSON.stringify(s.default)) delete this.draft[key]; else this.draft[key] = s.default;
     this.render();
   }
@@ -181,7 +181,7 @@ export class FoeSettingsHub extends ApplicationV2 {
     let reload = false;
     for (const [key, v] of Object.entries(this.draft)) {
       const s = HUB.settings.find(x => x.key === key);
-      if (!s || (s.scope === "world" && !game.user.isGM)) continue;
+      if (!s || !almanacKeyOn(key) || (s.scope === "world" && !game.user.isGM)) continue;
       await game.settings.set(F, key, v);
       if (s.requiresReload) reload = true;
     }

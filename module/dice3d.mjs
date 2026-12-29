@@ -4,6 +4,7 @@
  * (1–5 i 96–100 przy rzucie d100; przerzuty kartą szczęścia poszerzają zakres).
  * Bez Dice So Nice nic się nie dzieje.
  */
+import { foeSetting } from "./almanac.mjs";
 import { t, N_ } from "./i18n.mjs";
 const F = "foe-rpg";
 const T = `systems/${F}/assets/dice`;
@@ -64,7 +65,7 @@ export function colorsetFor(kind) {
  */
 export const DICE_MODES = { all: N_("All rolls in Fallout: Equestria colors"), special: N_("Tests in my own dice, special rolls in FoE colors"), none: N_("Always my own dice (the Dice So Nice set)") };
 export function diceMode() {
-  try { return game.modules?.get?.("dice-so-nice")?.active ? (game.settings.get(F, "dice3dColors") ?? "special") : "none"; } catch { return "none"; }
+  try { return game.modules?.get?.("dice-so-nice")?.active ? (foeSetting("dice3dColors") ?? "special") : "none"; } catch { return "none"; }
 }
 
 export function registerDice3dSettings() {

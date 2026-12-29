@@ -9,12 +9,13 @@
  * Wygląd: z modułami Sequencer i JB2A (darmowa albo płatna wersja) — grafiki JB2A; bez nich albo z opcją
  * „Wygląd PipBucka” — wbudowane efekty rysowane na mapie (PIXI). Opcje są osobne dla każdego gracza.
  */
+import { foeSetting } from "./almanac.mjs";
 import { t, tn } from "./i18n.mjs";
 import { FX, BLASTS, EXTRA, GOLD, TEXTS, SPELL_TEXTS, WOUND_TEXTS, planAttack, planSpell, planWounds, hexInt, rng } from "./fx-data.mjs";
 
 const F = "foe-rpg";
 const sleep = ms => new Promise(r => setTimeout(r, Math.max(0, ms)));
-export const setting = key => { try { return game.settings.get(F, key); } catch { return undefined; } };
+export const setting = foeSetting;
 
 export function registerFxSettings() {
   game.settings.register(F, "fxCombat", {

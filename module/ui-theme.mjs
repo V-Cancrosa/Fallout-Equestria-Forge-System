@@ -9,12 +9,13 @@
  *   - dźwięki PipBucka: krótkie piknięcia generowane w przeglądarce, bez plików (opcja gracza, domyślnie wyłączona).
  * Wygląd: styles/ui.css, styles/ui-wasteland.css; grafiki i teksty: ui-art.mjs.
  */
+import { foeSetting } from "./almanac.mjs";
 import { isOnBreak } from "./breaktime-screen.mjs";
 import { stableDoorUrl, welcomeLines } from "./ui-art.mjs";
 import { t } from "./i18n.mjs";
 
 const F = "foe-rpg";
-const get = (key, fallback) => { try { return game.settings.get(F, key); } catch { return fallback; } };
+const get = foeSetting;
 export const PIP_HEX = { green: "#4dff8a", amber: "#ffb547", blue: "#5fd8ff", white: "#e4f2e8", red: "#ff5a48" };
 const pipHex = () => PIP_HEX[get("pipColor", "green")] ?? PIP_HEX.green;
 /** Przerwa z modułu Break Time (breaktime) — wtedy ekran pauzy mówi „PRZERWA”. */

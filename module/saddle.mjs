@@ -11,8 +11,8 @@
  *     (Power Armor Training) brak premii do atrybutów i umiejętności, ze szkoleniem brak kar AGI z pancerza;
  *     talizman naprawczy: 2 DT na każdej lokacji za jednostkę złomu (metalu albo elektroniki).
  */
+import { foeSetting } from "./almanac.mjs";
 import { t, tfields } from "./i18n.mjs";
-const F = "foe-rpg";
 
 export const SADDLE_KINDS = tfields({
   utility: { label: "Utility battle saddle", weapons: 2, indiv: () => 3, combined: null, volley: 1, extraAp: 10 },
@@ -137,5 +137,5 @@ export function powerArmorFilter(item, e, trained) {
 
 /** Dodatkowa kara AGI za pancerz wspomagany bez szkolenia — zasada domowa (ustawienie świata, domyślnie 0; podręcznik podaje tylko kary z samego pancerza). */
 export function untrainedAgiPenalty() {
-  try { return Math.max(0, Number(globalThis.game?.settings?.get?.(F, "powerArmorUntrainedAgi")) || 0); } catch { return 0; }
+  return Math.max(0, Number(foeSetting("powerArmorUntrainedAgi")) || 0);
 }

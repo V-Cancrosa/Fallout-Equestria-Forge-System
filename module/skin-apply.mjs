@@ -9,6 +9,7 @@
  * śmierć, ogień/trucizna/paraliż — gracz wyłącza je u siebie (ustawienie klienta „sheetEffects”, też w zakładce Ustawienia).
  * Akcent: jednorożec z własnym kolorem magii może go użyć jako koloru ekranu (flaga foe-rpg.skin.accent).
  */
+import { foeSetting } from "./almanac.mjs";
 import { t, N_ } from "./i18n.mjs";
 import { skinOf, overlaysOf, accentOk, devices, skinPaint, setCustomSkins, iconFilter } from "./skins.mjs";
 import { dehydrationLevel } from "./body.mjs";
@@ -68,7 +69,7 @@ export function stateOf(actor) {
   };
 }
 
-const effectsOn = () => { try { return game.settings.get(F, "sheetEffects") !== false; } catch { return true; } };
+const effectsOn = () => foeSetting("sheetEffects") !== false;
 const LABEL = { "ov-out": N_("NO SIGNAL"), "ov-dead": N_("KIA") };
 
 /** Nakładki stanu na oknie karty postaci. */
@@ -107,8 +108,7 @@ export function noSats(actor) {
 
 /** Opcja świata: licznik Geigera tylko z założonym PipBuckiem (NPC bez ograniczeń). */
 export function needsPipbuck(actor) {
-  let rule = false;
-  try { rule = !!game.settings.get(F, "pipbuckGadgets"); } catch { /* przed init */ }
+  const rule = !!foeSetting("pipbuckGadgets");
   return rule && actor?.type === "character" && !devices(actor).pipbuck;
 }
 

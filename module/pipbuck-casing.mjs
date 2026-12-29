@@ -10,7 +10,7 @@
  * Rysunek własny (wektory i CSS) według dwóch szkiców PipBucka od użytkownika. Kliknięcie w tarczę RADS, kryształy
  * albo rurkę Strain otwiera okienko do zmiany wartości; tarcza TAINT przełącza na zakładkę z suwakiem skażenia.
  */
-import { almanacOn } from "./almanac.mjs";
+import { almanacOn, foeSetting } from "./almanac.mjs";
 import { t } from "./i18n.mjs";
 import { devices } from "./skins.mjs";
 import { taintOf, TAINT_MAX } from "./taint-data.mjs";
@@ -159,7 +159,7 @@ export function casingParts({ model = "3000", res = null, tab = "main" } = {}) {
 const COLORS = ["green", "amber", "blue", "white", "red"];
 const COLOR_ANGLE = { green: -60, amber: -30, blue: 0, white: 30, red: 60 };
 const COLOR_NAME = { green: "Green", amber: "Amber", blue: "Blue", white: "White", red: "Red" };
-const get = (k, d) => { try { return game.settings.get(F, k); } catch { return d; } };
+const get = foeSetting;
 
 /** Ustaw wskaźniki pokręteł (barwa, CRT) i ich podpowiedzi według ustawień gracza. */
 export function syncKnobs(el) {

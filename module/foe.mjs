@@ -1,4 +1,4 @@
-import { installAlmanacGate } from "./almanac.mjs";
+import { foeSetting } from "./almanac.mjs";
 import { registerProtocol } from "./protocol.mjs";
 import { registerWelcome } from "./welcome.mjs";
 import { registerBreakScreen } from "./breaktime-screen.mjs";
@@ -74,7 +74,6 @@ Hooks.once("init", () => {
   registerWelcome();
   registerBreakScreen();
   registerRadioSettings();
-  installAlmanacGate(game.settings);
   registerRuleLinks();
   CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData, creature: CreatureData, vehicle: VehicleData, terminal: terminalDataClass() };
   CONFIG.Item.dataModels = { weapon: WeaponData, armor: ArmorData, gear: GearData, feature: FeatureData, spell: SpellData };
@@ -380,7 +379,7 @@ function registerCombatSettings() {
 function registerDisplaySettings() {
   const apply = () => {
     document.body.dataset.foePip = game.settings.get("foe-rpg", "pipColor");
-    document.body.dataset.foeCrt = game.settings.get("foe-rpg", "crtEffect") ? "on" : "off";
+    document.body.dataset.foeCrt = foeSetting("crtEffect") ? "on" : "off";
     try { globalThis.ui?.pause?.render?.(); } catch { /* ekran pauzy jeszcze nie istnieje */ }
   };
   game.settings.register("foe-rpg", "pipColor", {

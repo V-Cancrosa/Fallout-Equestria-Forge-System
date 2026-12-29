@@ -10,10 +10,10 @@ import {
 import { bootLogo } from "./terminal-logos.mjs";
 import { crestSvg, drawCrest } from "./terminal-crests.mjs";
 import { bootScript, scrapBarSteps, scrapLogo, BOOT_SPEED, SIGNATURE_SLOTS, addSignature } from "./terminal-boot.mjs";
-import { almanacOn } from "./almanac.mjs";
+import { almanacOn, rulesOn } from "./almanac.mjs";
 import {
   request, bootTerminal, kickTerminal, rememberSignature, inspectTrap, login, hackTerminal, guess, analyzeDump, downloadEntry, userActor, minigameOn,
-  terminalReach, reachOn, bootAnimOn
+  terminalReach, reachOn, bootAnimOn, canStall
 } from "./terminal.mjs";
 import { MFD_STEPS } from "./data.mjs";
 import { t } from "./i18n.mjs";
@@ -90,8 +90,8 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ctx.isMinistry = ts.kind === "military";
       ctx.ministries = opt(MINISTRIES, ministryOf(ts));
       ctx.grades = Object.entries(SCREEN_GRADES).map(([value, g]) => ({ value, label: g.label, sel: value === gradeOf(ts) }));
-      ctx.gradesOn = almanacOn();
-      ctx.isScrap = gradeOf(ts) === "scrap";
+      ctx.gradesOn = almanacOn() || rulesOn();
+      ctx.isScrap = rulesOn() && gradeOf(ts) === "scrap";
       // pamięć sygnatur (MG): kto jest zapamiętany, limit slotów, kogo można dodać
       const sigIds = ts.state.signatures ?? [];
       const owners = a => game.users.filter(u => !u.isGM && a.testUserPermission(u, "OWNER")).map(u => u.name).join(", ");
@@ -139,9 +139,9 @@ export class FoeTerminalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!ts.powered) s.mode = "off";
     else if ((st.lockouts ?? 0) >= 2) s.mode = "locked";
     else if (!acc.use) s.mode = "denied";
-    else if (!st.booted && st.stalled) s.mode = "stalled";
+    else if (!st.booted && st.stalled && canStall(ts)) s.mode = "stalled";
     else if (!st.booted) s.mode = "boot";
-    else if (st.game?.words?.length) s.mode = "game";
+    else if (minigameOn() && st.game?.words?.length) s.mode = "game";
     else if (st.access === "none" || !st.access) s.mode = "login";
     else s.mode = "menu";
     // za daleko: gracz nie widzi treści ekranu (tylko nagłówek i prośbę, by podejść)

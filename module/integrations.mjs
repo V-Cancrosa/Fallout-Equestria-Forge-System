@@ -12,6 +12,7 @@
  * Do tego lot: zmiana wysokości lotu (pegazy, pojazdy latające) przesuwa token w pionie o tę samą różnicę — moduł Levels
  * pokazuje wtedy lecącego kucyka na właściwej wysokości, a wymiana i terminale liczą odległość w pionie.
  */
+import { foeSetting } from "./almanac.mjs";
 import { t } from "./i18n.mjs";
 import { tint } from "./dice3d.mjs";
 import { radLevel } from "./body.mjs";
@@ -277,7 +278,7 @@ function registerTokenizer() {
   Hooks.once("ready", () => { if (game.user.isGM && tokenizerOn()) setTokenizerFrames(); });
   // Tokenizer 2 nie ma ustawień „ramka domyślna”: ramki PipBucka idą do jego przeglądarki ramek
   Hooks.on(`${TK2}.registerFrames`, registry => {
-    if (typeof registry?.registerLoader !== "function" || !game.settings.get(F, "tokenizerFrames")) return;
+    if (typeof registry?.registerLoader !== "function" || !foeSetting("tokenizerFrames")) return;
     registry.registerLoader({
       id: F,
       label: "Fallout: Equestria",
@@ -305,7 +306,7 @@ function registerTokenizer() {
 
 /** Ramki PipBucka jako domyślne w Tokenizerze — tylko tam, gdzie zostały ustawienia fabryczne modułu. */
 async function setTokenizerFrames() {
-  if (!game.user.isGM || activeTokenizer()?.id !== TK1 || !game.settings.get(F, "tokenizerFrames")) return;
+  if (!game.user.isGM || activeTokenizer()?.id !== TK1 || !foeSetting("tokenizerFrames")) return;
   let n = 0;
   for (const [key, file] of Object.entries(FRAMES)) {
     const def = game.settings.settings.get(`${TK1}.${key}`);
@@ -329,7 +330,7 @@ export function mayTokenize(user, playersBlocked) {
 }
 
 async function autoFrame(actor, userId) {
-  if (!game.users.activeGM?.isSelf || !game.settings.get(F, "tokenizerAuto")) return;
+  if (!game.users.activeGM?.isSelf || !foeSetting("tokenizerAuto")) return;
   const tk = activeTokenizer();
   if (!tk || tokenizing.has(actor.id)) return;
   // starszy Tokenizer i Tokenizer 2 mogą nie mieć tego ustawienia
@@ -341,7 +342,7 @@ async function autoFrame(actor, userId) {
     if (tk.v2) {
       // ramka PipBucka wybrana jak domyślne ramki starego Tokenizera; zapis od razu na aktorze
       const options = { useActorImg: true, wildcardMode: "keep", updateActor: true };
-      if (game.settings.get(F, "tokenizerFrames")) {
+      if (foeSetting("tokenizerFrames")) {
         options.frameSrc = `${FRAME_DIR}/${frameFor(actor.hasPlayerOwner, actor.prototypeToken?.disposition)}`;
         options.forceBakedRing = true;
       }

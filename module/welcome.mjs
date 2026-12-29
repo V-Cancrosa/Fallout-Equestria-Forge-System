@@ -20,7 +20,7 @@ export async function showWelcome() {
     <p>${esc(t("Rules in this world: {ed}.", { ed: edition() === "1.23" ? "1.23" : t("1.22 (Legacy)") }))}${gm && edition() !== "1.23" ? ` ${esc(t("You switch to 1.23 in the Rules protocol (Settings → Fallout: Equestria)."))}` : ""}</p>
     <p>${esc(t("Everything we added beyond the rulebook is in the Wanderer's Almanac add-on, off by default, in two parts:"))}</p>
     <ul>${state(looks, t("our looks (PipBuck casing and theme, sheet looks, Ditzy Doo's page for creatures, animations, sounds)"))}
-      ${state(rules, t("our rules (house rules, Project Horizons, hacking minigame, changelings, vehicles)"))}</ul>
+      ${state(rules, t("our rules (house rules, Project Horizons, hacking minigame, terminal failures, vehicles)"))}</ul>
     <p class="hint">${esc(gm ? t("You can switch them on now or later: Settings → Fallout: Equestria → Wanderer's Almanac. Changing them reloads the game for everyone.")
       : t("The GM decides whether the Wanderer's Almanac is on in this world."))}</p></div>`;
   const buttons = gm ? [
