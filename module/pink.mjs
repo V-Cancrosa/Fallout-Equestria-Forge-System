@@ -8,7 +8,7 @@
  *   - Opcje z Project Horizons (osobne ustawienia świata, domyślnie wyłączone): korozja pancerza, zrastanie się
  *     z otoczeniem, rzut END o tempo umierania, nabyta odporność po przeżyciu, wycie PipBucka, alikorny tylko odporniejsze.
  */
-import { rulesOn, foeSetting } from "./almanac.mjs";
+import { rulesOn, foeSetting, pinkScreamOn } from "./almanac.mjs";
 import { t } from "./i18n.mjs";
 import { attrTest, passed } from "./attr-test.mjs";
 import { deadly, registerConfirmAction } from "./confirm.mjs";
@@ -136,10 +136,10 @@ export async function pinkTick(actor, w = now(), dt = 0) {
       lines.push(t("{name} fuses with the surroundings and can't move!", { name: actor.name }));
     }
   }
-  if (setting("pinkScream") && d >= 2 && devices(actor).pipbuck) {
+  if (pinkScreamOn() && d >= 2 && devices(actor).pipbuck) {
     if (!feat(actor, "scream")) lines.push(t("The PipBuck shrieks like Enervation (−1 PER)."));
     await setScream(actor, true);
-  }
+  } else if (pinkScreamOn() && feat(actor, "scream")) await setScream(actor, false);
   await actor.setFlag(F, "pinkState", next);
   await card(actor, lines);
   if (actor.system.dead) await deadly(actor, "pink-death", {}, {
@@ -202,7 +202,7 @@ export async function pinkOnScene(w = now(), dt = 0) {
 /** Wiersz na karcie (sekcja zdrowia). */
 export function pinkRow(actor) {
   const st = actor?.flags?.[F]?.pinkState;
-  if (!st?.in) return null;
+  if (!st?.in || !setting("pinkCloud", true)) return null;
   return { name: t("Pink cloud"), desc: t("inside the cloud — wounds every round; masks don't help"), alert: true };
 }
 
@@ -225,11 +225,19 @@ function zoneField(app, html, kind) {
   if (anchor) anchor.after(g); else (root.querySelector("form .tab.active, form") ?? root).append(g);
 }
 
+// Zmiana ustawienia nie modyfikuje zapisanych przedmiotów. Odśwież obliczenia oraz otwarte karty.
+function refreshPink() {
+  const actors = new Set(game.actors ?? []);
+  for (const token of game.scenes?.active?.tokens ?? []) if (token.actor) actors.add(token.actor);
+  for (const actor of actors) if (feat(actor, "scream")) actor.prepareData();
+  for (const app of foundry.applications.instances.values()) if (app.document?.documentName === "Actor") app.render();
+}
+
 export function registerPink() {
   game.settings.register(F, "pinkCloud", {
     name: "Pink cloud",
     hint: "Scenes and regions can hold the pink cloud (a density level): characters inside take wounds every round; death in the cloud — END 1/10 for a Canterlot ghoul (p. 611). Levels 1, 2, 3 and 5 are a house rule.",
-    scope: "world", config: true, type: Boolean, default: true
+    scope: "world", config: true, type: Boolean, default: true, onChange: refreshPink
   });
   game.settings.register(F, "pinkCorrode", {
     name: "Pink cloud (Project Horizons): corrosion",
@@ -254,7 +262,7 @@ export function registerPink() {
   game.settings.register(F, "pinkScream", {
     name: "Pink cloud (Project Horizons): screaming PipBucks",
     hint: "From density 2 a worn PipBuck shrieks like Enervation: −1 PER while in the cloud (and screen interference on the sheet).",
-    scope: "world", config: true, type: Boolean, default: false
+    scope: "world", config: true, type: Boolean, default: false, onChange: refreshPink
   });
   game.settings.register(F, "pinkAlicorns", {
     name: "Pink cloud (Project Horizons): alicorns only resist",
@@ -266,7 +274,11 @@ export function registerPink() {
   // ustawienie gęstości — chmura rzednie od tej chwili
   const stamp = (doc, changes) => {
     const p = changes?.flags?.[F]?.pink;
-    if (p && "density" in p) foundry.utils.setProperty(changes, `flags.${F}.pink.since`, now());
+    if (!p || typeof p !== "object" || "since" in p) return;
+    const prev = zoneOf(doc);
+    const changed = "density" in p && Number(p.density) !== Number(prev?.density ?? 0);
+    const resumed = prev?.persistent && p.persistent === false;
+    if (changed || resumed || ("density" in p && prev?.since == null)) p.since = now();
   };
   Hooks.on("preUpdateScene", stamp);
   Hooks.on("preUpdateRegion", stamp);

@@ -53,3 +53,6 @@ export function foeSetting(key, fallback) {
   if (!almanacKeyOn(key)) return ALMANAC[key];
   return read(key, fallback);
 }
+
+/** Już zapisany efekt wycia PipBucka jest uśpiony po wyłączeniu chmury lub dodatku. */
+export const pinkScreamOn = () => foeSetting("pinkScream", false) && foeSetting("pinkCloud", true);

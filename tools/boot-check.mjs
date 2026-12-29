@@ -77,6 +77,8 @@ for (const h of ["init", "i18nInit", "setup"]) {
 if (!errors) {
   const { checkAlmanac } = await import("./src/almanac-tests.mjs");
   await checkAlmanac({ settings, values, readSetting });
+  const { checkHazards } = await import("./src/hazard-tests.mjs");
+  await checkHazards({ hooks, values, settings });
 }
 if (!sheets.includes("FoeActorSheet")) { errors++; console.error("BŁĄD: karta postaci (FoeActorSheet) się nie zarejestrowała."); }
 console.log(`start systemu: ${errors ? `${errors} błędów` : "OK"} | karty: ${sheets.join(", ") || "brak"}`);
