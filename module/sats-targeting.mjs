@@ -5,6 +5,7 @@
  * Klik na część ustawia strzał celowany w oknie; Esc wychodzi z SATS.
  * Włącza MG w ustawieniach świata; gdy aktywny jest osobny moduł foe-sats, wersja wbudowana się nie uruchamia.
  */
+import { foeSetting } from "./almanac.mjs";
 import { bodyMap } from "./body-map.mjs";
 import { CALLED_SHOTS, HIT_TABLES, hitTableFor, tableLocations } from "./combat.mjs";
 import { locationName } from "./rolls.mjs";
@@ -18,7 +19,7 @@ const setting = key => game.settings.get(F, SETTING[key]);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 /** Włączone w świecie i nie zdublowane przez osobny moduł foe-sats. */
 const enabled = () => {
-  try { return !!game.settings.get(F, "satsTargeting") && !game.modules?.get(ID)?.active; } catch { return false; }
+  try { return !!foeSetting("satsTargeting") && !game.modules?.get(ID)?.active; } catch { return false; }
 };
 
 /** Stan per okno ataku: zapamiętany widok kamery i otwarta nakładka. */

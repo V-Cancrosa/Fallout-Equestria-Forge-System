@@ -6,6 +6,7 @@
  * Wynik rozstrzyga przeglądarka MG (bez MG — rzucający, jeśli jest właścicielem celu). Zasady: trade-data.mjs.
  * Tu też upuszczanie przedmiotu na ziemię z ekwipunku (ta sama karta „Podnieś” i znacznik pod tokenem).
  */
+import { foeSetting } from "./almanac.mjs";
 import {
   F, SOCKET, esc, warn, stacks, qtyOf, capsOf, capsText, itemCopy, putItem, dropItem, transfer, viaGM, gridOf, rectOf, tokenOf
 } from "./give.mjs";
@@ -38,7 +39,7 @@ export function throwInfo(actor, item, qty = 1, tk = false) {
   const weight = item ? (Number(item.system?.weight) || 0) * (stacks(item) ? Math.max(1, Number(qty) || 1) : 1) : 0;
   return throwProfile({
     str: a.str?.total ?? 0, int: a.int?.total ?? 0, weight, tk: !!tk && knowsTK(actor), lift: tk ? tkOf(actor).lift : null,
-    heavyOk: (() => { try { return game.settings.get(F, "tkHeavyThrow") === true; } catch { return false; } })(),
+    heavyOk: foeSetting("tkHeavyThrow") === true,
     heave: hasFeature(actor, /^heave,?\s*ho/i), oops: hasFeature(actor, /^oops/i)
   });
 }

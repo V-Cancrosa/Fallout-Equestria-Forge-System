@@ -32,6 +32,10 @@ Wybór edycji trafia do `module/editions/world.mjs`, poprzednie eksporty zostaj�
 
 Test `node tools/protocol-check.mjs` obejmuje hook ready, akcje formularza, stan po ponownym otwarciu, role, zmianę i powrót, nieaktualny formularz oraz osiem konfiguracji na atrapach. Nie zmieniono schematów ani danych Actor i Item. Do sprawdzenia na kopii świata pozostaje synchronizacja przeładowania klientów V13/V14 i Forge przy dwóch MG.
 
+### MIG-10 · 2026-12-29
+
+[Rejestr opcji i funkcji](almanac-boundary.md) obejmuje 13 ustawień wyglądu i 12 zasad. Usunięto podmianę get() Foundry. Test rozruchu obejmuje macierz przełączników, katalog obu profili, terminal, role i zachowanie ustawień. Wydzielenie pakietu oraz test na kopii świata pozostają otwarte.
+
 ## Procedura audytu dla każdej pozycji
 W uprawnionym prywatnym rejestrze zapisz: ID, edycję, książkę, rozdział, stronę druku/PDF, zakres zmiany 1.22 → 1.23, status kompletności, interpretacje do decyzji i zgodę na publikację. W publicznym rejestrze pozostaw jedynie bezpieczny opis zadania, ścieżki kodu, status i wyniki testów. Nie kopiuj treści niewydanych źródeł.
 

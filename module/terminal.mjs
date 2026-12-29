@@ -6,7 +6,7 @@
  * komendy) idzie przez kanał systemu do przeglądarki aktywnego MG, który ją zapisuje. Rzuty robi gracz u siebie.
  */
 import { addSignature } from "./terminal-boot.mjs";
-import { almanacOn } from "./almanac.mjs";
+import { almanacOn, rulesOn, foeSetting } from "./almanac.mjs";
 import { tint } from "./dice3d.mjs";
 import { SKILLS } from "./data.mjs";
 import { rollContext } from "./effects.mjs";
@@ -33,11 +33,12 @@ async function words() {
   return WORDS;
 }
 
-export const minigameOn = () => { try { return !!game.settings.get(F, "terminalMinigame"); } catch { return false; } };
+export const minigameOn = () => !!foeSetting("terminalMinigame");
 export const reachOn = () => { try { return game.settings.get(F, "terminalReach") !== false; } catch { return true; } };
 /** Szansa, że złom nie odpali (przy włączonym „kopnij obudowę”), i że kopnięcie pomoże. */
+export const canStall = ts => rulesOn() && gradeOf(ts) === "scrap" && !!ts.kickable;
 export const STALL_CHANCE = 0.35, KICK_CHANCE = 0.5;
-export const bootAnimOn = () => { try { return game.settings.get(F, "terminalBootAnim") !== false; } catch { return true; } };
+export const bootAnimOn = () => foeSetting("terminalBootAnim") !== false;
 
 export function registerTerminalSettings() {
   game.settings.register(F, "terminalMinigame", {
@@ -142,6 +143,7 @@ async function applyOp({ op, uuid, data, user }) {
   if (!terminal || terminal.type !== "terminal") return;
   const ts = terminal.system;
   const st = ts.state;
+  if (["startGame", "guess", "hint", "analyze"].includes(op) && !minigameOn()) return;
   const who = esc(data.who ?? game.users.get(user)?.name ?? "?");
   const upd = {};
   let log = [...(st.log ?? [])];
@@ -155,7 +157,7 @@ async function applyOp({ op, uuid, data, user }) {
         upd["system.powered"] = false;
         say(t("> {who}: booting…", { who }), t("> !!! POWER FAULT — CHARGE !!!"));
         await explode(terminal, data.token);
-      } else if (gradeOf(ts) === "scrap" && ts.kickable && almanacOn() && Math.random() < STALL_CHANCE) {
+      } else if (canStall(ts) && Math.random() < STALL_CHANCE) {
         upd["system.state.stalled"] = true;
         say(t("> {who}: booting…", { who }), t("> SYSTEM HALTED — ERR 0x{code}", { code: (0x40 + Math.floor(Math.random() * 0xbf)).toString(16).toUpperCase() }));
       } else {
@@ -166,7 +168,7 @@ async function applyOp({ op, uuid, data, user }) {
       break;
     }
     case "kick": {
-      if (!st.stalled || st.booted) return;
+      if (!canStall(ts) || !st.stalled || st.booted) return;
       if (Math.random() < KICK_CHANCE) {
         upd["system.state.booted"] = true;
         upd["system.state.stalled"] = false;

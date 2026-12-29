@@ -47,8 +47,10 @@ g.CONST = deep("CONST");
 const hooks = {};
 g.Hooks = { on: (k, f) => (hooks[k] ??= []).push(f), once: (k, f) => (hooks[k] ??= []).push(f), off: () => {}, callAll: () => {}, call: () => true };
 const settings = new Map();
+const values = new Map();
+const readSetting = (ns, k) => values.has(k) ? values.get(k) : settings.get(k)?.default;
 g.game = {
-  settings: { register: (ns, k, cfg) => settings.set(k, cfg), registerMenu: () => {}, get: (ns, k) => settings.get(k)?.default, set: async () => {} },
+  settings: { register: (ns, k, cfg) => settings.set(k, cfg), registerMenu: () => {}, get: readSetting, set: async () => {} },
   keybindings: { register: () => {} }, system: { id: "foe-rpg", version: "boot-check" }, i18n: { lang: "en", localize: k => k, format: k => k },
   user: { isGM: true, targets: new Set() }, users: [], messages: [], modules: new Map(), actors: [], scenes: [], packs: []
 };
@@ -71,6 +73,10 @@ for (const h of ["init", "i18nInit", "setup"]) {
   for (const f of hooks[h] ?? []) {
     try { await f(); } catch (err) { errors++; console.error(`BŁĄD w haku „${h}”:\n${err.stack}`); }
   }
+}
+if (!errors) {
+  const { checkAlmanac } = await import("./src/almanac-tests.mjs");
+  await checkAlmanac({ settings, values, readSetting });
 }
 if (!sheets.includes("FoeActorSheet")) { errors++; console.error("BŁĄD: karta postaci (FoeActorSheet) się nie zarejestrowała."); }
 console.log(`start systemu: ${errors ? `${errors} błędów` : "OK"} | karty: ${sheets.join(", ") || "brak"}`);

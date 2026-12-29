@@ -1,12 +1,7 @@
 /**
- * Protokół zasad świata: edycja podręcznika (Legacy 1.22 albo 1.23 — zasady zależne od edycji: edition.mjs) i dodatek
- * „Wanderer's Almanac” — wszystko, co nasze ponad podręcznik. Na razie Almanach obejmuje wygląd (obudowa PipBucka,
- * motyw, drabinka wyglądów kart, animacje, efekty, dźwięki, kości) i nasze zasady (zasady domowe, Project Horizons,
- * minigra hakowania, rasa podmieńców, oznaczenie „Porażony” broni Shock). Bez Almanachu działają zasady podręcznika.
- *
- * Bez Almanachu karty mają bazowy wygląd „rulebook” (jak karta z podręcznika), a wizualne ustawienia Almanachu
- * czytają się jako wyłączone — przez jedną nakładkę na game.settings.get, żeby nie zmieniać każdego modułu z osobna.
- * Plik bez importów Foundry — skins.mjs i testy mogą go wczytać.
+ * Opcje Wanderer's Almanac. Profile edycji są niezależne od tego pliku.
+ * foeSetting zwraca wartość efektywną dla systemu. Foundry nadal przechowuje i udostępnia
+ * oryginalną preferencję, również gdy jej grupa jest wyłączona.
  */
 const F = "foe-rpg";
 
@@ -14,14 +9,14 @@ const F = "foe-rpg";
 export { EDITIONS, EDITIONS_OPEN, EDITION_NEW_WORLD, edition } from "./editions/world.mjs";
 
 /** Wizualne ustawienia Almanachu i ich wartość „wyłączone” (gdy Almanach jest wyłączony). */
-export const ALMANAC_VISUALS = {
+export const ALMANAC_VISUALS = Object.freeze({
   uiLook: "foundry", uiWelcome: false, uiSounds: false, efsColors: false, crtEffect: false, sheetEffects: false,
   fxCombat: false, fxStatuses: false, satsTargeting: false, tokenizerFrames: false, tokenizerAuto: false,
   terminalBootAnim: false, dice3dColors: "none"
-};
+});
 
 /** Nasze zasady (zasady domowe i z innych źródeł) i ich wartość według podręcznika 1.22 (gdy Almanach jest wyłączony). */
-export const ALMANAC_RULES = {
+export const ALMANAC_RULES = Object.freeze({
   pipbuckGadgets: false,             // licznik Geigera tylko z PipBuckiem — zasada domowa (SATS wymaga PipBucka zawsze, podręcznik)
   overloadRule: "book",              // przeciążenie stopniami — zasada domowa; podręcznik: −5 ft na każde 10 lb (s. 438)
   tkThrowRule: "book",               // rzut telekinezą jednym rzutem — zasada domowa; podręcznik: Magic, potem Explosives (s. 252)
@@ -29,37 +24,32 @@ export const ALMANAC_RULES = {
   powerArmorUntrainedAgi: 0,         // dodatkowa kara AGI bez szkolenia — zasada domowa
   terminalMinigame: false,           // minigra hakowania jak w grach Fallout
   pinkCorrode: false, pinkFuse: false, pinkVariable: false, pinkResist: false, pinkScream: false, pinkAlicorns: false   // Project Horizons
-};
+});
 
 /** Wszystko, co wyłącza Almanach: wygląd i zasady. */
-export const ALMANAC = { ...ALMANAC_VISUALS, ...ALMANAC_RULES };
+export const ALMANAC = Object.freeze({ ...ALMANAC_VISUALS, ...ALMANAC_RULES });
 
-let rawGet = null;
-const read = (key, fallback) => {
-  try { return (rawGet ?? globalThis.game?.settings?.get?.bind(globalThis.game.settings))(F, key); } catch { return fallback; }
-};
-
-/** Nasz wygląd (Wanderer's Almanac) — ustawienie świata, domyślnie wyłączone. */
-export const almanacOn = () => read("waLooks", false) === true;
-/** Nasze zasady (Wanderer's Almanac) — ustawienie świata, domyślnie wyłączone. */
-export const rulesOn = () => read("waRules", false) === true;
-/** Wartość ustawienia po uwzględnieniu Almanachu (czysta funkcja — do testów). */
-export function gatedValue(key, value, on) {
-  if (on || !(key in ALMANAC)) return value;
-  return ALMANAC[key];
+function read(key, fallback) {
+  try { return globalThis.game?.settings?.get(F, key) ?? fallback; }
+  catch { return fallback; }
 }
 
-/** Czy ustawienie z Almanachu działa: wygląd — gdy włączony nasz wygląd, zasada — gdy nasze zasady. */
-export const almanacKeyOn = key => (key in ALMANAC_RULES ? rulesOn() : almanacOn());
+export const almanacOn = () => read("waLooks", false) === true;
+export const rulesOn = () => read("waRules", false) === true;
 
-/** Nakładka na game.settings.get: wizualne ustawienia Almanachu czytają się jako wyłączone, gdy Almanach jest wyłączony. */
-export function installAlmanacGate(settings) {
-  if (!settings || settings._foeAlmanacGate) return;
-  rawGet = settings.get.bind(settings);
-  settings.get = function (ns, key, ...rest) {
-    const v = rawGet(ns, key, ...rest);
-    if (ns !== F || !(key in ALMANAC)) return v;
-    return gatedValue(key, v, almanacKeyOn(key));
-  };
-  settings._foeAlmanacGate = true;
+/** Ustawienia spoza obu grup są niezależne od Almanachu. */
+export function almanacKeyOn(key) {
+  if (Object.hasOwn(ALMANAC_RULES, key)) return rulesOn();
+  if (Object.hasOwn(ALMANAC_VISUALS, key)) return almanacOn();
+  return true;
+}
+
+export function gatedValue(key, value, on) {
+  return !on && Object.hasOwn(ALMANAC, key) ? ALMANAC[key] : value;
+}
+
+/** Jedyny punkt odczytu opcji dodatku. Nie przechwytuje wywołań innych modułów. */
+export function foeSetting(key, fallback) {
+  if (!almanacKeyOn(key)) return ALMANAC[key];
+  return read(key, fallback);
 }

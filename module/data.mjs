@@ -1,3 +1,4 @@
+import { foeSetting } from "./almanac.mjs";
 import { actorEffects, sumFx, sourcesFx, hits, signed, targets, effectOnRoll } from "./effects.mjs";
 import { waterWeight } from "./water-data.mjs";
 import { LAYER_CATEGORIES, defaultCover, layerPenalties, loadMovement, loadNote, sneakWeightPenalty } from "./combat.mjs";
@@ -53,9 +54,7 @@ export const LOCATIONS = tmap({
 });
 
 /** Zasada przeciążenia z ustawień świata: "tiers" (domowa, domyślna) albo "book" (s. 150). */
-const overloadRule = () => {
-  try { return globalThis.game?.settings?.get?.("foe-rpg", "overloadRule") === "book" ? "book" : "tiers"; } catch { return "tiers"; }
-};
+const overloadRule = () => foeSetting("overloadRule", "book") === "book" ? "book" : "tiers";
 
 const num = (initial = 0, opts = {}) =>
   new F.NumberField({ required: true, nullable: false, integer: true, initial, ...opts });

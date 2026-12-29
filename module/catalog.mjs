@@ -16,17 +16,18 @@ import { t, tn, isPL, tmap, tdata } from "./i18n.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
-let cache = null;
-/** Katalog z podręcznika (data/catalog.json), wczytywany raz. */
+const cache = new Map();
+/** Katalog z podręcznika (data/catalog.json), wczytywany raz na profil. */
 export function loadCatalog() {
   const get = name => fetch(`systems/${game.system.id}/data/${name}`).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
-  cache ??= Promise.all([get("catalog.json"), get("spells.json").catch(() => []), get("recipes.json").catch(() => []), get("maneuvers.json").catch(() => []), get("perks.json").catch(() => []), get("bestiary.json").catch(() => []), get("vehicles.json").catch(() => []), get("cyber.json").catch(() => [])])
-    .then(([cat, spells, recipes, maneuvers, perks, bestiary, vehicles, cyber]) => ({ ...rules().patchCatalog(cat), spells, recipes, maneuvers, perks, bestiary, vehicles, cyber, ammo: Object.values(SPECIAL_AMMO), traits: featureEntries() }))
+  const profile = rules();
+  if (!cache.has(profile.id)) cache.set(profile.id, Promise.all([get("catalog.json"), get("spells.json").catch(() => []), get("recipes.json").catch(() => []), get("maneuvers.json").catch(() => []), get("perks.json").catch(() => []), get("bestiary.json").catch(() => []), get("vehicles.json").catch(() => []), get("cyber.json").catch(() => [])])
+    .then(([cat, spells, recipes, maneuvers, perks, bestiary, vehicles, cyber]) => ({ ...profile.patchCatalog(cat), spells, recipes, maneuvers, perks, bestiary, vehicles, cyber, ammo: Object.values(SPECIAL_AMMO), traits: featureEntries() }))
     // opisy zaklęć, receptur i manewrów zmienionych w edycji świata (1.23: data/rules-1.23.json)
-    .then(d => (rules().rulesFile ? get(rules().rulesFile).then(o => ({ ...d, ...rules().patchLists(d, o) })).catch(() => d) : d))
-    .catch(err => { cache = null; throw err; });
-  // bez Wanderer's Almanac: tylko podręcznik 1.22 — bez stworzeń ze statystykami domowymi (Timberwolf) i bez pojazdów
-  return cache.then(d => (rulesOn() ? d : { ...d, bestiary: d.bestiary.filter(e => !e.hr), vehicles: [] }));
+    .then(d => (profile.rulesFile ? get(profile.rulesFile).then(o => ({ ...d, ...profile.patchLists(d, o) })).catch(() => d) : d))
+    .catch(err => { cache.delete(profile.id); throw err; }));
+  // bez Wanderer's Almanac: bez stworzeń ze statystykami domowymi (Timberwolf) i bez pojazdów
+  return cache.get(profile.id).then(d => (rulesOn() ? d : { ...d, bestiary: d.bestiary.filter(e => !e.hr), vehicles: [] }));
 }
 
 /** Zakładki katalogu (tworzone przy otwarciu — etykiety w języku gracza). */
@@ -58,7 +59,8 @@ const TABS = () => ({
     head: [t("col|Type"), t("Cost"), t("Effects"), t("Status")] }
 });
 /** Zakładki widoczne dla tego okna: „Traits & Hindrances” tylko dla MG na karcie postaci lub NPC. */
-const tabOk = (def, actor) => (!def.wa || rulesOn()) && !def.gmActor || (isGM() && ["character", "npc", "creature"].includes(actor?.type));
+export const tabOk = (def, actor) => (!def.wa || rulesOn())
+  && (!def.gmActor || (isGM() && ["character", "npc", "creature"].includes(actor?.type)));
 const PERK_STATUS = tmap({ ok: "✓ available", unknown: "? check", fail: "✗", taken: "■ has it" });
 const KIND_LABEL = tmap({ active: "", passive: "man|passive", variable: "man|variable MFD", special: "man|special" });
 

@@ -1,4 +1,4 @@
-import { almanacOn } from "./almanac.mjs";
+import { almanacOn, foeSetting } from "./almanac.mjs";
 import { clearFlag } from "./flags.mjs";
 import { attachFormulaHelp } from "./formula-ui.mjs";
 import { ATTRS, SKILLS, LOCATIONS, ARMOR_CATEGORIES, GEAR_CATEGORIES } from "./data.mjs";
@@ -270,7 +270,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       all: allSkins().map(s => ({ id: s.id, label: s.custom ? `★ ${s.label}` : t(s.label), selected: s.id === sf.forced })),
       locked: !!(sf.forced && !game.user.isGM),
       canAccent: customMagic(this.document), accent: !!sf.accent,
-      effects: game.settings.get("foe-rpg", "sheetEffects") !== false
+      effects: foeSetting("sheetEffects") !== false
     };
     // napis na pasku: model PipBucka albo urządzenia, pochodzenie, papierowa karta
     const custom = skinById(ctx.skin.current)?.custom;
@@ -402,7 +402,7 @@ export class FoeActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     ctx.tk = tkp.usable ? {
       lift: lbs(tkp.lift), range: tkp.range, throwLimit: lbs(tkp.throwLimit), lightLimit: lbs(tkp.lightLimit),
       throwInc: tkp.throwInc, throwIncLight: tkp.throwIncLight, canThrow: tkp.canThrow, int: tkp.int,
-      heavy: (() => { try { return game.settings.get("foe-rpg", "tkHeavyThrow") === true; } catch { return false; } })(),
+      heavy: foeSetting("tkHeavyThrow") === true,
       liftMult: [2, 6, 18, 250, 250][tkp.mighty], rangeMult: tkp.long ? 50 : 5,
       source: [tkp.mighty ? `Mighty Telekinesis ${["", "I", "II", "III", "IV"][tkp.mighty]}` : "", tkp.long ? "Long Ranged Telekinesis" : ""].filter(Boolean).join(", "),
       tooHeavy: this.document.items.filter(i => heldByTK(this.document, i) && (Number(i.system.weight) || 0) > tkp.lift).map(i => i.name).join(", ")

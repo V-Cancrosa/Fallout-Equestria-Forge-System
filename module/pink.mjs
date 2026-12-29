@@ -8,7 +8,7 @@
  *   - Opcje z Project Horizons (osobne ustawienia świata, domyślnie wyłączone): korozja pancerza, zrastanie się
  *     z otoczeniem, rzut END o tempo umierania, nabyta odporność po przeżyciu, wycie PipBucka, alikorny tylko odporniejsze.
  */
-import { rulesOn } from "./almanac.mjs";
+import { rulesOn, foeSetting } from "./almanac.mjs";
 import { t } from "./i18n.mjs";
 import { attrTest, passed } from "./attr-test.mjs";
 import { deadly, registerConfirmAction } from "./confirm.mjs";
@@ -21,7 +21,7 @@ import { PINK_LEVELS, PINK_BOOK_LEVELS, PINK_STEP, ROUND, effectiveDensity, pink
 
 const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
-const setting = (key, fallback = false) => { try { return game.settings.get(F, key) ?? fallback; } catch { return fallback; } };
+const setting = (key, fallback = false) => foeSetting(key, fallback);
 const now = () => Number(game.time?.worldTime) || 0;
 const ownersAndGM = actor => game.users.filter(u => u.isGM || actor.testUserPermission?.(u, "OWNER")).map(u => u.id);
 const rng = n => Math.floor(Math.random() * n) + 1;
