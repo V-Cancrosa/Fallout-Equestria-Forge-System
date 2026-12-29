@@ -1,0 +1,32 @@
+name: Testy systemu
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  system:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: npm test
+      - run: npm run check:icons
+      - run: npm run build:rules
+      - name: Sprawdź zawartość próbnej paczki
+        run: |
+          zip -qr "$RUNNER_TEMP/foe-rpg.zip" system.json README.md module templates styles lang fonts icons data assets rules
+          unzip -tq "$RUNNER_TEMP/foe-rpg.zip"
+          unzip -q "$RUNNER_TEMP/foe-rpg.zip" -d "$RUNNER_TEMP/foe-rpg"
+          node tools/package-check.mjs "$RUNNER_TEMP/foe-rpg"

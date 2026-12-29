@@ -3,10 +3,12 @@
   "private": true,
   "description": "Narzędzia do budowania systemu (treść okna zasad). Do grania nie są potrzebne.",
   "scripts": {
+    "test": "node tools/test.mjs",
     "build:rules": "node tools/build-rules.mjs",
     "check:icons": "node tools/check-item-icons.mjs"
   },
   "devDependencies": {
+    "es-module-lexer": "1.7.0",
     "marked": "18.0.14"
   }
 }
