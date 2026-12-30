@@ -17,13 +17,15 @@ g.game = { settings: { get: (ns, k) => settings[k] }, time: { worldTime: 0 }, i1
 g.Hooks = { on() {}, once() {} };
 for (const k of ["CONFIG", "CONST", "ui", "document", "Combat", "Actor", "Item", "Dialog", "ChatMessage", "Roll", "canvas", "window", "Handlebars", "PIXI"]) g[k] = deep();
 
-const { CharacterData } = await import("../../module/data.mjs");
-export function make({ race = "Unicorn", level = 5, rads = 0, items = [], flags = {} } = {}, ed = "1.23") {
+const { CharacterData, NpcData, CreatureData, VehicleData } = await import("../../module/data.mjs");
+const models = { character: CharacterData, npc: NpcData, creature: CreatureData, vehicle: VehicleData };
+export function make({ type = "character", race = "Unicorn", level = 5, rads = 0, items = [], flags = {} } = {}, ed = "1.23") {
   settings.rulesEdition = ed;
-  const system = Object.assign(Object.create(CharacterData.prototype), new SchemaField(CharacterData.defineSchema()).init());
+  const Model = models[type];
+  const system = Object.assign(Object.create(Model.prototype), new SchemaField(Model.defineSchema()).init());
   Object.assign(system, { race, level });
   system.resources.rads.value = rads;
-  const actor = { type: "character", system, flags: { "foe-rpg": flags }, items: items.map((i, n) => ({ id: `i${n}`, ...i })) };
+  const actor = { type, system, flags: { "foe-rpg": flags }, items: items.map((i, n) => ({ id: `i${n}`, ...i })) };
   system.parent = actor;
   system.prepareDerivedData();
   return actor;
