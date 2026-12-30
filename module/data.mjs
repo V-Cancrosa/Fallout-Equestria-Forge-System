@@ -177,6 +177,9 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
         // 1.22: zmiany tymczasowe (pancerz, warstwy) liczą się do progu atrybutu i wartości pochodnych,
         // a umiejętnościom dają ±5 za punkt — ale nie zmieniają rang (s. 17)
         const n = R.attrTemp(fx.filter(e => e.type === "tempAttr" && hits(e.target, k)).map(e => ({ v: R.tempScale(e), source: e.source })));
+        // Pola pochodne Core mogą zostać w pamięci, jeśli przeliczamy tę samą kartę w Legacy.
+        delete att.tempRange;
+        delete att.tempNote;
         att.temp = n.temp - layerPen;
         att.tempBonus = n.tempBonus;
         att.tempSources = [...src("tempAttr", e => hits(e.target, k)), ...(layerPen ? [t("Armor layers ({n}) −{p}", { n: layers.length, p: layerPen })] : [])];

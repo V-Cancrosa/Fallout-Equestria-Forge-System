@@ -43,3 +43,9 @@ Pierwsza iteracja: MIG-01/02 jako punkt odniesienia, następnie MIG-04/05/06 i i
 ### MIG-12 · 2026-12-29
 
 Dodano odczyt przez `game.foe.api.v1`. Test `node tools/hub-check.mjs` sprawdza eksporty i osiem kombinacji edycji oraz ustawień. Wariant `node tools/hub-check.mjs ../FoE-Hub` wykonuje też funkcję snapshot z lokalnej kopii modułu. Sprawdzono offline z FoE-Hub 1.0.1 (`acc1e2b`), w tym powtórzenie migawki z pominięciem czasu, ranę i leczenie. Bez nowych pól, zmian ID i migracji dokumentów. Test na kopii świata oraz zachowanie portalu i powiadomień pozostają otwarte.
+
+### MIG-01 i MIG-02 · 2026-12-30
+
+Po przeliczeniu tego samego modelu z 1.23 na 1.22 opis i zakres kumulacji tymczasowych premii mogły pozostać w pamięci. Teraz Legacy usuwa oba pola pochodne. Zapisane wartości, dokumenty i reguły obliczeń nie wymagają migracji.
+
+`node tools/roundtrip-check.mjs` porównuje modele po przełączeniu profilu i po powrocie z osobno otwartymi egzemplarzami. Obejmuje 640 prób w Node na dwóch postaciach, NPC, stworzeniu i pojeździe, z uwzględnieniem flag, przedmiotów, ran i wyliczeń. Każda konfiguracja początkowa przechodzi przez osiem konfiguracji docelowych w PL i EN. Przeładowanie prawdziwych klientów i zapis świata są odrębnymi próbami.
