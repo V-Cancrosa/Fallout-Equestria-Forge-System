@@ -262,7 +262,9 @@ export function registerPink() {
     scope: "world", config: true, type: Boolean, default: false
   });
   registerConfirmAction("pink-death", playPinkDeath);
-  registerConfirmAction("pink-resist", playResist);
+  registerConfirmAction("pink-resist", playResist, {
+    enabled: () => rulesOn() && setting("pinkCloud", true) && setting("pinkResist")
+  });
   // ustawienie gęstości — chmura rzednie od tej chwili
   const stamp = (doc, changes) => {
     const p = changes?.flags?.[F]?.pink;
