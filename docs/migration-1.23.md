@@ -52,6 +52,10 @@ W toku. Zwykły upływ czasu i decyzja o przeskoku korzystają z tej samej funkc
 
 `node tools/skip-check.mjs` sprawdza zgodność dawki, przejście między scenami, dwa tokeny, region, wodę, wyżywienie w osadzie, wcześniejsze wiadomości oraz odrzucony zapis. Testy na syntetycznych dokumentach w obu edycjach nie rozstrzygają zgodności reguł ze źródłami ani przekazania sesji MG.
 
+### MIG-08 · zapasy przy odroczonym przeskoku, 2026-12-30
+
+W toku. Przed rozliczeniem MG widzi aktualny dobór zapasów oraz ich promieniowanie i skażenie. Zmiana wybranych porcji między otwarciem a zatwierdzeniem pozostawia decyzję otwartą. Test `tools/skip-check.mjs` obejmuje zmianę racji i zawartości pojemnika, podmianę u drugiej postaci przed zapisem oraz pominięcie zapasów. Nie są to blokady dokumentów na serwerze.
+
 ### MIG-12 · 2026-12-29
 
 Dodano odczyt przez `game.foe.api.v1`. Test `node tools/hub-check.mjs` sprawdza eksporty i osiem kombinacji edycji oraz ustawień. Wariant `node tools/hub-check.mjs ../FoE-Hub` wykonuje też funkcję snapshot z lokalnej kopii modułu. Sprawdzono offline z FoE-Hub 1.0.1 (`acc1e2b`), w tym powtórzenie migawki z pominięciem czasu, ranę i leczenie. Bez nowych pól, zmian ID i migracji dokumentów. Test na kopii świata oraz zachowanie portalu i powiadomień pozostają otwarte.

@@ -9,7 +9,7 @@
  *     na czacie (tylko MG) pozwala rozliczyć później.
  */
 import { t, tn, N_ } from "./i18n.mjs";
-import { timeTick, skipInfo, skipExposure, freezeSkip, resolveSkip, trackedActors, survivalCard, whenText, rateText } from "./survival.mjs";
+import { timeTick, skipInfo, skipExposure, currentSupplies, sameSupplies, freezeSkip, resolveSkip, trackedActors, survivalCard, whenText, rateText } from "./survival.mjs";
 import { isActiveGM, onWorldTime, serialQueue } from "./world-time.mjs";
 import { ruleLink } from "./rules.mjs";
 import { loveUpkeep, changelingsDue, freezeLove, resolveLove } from "./shadow.mjs";
@@ -35,6 +35,8 @@ function rowHtml(i) {
     : t("drink: {when} (hydrated until {at})", { when: whenText(i.lastDrink), at: whenText(i.until) });
   const need = [i.needs.meals ? tn(i.needs.meals, "{n} meal", "{n} meals") : "", i.needs.drinks ? tn(i.needs.drinks, "{n} drink", "{n} drinks") : ""].filter(Boolean).join(", ") || t("nothing");
   const take = i.pick.use.length ? i.pick.use.map(u => `${esc(u.name)} ×${u.n}`).join(", ") : "—";
+  const hazards = i.pick.rads || i.pick.taint
+    ? `<br><b class="warn">${esc(t("Supplies contain {r} rads and {t} Taint.", { r: i.pick.rads, t: i.pick.taint ?? 0 }))}</b>` : "";
   const short = [
     i.starveDays ? tn(i.starveDays, "hunger: {n} day", "hunger: {n} days") : "",
     i.stageAfter ? t("dehydration: stage {n}", { n: i.stageAfter }) : ""
@@ -43,7 +45,7 @@ function rowHtml(i) {
   return `<tr><td><b>${esc(i.name)}</b>${i.provided ? ` <small class="skip-tag">${t("settlement")}</small>` : ""}</td>
     <td><small>${esc(ate)}${drank ? `<br>${esc(drank)}` : ""}</small></td>
     <td><small>${esc(need)}</small></td>
-    <td><small>${take}${short ? `<br><b class="warn">${esc(t("short — {list}", { list: short }))}</b>` : ""}</small></td>
+    <td><small>${take}${hazards}${short ? `<br><b class="warn">${esc(t("short — {list}", { list: short }))}</b>` : ""}</small></td>
     <td><select name="food.${i.uuid}" class="skip-food">${Object.entries(FOOD).map(([k, l]) => `<option value="${k}"${k === def ? " selected" : ""}>${t(l)}</option>`).join("")}</select></td></tr>`;
 }
 
@@ -124,19 +126,29 @@ export async function settleSkip(message, { automatic = false } = {}) {
   if (!skip || !canDecide() || deciding.has(key)) return null;
   deciding.add(key);
   try {
-    // Nie modyfikuj wiadomości po samym otwarciu okna. Uzupełnij wyłącznie brakujące dane.
-    if (skip.infos.some(i => i.radResist == null || i.taintWater == null || i.rate == null)) {
-      const infos = await Promise.all(skip.infos.map(async i => {
-        const actor = await fromUuid(i.uuid).catch(() => null);
-        return actor ? { ...i, ...skipExposure(actor, skip.to - skip.from, i) } : i;
-      }));
-      skip = { ...skip, infos, legacyExposure: true };
-      if (!canDecide()) return null;
-    }
+    // Tylko lokalny podgląd. Samo otwarcie lub odroczenie nie aktualizuje wiadomości.
+    const { from, to, snaps } = skip;
+    const legacyExposure = skip.infos.some(i => i.radResist == null || i.taintWater == null || i.rate == null);
+    const infos = await Promise.all(skip.infos.map(async i => {
+      const actor = await fromUuid(i.uuid).catch(() => null);
+      return actor ? { ...i, ...skipExposure(actor, to - from, i), ...currentSupplies(actor, snaps?.[i.uuid], from, to) } : i;
+    }));
+    skip = { ...skip, infos, legacyExposure };
+    if (!canDecide()) return null;
     // Czekanie na MG nie blokuje zegara. Tylko samo rozliczenie trafia do kolejki zapisów.
     const choice = await askGM(skip);
     if (!choice) return null;
     return await enqueueTime(async () => {
+      if (!canDecide()) return null;
+      // Sprawdź całą grupę przed pierwszym zapisem, także gdy czekaliśmy na inne zdarzenie.
+      for (const i of infos) {
+        if (choice.food[i.uuid] !== "supplies") continue;
+        const actor = await fromUuid(i.uuid).catch(() => null);
+        if (!actor || !sameSupplies(i, currentSupplies(actor, snaps?.[i.uuid], from, to))) {
+          ui.notifications.warn(t("Available supplies changed. Reopen the decision to review the new selection."));
+          return null;
+        }
+      }
       if (!canDecide()) return null;
       await message.update({ [`flags.${F}.skip.state`]: "busy" });
       let summary;

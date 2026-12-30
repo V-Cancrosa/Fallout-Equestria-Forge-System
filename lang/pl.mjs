@@ -3954,6 +3954,8 @@ export default {
   "Food and water provided.": "Wyżywienie zapewnione.",
   "Food and water — everyone": "Jedzenie i picie — wszyscy",
   "Food, water, radiation and changeling upkeep are frozen for this time until you decide.": "Jedzenie, picie, promieniowanie i utrzymanie podmieńców stoją za ten czas, dopóki nie zdecydujesz.",
+  "Available supplies changed. Reopen the decision to review the new selection.": "Dostępne zapasy się zmieniły. Otwórz decyzję ponownie, aby sprawdzić nowy wybór.",
+  "Supplies contain {r} rads and {t} Taint.": "Dawka z zapasów przed uwzględnieniem odporności wynosi {r} radów. Skażenie wynosi {t}.",
   "From supplies": "Z zapasów",
   "From supplies: {list}.": "Z zapasów: {list}.",
   "GM DECISION": "DECYZJA MG",
