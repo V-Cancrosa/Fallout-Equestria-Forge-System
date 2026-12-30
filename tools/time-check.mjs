@@ -175,6 +175,7 @@ choice.resolve(null);
 await later;
 choice = Promise.withResolvers();
 const lost = settleSkip(msg);
+await flush(); // odbierz dane aktora i otwórz okno przed zmianą roli
 game.user.isGM = false;
 choice.resolve(decision);
 await lost;

@@ -7,7 +7,7 @@ const F = "foe-rpg";
 const day = 86400;
 game.user = { id: "gm", isSelf: true, isGM: true };
 game.users = Object.assign([game.user], { activeGM: game.user });
-Object.assign(settings, { sleepRules: false, radiationChecks: false, survivalHunger: false, survivalThirst: false });
+Object.assign(settings, { sleepRules: false, radiationChecks: false, survivalHunger: false, survivalDehydration: false });
 foundry.utils.deepClone = structuredClone;
 foundry.utils.escapeHTML = String;
 let dialog, answer, seq = 0;
@@ -161,3 +161,88 @@ assert.equal(dose(automatic), 10);
 assert.equal(messages.at(-1).flags[F].skip.state, "done");
 assert.equal(cases, 80);
 console.log("Przeskoki: 80 porównań z upływem czasu, scena i regiony, zmiana pancerza, woda, osada, starsze wiadomości, reszty i błąd zapisu OK");
+
+// Otwarta wiadomość nie jest rezerwacją ekwipunku. Nie wolno rozliczyć innego posiłku niż w oknie.
+const warnings = [];
+ui.notifications.warn = m => warnings.push(m);
+function ration(id, n = 0) {
+  return { id, name: id, type: "gear", flags: { [F]: {} },
+    system: { qty: 1, category: "food", description: `Diet: any. Does not heal. Rads: ${n}` },
+    async update(p) { this.system.qty = p["system.qty"]; return this; } };
+}
+const wait = foundry.applications.api.DialogV2.wait;
+async function whileChoosing(msg, change) {
+  foundry.applications.api.DialogV2.wait = async opts => { change(); return wait(opts); };
+  try { await settleSkip(msg); } finally { foundry.applications.api.DialogV2.wait = wait; }
+}
+settings.survivalHunger = true;
+for (const rulesEdition of ["1.22", "1.23"]) for (const language of ["pl", "en"]) {
+  for (const waRules of [false, true]) {
+    Object.assign(settings, { rulesEdition, language, waRules });
+    const eater = subject();
+    scene(eater, 0);
+    eater.items = [ration("Original"), ration("Replacement", 20)];
+    const msg = await defer(day);
+    const saved = structuredClone(msg.flags);
+    eater.items.shift();
+    await settleSkip(msg);
+    assert.ok(dialog.includes("Replacement") && !dialog.includes("Original"));
+    assert.match(dialog, /20 rad/);
+    assert.deepEqual(msg.flags, saved);
+    decide(eater, "supplies");
+    await whileChoosing(msg, () => { eater.items[0].flags[F].taint = 0.25; });
+    assert.equal(msg.flags[F].skip.state, "open");
+    assert.equal(eater.items[0].system.qty, 1);
+    assert.equal(dose(eater), 0);
+    assert.equal(eater.flags[F].taint, undefined);
+    assert.ok(warnings.at(-1).includes(language === "pl" ? "zapasy" : "supplies"));
+    await settleSkip(msg);
+    assert.match(dialog, /0.25/);
+    assert.equal(dose(eater), 20);
+    assert.equal(eater.items[0].system.qty, 0);
+    assert.equal(eater.flags[F].taint.acc, 0.25);
+    assert.equal(msg.flags[F].skip.state, "done");
+  }
+}
+
+// Zmiana drugiej postaci przed zatwierdzeniem nie zużywa zapasów pierwszej.
+const one = subject(), two = subject();
+scene(one, 0);
+game.actors.push(two);
+one.items = [ration("One")];
+two.items = [ration("Two")];
+const group = await defer(day);
+answer = { food: { [one.uuid]: "supplies", [two.uuid]: "supplies" }, rads: "skip", love: "skip" };
+await whileChoosing(group, () => { two.items[0] = ration("Three"); });
+assert.equal(group.flags[F].skip.state, "open");
+assert.equal(one.items[0].system.qty, 1);
+assert.equal(two.items[0].system.qty, 1);
+answer.food[two.uuid] = "skip";
+await whileChoosing(group, () => { two.items = []; });
+assert.equal(one.items[0].system.qty, 0);
+assert.equal(group.flags[F].skip.state, "done");
+// Ponowne napełnienie tej samej manierki. Zmiana płynu nie zmienia id przedmiotu.
+settings.survivalHunger = false;
+settings.survivalDehydration = true;
+for (const n of [1, 3]) {
+  const carrier = subject();
+  scene(carrier, 0);
+  carrier.flags[F].thirst = { until: 0, base: 0, max: 0, seen: 0 };
+  const bottle = { id: "bottle", name: "Synthetic", type: "gear", system: { qty: 1, category: "other" },
+    flags: { [F]: { capacity: 4, water: { n, name: "Liquid", desc: "Does not heal.", taint: 0 } } },
+    async update(p) { this.flags[F].water = p[`flags.${F}.water`]; return this; },
+    async unsetFlag(ns, k) { delete this.flags[ns][k]; return this; } };
+  carrier.items = [bottle];
+  const msg = await defer(21600);
+  decide(carrier, "supplies");
+  await whileChoosing(msg, () => { bottle.flags[F].water.desc = "Does not heal. Rads: 3"; });
+  assert.equal(msg.flags[F].skip.state, "open");
+  assert.equal(bottle.flags[F].water.n, n);
+  assert.equal(dose(carrier), 0);
+  await settleSkip(msg);
+  assert.equal(dose(carrier), 3);
+  assert.equal(bottle.flags[F].water?.n ?? 0, n - 1);
+  assert.equal(bottle.system.qty, 1);
+  assert.equal(msg.flags[F].skip.state, "done");
+}
+console.log("Zapasy: podgląd po zmianie ekwipunku, dawka, skażenie i weryfikacja całej grupy przed zapisem OK");

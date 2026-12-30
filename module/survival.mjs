@@ -691,7 +691,7 @@ function supplies(actor) {
   const cannibal = traits.some(x => /^cannibal\b|^kanibal/i.test(x));
   return (actor.items ?? []).filter(i => i.type === "gear" && i.system?.category === "food" && (Number(i.system.qty) || 0) > 0).map(i => {
     const info = foodInfo(i.system.description);
-    return { id: i.id, name: i.name, qty: Number(i.system.qty) || 0, info, fits: !setting("survivalDiet") || fitsDiet(info, diet, cannibal) };
+    return { id: i.id, name: i.name, qty: Number(i.system.qty) || 0, info, taint: itemTaint(i), fits: !setting("survivalDiet") || fitsDiet(info, diet, cannibal) };
   }).concat((actor.items ?? []).filter(i => waterCapacity(i) && waterOf(i)).map(i => {
     // manierki: zawartość jako zapas napoju (id z „:water”, ubywa z flagi pojemnika)
     const w = waterOf(i);
@@ -714,26 +714,52 @@ export function skipExposure(actor, dt, info = {}) {
   return { rate, radResist, taintWater, rads };
 }
 
+function supplyPlan(actor, st, th, from, to) {
+  const ghoul = isGhoul(actor);
+  const needs = skipNeeds({ st, th, from, to, hunger: setting("survivalHunger"), ghoul });
+  const stock = supplies(actor);
+  const pick = pickSupplies(stock, needs);
+  pick.taint = pick.use.reduce((sum, u) => sum + (stock.find(x => x.id === u.id)?.taint ?? 0) * u.n, 0);
+  const base = th ? Math.max(Number(th.until) || from, from) : 0;
+  const stageAfter = th ? (pick.drinks ? thirstStage({ ...th, until: base + pick.drinks * H6, base: 0 }, to) : needs.stageWithout) : 0;
+  return { ghoul, needs, pick, stageAfter, starveDays: Math.max(0, needs.meals - pick.meals) };
+}
+
+function thawThirst(actor, from, to) {
+  const th = thirstOn(actor) ? flagOf(actor, "thirst") : null;
+  if (!th) return null;
+  const days = midnights(from, to);
+  return { ...th, until: Number(th.until) - (to - from),
+    ...(th.rec ? { rec: { ...th.rec, from: th.rec.from - days, day: th.rec.day - days } } : {}) };
+}
+
+/** Liczniki dotyczą minionego czasu, a dostępne przedmioty można zmienić po odroczeniu decyzji. */
+export function currentSupplies(actor, snap, from, to) {
+  return supplyPlan(actor, snap?.st, thawThirst(actor, from, to), from, to);
+}
+
+/** Porównujemy wynik doboru, a nie cały plecak. Kolejność pól pochodzi z tego samego konstruktora. */
+export function sameSupplies(info, plan) {
+  return info.stageAfter === plan.stageAfter && JSON.stringify(info.needs) === JSON.stringify(plan.needs)
+    && JSON.stringify(info.pick) === JSON.stringify(plan.pick);
+}
+
 /**
  * Podgląd przeskoku from→to dla postaci (okno MG): kiedy ostatnio jadła i piła, czego potrzebuje, co weźmie z zapasów
  * i czego zabraknie (dni głodu, etap odwodnienia), dawka promieniowania i zaległe rzuty.
  */
 export function skipInfo(actor, from, to) {
   const st = stateOf(actor), th = thirstOn(actor) ? flagOf(actor, "thirst") : null;
-  const ghoul = isGhoul(actor);
-  const needs = skipNeeds({ st, th, from, to, hunger: setting("survivalHunger"), ghoul });
-  const pick = pickSupplies(supplies(actor), needs);
-  const base = th ? Math.max(Number(th.until) || from, from) : 0;
-  const stageAfter = th ? (pick.drinks ? thirstStage({ ...th, until: base + pick.drinks * H6, base: 0 }, to) : needs.stageWithout) : 0;
+  const plan = supplyPlan(actor, st, th, from, to);
+  const { needs } = plan;
   const environment = skipExposure(actor, to - from);
   const log = flagOf(actor, "radlog");
   const due = !!((log?.severe && log.severe.at + SEVERE_WAIT <= to) || (log?.poison && log.poison.at + POISON_DEATH <= to));
   return {
-    uuid: actor.uuid, name: actor.name, ghoul, needs, pick, stageAfter, ...environment, due,
+    uuid: actor.uuid, name: actor.name, ...plan, ...environment, due,
     lastMeal: st?.lastMeal ?? (st?.mealTimes?.length ? Math.max(...st.mealTimes) : null), mealsToday: needs.mealsToday,
     lastDrink: th?.last ?? null, until: th ? Number(th.until) : null, stageNow: th ? thirstStage(th, from) : 0,
     provided: providedActors().has(actor),
-    starveDays: Math.max(0, needs.meals - pick.meals),
     any: needs.meals > 0 || needs.drinks > 0 || environment.rate > 0 || due
   };
 }
@@ -787,15 +813,14 @@ export async function resolveSkip(actor, snap, choice, { from, to, info = {} }) 
   const food = choice.food ?? "skip";
   if (food !== "skip") {
     const st = stateOf(actor), st0 = snap?.st;
-    let th = thirstOn(actor) ? flagOf(actor, "thirst") : null;
-    if (th) th = { ...th, until: Number(th.until) - dt, ...(th.rec ? { rec: { ...th.rec, from: th.rec.from - days, day: th.rec.day - days } } : {}) };
+    let th = thawThirst(actor, from, to);
     const firstFed = (st0 && st0.day === dayOf(from) ? Number(st0.meals) || 0 : 0) >= 1;
     let fed = null, fedDays = 0, ate = 0;
     const byRads = (ghoul || isAlicorn(actor)) && skipRads >= RADS_FOR_FOOD * Math.max(1, days);
     if (food === "supplies") {
-      const needs = skipNeeds({ st: st0, th, from, to, hunger: setting("survivalHunger"), ghoul });
-      const sup = supplies(actor);
-      const pick = pickSupplies(sup, needs);
+      const plan = supplyPlan(actor, st0, th, from, to);
+      if (info.pick && !sameSupplies(info, plan)) throw new Error("Supplies changed during settlement");
+      const { needs, pick } = plan;
       const getItem = id => actor.items.get?.(id) ?? actor.items.find?.(i => i.id === id);
       for (const u of pick.use) {
         if (u.id.endsWith(":water")) {
@@ -808,8 +833,7 @@ export async function resolveSkip(actor, snap, choice, { from, to, info = {} }) 
         if (it) await it.update({ "system.qty": Math.max(0, (Number(it.system.qty) || 0) - u.n) });
       }
       if (pick.use.length) lines.push(t("From supplies: {list}.", { list: pick.use.map(u => `${u.name} ×${u.n}`).join(", ") }));
-      const tx = pick.use.reduce((sum, u) => sum + (sup.find(x => x.id === u.id)?.taint ?? itemTaint(getItem(u.id))) * u.n, 0);
-      const taintLine = await addTaint(actor, tx, t("supplies"));
+      const taintLine = await addTaint(actor, pick.taint, t("supplies"));
       if (taintLine) lines.push(taintLine);
       const traits = traitNames(actor);
       const rads = foodRads(pick.rads, { resist: actor.system.radResistTotal ?? 0, ironStomach: traits.some(x => /^iron stomach\b|^żelazny żołądek/i.test(x)) });
