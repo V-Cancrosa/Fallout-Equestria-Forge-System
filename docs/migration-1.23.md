@@ -62,6 +62,10 @@ W toku. Przed zastosowaniem skutków zużycia zapasów system sprawdza ilość p
 
 `node tools/skip-check.mjs` symuluje błędy zapisu racji, wody, promieniowania i karty decyzji, utratę uprawnień, brak aktora oraz drugą postać z prawidłowo rozliczonym posiłkiem.
 
+### MIG-08 · widok decyzji o zapasach, 2026-12-30
+
+Wąskie okno pokazuje postacie jedna pod drugą, a szerokie zachowuje tabelę. Pola mają nazwy z imionami postaci w PL i EN. `tools/skip-check.mjs` sprawdza oznaczenia kolumn, znak cudzysłowu w nazwie i lokalizację pól. W próbie interfejsu użyj dwóch postaci, w tym jednej z długą nazwą, oraz napromieniowanych zapasów. Ustaw wyżywienie w osadzie dla obu, potem klawiaturą pomiń drugą. Wartości obu postaci muszą pozostać niezależne. Sprawdź widoczność decyzji przy zwężaniu okna i zmianie skali interfejsu.
+
 ### MIG-12 · 2026-12-29
 
 Dodano odczyt przez `game.foe.api.v1`. Test `node tools/hub-check.mjs` sprawdza eksporty i osiem kombinacji edycji oraz ustawień. Wariant `node tools/hub-check.mjs ../FoE-Hub` wykonuje też funkcję snapshot z lokalnej kopii modułu. Sprawdzono offline z FoE-Hub 1.0.1 (`acc1e2b`), w tym powtórzenie migawki z pominięciem czasu, ranę i leczenie. Bez nowych pól, zmian ID i migracji dokumentów. Test na kopii świata oraz zachowanie portalu i powiadomień pozostają otwarte.
