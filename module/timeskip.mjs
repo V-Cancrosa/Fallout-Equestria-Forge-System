@@ -10,6 +10,7 @@
  */
 import { t, tn, N_ } from "./i18n.mjs";
 import { timeTick, skipInfo, freezeSkip, resolveSkip, trackedActors, survivalCard, whenText, rateText } from "./survival.mjs";
+import { isActiveGM, onWorldTime, serialQueue } from "./world-time.mjs";
 import { ruleLink } from "./rules.mjs";
 import { loveUpkeep, changelingsDue, freezeLove, resolveLove } from "./shadow.mjs";
 
@@ -111,29 +112,43 @@ function skipCard(skip, { summary = null } = {}) {
     ${open ? `<div class="fc-confirm"><button type="button" class="foe-luck" data-action="foeSkipSettle"><i class="fa-solid fa-clock-rotate-left"></i> ${t("Settle the skip")}</button></div>` : ""}</div>`;
 }
 
+const enqueueTime = serialQueue();
+const deciding = new Set();
+
 /** Decyzja MG dla zapisanego przeskoku (z karty albo od razu po przeskoku). */
-export async function settleSkip(message) {
+export async function settleSkip(message, { automatic = false } = {}) {
   const skip = message?.flags?.[F]?.skip;
-  if (!skip || skip.state !== "open" || !game.user?.isGM) return null;
-  const choice = await askGM(skip);
-  if (!choice) return null;
-  if (message.flags?.[F]?.skip?.state !== "open") return null;   // ktoś zdążył przed nami
-  await message.update({ [`flags.${F}.skip.state`]: "busy" });
-  let summary;
-  try { summary = await apply(skip, choice); } catch (err) { console.error(`${F} | time skip`, err); summary = [t("Error while settling — see the console (F12).")]; }
-  return message.update({ content: skipCard({ ...skip, state: "done" }, { summary }), [`flags.${F}.skip.state`]: "done" });
+  const key = message?.uuid ?? message?.id ?? message;
+  const canDecide = () => game.user?.isGM && (!automatic || isActiveGM()) && message?.flags?.[F]?.skip?.state === "open";
+  if (!skip || !canDecide() || deciding.has(key)) return null;
+  deciding.add(key);
+  try {
+    // Czekanie na MG nie blokuje zegara. Tylko samo rozliczenie trafia do kolejki zapisów.
+    const choice = await askGM(skip);
+    if (!choice) return null;
+    return await enqueueTime(async () => {
+      if (!canDecide()) return null;
+      await message.update({ [`flags.${F}.skip.state`]: "busy" });
+      let summary;
+      try { summary = await apply(skip, choice); }
+      catch (err) { console.error(`${F} | time skip`, err); summary = [t("Error while settling — see the console (F12).")]; }
+      return message.update({ content: skipCard({ ...skip, state: "done" }, { summary }), [`flags.${F}.skip.state`]: "done" });
+    });
+  } finally { deciding.delete(key); }
+}
+
+async function countTime(worldTime, step) {
+  await timeTick(worldTime, step, { canContinue: isActiveGM });
+  if (isActiveGM()) await loveUpkeep(worldTime);
 }
 
 /** Przeskok czasu od progu: po cichu, osada albo decyzja MG. */
-export async function handleSkip(from, to) {
+export async function handleSkip(from, to, { deferDecision = false } = {}) {
   const actors = trackedActors();
   const infos = actors.map(a => skipInfo(a, from, to));
   const needy = infos.filter(i => i.any);
   // nikt niczego nie potrzebuje (samo utrzymanie podmieńców to za mało, żeby pytać) — po cichu
-  if (!needy.length) {
-    await timeTick(to, to - from);
-    return loveUpkeep(to);
-  }
+  if (!needy.length) return countTime(to, to - from);
   const love = changelingsDue(from, to);
   const d = days(from, to);
   const snaps = {};
@@ -147,7 +162,8 @@ export async function handleSkip(from, to) {
     return ChatMessage.create({ whisper: gmIds(), content: skipCard({ ...skip, state: "done" }, { summary: [t("Settlement: food and water provided."), ...summary] }), flags: { [F]: { skip: { from, to, state: "done" } } } });
   }
   const msg = await ChatMessage.create({ whisper: gmIds(), content: skipCard(skip), flags: { [F]: { skip } } });
-  return settleSkip(msg);
+  if (!deferDecision) return settleSkip(msg);
+  settleSkip(msg, { automatic: true }).catch(err => console.error(`${F} | time skip`, err));
 }
 
 export function registerTimeSkipSettings() {
@@ -159,16 +175,12 @@ export function registerTimeSkipSettings() {
 }
 
 export function registerTimeSkipHooks() {
-  Hooks.on("updateWorldTime", (worldTime, dt) => {
-    if (!game.users.activeGM?.isSelf) return;
+  onWorldTime("time", (worldTime, dt) => {
     const step = Number(dt) || 0;
-    (async () => {
-      const limit = threshold();
-      if (limit && step >= limit) return handleSkip(worldTime - step, worldTime);
-      await timeTick(worldTime, step);
-      await loveUpkeep(worldTime);
-    })().catch(err => console.error(`${F} | time`, err));
-  });
+    const limit = threshold();
+    if (limit && step >= limit) return handleSkip(worldTime - step, worldTime, { deferDecision: true });
+    return countTime(worldTime, step);
+  }, enqueueTime);
   Hooks.on("renderChatMessageHTML", (message, html) => {
     const skip = message?.flags?.[F]?.skip;
     if (!skip) return;

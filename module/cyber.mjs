@@ -4,6 +4,7 @@
  */
 import { LOCATIONS, ATTRS } from "./data.mjs";
 import { cyberItemData, cyberWarnings, cyberItems, powerState, feedUntil, gemHours, isGem, isScrap, planRegen, LEG_LOCS } from "./cyber-data.mjs";
+import { isActiveGM, onWorldTime } from "./world-time.mjs";
 import { energyCost } from "./saddle.mjs";
 import { t, tdata } from "./i18n.mjs";
 
@@ -150,9 +151,10 @@ export function registerCyberSettings() {
 
 export function registerCyberHooks() {
   // samonaprawa i regeneracja, gdy MG przesuwa czas gry (liczy jeden aktywny MG)
-  Hooks.on("updateWorldTime", async (worldTime, delta) => {
-    if (!game.users.activeGM?.isSelf || !(delta > 0)) return;
+  onWorldTime("cyber", async (worldTime, delta) => {
+    if (!(delta > 0)) return;
     for (const actor of game.actors) {
+      if (!isActiveGM()) return;
       const items = cyberItems(actor);
       if (!items.some(i => i.system.cyber?.talisman || i.system.cyber?.regen)) continue;
       if (!Object.values(actor.system.locations ?? {}).some(L => L.wounds > 0)) continue;
