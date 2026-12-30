@@ -32,18 +32,44 @@ export async function deadly(actor, kind, data = {}, { title = "", text = "" } =
   });
 }
 
-/** Rozstrzygnięcie karty (MG): play — wykonaj akcję, inaczej pomiń. */
+// Ta sama wiadomość może być jednocześnie wyrenderowana w panelu i w osobnym oknie czatu.
+const pending = new Set();
+
+/** Rozstrzygnięcie karty MG. Po rozpoczęciu akcji nie ponawiaj automatycznie częściowych skutków. */
 export async function resolveConfirm(message, play) {
+  const key = message?.uuid ?? message?.id ?? message;
   const c = message?.flags?.[F]?.confirm;
-  if (!c || c.state !== "open" || !game.user?.isGM) return null;
-  const state = play ? "played" : "skipped";
-  const note = play ? t("Played out.") : t("Skipped — nothing happens.");
-  const content = String(message.content ?? "").replace(/<div class="fc-confirm">[\s\S]*$/, `<div class="fc-meta"><b>${esc(note)}</b></div></div>`);
-  await message.update({ content, [`flags.${F}.confirm.state`]: state });
-  if (!play) return null;
-  const actor = await fromUuid(c.actorUuid).catch(() => null);
-  if (!actor) return null;
-  return ACTIONS.get(c.kind)?.(actor, c.data ?? {});
+  const allowed = state => game.user?.isGM && message.flags?.[F]?.confirm?.state === state;
+  if (!c || !allowed("open") || pending.has(key)) return null;
+  pending.add(key);
+  const original = String(message.content ?? "");
+  const save = (state, note) => message.update({
+    content: original.replace(/<div class="fc-confirm">[\s\S]*$/, `<div class="fc-meta"><b>${esc(note)}</b></div></div>`),
+    [`flags.${F}.confirm.state`]: state
+  });
+  try {
+    if (!play) {
+      await save("skipped", t("Skipped — nothing happens."));
+      return null;
+    }
+    const action = ACTIONS.get(c.kind);
+    const actor = action && c.actorUuid && await fromUuid(c.actorUuid).catch(() => null);
+    if (!allowed("open")) return null;
+    if (!actor || (actor.documentName && actor.documentName !== "Actor")) {
+      ui.notifications.warn(t("The actor or action is unavailable. The decision remains open."));
+      return null;
+    }
+    await save("busy", t("Resolution started. If interrupted, check the character and the chat log."));
+    if (!allowed("busy")) return null;
+    let result;
+    try { result = await action(actor, c.data ?? {}); }
+    catch (err) {
+      if (allowed("busy")) await save("incomplete", t("Resolution interrupted. Check the character and chat log before applying any remaining effects."));
+      throw err;
+    }
+    if (allowed("busy")) await save("played", t("Played out."));
+    return result;
+  } finally { pending.delete(key); }
 }
 
 export function registerConfirmSettings() {
@@ -67,7 +93,15 @@ export function registerConfirmHooks() {
       btn?.addEventListener("click", async ev => {
         ev.preventDefault();
         for (const b of box.querySelectorAll("button")) b.disabled = true;
-        try { await resolveConfirm(message, play); } catch (err) { console.error(`${F} | confirm`, err); }
+        try { await resolveConfirm(message, play); }
+        catch (err) {
+          console.error(`${F} | confirm`, err);
+          ui.notifications.error(t("The decision could not be completed. Check the character and chat log."));
+        } finally {
+          if (game.user.isGM && message.flags?.[F]?.confirm?.state === "open") {
+            for (const b of box.querySelectorAll("button")) b.disabled = false;
+          }
+        }
       });
     }
   });
