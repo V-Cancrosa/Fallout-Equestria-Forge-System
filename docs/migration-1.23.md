@@ -40,6 +40,12 @@ Porównaj kod, dane, formularze i kalkulacje, nie tylko README. Jeśli źródło
 
 Pierwsza iteracja: MIG-01/02 jako punkt odniesienia, następnie MIG-04/05/06 i indeks Core I/II. Nie podejmować masowej migracji danych przed MIG-11/12.
 
+### MIG-04 i MIG-08 · 2026-12-30
+
+W toku. Przy opóźnionym zapisie dwa kroki zegara potrafiły przywrócić wygasłe środki i zgubić część regeneracji. Także zapis dziennika promieniowania mógł pominąć następny krok postaci. Zdarzenia w danym podsystemie są teraz obsługiwane kolejno. Okno decyzji o przeskoku nie zatrzymuje zegara. Formuły i format zapisów pozostają bez zmian.
+
+`node tools/time-check.mjs` kontroluje kolejność zapisów w 1.22 i 1.23 z Almanachem i bez niego. Sprawdza też zmianę MG, błędy zapisu, ponowne otwarcie karty i podwójne kliknięcie. Kolejki są lokalne. Na kopii świata pozostaje sprawdzić dwa klienty MG, zerwanie połączenia podczas zapisu i logi czatu w V13, V14 i Forge.
+
 ### MIG-12 · 2026-12-29
 
 Dodano odczyt przez `game.foe.api.v1`. Test `node tools/hub-check.mjs` sprawdza eksporty i osiem kombinacji edycji oraz ustawień. Wariant `node tools/hub-check.mjs ../FoE-Hub` wykonuje też funkcję snapshot z lokalnej kopii modułu. Sprawdzono offline z FoE-Hub 1.0.1 (`acc1e2b`), w tym powtórzenie migawki z pominięciem czasu, ranę i leczenie. Bez nowych pól, zmian ID i migracji dokumentów. Test na kopii świata oraz zachowanie portalu i powiadomień pozostają otwarte.

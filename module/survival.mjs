@@ -26,6 +26,7 @@ import { waterCapacity, stackCapacity, waterOf, sip } from "./water-data.mjs";
 import { sleepTick, frozenSleep, resolveSleep, sleepRow, stimulant, sleepReroll } from "./sleep.mjs";
 import { feralTick, slowFeral } from "./mind.mjs";
 import { pinkOnScene, pinkRow } from "./pink.mjs";
+import { serialQueue, isActiveGM } from "./world-time.mjs";
 import { strainTick } from "./strain.mjs";
 import { needsPipbuck } from "./skin-apply.mjs";
 import {
@@ -523,9 +524,10 @@ function exposedOnActive() {
   return out;
 }
 
-async function irradiate(dt) {
+async function irradiate(dt, canContinue) {
   if (!(dt > 0)) return;
   for (const [a, e] of exposedOnActive()) {
+    if (!canContinue()) return;
     const resist = a.system.radResistTotal ?? 0;
     const rate = absorbedRate(e.total, resist);
     if (!rate) continue;
@@ -646,13 +648,15 @@ async function provide(actor, w) {
 }
 
 /** Zwykły upływ czasu (poniżej progu przeskoku): promieniowanie, osada, północ, etapy odwodnienia, rzuty promieniowania. */
-export async function timeTick(worldTime, dt, { rads = true } = {}) {
+export async function timeTick(worldTime, dt, { rads = true, canContinue = () => true } = {}) {
   const day = dayOf(worldTime);
-  if (rads) await irradiate(Number(dt) || 0);
+  if (rads) await irradiate(Number(dt) || 0, canContinue);
   const fed = providedActors();
   for (const a of tracked()) {
+    if (!canContinue()) return;
     // błąd przy jednej postaci nie zatrzymuje pozostałych
     await guarded(a, async () => {
+      if (!canContinue()) return;
       if (fed.has(a)) await provide(a, worldTime);
       const st = stateOf(a);
       if (!st || st.day !== day) await settleActor(a, day);
@@ -666,7 +670,7 @@ export async function timeTick(worldTime, dt, { rads = true } = {}) {
     }).catch(err => console.error(`${F} | survival: ${a.name}`, err));
   }
   // różowa chmura: każdy z tokenem na aktywnej scenie (także NPC i postacie MG)
-  await pinkOnScene(worldTime, Number(dt) || 0);
+  if (canContinue()) await pinkOnScene(worldTime, Number(dt) || 0);
 }
 
 // ---------- przeskok czasu: podgląd, zamrożenie, decyzja MG ----------
@@ -869,11 +873,15 @@ function recoverDays(th, n) {
 }
 
 /** Jedno przetwarzanie postaci naraz (rzuty mogą czekać na okno, a czas płynie dalej). */
-const busy = new Set();
+const busy = new Map();
 async function guarded(actor, fn) {
-  if (busy.has(actor.uuid)) return null;
-  busy.add(actor.uuid);
-  try { return await fn(); } finally { busy.delete(actor.uuid); }
+  const key = actor.uuid;
+  const entry = busy.get(key) ?? { enqueue: serialQueue() };
+  const job = entry.enqueue(fn);
+  entry.last = job;
+  busy.set(key, entry);
+  try { return await job; }
+  finally { if (entry.last === job) busy.delete(key); }
 }
 
 // ---------- licznik Geigera ----------
@@ -1171,7 +1179,7 @@ export function registerSurvivalHooks() {
   Hooks.on("updateActor", (actor, changes) => {
     if (!game.users.activeGM?.isSelf) return;
     const lethal = foundry.utils.getProperty(changes, `flags.${F}.radlog.lethal`);
-    if (lethal != null) guarded(actor, () => radiationTick(actor, now())).catch(err => console.error(`${F} | radiation`, err));
+    if (lethal != null) guarded(actor, () => isActiveGM() ? radiationTick(actor, now()) : null).catch(err => console.error(`${F} | radiation`, err));
   });
   Hooks.on("renderCombatTracker", (app, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];

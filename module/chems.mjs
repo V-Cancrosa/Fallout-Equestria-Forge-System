@@ -17,6 +17,7 @@ import { healWounds } from "./healing.mjs";
 import { t, tn, tdata } from "./i18n.mjs";
 import { addTaint } from "./taint.mjs";
 import { itemTaint } from "./taint-data.mjs";
+import { isActiveGM, onWorldTime } from "./world-time.mjs";
 import { stimulant } from "./sleep.mjs";
 
 const F = "foe-rpg";
@@ -211,21 +212,27 @@ export function chemRows(actor) {
 
 /** Sprzątanie po upływie czasu (MG): usuwa wygasłe efekty i stare dawki, informuje na czacie. */
 export function registerChemHooks() {
-  Hooks.on("updateWorldTime", async worldTimeNow => {
-    if (!game.users.activeGM?.isSelf) return;
+  onWorldTime("chems", async worldTimeNow => {
     for (const actor of game.actors) {
-      const chems = actor.getFlag(F, "chems");
-      if (!chems?.length) continue;
-      const gone = chems.filter(c => c.until && c.until <= worldTimeNow);
-      if (!gone.length) continue;
-      await actor.setFlag(F, "chems", chems.filter(c => !c.until || c.until > worldTimeNow));
-      const addicted = addictionsOf(actor).filter(a => gone.some(c => (c.groups ?? []).includes(a.group)));
-      ChatMessage.create({
-        speaker: ChatMessage.getSpeaker({ actor }), whisper: game.users.filter(u => u.isGM || actor.testUserPermission?.(u, "OWNER")).map(u => u.id),
-        content: `<div class="foe-card spell"><div class="fc-tag"><span>PIPBUCK // ${t("CHEMS")}</span><span>${t("effect ends")}</span></div><h3>${esc(actor.name)}</h3>
-          <div class="fc-meta">${t("No longer active: {list}.", { list: gone.map(c => esc(c.name)).join(", ") })}${addicted.length ? ` ${t("Withdrawal returns: {list}.", { list: addicted.map(a => esc(a.group)).join(", ") })}` : ""}</div></div>`
-      });
+      if (!isActiveGM()) return;
+      try { await expireChems(actor, worldTimeNow); }
+      catch (err) { console.error(`${F} | chems: ${actor.name}`, err); }
     }
+  });
+}
+
+async function expireChems(actor, worldTimeNow) {
+  const chems = actor.getFlag(F, "chems");
+  if (!chems?.length) return;
+  const gone = chems.filter(c => c.until && c.until <= worldTimeNow);
+  if (!gone.length) return;
+  await actor.setFlag(F, "chems", chems.filter(c => !c.until || c.until > worldTimeNow));
+  if (!isActiveGM()) return;
+  const addicted = addictionsOf(actor).filter(a => gone.some(c => (c.groups ?? []).includes(a.group)));
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }), whisper: game.users.filter(u => u.isGM || actor.testUserPermission?.(u, "OWNER")).map(u => u.id),
+    content: `<div class="foe-card spell"><div class="fc-tag"><span>PIPBUCK // ${t("CHEMS")}</span><span>${t("effect ends")}</span></div><h3>${esc(actor.name)}</h3>
+      <div class="fc-meta">${t("No longer active: {list}.", { list: gone.map(c => esc(c.name)).join(", ") })}${addicted.length ? ` ${t("Withdrawal returns: {list}.", { list: addicted.map(a => esc(a.group)).join(", ") })}` : ""}</div></div>`
   });
 }
 
