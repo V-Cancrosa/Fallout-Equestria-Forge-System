@@ -14,6 +14,7 @@ import { rollTest } from "./rolls.mjs";
 import { activeChems, addictionsOf, worldTime } from "./body.mjs";
 import { clearCondition, conditionsOf } from "./conditions.mjs";
 import { healWounds } from "./healing.mjs";
+import { hasFeature } from "./feature-identity.mjs";
 import { t, tn, tdata } from "./i18n.mjs";
 import { addTaint } from "./taint.mjs";
 import { itemTaint } from "./taint-data.mjs";
@@ -71,7 +72,7 @@ async function addictionCheck(actor, chem, group, penalty) {
   const res = m => m?.getFlag?.(F, "test")?.result ?? m?.flags?.[F]?.test?.result ?? "fail";
   const endOk = ["success", "crit-success"].includes(res(endMsg));
   if (endOk) return { addicted: false, line: t("{group}: END passed — no addiction", { group }) };
-  const personality = actor.items.some(i => i.type === "feature" && i.system?.active !== false && /addictive personality/i.test(i.name));
+  const personality = hasFeature(actor, /addictive personality/i);
   if (personality) return { addicted: true, line: t("{group}: END failed, INT is forfeit (Addictive Personality) — ADDICTED", { group }) };
   const intB = addictionBonus(actor, "int");
   const intMsg = await rollTest(actor, { attr: "int", label: t("Addiction ({group}): INT", { group }), baseTn: sys.attributes.int.tn, step: "1", mod: intB - penalty + attrRollMod(actor, "int"), notes: [...notes, ...attrRollNotes(actor, "int"), ...(intB ? [t("features +{n}", { n: intB })] : [])] });

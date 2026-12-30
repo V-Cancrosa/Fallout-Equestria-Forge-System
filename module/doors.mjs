@@ -12,6 +12,7 @@ import { t } from "./i18n.mjs";
 import { SKILLS } from "./data.mjs";
 import { rollContext } from "./effects.mjs";
 import { promptMfd, rollTest } from "./rolls.mjs";
+import { hasFeature } from "./feature-identity.mjs";
 import { gridOf, rectOf, tokenOf } from "./give.mjs";
 import { direction, DIR_NAMES } from "./trade-data.mjs";
 import { knowsTK } from "./throw.mjs";
@@ -36,7 +37,7 @@ function materialName(id) {
   return l && l !== key ? l : id;
 }
 
-const hasInfiltrator = actor => (actor?.items ?? []).some(i => i.type === "feature" && i.system?.active !== false && /^infiltrator\b/i.test(i.name));
+const hasInfiltrator = actor => hasFeature(actor, /^infiltrator\b/i);
 /** Narzędzia do zamków: spinki, wytrych elektroniczny albo zaklęcie Conjure Tool. */
 function lockTools(actor) {
   const items = (actor?.items ?? []).filter(i => i.type === "gear" && /bobby pin|lockpick|spink|wytrych/i.test(i.name) && (Number(i.system?.qty) || 1) > 0);

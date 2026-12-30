@@ -5,6 +5,7 @@ import { SKILLS } from "./data.mjs";
 import { rollContext } from "./effects.mjs";
 import { promptMfd, rollTest } from "./rolls.mjs";
 import { loadCatalog } from "./catalog.mjs";
+import { hasFeature } from "./feature-identity.mjs";
 import { gearItem } from "./catalog-data.mjs";
 import { ammoGroup } from "./ammo-data.mjs";
 import { t, tn, tfields } from "./i18n.mjs";
@@ -18,7 +19,6 @@ const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const warn = msg => { ui.notifications.warn(msg); return null; };
 const resultOf = msg => msg?.getFlag?.(F, "test")?.result ?? msg?.flags?.[F]?.test?.result ?? "fail";
-const feature = (actor, re) => actor.items.some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
 const card = (actor, tag, title, lines) => ChatMessage.create({
   speaker: ChatMessage.getSpeaker({ actor }),
   content: `<div class="foe-card reload"><div class="fc-tag"><span>PIPBUCK // ${esc(tag)}</span><span>${t("workshop")}</span></div><h3>${esc(title)}</h3>
@@ -96,7 +96,7 @@ export async function openWorkshop(actor) {
   const calibers = cat.gear.filter(g => g.category === "ammo" && ammoGroup(g.ammoType) === "conventional" && casingFor(g.ammoType));
   const cells = cat.gear.filter(g => g.category === "ammo" && dustPerCell(g.ammoType));
   const press = available(actor, MATCH.press) > 0;
-  const junk = feature(actor, /junk rounds/i);
+  const junk = hasFeature(actor, /junk rounds/i);
   const inv = [
     [t("casings"), available(actor, /brass casings|^hulls/i)], [t("propellant"), available(actor, MATCH.propellant)], [t("scrap/lead (value)"), valueOf(actor, MATCH.metal)],
     [t("gem dust"), available(actor, MATCH.dust)], [t("powder"), available(actor, MATCH.blackPowder)], [t("flux"), available(actor, MATCH.flux)], [t("charcoal"), available(actor, MATCH.charcoal)]
@@ -247,7 +247,7 @@ export async function repairWeapon(actor, item) {
   const c = weaponCondition(w);
   if (!c.total) return warn(t("{name}: this weapon doesn't degrade.", { name: item.name }));
   if (c.left >= c.total) return ui.notifications.info(t("{name}: the weapon is in full working order.", { name: item.name }));
-  const jury = feature(actor, /jury rigging/i);
+  const jury = hasFeature(actor, /jury rigging/i);
   const donors = actor.items.filter(i => i.type === "weapon" && i.id !== item.id && donorFits(w, item.name, i.system, i.name, jury));
   if (!donors.length) return warn(jury ? t("{name}: repairing needs a second identical weapon for parts (with Jury Rigging — a similar weapon).", { name: item.name }) : t("{name}: repairing needs a second identical weapon for parts.", { name: item.name }));
   const sk = actor.system.skills.repair;
@@ -275,7 +275,7 @@ export async function repairArmorItem(actor, armor) {
   if (!wear.length) return ui.notifications.info(t("{name}: the armor isn't damaged.", { name: armor.name }));
   const sk = actor.system.skills.repair;
   const rank = sk.rank ?? 0;
-  const jury = feature(actor, /jury rigging/i);
+  const jury = hasFeature(actor, /jury rigging/i);
   const donors = actor.items.filter(i => i.type === "armor" && i.id !== armor.id && !i.system.equipped
     && (a.powered ? i.name === armor.name : jury || i.system.category === a.category || i.name === armor.name));
   const mat = armorMaterial(a);

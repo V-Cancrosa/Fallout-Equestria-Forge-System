@@ -14,6 +14,7 @@ import { attrTest, passed } from "./attr-test.mjs";
 import { deadly, registerConfirmAction } from "./confirm.mjs";
 import { toggleStatus } from "./conditions.mjs";
 import { isGhoul } from "./body.mjs";
+import { featureName, hasFeature } from "./feature-identity.mjs";
 import { devices } from "./skins.mjs";
 import { LOCATIONS } from "./data.mjs";
 import { slowFeral } from "./mind.mjs";
@@ -45,7 +46,7 @@ export function pinkAt(td, w = now()) {
 }
 
 // ---------- postać ----------
-const isCanterlot = actor => /canterlot/i.test(String(actor.system?.race ?? "")) || actor.items.some(i => i.flags?.[F]?.canterlot || (i.type === "feature" && /canterlot ghoul|ghul z canterlotu/i.test(i.name)));
+const isCanterlot = actor => /canterlot/i.test(String(actor.system?.race ?? "")) || actor.items.some(i => i.flags?.[F]?.canterlot || (i.type === "feature" && /canterlot ghoul|ghul z canterlotu/i.test(featureName(i))));
 const isImpAlicorn = actor => /alicorn|alikorn/i.test(String(actor.system?.race ?? "")) && !/2nd|gen|drugiego/i.test(String(actor.system?.race ?? ""));
 const hasResist = actor => !!feat(actor, "resist");
 const armors = actor => actor.items.filter(i => i.type === "armor" && i.system?.equipped);
@@ -156,7 +157,7 @@ async function playPinkDeath(actor) {
     await toggleStatus(actor, "dead", true);
     return card(actor, [], { warn: t("{name} dies in the pink cloud.", { name: actor.name }) });
   }
-  const fix = actor.items.some(i => i.type === "feature" && i.system?.active !== false && /fixation|fiksacj/i.test(i.name));
+  const fix = hasFeature(actor, /fixation|fiksacj/i);
   const mind = await attrTest(actor, "int", t("Canterlot ghoul: INT ¾ to keep the mind"), "3/4", { mod: fix ? 25 : 0, notes: [fix ? t("Fixation +25") : "", t("critical failure — feral at once; failure — goes feral over the next few days")].filter(Boolean) });
   const L = actor.system.locations;
   await actor.update({
