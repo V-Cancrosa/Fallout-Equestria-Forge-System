@@ -530,10 +530,15 @@ function ambientDose(uuid, raw, dt, resist) {
   return { rate, ...ambientRads(rate, dt, resist, carry.get(uuid) ?? 0) };
 }
 
+async function writeRads(actor, total) {
+  await actor.update({ "system.resources.rads.value": total });
+  if (Number(actor.system.resources?.rads?.value) !== total) throw new Error("Unconfirmed radiation update");
+}
+
 async function applyAmbient(actor, rate, dt, resist) {
   const dose = ambientDose(actor.uuid, rate, dt, resist);
   const total = (Number(actor.system.resources?.rads?.value) || 0) + dose.rads;
-  if (dose.rads) await actor.update({ "system.resources.rads.value": total });
+  if (dose.rads) await writeRads(actor, total);
   if (dose.carry) carry.set(actor.uuid, dose.carry);
   else carry.delete(actor.uuid);
   return { rads: dose.rads, total };
@@ -699,6 +704,22 @@ function supplies(actor) {
   }));
 }
 
+/** Hook dokumentu może odrzucić zmianę bez wyjątku. Sprawdź ilość po zapisie, zanim przyznasz skutki. */
+async function usePortion(actor, { id, n }) {
+  const water = id.endsWith(":water");
+  const key = water ? id.slice(0, -6) : id;
+  const item = actor.items.get?.(key) ?? actor.items.find?.(i => i.id === key);
+  const amount = () => water ? (waterOf(item)?.n ?? 0) : Number(item?.system?.qty);
+  const remaining = amount() - n;
+  if (!item || !(remaining >= 0)) throw new Error("Insufficient supplies");
+  if (water) {
+    const left = sip(waterOf(item), n);
+    if (left) await item.update({ [`flags.${F}.water`]: left });
+    else await item.unsetFlag(F, "water");
+  } else await item.update({ "system.qty": remaining });
+  if (amount() !== remaining) throw new Error("Unconfirmed supply update");
+}
+
 /** Dawka otoczenia z najgorszego tokenu postaci na aktywnej scenie. */
 function actorRate(actor) {
   let best = 0;
@@ -821,17 +842,7 @@ export async function resolveSkip(actor, snap, choice, { from, to, info = {} }) 
       const plan = supplyPlan(actor, st0, th, from, to);
       if (info.pick && !sameSupplies(info, plan)) throw new Error("Supplies changed during settlement");
       const { needs, pick } = plan;
-      const getItem = id => actor.items.get?.(id) ?? actor.items.find?.(i => i.id === id);
-      for (const u of pick.use) {
-        if (u.id.endsWith(":water")) {
-          const it = getItem(u.id.slice(0, -6));
-          const left = it && sip(waterOf(it), u.n);
-          if (it) await (left ? it.update({ [`flags.${F}.water`]: left }) : it.unsetFlag(F, "water"));
-          continue;
-        }
-        const it = getItem(u.id);
-        if (it) await it.update({ "system.qty": Math.max(0, (Number(it.system.qty) || 0) - u.n) });
-      }
+      for (const portion of pick.use) await usePortion(actor, portion);
       if (pick.use.length) lines.push(t("From supplies: {list}.", { list: pick.use.map(u => `${u.name} ×${u.n}`).join(", ") }));
       const taintLine = await addTaint(actor, pick.taint, t("supplies"));
       if (taintLine) lines.push(taintLine);
@@ -839,7 +850,7 @@ export async function resolveSkip(actor, snap, choice, { from, to, info = {} }) 
       const rads = foodRads(pick.rads, { resist: actor.system.radResistTotal ?? 0, ironStomach: traits.some(x => /^iron stomach\b|^żelazny żołądek/i.test(x)) });
       if (rads) {
         const cur = Number(actor.system.resources?.rads?.value) || 0;
-        await actor.update({ "system.resources.rads.value": cur + rads });
+        await writeRads(actor, cur + rads);
         lines.push(t("+{n} rads ({total} in total).", { n: rads, total: cur + rads }));
       }
       if (pick.wounds) {

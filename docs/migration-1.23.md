@@ -56,6 +56,12 @@ W toku. Zwykły upływ czasu i decyzja o przeskoku korzystają z tej samej funkc
 
 W toku. Przed rozliczeniem MG widzi aktualny dobór zapasów oraz ich promieniowanie i skażenie. Zmiana wybranych porcji między otwarciem a zatwierdzeniem pozostawia decyzję otwartą. Test `tools/skip-check.mjs` obejmuje zmianę racji i zawartości pojemnika, podmianę u drugiej postaci przed zapisem oraz pominięcie zapasów. Nie są to blokady dokumentów na serwerze.
 
+### MIG-04 i MIG-08 · przerwane rozliczenie, 2026-12-30
+
+W toku. Przed zastosowaniem skutków zużycia zapasów system sprawdza ilość po zapisie. W razie brakującej postaci lub błędu podczas wykonania karta MG wskazuje niepełne rozliczenie i osoby do sprawdzenia. Dotyczy też automatycznej obsługi osady. Nowy stan wiadomości `incomplete` i dotychczasowy `busy` nie są ponawiane automatycznie. Jeśli zapis został przerwany, MG powinien sprawdzić ekwipunek, rany, dawki i historię danej postaci przed ręczną korektą. Nie ma gwarancji wycofania już zapisanych zmian.
+
+`node tools/skip-check.mjs` symuluje błędy zapisu racji, wody, promieniowania i karty decyzji, utratę uprawnień, brak aktora oraz drugą postać z prawidłowo rozliczonym posiłkiem.
+
 ### MIG-12 · 2026-12-29
 
 Dodano odczyt przez `game.foe.api.v1`. Test `node tools/hub-check.mjs` sprawdza eksporty i osiem kombinacji edycji oraz ustawień. Wariant `node tools/hub-check.mjs ../FoE-Hub` wykonuje też funkcję snapshot z lokalnej kopii modułu. Sprawdzono offline z FoE-Hub 1.0.1 (`acc1e2b`), w tym powtórzenie migawki z pominięciem czasu, ranę i leczenie. Bez nowych pól, zmian ID i migracji dokumentów. Test na kopii świata oraz zachowanie portalu i powiadomień pozostają otwarte.
