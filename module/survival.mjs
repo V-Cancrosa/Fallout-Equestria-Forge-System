@@ -524,16 +524,26 @@ function exposedOnActive() {
   return out;
 }
 
+// Podgląd nie zużywa ułamka. Zmieniamy go dopiero po przyjęciu zapisu przez dokument.
+function ambientDose(uuid, raw, dt, resist) {
+  const rate = absorbedRate(raw, resist);
+  return { rate, ...ambientRads(rate, dt, resist, carry.get(uuid) ?? 0) };
+}
+
+async function applyAmbient(actor, rate, dt, resist) {
+  const dose = ambientDose(actor.uuid, rate, dt, resist);
+  const total = (Number(actor.system.resources?.rads?.value) || 0) + dose.rads;
+  if (dose.rads) await actor.update({ "system.resources.rads.value": total });
+  if (dose.carry) carry.set(actor.uuid, dose.carry);
+  else carry.delete(actor.uuid);
+  return { rads: dose.rads, total };
+}
+
 async function irradiate(dt, canContinue) {
   if (!(dt > 0)) return;
   for (const [a, e] of exposedOnActive()) {
     if (!canContinue()) return;
-    const resist = a.system.radResistTotal ?? 0;
-    const rate = absorbedRate(e.total, resist);
-    if (!rate) continue;
-    const r = ambientRads(rate, dt, resist, carry.get(a.uuid) ?? 0);
-    carry.set(a.uuid, r.carry);
-    if (r.rads) await a.update({ "system.resources.rads.value": (Number(a.system.resources?.rads?.value) || 0) + r.rads });
+    if (e.total > 0) await applyAmbient(a, e.total, dt, a.system.radResistTotal ?? 0);
   }
 }
 
@@ -689,11 +699,19 @@ function supplies(actor) {
   }));
 }
 
-/** Dawka (rad/min po odporności) z najgorszego tokenu postaci na aktywnej scenie. */
+/** Dawka otoczenia z najgorszego tokenu postaci na aktywnej scenie. */
 function actorRate(actor) {
   let best = 0;
   for (const td of game.scenes?.active?.tokens ?? []) if (td.actor === actor) best = Math.max(best, tokenExposure(td).total);
-  return absorbedRate(best, actor.system.radResistTotal ?? 0);
+  return best;
+}
+
+/** Karta MG przechowuje warunki z chwili przeskoku, także zera. Starsze wpisy mogą mieć tylko rate. */
+export function skipExposure(actor, dt, info = {}) {
+  const radResist = info.radResist ?? actor.system.radResistTotal ?? 0;
+  const taintWater = info.taintWater ?? sceneTaintWater(game.scenes?.active);
+  const { rate, rads } = ambientDose(info.uuid ?? actor.uuid, info.rate ?? actorRate(actor), dt, radResist);
+  return { rate, radResist, taintWater, rads };
 }
 
 /**
@@ -707,16 +725,16 @@ export function skipInfo(actor, from, to) {
   const pick = pickSupplies(supplies(actor), needs);
   const base = th ? Math.max(Number(th.until) || from, from) : 0;
   const stageAfter = th ? (pick.drinks ? thirstStage({ ...th, until: base + pick.drinks * H6, base: 0 }, to) : needs.stageWithout) : 0;
-  const rate = actorRate(actor);
+  const environment = skipExposure(actor, to - from);
   const log = flagOf(actor, "radlog");
   const due = !!((log?.severe && log.severe.at + SEVERE_WAIT <= to) || (log?.poison && log.poison.at + POISON_DEATH <= to));
   return {
-    uuid: actor.uuid, name: actor.name, ghoul, needs, pick, stageAfter, rate, rads: Math.floor(ambientRads(rate, to - from).rads), due,
+    uuid: actor.uuid, name: actor.name, ghoul, needs, pick, stageAfter, ...environment, due,
     lastMeal: st?.lastMeal ?? (st?.mealTimes?.length ? Math.max(...st.mealTimes) : null), mealsToday: needs.mealsToday,
     lastDrink: th?.last ?? null, until: th ? Number(th.until) : null, stageNow: th ? thirstStage(th, from) : 0,
     provided: providedActors().has(actor),
     starveDays: Math.max(0, needs.meals - pick.meals),
-    any: needs.meals > 0 || needs.drinks > 0 || rate > 0 || due
+    any: needs.meals > 0 || needs.drinks > 0 || environment.rate > 0 || due
   };
 }
 
@@ -750,7 +768,7 @@ export async function freezeSkip(actor, from, to) {
  * Cofa zamrożenie tego, co ma się liczyć, zjada zapasy, rozlicza dni głodu i etapy odwodnienia (śmiertelne skutki —
  * znów decyzja MG). Zwraca linie do karty.
  */
-export async function resolveSkip(actor, snap, choice, { from, to }) {
+export async function resolveSkip(actor, snap, choice, { from, to, info = {} }) {
   const dt = to - from, days = midnights(from, to);
   const lines = [];
   const ghoul = isGhoul(actor);
@@ -761,13 +779,10 @@ export async function resolveSkip(actor, snap, choice, { from, to }) {
     if (log?.severe || log?.poison) await actor.setFlag(F, "radlog", {
       ...log, severe: log.severe ? { ...log.severe, at: log.severe.at - dt } : null, poison: log.poison ? { ...log.poison, at: log.poison.at - dt } : null
     });
-    const rate = actorRate(actor);
-    skipRads = rate ? ambientRads(rate, dt).rads : 0;
-    if (skipRads) {
-      const cur = Number(actor.system.resources?.rads?.value) || 0;
-      await actor.update({ "system.resources.rads.value": cur + skipRads });
-      lines.push(t("Radiation during the skip: +{n} rads ({total} in total).", { n: skipRads, total: cur + skipRads }));
-    }
+    const rate = info.rate ?? actorRate(actor);
+    const dose = await applyAmbient(actor, rate, dt, info.radResist ?? actor.system.radResistTotal ?? 0);
+    skipRads = dose.rads;
+    if (skipRads) lines.push(t("Radiation during the skip: +{n} rads ({total} in total).", { n: skipRads, total: dose.total }));
   }
   const food = choice.food ?? "skip";
   if (food !== "skip") {
@@ -826,7 +841,7 @@ export async function resolveSkip(actor, snap, choice, { from, to }) {
         th = { ...th, until: to + 4 * H6, last: to };
       }
       lines.push(t("Food and water provided."));
-      const waterLine = await settlementWater(actor, sceneTaintWater(game.scenes?.active), days, dayOf(to));
+      const waterLine = await settlementWater(actor, info.taintWater ?? sceneTaintWater(game.scenes?.active), days, dayOf(to));
       if (waterLine) lines.push(waterLine);
     }
     if (ghoul || byRads) { fed = food === "provided" || byRads || (food !== "count" && fed); fedDays = fed ? days : 0; }
