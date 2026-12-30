@@ -8,7 +8,7 @@
  *     jedzenia (licz) / pomiń”, osobno promieniowanie i utrzymanie podmieńców. Bez decyzji nic się nie dzieje; karta
  *     na czacie (tylko MG) pozwala rozliczyć później.
  */
-import { t, tn, N_ } from "./i18n.mjs";
+import { t, tn, N_, lang } from "./i18n.mjs";
 import { timeTick, skipInfo, skipExposure, currentSupplies, sameSupplies, freezeSkip, resolveSkip, trackedActors, survivalCard, whenText, rateText } from "./survival.mjs";
 import { isActiveGM, onWorldTime, serialQueue } from "./world-time.mjs";
 import { ruleLink } from "./rules.mjs";
@@ -36,17 +36,19 @@ function rowHtml(i) {
   const need = [i.needs.meals ? tn(i.needs.meals, "{n} meal", "{n} meals") : "", i.needs.drinks ? tn(i.needs.drinks, "{n} drink", "{n} drinks") : ""].filter(Boolean).join(", ") || t("nothing");
   const take = i.pick.use.length ? i.pick.use.map(u => `${esc(u.name)} ×${u.n}`).join(", ") : "—";
   const hazards = i.pick.rads || i.pick.taint
-    ? `<br><b class="warn">${esc(t("Supplies contain {r} rads and {t} Taint.", { r: i.pick.rads, t: i.pick.taint ?? 0 }))}</b>` : "";
+    ? `<br><b class="warn">${esc(t("{r} rads · Taint {t}", { r: i.pick.rads, t: (i.pick.taint ?? 0).toLocaleString(lang()) }))}</b>` : "";
   const short = [
     i.starveDays ? tn(i.starveDays, "hunger: {n} day", "hunger: {n} days") : "",
     i.stageAfter ? t("dehydration: stage {n}", { n: i.stageAfter }) : ""
   ].filter(Boolean).join(", ");
   const def = i.provided ? "provided" : "supplies";
+  const label = esc(t("Decision for {name}", { name: i.name })).replaceAll('"', "&quot;");
+  const key = text => `<span class="skip-key" aria-hidden="true">${esc(text)}</span>`;
   return `<tr><td><b>${esc(i.name)}</b>${i.provided ? ` <small class="skip-tag">${t("settlement")}</small>` : ""}</td>
-    <td><small>${esc(ate)}${drank ? `<br>${esc(drank)}` : ""}</small></td>
-    <td><small>${esc(need)}</small></td>
-    <td><small>${take}${hazards}${short ? `<br><b class="warn">${esc(t("short — {list}", { list: short }))}</b>` : ""}</small></td>
-    <td><select name="food.${i.uuid}" class="skip-food">${Object.entries(FOOD).map(([k, l]) => `<option value="${k}"${k === def ? " selected" : ""}>${t(l)}</option>`).join("")}</select></td></tr>`;
+    <td>${key(t("Last ate / drank"))}<small>${esc(ate)}${drank ? `<br>${esc(drank)}` : ""}</small></td>
+    <td>${key(t("Needs"))}<small>${esc(need)}</small></td>
+    <td>${key(t("From supplies"))}<small>${take}${hazards}${short ? `<br><b class="warn">${esc(t("short — {list}", { list: short }))}</b>` : ""}</small></td>
+    <td>${key(t("Decision"))}<select aria-label="${label}" name="food.${i.uuid}" class="skip-food">${Object.entries(FOOD).map(([k, l]) => `<option value="${k}"${k === def ? " selected" : ""}>${t(l)}</option>`).join("")}</select></td></tr>`;
 }
 
 /** Okno MG: decyzje dla przeskoku. Zwraca { food: { uuid: mode }, rads, love } albo null (później). */
@@ -57,15 +59,16 @@ async function askGM(skip) {
     <p>${esc(t("Time skip: {d}. The counters are frozen until you decide.", { d: durationText(to - from) }))} ${ruleLink("survival/timeskip")}</p>
     ${skip.legacyExposure ? `<p class="hint">${esc(t("Older card. Missing resistance comes from the current sheet. Missing radiation and water contamination come from the active scene."))}</p>` : ""}
     <label class="atk-row">${t("Food and water — everyone")} <select class="skip-all"><option value="">—</option>${Object.entries(FOOD).map(([k, l]) => `<option value="${k}">${t(l)}</option>`).join("")}</select></label>
-    <table class="skip-table"><thead><tr><th>${t("Character")}</th><th>${t("Last ate / drank")}</th><th>${t("Needs")}</th><th>${t("From supplies")}</th><th>${t("Decision")}</th></tr></thead>
+    <table class="skip-table"><thead><tr><th scope="col">${t("Character")}</th><th scope="col">${t("Last ate / drank")}</th><th scope="col">${t("Needs")}</th><th scope="col">${t("From supplies")}</th><th scope="col">${t("Decision")}</th></tr></thead>
       <tbody>${infos.map(rowHtml).join("")}</tbody></table>
+    ${infos.some(i => i.pick.rads) ? `<p class="hint">${t("Radiation from supplies is shown before resistance.")}</p>` : ""}
     ${rads.length ? `<label class="atk-row">${t("Radiation during the skip")} <select name="rads"><option value="count"${to - from < 6 * 3600 ? " selected" : ""}>${t("count (they were on this scene)")}</option><option value="skip"${to - from >= 6 * 3600 ? " selected" : ""}>${t("skip (they were elsewhere)")}</option></select></label>
       <p class="hint">${esc(rads.map(i => i.rate ? t("{name}: {rate} → +{n} rads", { name: i.name, rate: rateText(i.rate), n: i.rads }) : t("{name}: a radiation roll falls due", { name: i.name })).join(" · "))}</p>` : ""}
     ${love.length ? `<label class="atk-row">${t("Changeling upkeep (−1 love a day)")} <select name="love"><option value="count" selected>${t("count")}</option><option value="skip">${t("skip")}</option></select></label>` : ""}
     <p class="hint">${t("“Later” changes nothing — the counters stay frozen; the card in the chat (GM only) lets you settle it later.")}</p>
   </div>`;
   return foundry.applications.api.DialogV2.wait({
-    window: { title: t("Time skip") }, classes: ["foe-rpg", "foe-roll-dialog"], position: { width: 820 }, rejectClose: false, content,
+    window: { title: t("Time skip") }, classes: ["foe-rpg", "foe-roll-dialog", "foe-skip-dialog"], position: { width: 820 }, rejectClose: false, content,
     render: (ev, dialog) => {
       const root = dialog instanceof HTMLElement ? dialog : dialog?.element ?? ev?.target?.element;
       const all = root?.querySelector?.(".skip-all");

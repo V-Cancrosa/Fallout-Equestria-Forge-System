@@ -186,6 +186,7 @@ for (const rulesEdition of ["1.22", "1.23"]) for (const language of ["pl", "en"]
     const saved = structuredClone(msg.flags);
     eater.items.shift();
     await settleSkip(msg);
+    assert.ok(dialog.includes(language === "pl" ? 'aria-label="Decyzja dla postaci Synthetic"' : 'aria-label="Decision for Synthetic"'));
     assert.ok(dialog.includes("Replacement") && !dialog.includes("Original"));
     assert.match(dialog, /20 rad/);
     assert.deepEqual(msg.flags, saved);
@@ -197,7 +198,7 @@ for (const rulesEdition of ["1.22", "1.23"]) for (const language of ["pl", "en"]
     assert.equal(eater.flags[F].taint, undefined);
     assert.ok(warnings.at(-1).includes(language === "pl" ? "zapasy" : "supplies"));
     await settleSkip(msg);
-    assert.match(dialog, /0.25/);
+    assert.ok(dialog.includes(language === "pl" ? "0,25" : "0.25"));
     assert.equal(dose(eater), 20);
     assert.equal(eater.items[0].system.qty, 0);
     assert.equal(eater.flags[F].taint.acc, 0.25);
@@ -206,12 +207,18 @@ for (const rulesEdition of ["1.22", "1.23"]) for (const language of ["pl", "en"]
 }
 
 // Zmiana drugiej postaci przed zatwierdzeniem nie zużywa zapasów pierwszej.
+settings.language = "en";
 const one = subject(), two = subject();
+one.name = 'Unit "A"';
+two.name = "Unit B";
 scene(one, 0);
 game.actors.push(two);
 one.items = [ration("One")];
 two.items = [ration("Two")];
 const group = await defer(day);
+assert.match(dialog, /aria-label="Decision for Unit &quot;A&quot;"/);
+assert.match(dialog, /aria-label="Decision for Unit B"/);
+assert.equal((dialog.match(/scope="col"/g) ?? []).length, 5);
 answer = { food: { [one.uuid]: "supplies", [two.uuid]: "supplies" }, rads: "skip", love: "skip" };
 await whileChoosing(group, () => { two.items[0] = ration("Three"); });
 assert.equal(group.flags[F].skip.state, "open");

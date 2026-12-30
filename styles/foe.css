@@ -1400,15 +1400,47 @@ body[data-foe-crt="off"] .foe-rpg .term-boot::after { display: none; }
 .foe-rpg h3 a.foe-rule + a { margin-left: auto; }
 
 /* ---------- Przeskok czasu (okno MG) i karty decyzji MG ---------- */
+.foe-rpg.application.foe-skip-dialog {
+  width: 820px;
+  min-width: min(320px, calc(100vw - 1rem));
+  max-width: calc(100vw - 1rem);
+}
+.foe-rpg.foe-skip-dialog .window-content { overflow-y: auto; min-width: 0; }
+.foe-rpg .skip-dlg { min-width: 0; overflow-wrap: anywhere; }
+.foe-rpg .skip-dlg .hint { margin: 0; color: var(--pip-mid); line-height: 1.45; }
+.foe-rpg .skip-dlg .skip-key { display: none; }
+.foe-rpg .skip-dlg .atk-row select { width: 21rem; }
+.foe-rpg .skip-dlg select { min-height: 2rem; }
+.foe-rpg .skip-dlg select:focus-visible { outline: 2px solid var(--pip-bright); outline-offset: 2px; }
 .foe-rpg .skip-dlg > p:first-child { color: var(--pip); margin: 0; }
-.foe-rpg .skip-dlg .skip-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: .4rem 0; }
-.foe-rpg .skip-dlg .skip-table th { text-align: left; font-family: var(--foe-crt); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; color: var(--pip-mid); border-bottom: 1px solid var(--pip-line); padding: .2rem .3rem; }
+.foe-rpg .skip-dlg .skip-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; margin: .4rem 0; }
+.foe-rpg .skip-dlg .skip-table th { text-align: left; font-family: var(--foe-mono); text-transform: uppercase; letter-spacing: .02em; font-size: 12px; color: var(--pip); border-bottom: 1px solid var(--pip-line); padding: .2rem .3rem; }
 .foe-rpg .skip-dlg .skip-table td { vertical-align: top; padding: .3rem; border-bottom: 1px solid var(--pip-faint); color: var(--pip); }
-.foe-rpg .skip-dlg .skip-table td small { color: var(--pip-mid); text-transform: none; }
-.foe-rpg .skip-dlg .skip-table td:last-child { width: 11.5rem; }
+.foe-rpg .skip-dlg .skip-table td small { color: var(--pip-mid); text-transform: none; font-size: 12px; line-height: 1.45; }
+.foe-rpg .skip-dlg .skip-table th:last-child { width: 15rem; }
 .foe-rpg .skip-dlg .skip-table select { width: 100%; text-transform: none; }
 .foe-rpg .skip-dlg .skip-tag { border: 1px solid var(--pip-dim); padding: 0 .25rem; font-size: 10px; text-transform: uppercase; }
 .foe-rpg .skip-dlg .warn, .foe-card .warn { color: var(--pip-alert, #ff6b4a); }
+@container foe-sheet (max-width: 720px) {
+  .foe-rpg .skip-dlg .atk-row { flex-direction: column; align-items: stretch; gap: .3rem; }
+  .foe-rpg .skip-dlg .atk-row select,
+  .foe-rpg .skip-dlg .skip-table select { width: 100%; max-width: 100%; min-width: 0; min-height: 2.4rem; }
+  .foe-rpg .skip-dlg .skip-table,
+  .foe-rpg .skip-dlg .skip-table tbody { display: block; min-width: 0; }
+  .foe-rpg .skip-dlg .skip-table thead {
+    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden;
+  }
+  .foe-rpg .skip-dlg .skip-table tr {
+    display: block; padding: .5rem; border: 1px solid var(--pip-line); margin-bottom: .6rem;
+  }
+  .foe-rpg .skip-dlg .skip-table td {
+    display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+    gap: .4rem; padding: .4rem .1rem;
+  }
+  .foe-rpg .skip-dlg .skip-table td:first-child { display: block; font-size: 14px; }
+  .foe-rpg .skip-dlg .skip-table td:last-child { grid-template-columns: minmax(0, 1fr); border: none; }
+  .foe-rpg .skip-dlg .skip-key { display: block; color: var(--pip); }
+}
 .foe-card .fc-confirm { display: flex; gap: .4rem; margin-top: .45rem; }
 .foe-card .fc-confirm button { flex: 1; }
 
