@@ -84,45 +84,62 @@ async function askGM(skip) {
 }
 
 /** Rozliczenie przeskoku według decyzji (aktywny MG). */
-async function apply(skip, choice) {
+async function apply(skip, choice, canContinue) {
   const { from, to } = skip;
   const summary = [];
+  let incomplete = false;
+  function failed(name, err) {
+    incomplete = true;
+    summary.push(t("{name} — check the character and chat log. Some changes may already be saved.", { name }));
+    if (err) console.error(`${F} | time skip`, err);
+  }
   for (const i of skip.infos) {
     const actor = await fromUuid(i.uuid).catch(() => null);
-    if (!actor) continue;
+    if (!actor || !canContinue()) { failed(i.name); continue; }
     const mode = choice.food[i.uuid] ?? "skip";
     try {
       const lines = await resolveSkip(actor, skip.snaps?.[i.uuid] ?? null, { food: mode, rads: choice.rads }, { from, to, info: i });
       if (lines.length) await survivalCard(actor, lines, { tag: t("TIME SKIP") });
       summary.push(`${i.name}: ${t(FOOD[mode])}`);
-    } catch (err) { console.error(`${F} | time skip: ${i.name}`, err); }
+    } catch (err) { failed(i.name, err); }
   }
-  for (const uuid of skip.love ?? []) {
+  if (choice.love === "count") for (const uuid of skip.love ?? []) {
     const actor = await fromUuid(uuid).catch(() => null);
-    if (actor && choice.love === "count") await resolveLove(actor, days(from, to), game.time.worldTime);
+    if (!actor || !canContinue()) { failed(skip.infos.find(i => i.uuid === uuid)?.name ?? uuid); continue; }
+    try { await resolveLove(actor, days(from, to), game.time.worldTime); }
+    catch (err) { failed(actor.name, err); }
   }
-  if (skip.love?.length) summary.push(t("changeling upkeep: {c}", { c: choice.love === "count" ? t("count") : t("skip") }));
-  if (skip.infos.some(i => i.rate > 0 || i.due)) summary.push(t("radiation: {c}", { c: choice.rads === "count" ? t("count") : t("skip") }));
-  return summary;
+  if (!incomplete && skip.love?.length) summary.push(t("changeling upkeep: {c}", { c: choice.love === "count" ? t("count") : t("skip") }));
+  if (!incomplete && skip.infos.some(i => i.rate > 0 || i.due)) summary.push(t("radiation: {c}", { c: choice.rads === "count" ? t("count") : t("skip") }));
+  return { state: incomplete ? "incomplete" : "done", summary };
 }
 
 /** Karta MG o przeskoku (z przyciskiem „Rozlicz”, dopóki otwarty). */
 function skipCard(skip, { summary = null } = {}) {
   const open = skip.state === "open";
+  const d = durationText(skip.to - skip.from);
+  const title = open ? t("Time skip: {d} — waiting for the GM's decision.", { d })
+    : skip.state === "busy" ? t("Time skip: {d} — settlement in progress. If interrupted, check the character sheets.", { d })
+    : skip.state === "incomplete" ? t("Time skip: {d} — incomplete settlement.", { d })
+    : t("Time skip: {d} — settled.", { d });
   return `<div class="foe-card wounds foe-skip"><div class="fc-tag"><span>PIPBUCK // ${t("TIME SKIP")}</span><span>${esc(durationText(skip.to - skip.from))}</span></div>
-    <h3>${esc(open ? t("Time skip: {d} — waiting for the GM's decision.", { d: durationText(skip.to - skip.from) }) : t("Time skip: {d} — settled.", { d: durationText(skip.to - skip.from) }))}</h3>
-    ${summary ? summary.map(l => `<div class="fc-meta">${esc(l)}</div>`).join("") : `<div class="fc-meta">${esc(t("Food, water, radiation and changeling upkeep are frozen for this time until you decide."))}</div>`}
+    <h3>${esc(title)}</h3>
+    ${open ? `<div class="fc-meta">${esc(t("Food, water, radiation and changeling upkeep are frozen for this time until you decide."))}</div>` : (summary ?? []).map(l => `<div class="fc-meta">${esc(l)}</div>`).join("")}
     ${open ? `<div class="fc-confirm"><button type="button" class="foe-luck" data-action="foeSkipSettle"><i class="fa-solid fa-clock-rotate-left"></i> ${t("Settle the skip")}</button></div>` : ""}</div>`;
 }
 
 const enqueueTime = serialQueue();
 const deciding = new Set();
+function reportSkipError(err) {
+  console.error(`${F} | time skip`, err);
+  ui.notifications.error(t("The time skip could not be completed. Check the decision card and the affected characters."));
+}
 
 /** Decyzja MG dla zapisanego przeskoku (z karty albo od razu po przeskoku). */
 export async function settleSkip(message, { automatic = false } = {}) {
   let skip = message?.flags?.[F]?.skip;
   const key = message?.uuid ?? message?.id ?? message;
-  const canDecide = () => game.user?.isGM && (!automatic || isActiveGM()) && message?.flags?.[F]?.skip?.state === "open";
+  const canDecide = (state = "open") => game.user?.isGM && (!automatic || isActiveGM()) && message?.flags?.[F]?.skip?.state === state;
   if (!skip || !canDecide() || deciding.has(key)) return null;
   deciding.add(key);
   try {
@@ -150,11 +167,24 @@ export async function settleSkip(message, { automatic = false } = {}) {
         }
       }
       if (!canDecide()) return null;
-      await message.update({ [`flags.${F}.skip.state`]: "busy" });
-      let summary;
-      try { summary = await apply(skip, choice); }
-      catch (err) { console.error(`${F} | time skip`, err); summary = [t("Error while settling — see the console (F12).")]; }
-      return message.update({ content: skipCard({ ...skip, state: "done" }, { summary }), [`flags.${F}.skip.state`]: "done" });
+      await message.update({ content: skipCard({ ...skip, state: "busy" }), [`flags.${F}.skip.state`]: "busy" });
+      const claimed = () => canDecide("busy");
+      if (!claimed()) {
+        ui.notifications.warn(t("The time skip was not started. Check the decision card."));
+        return null;
+      }
+      let result;
+      try { result = await apply(skip, choice, claimed); }
+      catch (err) {
+        console.error(`${F} | time skip`, err);
+        result = { state: "incomplete", summary: [t("Error while settling — see the console (F12).")] };
+      }
+      if (!claimed()) return null;
+      const saved = await message.update({
+        content: skipCard({ ...skip, state: result.state }, result), [`flags.${F}.skip.state`]: result.state
+      });
+      if (message.flags?.[F]?.skip?.state !== result.state) throw new Error("Unconfirmed time skip result");
+      return saved;
     });
   } finally { deciding.delete(key); }
 }
@@ -180,12 +210,13 @@ export async function handleSkip(from, to, { deferDecision = false } = {}) {
   // osada: wszyscy potrzebujący na scenie z wyżywieniem — bez pytania
   if (needy.every(i => i.provided)) {
     const food = Object.fromEntries(infos.map(i => [i.uuid, i.provided ? "provided" : "supplies"]));
-    const summary = await apply(skip, { food, rads: "count", love: "count" });
-    return ChatMessage.create({ whisper: gmIds(), content: skipCard({ ...skip, state: "done" }, { summary: [t("Settlement: food and water provided."), ...summary] }), flags: { [F]: { skip: { from, to, state: "done" } } } });
+    const { state, summary } = await apply(skip, { food, rads: "count", love: "count" }, isActiveGM);
+    if (state === "done") summary.unshift(t("Settlement: food and water provided."));
+    return ChatMessage.create({ whisper: gmIds(), content: skipCard({ ...skip, state }, { summary }), flags: { [F]: { skip: { from, to, state } } } });
   }
   const msg = await ChatMessage.create({ whisper: gmIds(), content: skipCard(skip), flags: { [F]: { skip } } });
   if (!deferDecision) return settleSkip(msg);
-  settleSkip(msg, { automatic: true }).catch(err => console.error(`${F} | time skip`, err));
+  settleSkip(msg, { automatic: true }).catch(reportSkipError);
 }
 
 export function registerTimeSkipSettings() {
@@ -210,6 +241,6 @@ export function registerTimeSkipHooks() {
     const btn = root?.querySelector?.("[data-action=foeSkipSettle]");
     if (!btn) return;
     if (!game.user.isGM || skip.state !== "open") { btn.closest(".fc-confirm")?.remove(); return; }
-    btn.addEventListener("click", ev => { ev.preventDefault(); settleSkip(message).catch(err => console.error(`${F} | time skip`, err)); });
+    btn.addEventListener("click", ev => { ev.preventDefault(); settleSkip(message).catch(reportSkipError); });
   });
 }

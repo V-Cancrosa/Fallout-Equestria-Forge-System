@@ -246,3 +246,121 @@ for (const n of [1, 3]) {
   assert.equal(msg.flags[F].skip.state, "done");
 }
 console.log("Zapasy: podgląd po zmianie ekwipunku, dawka, skażenie i weryfikacja całej grupy przed zapisem OK");
+
+// Odmowa lub błąd zapisu po stronie dokumentu. Nie nakładaj efektów niezjedzonego posiłku.
+settings.survivalHunger = true;
+settings.survivalDehydration = false;
+const log = console.error, errors = [];
+try {
+  console.error = (...args) => errors.push(args);
+  for (const language of ["pl", "en"]) {
+    settings.language = language;
+    const failed = subject(), ok = subject();
+    failed.name = "Alpha";
+    ok.name = "Bravo";
+    scene(failed, 0);
+    game.actors.push(ok);
+    failed.items = [ration("Rejected", 10)];
+    failed.items[0].flags[F].taint = 0.25;
+    failed.items[0].update = async () => null;
+    ok.items = [ration("Accepted", 2)];
+    for (const a of [failed, ok]) {
+      a.system.locations.torso.wounds = 2;
+      a.items[0].system.description = a.items[0].system.description.replace("Does not heal.", "Restores one wound.");
+    }
+    const msg = await defer(day);
+    answer = { food: { [failed.uuid]: "supplies", [ok.uuid]: "supplies" }, rads: "skip", love: "skip" };
+    await settleSkip(msg);
+    assert.equal(failed.items[0].system.qty, 1);
+    assert.equal(dose(failed), 0);
+    assert.equal(failed.flags[F].taint, undefined);
+    assert.equal(ok.items[0].system.qty, 0);
+    assert.equal(dose(ok), 2);
+    assert.equal(failed.system.locations.torso.wounds, 2);
+    assert.equal(ok.system.locations.torso.wounds, 1);
+    assert.equal(msg.flags[F].skip.state, "incomplete");
+    assert.ok(msg.content.includes("Alpha") && msg.content.includes("Bravo"));
+    assert.match(msg.content, language === "pl" ? /niepełne/ : /incomplete/);
+    assert.doesNotMatch(msg.content, /foeSkipSettle/);
+    await settleSkip(msg);
+    assert.equal(dose(ok), 2);
+  }
+
+  // Zmiana flagi wiadomości musi się powieść przed pierwszym zapisem aktora.
+  const refused = subject();
+  scene(refused, 0);
+  refused.items = [ration("Item")];
+  const msg = await defer(day);
+  decide(refused, "supplies");
+  const save = msg.update;
+  msg.update = async () => null;
+  await settleSkip(msg);
+  assert.equal(msg.flags[F].skip.state, "open");
+  assert.equal(refused.items[0].system.qty, 1);
+  // Zanik połączenia przy zapisie wyniku nie pozwala zużyć tego samego przedmiotu ponownie.
+  msg.update = async function(patch) {
+    if (patch[`flags.${F}.skip.state`] === "done") throw Error("synthetic connection");
+    return save.call(this, patch);
+  };
+  await assert.rejects(settleSkip(msg), /synthetic connection/);
+  assert.equal(msg.flags[F].skip.state, "busy");
+  assert.match(msg.content, /in progress/);
+  assert.doesNotMatch(msg.content, /foeSkipSettle/);
+  refused.items[0].system.qty = 1;
+  await settleSkip(msg);
+  assert.equal(refused.items[0].system.qty, 1);
+
+  // Uprawnienia znikają w czasie zapisu rezerwacji.
+  const lost = subject();
+  scene(lost, 0);
+  lost.items = [ration("Untouched", 5)];
+  const stale = await defer(day);
+  decide(lost, "supplies");
+  stale.update = async function(patch) {
+    await save.call(this, patch);
+    game.user.isGM = false;
+  };
+  await settleSkip(stale);
+  game.user.isGM = true;
+  assert.equal(lost.items[0].system.qty, 1);
+  assert.equal(dose(lost), 0);
+  assert.equal(stale.flags[F].skip.state, "busy");
+
+  const missing = subject();
+  scene(missing, 0);
+  const oldCard = await defer(day);
+  game.actors = [];
+  decide(missing, "skip");
+  await settleSkip(oldCard);
+  assert.equal(oldCard.flags[F].skip.state, "incomplete");
+
+  const automatic = subject();
+  scene(automatic, 20, 0, true);
+  automatic.update = async patch => {
+    if ("system.resources.rads.value" in patch) return null;
+    return automatic;
+  };
+  await handleSkip(0, 60);
+  assert.equal(messages.at(-1).flags[F].skip.state, "incomplete");
+  assert.equal(dose(automatic), 0);
+
+  settings.survivalHunger = false;
+  settings.survivalDehydration = true;
+  for (const n of [1, 2]) {
+    const a = subject();
+    scene(a, 0);
+    a.flags[F].thirst = { until: 0, base: 0, max: 0, seen: 0 };
+    a.items = [{ id: "veto", name: "Synthetic", type: "gear", system: { qty: 1 },
+      flags: { [F]: { capacity: 4, water: { n, name: "Water", desc: "Does not heal. Rads: 3", taint: 0.25 } } },
+      update: async () => null, unsetFlag: async () => null }];
+    const bottle = await defer(21600);
+    decide(a, "supplies");
+    await settleSkip(bottle);
+    assert.equal(dose(a), 0);
+    assert.equal(a.flags[F].taint, undefined);
+    assert.equal(bottle.flags[F].skip.state, "incomplete");
+    assert.equal(a.items[0].flags[F].water.n, n);
+  }
+  assert.ok(errors.length >= 5);
+} finally { console.error = log; }
+console.log("Niepełne rozliczenie: brak aktora, odrzucony zapis racji, manierki, dawki i karty MG, drugi aktor bez powtórzenia OK");
