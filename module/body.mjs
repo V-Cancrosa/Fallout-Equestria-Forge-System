@@ -9,6 +9,7 @@
  * Czas: game.time.worldTime (w walce rośnie z każdą rundą).
  */
 import { t, tfields } from "./i18n.mjs";
+import { hasFeature } from "./feature-identity.mjs";
 import { thirstLevel, thirstEffects, thirstSats, dayOf } from "./survival-data.mjs";
 const F = "foe-rpg";
 const setting = (key, fallback = true) => { try { return globalThis.game?.settings?.get?.(F, key) ?? fallback; } catch { return fallback; } };
@@ -37,10 +38,6 @@ export function withdrawalActive(actor, a, now = worldTime()) {
   const act = activeChems(actor, now);
   if (act.some(c => c.fixer)) return false;
   return !act.some(c => (c.groups ?? []).includes(a.group));
-}
-
-function hasFeature(actor, re) {
-  return (actor?.items ?? []).some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
 }
 
 /** Wszystkie efekty organizmu jako lista { type, target, value, when, source, id }. */

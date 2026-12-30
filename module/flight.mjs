@@ -13,6 +13,7 @@ import { tint } from "./dice3d.mjs";
 import { MFD_STEPS, LOCATIONS } from "./data.mjs";
 import { rollContext } from "./effects.mjs";
 import { promptMfd, rollTest, stepIndex } from "./rolls.mjs";
+import { featureName, hasFeature } from "./feature-identity.mjs";
 import { spendActions } from "./tracker.mjs";
 import { t, tn } from "./i18n.mjs";
 
@@ -55,7 +56,7 @@ export function maneuverLimits(actor) {
   const sys = actor.system;
   const rank = sys.skills.flight?.rank ?? 0;
   const agi = sys.attributes.agi.total;
-  const has = re => actor.items.some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
+  const has = re => hasFeature(actor, re);
   const dropout = has(/flight school dropout/i);
   const ace = has(/ace flyer/i);
   const byLevel = { 2: agi, 3: Math.floor(agi / 3), 4: 1 };
@@ -104,7 +105,7 @@ export async function performManeuver(actor, item) {
   if (s.level > lim.maxLevel) ui.notifications.warn(`${item.name}: ${t("level {n} requires Flight rank {r} (you have {have})", { n: s.level, r: RANK_FOR_LEVEL[s.level], have: lim.rank })}.`);
   const learning = !s.learned;
   // Stubborn Flyer: dwa razy więcej prób (s. 139)
-  const attemptsMax = sys.level * (actor.items.some(i => i.type === "feature" && /stubborn flyer/i.test(i.name)) ? 2 : 1);
+  const attemptsMax = sys.level * (actor.items.some(i => i.type === "feature" && /stubborn flyer/i.test(featureName(i))) ? 2 : 1);
   if (learning && s.attempts >= attemptsMax) return warn(t("{name}: {a}/{max} learning attempts used — the next one after a level-up (every level is one more attempt).", { name: item.name, a: s.attempts, max: attemptsMax }));
 
   const extraHtml = `<div class="dlg-attack"><div class="atk-info">

@@ -8,6 +8,7 @@
  *   - jednorazowe efekty z tworzenia postaci (kapsle, karma) — tylko gdy MG zaznaczy.
  */
 import { RACES, HINDRANCES, TRAITS } from "./creation-data.mjs";
+import { featureName } from "./feature-identity.mjs";
 import { resolveFeature, choiceState, featureItem } from "./creator-logic.mjs";
 import { evalLimit } from "./creation-limits.mjs";
 import { SKILLS } from "./data.mjs";
@@ -48,7 +49,7 @@ function ownedItem(actor, kind, key) {
     if (i.type !== "feature") return false;
     const src = i.flags?.[F]?.source;
     if (src) return src === `${kind}:${key}`;
-    const n = i.name.toLowerCase();
+    const n = featureName(i).toLowerCase();
     return !!label && (n === label || n.startsWith(`${label} (`));
   }) ?? null;
 }
