@@ -5,15 +5,33 @@
  *   - Odnawianie: 1 punkt na godzinę; Channeler „co 45 min” / „co 30 min” — szybciej. Ułamki czasu się sumują
  *     (flaga foe-rpg.strainCarry). Działa też w przeskoku czasu.
  */
+import { featureName } from "./feature-identity.mjs";
+
 const F = "foe-rpg";
 const H = 3600;
+
+const channelerMinutes = new Map([["regen30", 30], ["regen45", 45], ["both", 45], ["cap4", 60], ["cap8", 60]]);
+
+function savedInterval(actor, item) {
+  const flags = item.flags?.[F];
+  if (flags?.source !== "trait:channeler") return;
+  if (flags.gmGrant) return channelerMinutes.get(flags.choices?.variant);
+  if (!flags.creator) return;
+  try {
+    const saved = JSON.parse(actor.flags?.[F]?.creation || "{}");
+    return channelerMinutes.get(saved?.choices?.["t:channeler"]?.variant);
+  } catch { return; }
+}
 
 /** Minuty na punkt: 60, a z Channelerem (wariant regeneracji) 45 albo 30. */
 export function regenMinutes(actor) {
   let best = 60;
   for (const i of actor?.items ?? []) {
     if (i.type !== "feature" || i.system?.active === false) continue;
-    if (!/channeler/i.test(i.name) && !String(i.flags?.[F]?.source ?? "").startsWith("trait:channeler")) continue;
+    if (!/channeler/i.test(featureName(i)) && !String(i.flags?.[F]?.source ?? "").startsWith("trait:channeler")) continue;
+    const saved = savedInterval(actor, i);
+    if (saved) { best = Math.min(best, saved); continue; }
+    // Starsze wpisy i ręcznie dodane cechy mają tylko opis wariantu.
     const text = `${i.name} ${i.system?.description ?? ""}`;
     if (/\b30\s*min/i.test(text)) best = Math.min(best, 30);
     else if (/\b45\s*min/i.test(text)) best = Math.min(best, 45);

@@ -9,6 +9,12 @@ Rejestr startowy, 2026-12-22. Priorytety są propozycją kolejności prac. Nie j
 - **Zweryfikowane**: kompletne źródło, zgodny kod, adekwatne wykonane testy; zapisać dowody. Żaden wpis startowy nie otrzymuje tego statusu.
 - **Almanach**: autorskie rozszerzenie/House Rule; nie jest dowodem oficjalnej reguły.
 
+### MIG-03, MIG-04, MIG-05 i MIG-08 · 2026-12-30
+
+Odczyt zapisanych cech obejmuje także książki, terminale, otoczenie, magię, implanty i skutki zagrożeń. Wariant regeneracji Channeler jest odczytywany z wyboru MG albo z odpowiadającego mu zapisu kreatora. Jeżeli nie ma takiej informacji, system nadal czyta opis wariantu. Nie zmieniono wartości reguł ani zapisanych dokumentów.
+
+`node tools/feature-uses-check.mjs` porównuje funkcje przed zmianą nazw i po niej, sprawdza warianty Channeler, wyłączenie efektu i starsze wpisy. Testy pracy na scenie, nadania przez MG i synchronizacji klientów pozostają otwarte.
+
 ### MIG-02, MIG-03, MIG-04 i MIG-07 · 2026-12-30
 
 Obliczenia na karcie, wymagania przy awansie, szkolenie z pancerza, lot i rozpoznawanie ghuli korzystają z zapisanych identyfikatorów cech i perków. Etykieta gracza pozostaje na karcie. Wpisy bez rozpoznawalnego identyfikatora nadal wymagają czytelnej nazwy. Zestaw kluczy atrybutów, umiejętności i lokacji został oddzielony od modelu Foundry. Stare importy są dostępne.

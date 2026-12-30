@@ -10,6 +10,7 @@
  */
 import { SKILLS } from "./data.mjs";
 import { t } from "./i18n.mjs";
+import { hasFeature } from "./feature-identity.mjs";
 
 const SKILL_WORDS = [
   ["energy weapons", "energy"], ["big guns", "bigGuns"], ["battle saddles", "bigGuns"], ["small guns", "smallGuns"], ["firearms", "smallGuns"],
@@ -37,14 +38,13 @@ export function parseBook(name, text) {
   return out;
 }
 
-const feature = (actor, re) => (actor?.items ?? []).some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
-export const isIlliterate = actor => feature(actor, /illiterate/i);
+export const isIlliterate = actor => hasFeature(actor, /illiterate/i);
 
 /** Punkty za jedno przeczytanie: 1 + Bookworm + Studious. */
 export function readPoints(actor) {
   const parts = [[t("book/magazine"), 1]];
-  if (feature(actor, /bookworm/i)) parts.push(["Bookworm", 1]);
-  if (feature(actor, /studious/i)) parts.push(["Studious", 1]);
+  if (hasFeature(actor, /bookworm/i)) parts.push(["Bookworm", 1]);
+  if (hasFeature(actor, /studious/i)) parts.push(["Studious", 1]);
   return { total: parts.reduce((sum, p) => sum + p[1], 0), parts };
 }
 

@@ -12,6 +12,7 @@ import { t, N_ } from "./i18n.mjs";
 import { attrTest, passed } from "./attr-test.mjs";
 import { deadly, registerConfirmAction } from "./confirm.mjs";
 import { toggleStatus } from "./conditions.mjs";
+import { hasFeature } from "./feature-identity.mjs";
 import { HINDRANCES, TRAITS } from "./creation-data.mjs";
 import { resolveFeature, featureItem } from "./creator-logic.mjs";
 import {
@@ -22,7 +23,6 @@ import {
 const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const ownersAndGM = actor => game.users.filter(u => u.isGM || actor.testUserPermission?.(u, "OWNER")).map(u => u.id);
-const hasFeat = (actor, re) => (actor.items ?? []).some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
 
 export const taintState = actor => taintOf(actor?.flags?.[F]?.taint);
 const save = (actor, st) => actor.setFlag(F, "taint", st);
@@ -201,7 +201,7 @@ async function playMutation(actor, { source = "taint" } = {}) {
 }
 
 async function playAbom(actor, { auto = false } = {}) {
-  const unstable = hasFeat(actor, /unstable genetics|niestabiln/i);
+  const unstable = hasFeature(actor, /unstable genetics|niestabiln/i);
   const res = auto ? "fail" : await attrTest(actor, "end", t("Deadly taint exposure: END ¼"), "1/4",
     { mod: unstable ? -30 : 0, notes: [unstable ? t("Unstable Genetics −30") : "", t("failure — death (p. 486)")].filter(Boolean) });
   if (!passed(res)) {

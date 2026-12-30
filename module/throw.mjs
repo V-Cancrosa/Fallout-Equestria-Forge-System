@@ -13,12 +13,12 @@ import { throwProfile, throwSteps, missedSteps, landingCell, isAdjacent, DIR_NAM
 import { promptMfd, rollTest, threshold } from "./rolls.mjs";
 import { rollContext } from "./effects.mjs";
 import { rangeBands } from "./combat.mjs";
+import { hasFeature } from "./feature-identity.mjs";
 import { MFD_STEPS } from "./data.mjs";
 import { t } from "./i18n.mjs";
 import { knowsTK, tkOf } from "./tk.mjs";
 
 const MISC = `systems/${F}/icons/misc.svg`;
-const hasFeature = (actor, re) => (actor?.items ?? []).some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
 
 export function registerThrowSettings() {
   game.settings.register(F, "groundMarkers", {

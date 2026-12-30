@@ -19,14 +19,14 @@
  */
 import { BAT_PONY } from "./race-names.mjs";
 import { t, tfields } from "./i18n.mjs";
+import { hasFeature } from "./feature-identity.mjs";
 const F = "foe-rpg";
 const flags = actor => actor?.flags?.[F] ?? {};
-const featureNamed = (actor, re) => (actor?.items ?? []).some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
 
 export const isBatPony = actor => BAT_PONY.test(String(actor?.system?.race ?? ""));
 export const isChangeling = actor => /podmie|changeling/i.test(String(actor?.system?.race ?? ""));
-export const hasShadowflash = actor => featureNamed(actor, /shadowflash/i);
-export const hasShadowForm = actor => featureNamed(actor, /shadow form|forma cienia/i);
+export const hasShadowflash = actor => hasFeature(actor, /shadowflash/i);
+export const hasShadowForm = actor => hasFeature(actor, /shadow form|forma cienia/i);
 
 /** Pula strainu cieni: maks. AGI + PER + 2; zużyte punkty wracają 1 na godzinę czasu gry. */
 export function shadowState(actor, now = globalThis.game?.time?.worldTime ?? 0) {
@@ -63,7 +63,7 @@ export function sonicScreechItem() {
 }
 
 // ---------- podmieńcy (Księga 2) ----------
-export const isQueen = actor => featureNamed(actor, /changeling queen|królowa podmieńców/i);   // pl-ok: nazwa cechy
+export const isQueen = actor => hasFeature(actor, /changeling queen|królowa podmieńców/i);   // pl-ok: nazwa cechy
 /** Miłość w dniach sytości: maks. 14 (królowa 56), zużycie 1 dziennie (królowa 2). */
 export function loveState(actor) {
   const queen = isQueen(actor);

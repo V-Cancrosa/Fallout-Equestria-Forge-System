@@ -11,6 +11,7 @@
  * Implant i proteza to cecha („feature”) rodzaju implant / cyberlimb z polami w system.cyber.
  */
 import { t, tn, tmap, tdata } from "./i18n.mjs";
+import { featureName, hasFeature } from "./feature-identity.mjs";
 const F = "foe-rpg";
 
 /** Kończyny w rozumieniu zasad o ranach (nogi i skrzydła). */
@@ -54,8 +55,7 @@ export function cyberItemData(e, { loc = "", attr = "" } = {}) {
   };
 }
 
-const hasFeature = (actor, re) => (actor?.items ?? []).some(i => i.type === "feature" && active(i) && re.test(i.name));
-const cyberponyFull = actor => (actor?.items ?? []).some(i => i.type === "feature" && active(i) && /cyberpony/i.test(i.name)
+const cyberponyFull = actor => (actor?.items ?? []).some(i => i.type === "feature" && active(i) && /cyberpony/i.test(featureName(i))
   && (i.system?.effects ?? []).some(e => e.type === "dt" && e.target === "all"));
 
 /** Ostrzeżenia przy montażu (decyzja należy do MG). */
@@ -73,7 +73,7 @@ export function cyberWarnings(actor, e, { attr = "", loc = "" } = {}) {
   const where = e.slot === "leg" ? loc : e.slot;
   if (e.kind === "limb" && where && cyberItems(actor).some(i => i.system.kind === "cyberlimb" && i.system.cyber?.loc === where && !/oko|eye|organ/i.test(i.name))) w.push(t("there's already a cyberlimb on {loc}", { loc: LOC_NAME[where] }));
   if (/star and cross/i.test(e.name) && !hasFeature(actor, /cyberpony/i)) w.push(t("requires at least 1 point in Cyberpony"));
-  if (/nemean|basilisk/i.test(e.name) && cyberItems(actor).some(i => /nemean|basilisk/i.test(i.name))) w.push(t("Nemean and Basilisk don't stack — the stronger one counts"));
+  if (/nemean|basilisk/i.test(e.name) && cyberItems(actor).some(i => /nemean|basilisk/i.test(featureName(i)))) w.push(t("Nemean and Basilisk don't stack — the stronger one counts"));
   if (e.slot === "wings" && actor?.system?.skills?.flight?.known === false) w.push(t("the character has no racial Flight skill — the wing won't give flight"));
   return w;
 }
@@ -114,7 +114,7 @@ export function cyberFilter(actor) {
   const items = cyberItems(actor).filter(active);
   if (!items.length) return () => true;
   const state = powerState(actor);
-  const basilisk = items.some(i => /basilisk/i.test(i.name));
+  const basilisk = items.some(i => /basilisk/i.test(featureName(i)));
   const full = cyberponyFull(actor);
   // implantami najwyżej +1 do danego atrybutu: liczy się pierwszy implant na atrybut
   const firstAttr = {};
@@ -123,7 +123,7 @@ export function cyberFilter(actor) {
     if (!isCyber(item)) return true;
     if (e.type === "attr" && e.value > 0 && !e.when && firstAttr[e.target] !== item.id) return false;
     if (!state.powered && (Number(item.system.cyber?.power) || 0) > 0) return false;
-    if (basilisk && /nemean/i.test(item.name) && e.type === "dt") return false;
+    if (basilisk && /nemean/i.test(featureName(item)) && e.type === "dt") return false;
     if (full && item.system.kind === "cyberlimb" && e.type === "dt") return false;
     return true;
   };

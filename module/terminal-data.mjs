@@ -11,6 +11,7 @@
  * Minigra ze zgadywaniem hasła (jak w grach Fallout) to zasada domowa — opcja świata.
  */
 import { t, N_, tmap, tfields } from "./i18n.mjs";
+import { hasFeature } from "./feature-identity.mjs";
 
 export const TERMINAL_KINDS = tfields({
   office: { label: N_("Office (RobronCo)"), brand: "ROBRONCO INDUSTRIES (TM) TERMLINK PROTOCOL" },
@@ -84,10 +85,9 @@ export const COMMAND_ACTIONS = {
   message: tmap({ say: N_("send") })
 };
 
-const feature = (actor, re) => (actor?.items ?? []).some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
-export const isIlliterate = actor => feature(actor, /illiterate/i);
-export const hasComputerWhiz = actor => feature(actor, /computer whiz/i);
-export const hasPipbuckTech = actor => feature(actor, /certified pipbuck tech/i);
+export const isIlliterate = actor => hasFeature(actor, /illiterate/i);
+export const hasComputerWhiz = actor => hasFeature(actor, /computer whiz/i);
+export const hasPipbuckTech = actor => hasFeature(actor, /certified pipbuck tech/i);
 
 export const accessLevel = s => ACCESS[s?.access] ?? 0;
 /** Stan z dostępem efektywnym: terminal bez zabezpieczeń jest od razu otwarty (poziom użytkownika). */

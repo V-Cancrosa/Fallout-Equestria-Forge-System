@@ -4,6 +4,7 @@
 import { ATTRS, SKILLS } from "./data.mjs";
 import { POISONS } from "./combat.mjs";
 import { weaponOptions, armorOptions, pointsBalance, applyWeaponNaming, applyArmorNaming, NAMED_SPECIALS, weaponClass } from "./named-data.mjs";
+import { hasFeature } from "./feature-identity.mjs";
 import { t, tmap } from "./i18n.mjs";
 
 const { DialogV2 } = foundry.applications.api;
@@ -13,7 +14,7 @@ const warn = msg => { ui.notifications.warn(msg); return null; };
 
 /** Kto może tworzyć: MG zawsze; gracz — przy tworzeniu postaci (poziom 1), jak mówi podręcznik. */
 export const canName = actor => !!game.user?.isGM || (actor?.isOwner && (actor.system?.level ?? 1) <= 1);
-const hasNamedTrait = actor => actor.items.some(i => i.type === "feature" && i.system?.active !== false && /named (weapon|armou?r)/i.test(i.name));
+const hasNamedTrait = actor => hasFeature(actor, /named (weapon|armou?r)/i);
 const CLASS_NAME = tmap({ close: "melee weapon", ranged: "ranged weapon", aoe: "area weapon" });
 
 export async function nameItem(actor, item) {

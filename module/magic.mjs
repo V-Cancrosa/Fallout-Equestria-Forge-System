@@ -12,6 +12,7 @@ import { MFD_STEPS } from "./data.mjs";
 import { rollContext } from "./effects.mjs";
 import { promptMfd, rollTest, rollDamage, threshold, stepIndex, shiftStep } from "./rolls.mjs";
 import { attackWithWeapon } from "./attack.mjs";
+import { featureName } from "./feature-identity.mjs";
 import { spendActions } from "./tracker.mjs";
 import { t, tn, tmap } from "./i18n.mjs";
 import { spellFx, magicColorOf } from "./fx-data.mjs";
@@ -53,7 +54,7 @@ export const castCost = (base, layers, held) => base * 2 ** (layers + held);
 /** Ile zaklęć danego poziomu wolno znać (s. 246): poziom 2 — INT, 3 — INT/3, 4 — 1; alikorny bez limitu do poziomu 3. */
 export function spellLimits(actor) {
   const int = actor.system.attributes.int.total;
-  const savant = actor.items.some(i => i.type === "feature" && /magical savant|arcane devotion/i.test(i.name)) ? 2 : 1;
+  const savant = actor.items.some(i => i.type === "feature" && /magical savant|arcane devotion/i.test(featureName(i))) ? 2 : 1;
   const ali = actor.system.alicorn;
   return { 2: ali ? Infinity : int * savant, 3: ali ? Infinity : Math.floor(int / 3) * savant, 4: savant };
 }
@@ -237,7 +238,7 @@ export async function grantStartingSpells(actor, raceKey = "") {
   let list;
   try { list = await loadSpells(); } catch { return; }
   const names = ["Telekinesis"];
-  if (raceKey === "changeling") names.push("Voice Alteration", ...(actor.items.some(i => /changeling queen|królowa podmieńców/i.test(i.name)) ? ["Mind Trick"] : []));   // Księga 2
+  if (raceKey === "changeling") names.push("Voice Alteration", ...(actor.items.some(i => /changeling queen|królowa podmieńców/i.test(i.type === "feature" ? featureName(i) : i.name)) ? ["Mind Trick"] : []));   // Księga 2
   if (/alicornUnity|alicornPost/.test(raceKey)) names.push("Access Memory", "Magical Arrow", "Mighty Telekinesis I", "Telepathy II", "Teleportation II");
   const items = names.map(n => list.find(e => e.name === n)).filter(Boolean).map(spellItemData);
   if (!items.length) return;
