@@ -7,34 +7,13 @@ import { unpoweredLocs, powerState, isCyborg, LIMB_LOCS } from "./cyber-data.mjs
 import { sizeRow, defaultStructure, defaultPilotSkill, vehicleSpeed, VEHICLE_LOCS, AREA_EFFECTS, AREA_STATUS } from "./vehicle-data.mjs";
 import { t, N_, tmap, tfields } from "./i18n.mjs";
 import { rules } from "./edition.mjs";
+import { ATTRS, SKILLS, LOCATIONS } from "./character-keys.mjs";
+import { hasFeature } from "./feature-identity.mjs";
 
 const F = foundry.data.fields;
 
-export const ATTRS = {
-  str: "Strength", per: "Perception", end: "Endurance", cha: "Charisma",
-  int: "Intelligence", agi: "Agility", luck: "Luck"
-};
-
-// Umiejętności z Core Rulebook v1.22 (w kolejności S.P.E.C.I.A.L.)
-export const SKILLS = {
-  dig:        { label: "Dig",            attr: "str", racial: true },
-  melee:      { label: "Melee",          attr: "str" },
-  energy:     { label: "Energy Weapons", attr: "per" },
-  explosives: { label: "Explosives",     attr: "per" },
-  lockpick:   { label: "Lockpicking",    attr: "per" },
-  bigGuns:    { label: "Battle Saddles / Big Guns", attr: "end" },
-  survival:   { label: "Survival",       attr: "end" },
-  unarmed:    { label: "Unarmed",        attr: "end" },
-  mercantile: { label: "Mercantile",     attr: "cha" },
-  speech:     { label: "Speechcraft",    attr: "cha" },
-  magic:      { label: "Magic",          attr: "int", racial: true, choice: ["cha", "int"] },
-  medicine:   { label: "Medicine",       attr: "int" },
-  repair:     { label: "Repair",         attr: "int" },
-  science:    { label: "Science",        attr: "int" },
-  flight:     { label: "Flight",         attr: "agi", racial: true },
-  smallGuns:  { label: "Firearms / Small Guns", attr: "agi" },
-  sneak:      { label: "Sneak",          attr: "agi" }
-};
+// Dotychczasowe ścieżki importów pozostają dostępne również dla starszego Hubu.
+export { ATTRS, SKILLS, LOCATIONS };
 
 // Kroki MFD od najłatwiejszego do najtrudniejszego
 export const MFD_STEPS = tfields([
@@ -46,11 +25,6 @@ export const MFD_STEPS = tfields([
   { key: "1/4",  name: "1/4",       desc: N_("frustratingly hard"), f: 0.25 },
   { key: "1/10", name: "1/10",      desc: N_("extreme"),            f: 0.1 }
 ], ["name", "desc"]);
-
-export const LOCATIONS = tmap({
-  head: N_("Head"), torso: N_("Torso"), flLeg: N_("Left foreleg"), frLeg: N_("Right foreleg"),
-  rlLeg: N_("Left hindleg"), rrLeg: N_("Right hindleg"), wings: N_("Wings"), horn: N_("Horn")
-});
 
 /** Zasada przeciążenia z ustawień świata: "tiers" (domowa, domyślna) albo "book" (s. 150). */
 const overloadRule = () => {
@@ -135,7 +109,7 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
     const sum = (type, pred) => sumFx(fx, type, pred);
     const src = (type, pred) => sourcesFx(fx, type, pred);
     // Touched by the Sun (s. 124) jako jedyna cecha może zbić rangę poniżej 5 (do 0)
-    const rankFloor = items.some(i => i.type === "feature" && i.system?.active !== false && /touched by the sun/i.test(i.name)) ? 0 : 5;
+    const rankFloor = hasFeature(this.parent, /touched by the sun/i) ? 0 : 5;
 
     // Pancerz: jedna warstwa z każdej kategorii; kolejne warstwy obniżają AGI i STR (s. 156)
     const worn = items.filter(i => i.type === "armor" && i.system?.equipped);
@@ -364,7 +338,7 @@ class BaseActorData extends foundry.abstract.TypeDataModel {
     // przeciążony nie kopie szybciej, niż chodzi (s. 150); lotnik ponad udźwig nie startuje (niżej)
     if (this.overload > 0) this.flySpeed = Math.min(this.flySpeed, this.speed);
     // Lot (s. 379, 444): wymaga rasowej umiejętności Flight; przeciążenie uziemia, okaleczone skrzydła nie niosą
-    const flightless = items.some(i => i.type === "feature" && i.system?.active !== false && /flightless|stubby little/i.test(i.name));
+    const flightless = hasFeature(this.parent, /flightless|stubby little/i);
     this.flier = this.skills.flight?.known !== false;
     this.canFly = this.flier && !flightless && !L.wings.isCrippled && this.overload <= 0;
     this.flyNote = !this.flier ? "" : flightless ? t("can't fly (flaw)") : L.wings.isCrippled ? t("wings crippled") : this.overload > 0 ? t("overloaded — grounded") : "";

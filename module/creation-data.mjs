@@ -3,7 +3,7 @@
  * Strony w komentarzach odnoszą się do podręcznika.
  */
 import { BAT_PONY } from "./race-names.mjs";
-import { ATTRS, SKILLS, LOCATIONS } from "./data.mjs";
+import { ATTRS, SKILLS, LOCATIONS } from "./character-keys.mjs";
 import { t, N_, tfields } from "./i18n.mjs";
 import { is123 } from "./edition.mjs";
 

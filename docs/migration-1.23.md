@@ -9,6 +9,12 @@ Rejestr startowy, 2026-12-22. Priorytety są propozycją kolejności prac. Nie j
 - **Zweryfikowane**: kompletne źródło, zgodny kod, adekwatne wykonane testy; zapisać dowody. Żaden wpis startowy nie otrzymuje tego statusu.
 - **Almanach**: autorskie rozszerzenie/House Rule; nie jest dowodem oficjalnej reguły.
 
+### MIG-02, MIG-03, MIG-04 i MIG-07 · 2026-12-30
+
+Obliczenia na karcie, wymagania przy awansie, szkolenie z pancerza, lot i rozpoznawanie ghuli korzystają z zapisanych identyfikatorów cech i perków. Etykieta gracza pozostaje na karcie. Wpisy bez rozpoznawalnego identyfikatora nadal wymagają czytelnej nazwy. Zestaw kluczy atrybutów, umiejętności i lokacji został oddzielony od modelu Foundry. Stare importy są dostępne.
+
+`node tools/feature-check.mjs` porównuje przed zmianą nazwy i po niej karty postaci oraz NPC, także z cechami przyznanymi przez MG. Bez migracji. Próba na kopii świata i zgodność reguł ze źródłami pozostają otwarte.
+
 ### MIG-03 i MIG-06 · 2026-12-29
 
 `node tools/creator-check.mjs` sprawdza istniejące nazwy ras, ograniczenia katalogu MG, języki, zapis i ponowne otwarcie kreatora w obu językach interfejsu i ośmiu konfiguracjach. Zachowano klucze ras i wyborów. Kreator pomija domyślną listę języków na cesze rasy przy barierze językowej, także nadanej przez MG. Każde pole wyboru liczy się raz. Brak automatycznej zmiany zapisanych kart.

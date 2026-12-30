@@ -7,6 +7,7 @@
  * Efekty, które da się policzyć, są zapisane w PERK_FX (typy z effects.mjs); reszta zostaje w opisie dla MG.
  */
 import { ATTRS, SKILLS } from "./data.mjs";
+import { featureName, hasFeature } from "./feature-identity.mjs";
 import { shortFx } from "./effects.mjs";
 import { canLevelUp, canAwardXp } from "./permissions.mjs";
 import { t, N_, tfields } from "./i18n.mjs";
@@ -144,7 +145,7 @@ export function reqView(actor, ranks = null) {
     level: sys.level,
     attrs: Object.fromEntries(Object.entries(sys.attributes).map(([k, a]) => [k, a.base ?? a.total ?? a.value])),
     ranks: ranks ?? Object.fromEntries(Object.entries(sys.skills).map(([k, s]) => [k, s.known === false ? 0 : s.rank])),
-    features: actor.items.filter(i => i.type === "feature").map(i => i.name.toLowerCase())
+    features: actor.items.filter(i => i.type === "feature").map(i => featureName(i).toLowerCase())
   };
 }
 
@@ -209,8 +210,11 @@ export function loadPerks() {
 }
 
 /** Przedmioty danego perka (z katalogu albo nadane wcześniej, np. przez kreator — po nazwie). */
-export const perkItems = (actor, name) => actor.items.filter(i => i.type === "feature" && (
-  (i.getFlag?.(F, "perk") ?? i.flags?.[F]?.perk)?.name === name || i.name === name || i.name.startsWith(`${name} (`)));
+export const perkItems = (actor, name) => actor.items.filter(i => {
+  if (i.type !== "feature") return false;
+  const label = featureName(i);
+  return label === name || label.startsWith(`${name} (`);
+});
 /** Ile razy postać ma już ten perk. */
 export const perkRank = (actor, name) => perkItems(actor, name).length;
 /** Wymagany poziom dla kolejnej rangi (Tough Hide: +4 za każdą). */
@@ -310,7 +314,7 @@ export async function addPerk(actor, e, { level = actor.system.level, view = nul
 /** Punkty umiejętności na poziom: 10 + INT/2 + perki (Egghead) + kucyk ziemski 1 (tylko 1.22) − Touched by the Sun. */
 export function skillPointsPerLevel(actor) {
   const sys = actor.system;
-  const has = re => actor.items.some(i => i.type === "feature" && i.system?.active !== false && re.test(i.name));
+  const has = re => hasFeature(actor, re);
   // stały INT (bez zmian tymczasowych — chemia, pancerz; s. 17 ich tu nie wymienia)
   // Księga 2: smoki dostają połowę (5 + INT/2), a Egghead daje im tylko +2 zamiast +3
   const dragon = /^(dragon|smok)\b/i.test(sys.race ?? "");
@@ -332,7 +336,7 @@ export async function levelUp(actor) {
   const sys = actor.system;
   if (sys.level >= MAX_LEVEL) return warn(t("{name}: the maximum level {n} has been reached.", { name: actor.name, n: MAX_LEVEL }));
   const newLevel = sys.level + 1;
-  const loophole = actor.items.some(i => i.type === "feature" && /eternity.s loophole/i.test(i.name)) && newLevel > 20;
+  const loophole = actor.items.some(i => i.type === "feature" && /eternity.s loophole/i.test(featureName(i))) && newLevel > 20;
   const pts = loophole ? { total: 0, parts: [["Eternity’s Loophole", 0]] } : skillPointsPerLevel(actor);
   let perks = [];
   try { perks = await loadPerks(); } catch { ui.notifications.warn(t("Couldn't load the perk list — level-up without choosing a perk.")); }

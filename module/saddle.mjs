@@ -1,3 +1,5 @@
+import { hasFeature } from "./feature-identity.mjs";
+
 /**
  * Siodła bojowe i pancerze wspomagane (podręcznik s. 161–170, 460).
  *   - siodło: dwie bronie (czteroramienne — cztery); osobno albo razem jedną akcją z karą 1 kroku MFD (cztery: 2 kroki),
@@ -63,8 +65,7 @@ export function energyCost(ammoType) {
 }
 export const isFuel = ammoType => /flamer|fuel|paliw/i.test(String(ammoType ?? ""));
 
-export const hasPowerArmorTraining = actor =>
-  (actor?.items ?? []).some(i => i.type === "feature" && i.system?.active !== false && /power(ed)? armou?r training/i.test(i.name));
+export const hasPowerArmorTraining = actor => hasFeature(actor, /power(ed)? armou?r training/i);
 
 /** Wbudowane siodło pancerza wspomaganego (z opisu: „four pronged” → czteroramienne, inaczej ciężkie). */
 export function builtInSaddle(armor) {
