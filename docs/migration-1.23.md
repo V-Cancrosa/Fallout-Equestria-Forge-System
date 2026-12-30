@@ -46,6 +46,12 @@ W toku. Przy opóźnionym zapisie dwa kroki zegara potrafiły przywrócić wygas
 
 `node tools/time-check.mjs` kontroluje kolejność zapisów w 1.22 i 1.23 z Almanachem i bez niego. Sprawdza też zmianę MG, błędy zapisu, ponowne otwarcie karty i podwójne kliknięcie. Kolejki są lokalne. Na kopii świata pozostaje sprawdzić dwa klienty MG, zerwanie połączenia podczas zapisu i logi czatu w V13, V14 i Forge.
 
+### MIG-04 · warunki przy przeskoku, 2026-12-30
+
+W toku. Zwykły upływ czasu i decyzja o przeskoku korzystają z tej samej funkcji obliczania dawki. Karta MG zachowuje odporność postaci i skażenie wody obok zapisanego wcześniej natężenia. Po zmianie sceny i wyposażenia działa na tych danych. W starszych kartach okno informuje MG o uzupełnieniu brakujących pól z bieżącej postaci i sceny. Otwarcie nie zmienia wiadomości. Ułamki radów są nadal lokalne dla sesji MG.
+
+`node tools/skip-check.mjs` sprawdza zgodność dawki, przejście między scenami, dwa tokeny, region, wodę, wyżywienie w osadzie, wcześniejsze wiadomości oraz odrzucony zapis. Testy na syntetycznych dokumentach w obu edycjach nie rozstrzygają zgodności reguł ze źródłami ani przekazania sesji MG.
+
 ### MIG-12 · 2026-12-29
 
 Dodano odczyt przez `game.foe.api.v1`. Test `node tools/hub-check.mjs` sprawdza eksporty i osiem kombinacji edycji oraz ustawień. Wariant `node tools/hub-check.mjs ../FoE-Hub` wykonuje też funkcję snapshot z lokalnej kopii modułu. Sprawdzono offline z FoE-Hub 1.0.1 (`acc1e2b`), w tym powtórzenie migawki z pominięciem czasu, ranę i leczenie. Bez nowych pól, zmian ID i migracji dokumentów. Test na kopii świata oraz zachowanie portalu i powiadomień pozostają otwarte.

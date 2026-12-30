@@ -3973,6 +3973,7 @@ export default {
   "Play it out": "Rozegraj",
   "Played out.": "Rozegrane.",
   "Provided (settlement)": "Zapewnione (osada)",
+  "Older card. Missing resistance comes from the current sheet. Missing radiation and water contamination come from the active scene.": "Starsza karta. Brakującą odporność odczytano z bieżącej karty postaci. Brakujące dane o promieniowaniu i skażeniu wody pochodzą z aktywnej sceny.",
   "Radiation during the skip": "Promieniowanie w przeskoku",
   "Radiation during the skip: +{n} rads ({total} in total).": "Promieniowanie w przeskoku: +{n} radów (razem {total}).",
   "Reaching 1000 rads, severe radiation exposure, wounds and collapse from dehydration, death from starvation, dehydration or radiation poisoning: instead of happening at once, the GM gets a card “Play it out / Skip” (only the GM sees it). Off — they happen automatically.": "1000 radów, silne napromieniowanie, rany i zapaść z odwodnienia, śmierć z głodu, odwodnienia albo choroby popromiennej: zamiast od razu, MG dostaje kartę „Rozegraj / Pomiń” (widzi ją tylko MG). Wyłączone — dzieje się automatycznie.",

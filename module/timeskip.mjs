@@ -9,7 +9,7 @@
  *     na czacie (tylko MG) pozwala rozliczyć później.
  */
 import { t, tn, N_ } from "./i18n.mjs";
-import { timeTick, skipInfo, freezeSkip, resolveSkip, trackedActors, survivalCard, whenText, rateText } from "./survival.mjs";
+import { timeTick, skipInfo, skipExposure, freezeSkip, resolveSkip, trackedActors, survivalCard, whenText, rateText } from "./survival.mjs";
 import { isActiveGM, onWorldTime, serialQueue } from "./world-time.mjs";
 import { ruleLink } from "./rules.mjs";
 import { loveUpkeep, changelingsDue, freezeLove, resolveLove } from "./shadow.mjs";
@@ -53,6 +53,7 @@ async function askGM(skip) {
   const rads = infos.filter(i => i.rate > 0 || i.due);
   const content = `<div class="foe-dialog skip-dlg">
     <p>${esc(t("Time skip: {d}. The counters are frozen until you decide.", { d: durationText(to - from) }))} ${ruleLink("survival/timeskip")}</p>
+    ${skip.legacyExposure ? `<p class="hint">${esc(t("Older card. Missing resistance comes from the current sheet. Missing radiation and water contamination come from the active scene."))}</p>` : ""}
     <label class="atk-row">${t("Food and water — everyone")} <select class="skip-all"><option value="">—</option>${Object.entries(FOOD).map(([k, l]) => `<option value="${k}">${t(l)}</option>`).join("")}</select></label>
     <table class="skip-table"><thead><tr><th>${t("Character")}</th><th>${t("Last ate / drank")}</th><th>${t("Needs")}</th><th>${t("From supplies")}</th><th>${t("Decision")}</th></tr></thead>
       <tbody>${infos.map(rowHtml).join("")}</tbody></table>
@@ -89,7 +90,7 @@ async function apply(skip, choice) {
     if (!actor) continue;
     const mode = choice.food[i.uuid] ?? "skip";
     try {
-      const lines = await resolveSkip(actor, skip.snaps?.[i.uuid] ?? null, { food: mode, rads: choice.rads }, { from, to });
+      const lines = await resolveSkip(actor, skip.snaps?.[i.uuid] ?? null, { food: mode, rads: choice.rads }, { from, to, info: i });
       if (lines.length) await survivalCard(actor, lines, { tag: t("TIME SKIP") });
       summary.push(`${i.name}: ${t(FOOD[mode])}`);
     } catch (err) { console.error(`${F} | time skip: ${i.name}`, err); }
@@ -117,12 +118,21 @@ const deciding = new Set();
 
 /** Decyzja MG dla zapisanego przeskoku (z karty albo od razu po przeskoku). */
 export async function settleSkip(message, { automatic = false } = {}) {
-  const skip = message?.flags?.[F]?.skip;
+  let skip = message?.flags?.[F]?.skip;
   const key = message?.uuid ?? message?.id ?? message;
   const canDecide = () => game.user?.isGM && (!automatic || isActiveGM()) && message?.flags?.[F]?.skip?.state === "open";
   if (!skip || !canDecide() || deciding.has(key)) return null;
   deciding.add(key);
   try {
+    // Nie modyfikuj wiadomości po samym otwarciu okna. Uzupełnij wyłącznie brakujące dane.
+    if (skip.infos.some(i => i.radResist == null || i.taintWater == null || i.rate == null)) {
+      const infos = await Promise.all(skip.infos.map(async i => {
+        const actor = await fromUuid(i.uuid).catch(() => null);
+        return actor ? { ...i, ...skipExposure(actor, skip.to - skip.from, i) } : i;
+      }));
+      skip = { ...skip, infos, legacyExposure: true };
+      if (!canDecide()) return null;
+    }
     // Czekanie na MG nie blokuje zegara. Tylko samo rozliczenie trafia do kolejki zapisów.
     const choice = await askGM(skip);
     if (!choice) return null;
