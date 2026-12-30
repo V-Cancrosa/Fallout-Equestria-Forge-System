@@ -132,4 +132,47 @@ const pink = await deadly(actor, "pink-resist");
 await Promise.all([resolveConfirm(pink, true), resolveConfirm({ ...pink }, true)]);
 assert.deepEqual(actor.items.map(i => i.flags[F].pink), ["resist"]);
 assert.deepEqual(pink.history, ["busy", "played"]);
-console.log("Decyzje MG: 1.22/1.23, PL/EN, brak aktora i akcji, dwa widoki, utrata roli oraz błędy przed i po skutku OK");
+// Stara karta otwarta przed zmianą ustawień. Decyzję można odroczyć lub pominąć.
+// Testujemy wyłączenie przed kliknięciem, podczas odczytu aktora i przy zapisie stanu „busy”.
+let scenarios = 0;
+for (const rulesEdition of ["1.22", "1.23"]) for (const language of ["pl", "en"]) for (const waLooks of [false, true]) {
+  Object.assign(settings, { rulesEdition, language, waLooks });
+  for (const key of ["waRules", "pinkCloud", "pinkResist"]) {
+    for (const when of ["click", "read", "write"]) {
+      actor.items = [];
+      const msg = await deadly(actor, "pink-resist"), original = msg.content;
+      const update = msg.update;
+      if (when === "click") settings[key] = false;
+      if (when === "write") msg.update = async function(patch) {
+        if (patch[`flags.${F}.confirm.state`] === "busy") settings[key] = false;
+        return update.call(this, patch);
+      };
+      const pending = resolveConfirm(msg, true);
+      if (when === "read") settings[key] = false;
+      await pending;
+      const label = [rulesEdition, language, waLooks, key, when].join("/");
+      assert.equal(actor.items.length, 0, label);
+      assert.equal(msg.flags[F].confirm.state, "open", label);
+      assert.equal(msg.content, original, label);
+      assert.deepEqual(msg.history, when === "write" ? ["busy", "open"] : [], label);
+      assert.ok(warnings.at(-1).includes(language === "pl" ? "wyłączona" : "disabled"));
+      settings[key] = true;
+      msg.update = update;
+      await resolveConfirm(msg, true);
+      assert.deepEqual(actor.items.map(i => i.flags[F].pink), ["resist"], label);
+      assert.equal(msg.flags[F].confirm.state, "played", label);
+      scenarios++;
+    }
+    const skip = await deadly(actor, "pink-resist");
+    settings[key] = false;
+    await resolveConfirm(skip, false);
+    assert.deepEqual(skip.history, ["skipped"]);
+    settings.gmConfirm = false;
+    actor.items = [];
+    await deadly(actor, "pink-resist");
+    assert.equal(actor.items.length, 0);
+    settings[key] = settings.gmConfirm = true;
+  }
+}
+assert.equal(scenarios, 72);
+console.log("Decyzje MG: 1.22/1.23, PL/EN, brak aktora i akcji, dwa widoki, utrata roli, błędy zapisu i 72 zmiany ustawień chmury OK");

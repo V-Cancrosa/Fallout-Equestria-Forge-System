@@ -3971,6 +3971,7 @@ export default {
   "Organ damage: 1d4 wounds to the torso.": "Uszkodzenie narządów: 1k4 ran tułowia.",
   "Organ damage: 1d6 wounds to the torso.": "Uszkodzenie narządów: 1k6 ran tułowia.",
   "Play it out": "Rozegraj",
+  "This rule is disabled. Skip the decision or leave it open until the rule is enabled again.": "Ta reguła jest wyłączona. Pomiń decyzję albo pozostaw ją otwartą do ponownego włączenia reguły.",
   "The actor or action is unavailable. The decision remains open.": "Postać lub akcja jest niedostępna. Decyzja pozostaje otwarta.",
   "Resolution started. If interrupted, check the character and the chat log.": "Rozpoczęto rozliczanie. W razie przerwania sprawdź kartę postaci i historię czatu.",
   "Resolution interrupted. Check the character and chat log before applying any remaining effects.": "Przerwano rozliczanie. Przed zastosowaniem pozostałych skutków sprawdź kartę postaci i historię czatu.",

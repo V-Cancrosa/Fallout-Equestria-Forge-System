@@ -10,8 +10,15 @@ const F = "foe-rpg";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const ACTIONS = new Map();
 
-/** Akcja do wykonania po „Rozegraj”: fn(actor, data) → Promise. */
-export function registerConfirmAction(kind, fn) { ACTIONS.set(kind, fn); }
+/** Warunek sprawdzamy także przy rozliczaniu starej karty, na bieżących ustawieniach. */
+export function registerConfirmAction(kind, run, { enabled = () => true } = {}) {
+  ACTIONS.set(kind, { run, enabled });
+}
+
+function ruleDisabled() {
+  ui.notifications.warn(t("This rule is disabled. Skip the decision or leave it open until the rule is enabled again."));
+  return null;
+}
 
 const confirmOn = () => { try { return game.settings.get(F, "gmConfirm") !== false; } catch { return true; } };
 
@@ -20,7 +27,9 @@ const confirmOn = () => { try { return game.settings.get(F, "gmConfirm") !== fal
  * Zwraca wynik akcji albo wiadomość z kartą.
  */
 export async function deadly(actor, kind, data = {}, { title = "", text = "" } = {}) {
-  if (!confirmOn()) return ACTIONS.get(kind)?.(actor, data);
+  const action = ACTIONS.get(kind);
+  if (action && !action.enabled()) return null;
+  if (!confirmOn()) return action?.run(actor, data);
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     whisper: game.users.filter(u => u.isGM).map(u => u.id),
@@ -44,7 +53,7 @@ export async function resolveConfirm(message, play) {
   pending.add(key);
   const original = String(message.content ?? "");
   const save = (state, note) => message.update({
-    content: original.replace(/<div class="fc-confirm">[\s\S]*$/, `<div class="fc-meta"><b>${esc(note)}</b></div></div>`),
+    content: state === "open" ? original : original.replace(/<div class="fc-confirm">[\s\S]*$/, `<div class="fc-meta"><b>${esc(note)}</b></div></div>`),
     [`flags.${F}.confirm.state`]: state
   });
   try {
@@ -53,16 +62,23 @@ export async function resolveConfirm(message, play) {
       return null;
     }
     const action = ACTIONS.get(c.kind);
+    if (action && !action.enabled()) return ruleDisabled();
     const actor = action && c.actorUuid && await fromUuid(c.actorUuid).catch(() => null);
     if (!allowed("open")) return null;
     if (!actor || (actor.documentName && actor.documentName !== "Actor")) {
       ui.notifications.warn(t("The actor or action is unavailable. The decision remains open."));
       return null;
     }
+    if (!action.enabled()) return ruleDisabled();
     await save("busy", t("Resolution started. If interrupted, check the character and the chat log."));
     if (!allowed("busy")) return null;
+    if (!action.enabled()) {
+      // Zapis trwał podczas zmiany opcji. Akcja jeszcze się nie rozpoczęła.
+      await save("open");
+      return ruleDisabled();
+    }
     let result;
-    try { result = await action(actor, c.data ?? {}); }
+    try { result = await action.run(actor, c.data ?? {}); }
     catch (err) {
       if (allowed("busy")) await save("incomplete", t("Resolution interrupted. Check the character and chat log before applying any remaining effects."));
       throw err;
